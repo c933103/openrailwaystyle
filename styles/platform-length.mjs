@@ -1,6 +1,6 @@
 // Length of the complete mapped boarding edge, from the provider's feature
 // API. Tile geometry is clipped and cannot supply that length reliably.
-import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261229-stop-areas';
+import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261229-platform-deadlines';
 
 export const PLATFORM_SOURCE='standard_railway_platform_edges';
 // OpenRailwayMap now groups these layer detail endpoints under the
@@ -393,12 +393,15 @@ function matchesPlatform(entry, raw) {
 // tiles contain name/id but omit ref; edge tiles contain ref and can label it
 // before any API response. Platform lengths are measured from the provider's
 // platform tiles (createPlatformTileGeometry), one platform at a time.
-export function createPlatformLengths(map,{active=()=>true,fetcher=fetch,delay=1100,maxEntries=512,cooldown=600000,retryDelay=30000,geometry=null,edgeGeometry=null,onLength=()=>{},onPlatform=()=>{}}={}){
- const cache=new Map(),pending=new Map(),drawn=new Map(),readTiles=new Map();let desired=new Map(),preferredEdge,timer,wakeTimer,busy=false,disposed=false,controller,inflight,measuring=null,inflightTile=false,measureController,measureTimer;const measureRetry=new Map();let pausedUntil=0,transientMiss=null;
+export function createPlatformLengths(map,{active=()=>true,fetcher=fetch,delay=1100,maxEntries=512,cooldown=600000,retryDelay=30000,elapsed=()=>performance.now(),geometry=null,edgeGeometry=null,onLength=()=>{},onPlatform=()=>{}}={}){
+ const cache=new Map(),pending=new Map(),drawn=new Map(),readTiles=new Map();let desired=new Map(),preferredEdge,timer,wakeTimer,busy=false,disposed=false,controller,inflight,measuring=null,inflightTile=false,measureController,measureTimer;const measureRetry=new Map();let transientMiss=null;
  const remember=(key,properties)=>{cache.delete(key);cache.set(key,properties);while(cache.size>maxEntries){const old=cache.keys().next().value;cache.delete(old);readTiles.delete(old);}};
+ // The wake timer owns the shared pause. A device clock correction or a
+ // redraw must not permit another API request while this timer is armed.
+ const paused=()=>wakeTimer!==undefined;
  const pause=(duration,unreadable=null)=>{
-  pausedUntil=Date.now()+duration;transientMiss=unreadable;clearTimeout(wakeTimer);
-  wakeTimer=setTimeout(()=>{wakeTimer=undefined;pausedUntil=0;transientMiss=null;update();},duration);
+  transientMiss=unreadable;clearTimeout(wakeTimer);
+  wakeTimer=setTimeout(()=>{wakeTimer=undefined;transientMiss=null;update();},duration);
  };
  const draw=()=>{
   if(disposed)return;
@@ -430,9 +433,9 @@ export function createPlatformLengths(map,{active=()=>true,fetcher=fetch,delay=1
  // cooldown. No feature API call, other edge, or HTTP 429 bypasses the pause.
  const canMeasureDuringPause=(key,entry)=>!!(
   edgeGeometry&&key===preferredEdge&&entry?.url&&entry.anchor&&
-  transientMiss&&(transientMiss.key===key||transientMiss.key===null)&&!transientMiss.started&&Date.now()<pausedUntil
+  transientMiss&&(transientMiss.key===key||transientMiss.key===null)&&!transientMiss.started&&paused()
  );
- const canRunPending=()=>Date.now()>=pausedUntil||
+ const canRunPending=()=>!paused()||
   (pending.has(preferredEdge)&&canMeasureDuringPause(preferredEdge,desired.get(preferredEdge)));
  async function next(){
   if(busy||disposed||!canRunPending())return;
@@ -442,7 +445,7 @@ export function createPlatformLengths(map,{active=()=>true,fetcher=fetch,delay=1
   async function tryTileLength(){
    if(!edgeGeometry||key!==preferredEdge||!requested.anchor||requestController.signal.aborted)return false;
    clearTimeout(timeout);inflightTile=true;
-   const length=await edgeGeometry.measureCompleteEdge(requested.id,requested.anchor,requestController.signal).catch(()=>null);
+   const length=await waitForSignal(edgeGeometry.measureCompleteEdge(requested.id,requested.anchor,requestController.signal),requestController.signal).catch(()=>null);
    if(disposed||requestController.signal.aborted||key!==preferredEdge||!desired.get(key)?.url)return false;
    if(!(length>0)){if(cache.get(key)?.apiMissing)remember(key,{...cache.get(key),tileTried:true});return false;}
    remember(key,{...cache.get(key),fetched:true,tileTried:true,length,length_estimated:true,length_basis:'complete_edge_tile'});
@@ -453,14 +456,21 @@ export function createPlatformLengths(map,{active=()=>true,fetcher=fetch,delay=1
     transientMiss.started=true;await tryTileLength();return;
    }
    if(cache.get(key)?.apiMissing){await tryTileLength();return;}
-   const r=await fetcher(url,{signal:requestController.signal});if(r.status===429){pause(cooldown);pending.clear();return;}
+   // Aborting the transport alone cannot release the queue if a fetcher
+   // or a response reader ignores cancellation. Cover both waits with
+   // the same five-second signal, including a pan away and back.
+   const {signal}=requestController;
+   const r=await waitForSignal(fetcher(url,{signal}),signal);
+   signal.throwIfAborted();
+   if(r.status===429){pause(cooldown);pending.clear();return;}
    if(r.status===404||r.status===410){
     if(disposed||requestController.signal.aborted)return;
     remember(key,{...cache.get(key),fetched:true,...(requested.kind==='edge'?{apiMissing:true}:{})});
     if(!await tryTileLength())draw();return;
    }
    if(!r.ok)throw new Error(`HTTP ${r.status}`);
-   const data=await readPlatformResponse(r),entry=requested;if(disposed)return;
+   const data=await waitForSignal(readPlatformResponse(r),signal),entry=requested;
+   signal.throwIfAborted();
    const raw=data.properties||{};
    if(!matchesPlatform(entry,raw)){
     const values={...cache.get(key),fetched:true,identityConflict:true};
@@ -531,7 +541,7 @@ export function createPlatformLengths(map,{active=()=>true,fetcher=fetch,delay=1
    for(const [key,tiles] of seeds)if(desired.has(key))desired.get(key).seeds=[...tiles.values()];
   }
   for(const key of pending.keys())if(!desired.get(key)?.url)pending.delete(key);
-  for(const [key,entry] of desired){const wanted=entry.url&&(!cache.get(key)?.fetched||needsNegativeFallback(key,entry));if(!wanted)pending.delete(key);else if(key!==inflight&&(Date.now()>=pausedUntil||canMeasureDuringPause(key,entry)))pending.set(key,entry.url);else if(Date.now()<pausedUntil)pending.delete(key);}
+  for(const [key,entry] of desired){const wanted=entry.url&&(!cache.get(key)?.fetched||needsNegativeFallback(key,entry));if(!wanted)pending.delete(key);else if(key!==inflight&&(!paused()||canMeasureDuringPause(key,entry)))pending.set(key,entry.url);else if(paused())pending.delete(key);}
   if(inflight&&!desired.get(inflight)?.url)controller?.abort(OBSOLETE_REQUEST);
   if(measuring&&(map.getZoom()<19||!desired.has(measuring)))measureController?.abort(OBSOLETE_REQUEST);
   draw();schedule();measureNext();
@@ -552,7 +562,7 @@ export function createPlatformLengths(map,{active=()=>true,fetcher=fetch,delay=1
   if(!geometry||measuring||disposed||map.getZoom()<19)return;
   // A platform whose tiles failed waits before its next attempt; the others
   // are measured meanwhile.
-  let next,seeds,wake=Infinity;const now=Date.now();
+  let next,seeds,wake=Infinity;const now=elapsed();
   for(const [key,entry] of desired){
    if(entry.kind!=='platform'||platformObjectIdentity(entry.feature)?.type==='node')continue;
    const retryAt=measureRetry.get(key)??0;
@@ -560,15 +570,15 @@ export function createPlatformLengths(map,{active=()=>true,fetcher=fetch,delay=1
    seeds=unread(key,entry,cache.get(key));if(seeds){next=[key,entry];break;}
   }
   clearTimeout(measureTimer);
-  if(!next){if(wake<Infinity)measureTimer=setTimeout(measureNext,wake-now);return;}
+  if(!next){if(wake<Infinity)measureTimer=setTimeout(measureNext,Math.ceil(wake-now));return;}
   const [key,entry]=next,job=new AbortController();measuring=key;measureController=job;
   try{
-   const result=await geometry.measure(entry.id,seeds,job.signal);if(disposed||job.signal.aborted)return;
+   const result=await waitForSignal(geometry.measure(entry.id,seeds,job.signal),job.signal);if(disposed||job.signal.aborted)return;
    measureRetry.delete(key);
    const previous=cache.get(key)||{},{tiles=seeds.map(([x,y])=>`${x}/${y}`),...measured}=result||{};
    const keep=previous.measured&&previous.length>0&&!(measured.length>previous.length);
    remember(key,{...previous,...(keep?{}:result?measured:{}),measured:true});readTiles.set(key,new Set([...(readTiles.get(key)||[]),...tiles]));draw();onPlatform(entry.id,cache.get(key));
-  }catch{if(!job.signal.aborted){measureRetry.set(key,Date.now()+retryDelay);while(measureRetry.size>maxEntries)measureRetry.delete(measureRetry.keys().next().value);}}
+  }catch{if(!job.signal.aborted){measureRetry.set(key,elapsed()+retryDelay);while(measureRetry.size>maxEntries)measureRetry.delete(measureRetry.keys().next().value);}}
   finally{measuring=null;measureController=undefined;if(!disposed)measureNext();}
  }
  function destroy(){disposed=true;clearTimeout(timer);clearTimeout(wakeTimer);clearTimeout(measureTimer);controller?.abort(OBSOLETE_REQUEST);measureController?.abort(OBSOLETE_REQUEST);pending.clear();}
@@ -583,7 +593,7 @@ export function createPlatformLengths(map,{active=()=>true,fetcher=fetch,delay=1
  function prioritizeEdge(feature){
   const id=feature&&platformIdentity(feature),nextKey=id?'edge/'+id:undefined;
   if(preferredEdge===nextKey)return;
-  if(cache.get(preferredEdge)?.apiMissing||Date.now()<pausedUntil)pending.delete(preferredEdge);
+  if(cache.get(preferredEdge)?.apiMissing||paused())pending.delete(preferredEdge);
   preferredEdge=nextKey;
   if(inflightTile&&inflight!==preferredEdge)controller?.abort(OBSOLETE_REQUEST);
   const entry=desired.get(preferredEdge);

@@ -1,9 +1,9 @@
 // The line layer can contain a truncated list or a derived code without
 // the original tags. Keep this one versioned observation separate from
 // line colour and from any inference about the equipment in use.
-import {PROTECTION_ORDER, operatingMethods} from './control-evidence.mjs?v=20261229-stop-areas';
-import {readWayPart, individualWayId, wayTagLookup} from './speed-tags.mjs?v=20261229-stop-areas';
-import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-stop-areas';
+import {PROTECTION_ORDER, operatingMethods} from './control-evidence.mjs?v=20261229-platform-deadlines';
+import {readWayPart, individualWayId, wayTagLookup} from './speed-tags.mjs?v=20261229-platform-deadlines';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-platform-deadlines';
 
 const states = new Set(['present','ambiguous','proposed','construction','disused','abandoned','razed','demolished','removed']);
 const categories = new Map();
