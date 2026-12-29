@@ -68,6 +68,12 @@ from the loaded map data. Interchanges take priority over local stops.
 The cutoff uses the distance before rounding. Points in a large station
 can be far from its entrances. Check actual walking routes separately.
 
+When a source supplies a separate train name or number, look for **Train**
+beside the line badge. Expand a departure for the full route name if one was
+supplied. That name stays visible if the schedule request fails. A numeric
+short route label alone cannot serve as a line name. Repeating it in the
+trip field does not turn it into a train number.
+
 Repeated observations within one timetable board are combined only when their
 trip and route identifiers, boarding stop, arrival/departure event, explicit
 direction, service names, mode family, destination and scheduled time agree. Distinguishable simultaneous services remain separate. A combined
@@ -91,6 +97,11 @@ departures with conflicting line names unless every record identifies the same
 dated boarding event. Numeric route references can still distinguish services even
 when hidden as line names. Numbers recognized as internal route IDs do not
 supply that evidence. The map requests up to two boards per station.
+Different trip labels also keep simultaneous trains separate unless every
+record identifies the same dated boarding event. In that case the board
+reports differing labels and lists them when expanded. A missing train
+number cannot resolve an ambiguity. The same public number on two
+differently named lines does not establish a through service.
 Different numeric destination components
 (for example, Terminal 1 and Terminal 10, or Central and Central 2) also prevent
 the entire candidate group from merging. Bilingual names may repeat the same
