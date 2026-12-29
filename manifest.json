@@ -6,22 +6,22 @@
   "wayCount": 1440840,
   "tileCount": 905,
   "drawnFeaturesByZoom": {
-    "0": 18804,
-    "1": 36542,
-    "2": 62965,
-    "3": 103041,
-    "4": 153716,
-    "5": 214827,
-    "6": 432065
+    "0": 18806,
+    "1": 36545,
+    "2": 62970,
+    "3": 103048,
+    "4": 153724,
+    "5": 214835,
+    "6": 432081
   },
   "source": "OpenStreetMap",
   "license": "ODbL-1.0",
-  "generation": "63b2ab864211e7c889a9fdb4",
+  "generation": "f2f5834cab70e4737edff677",
   "coverage": "all eight Geofabrik continent extracts; complete OSM ways",
   "sourceDate": "2026-12-27",
   "oldestSource": "2026-12-27T21:21:36.000Z",
   "newestSource": "2026-12-27T21:21:36.000Z",
-  "generated": "2026-12-29T02:17:19.969Z",
+  "generated": "2026-12-29T04:23:21.294Z",
   "sources": [
     {
       "schema": 1,
@@ -184,7 +184,7 @@
       "referenceWays": 24264
     }
   ],
-  "chainCount": 400600,
+  "chainCount": 400616,
   "classifications": {
     "branch": 249811,
     "main": 1127058,
@@ -2890,16 +2890,16 @@
     }
   ],
   "downloadedBytes": 86725137756,
-  "tileBytes": 42273282,
-  "largestTileBytes": 1703854,
-  "buildSeconds": 192.980763832,
-  "peakRssBytes": 6309003264,
+  "tileBytes": 42276086,
+  "largestTileBytes": 1703896,
+  "buildSeconds": 219.977795983,
+  "peakRssBytes": 6216421376,
   "archives": {
     "membership": {
       "parts": [
         "membership.ndjson.gz.part-0000"
       ],
-      "bytes": 25212074
+      "bytes": 25212842
     },
     "ways": {
       "parts": [
@@ -2910,94 +2910,94 @@
         "ways.ndjson.gz.part-0004",
         "ways.ndjson.gz.part-0005"
       ],
-      "bytes": 214436092
+      "bytes": 214436106
     }
   },
-  "normalizedWaysSha256": "d533a9e850973cb4fae531849086c28a57cb05bcb42badcb58dade26b5a17429",
-  "membershipSha256": "aa522eed1e3ff513707df7b1ce1659e998d9744d3182b8149b5e13e3dfa49836",
+  "normalizedWaysSha256": "1c335f51f6f7f3d3aed6394e464127fa286ac7aa93b7837e6f9e938fd7653d3e",
+  "membershipSha256": "0e749b0af4493e93f42987bfbca905c2dcf0ae5f28b61d30ca8e02a2105affbf",
   "coverageAuditSha256": "4eef8dec4fed073b597e5b1b8fa214c48907b0a3bd049ebdadb117bfd088fcda",
-  "indexSha256": "8545fe8105174f12f8cb8060aae796746fb24c216223dc6278d263c3911a6cef",
+  "indexSha256": "f4d575a2f511da907de33cffaf245223539d0959422782a9d36900e9575e85b7",
   "fullAcquisitionRequests": 40,
   "preflightMetadataRequests": 16,
   "providerTileRequests": 0,
   "tileFeatureInstancesByZoom": {
-    "0": 18804,
-    "1": 36542,
-    "2": 62965,
-    "3": 103041,
-    "4": 153716,
-    "5": 214827,
-    "6": 432065
+    "0": 18806,
+    "1": 36545,
+    "2": 62970,
+    "3": 103048,
+    "4": 153724,
+    "5": 214835,
+    "6": 432081
   },
   "sourceCoverageByZoom": {
     "0": {
-      "uniqueChains": 18771,
-      "representedSourceWays": 637335,
+      "uniqueChains": 18773,
+      "representedSourceWays": 637314,
       "totalSourceWays": 1440840,
-      "sourceWayFraction": 0.4423357208295161,
+      "sourceWayFraction": 0.44232114599816774,
       "classifications": {
-        "main": 537001,
-        "branch": 94696,
+        "main": 536987,
+        "branch": 94689,
         "unknown": 5638
       }
     },
     "1": {
-      "uniqueChains": 34508,
-      "representedSourceWays": 772572,
+      "uniqueChains": 34511,
+      "representedSourceWays": 772544,
       "totalSourceWays": 1440840,
-      "sourceWayFraction": 0.53619555259432,
+      "sourceWayFraction": 0.5361761194858554,
       "classifications": {
-        "main": 637392,
-        "branch": 126035,
+        "main": 637368,
+        "branch": 126031,
         "unknown": 9145
       }
     },
     "2": {
-      "uniqueChains": 59444,
-      "representedSourceWays": 903769,
+      "uniqueChains": 59449,
+      "representedSourceWays": 903750,
       "totalSourceWays": 1440840,
-      "sourceWayFraction": 0.6272514644235307,
+      "sourceWayFraction": 0.6272382776713584,
       "classifications": {
-        "branch": 155041,
-        "main": 736497,
+        "branch": 155036,
+        "main": 736483,
         "unknown": 12231
       }
     },
     "3": {
-      "uniqueChains": 94926,
-      "representedSourceWays": 1020977,
+      "uniqueChains": 94933,
+      "representedSourceWays": 1020967,
       "totalSourceWays": 1440840,
-      "sourceWayFraction": 0.7085984564559562,
+      "sourceWayFraction": 0.7085915160600761,
       "classifications": {
-        "branch": 180605,
-        "main": 823883,
+        "branch": 180600,
+        "main": 823878,
         "unknown": 16489
       }
     },
     "4": {
-      "uniqueChains": 142753,
-      "representedSourceWays": 1124410,
+      "uniqueChains": 142761,
+      "representedSourceWays": 1124404,
       "totalSourceWays": 1440840,
-      "sourceWayFraction": 0.7803850531634324,
+      "sourceWayFraction": 0.7803808889259043,
       "classifications": {
-        "branch": 200921,
-        "main": 900016,
+        "branch": 200916,
+        "main": 900015,
         "unknown": 23473
       }
     },
     "5": {
-      "uniqueChains": 198372,
-      "representedSourceWays": 1214085,
+      "uniqueChains": 198379,
+      "representedSourceWays": 1214074,
       "totalSourceWays": 1440840,
-      "sourceWayFraction": 0.8426230532189556,
+      "sourceWayFraction": 0.8426154187834874,
       "classifications": {
-        "branch": 217636,
-        "main": 962795,
+        "branch": 217626,
+        "main": 962794,
         "unknown": 33654
       }
     },
     "6": {
-      "uniqueChains": 400600,
+      "uniqueChains": 400616,
       "representedSourceWays": 1440840,
       "totalSourceWays": 1440840,
       "sourceWayFraction": 1,
@@ -3008,20 +3008,20 @@
       }
     }
   },
-  "dataInputSha256": "7af98fc12175bfeb6d7c50540a9e0458183b72f6dde97c17df18be2e2d8a78ea",
-  "inputSha256": "602a51d8f657085d687200205d139c64caf82772cb80d33fc681dfcaa4e2d735",
+  "dataInputSha256": "bb64c8f3b9caf4478e2028660ae408d09e3ed1a3e5935877c9972033dd27f260",
+  "inputSha256": "57f1d465afc1755e27e8272a5583d901d7ff3ff8178fe9148d303d85231c5425",
   "rendererAcceptance": {
     "complete": true,
-    "path": "generations/63b2ab864211e7c889a9fdb4/renderer-acceptance-606d0fe8ed1226631ce3fb78c0bcddfaad4f3e4a16675354528f56ab23e6543a.json",
-    "sha256": "606d0fe8ed1226631ce3fb78c0bcddfaad4f3e4a16675354528f56ab23e6543a",
-    "inputSha256": "602a51d8f657085d687200205d139c64caf82772cb80d33fc681dfcaa4e2d735",
+    "path": "generations/f2f5834cab70e4737edff677/renderer-acceptance-573874b143d20c1867a7cd54f3473fdc7b46295489eb890c49e27fd69396f9ce.json",
+    "sha256": "573874b143d20c1867a7cd54f3473fdc7b46295489eb890c49e27fd69396f9ce",
+    "inputSha256": "57f1d465afc1755e27e8272a5583d901d7ff3ff8178fe9148d303d85231c5425",
     "samples": 840,
     "appSamples": 18,
     "assetRequests": 1554,
-    "assetBytes": 392654330,
+    "assetBytes": 392481569,
     "timing": {
-      "medianMs": 369,
-      "p95Ms": 1587
+      "medianMs": 367,
+      "p95Ms": 1501
     }
   }
 }
