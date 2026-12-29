@@ -263,7 +263,11 @@ On phones and short landscape screens, the controls start as a floating app icon
 
 The information button at the bottom right identifies the page's build and links to its source commit. This identifies the code running in your current page, including a saved installed-app version.
 
-See [Axle load](axle-load.md) for the new view, national class distinctions, source references and the 28-day snapshot refresh.
+A mainline overview can combine several tracks. Loading gauge uses the
+group's recorded profile. Axle load shows a provider estimate and omits
+individual restrictions. Zoom in for a specific track. Separate branch
+and metro lines can be inspected even at low zoom. See [Axle load](axle-load.md)
+for the national classes, sources and refresh process.
 
 In Owner view, a repeated colour can represent different recorded owner
 names. The legend marks shared colours and lists names separately. Select

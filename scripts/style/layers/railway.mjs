@@ -131,8 +131,8 @@ export function createRailwayLayers() {
     ['electrification', 'electric', 'electrification_railway_line_low', electricPaint],
     ['control', 'control', 'signals_railway_line_low', controlPaint()],
     ['gauge', 'gaugeLow', 'track_railway_line_low', gaugePaint()],
-    ['loading', 'loadingLow', 'standard_railway_line_low', loadingPaint()],
-    ['axle','axleLow','standard_railway_line_low',axlePaint()],
+    ['loading', 'loadingLow', 'track_railway_line_low', loadingPaint()],
+    ['axle','axleLow','track_railway_line_low',axlePaint()],
     ['owner', 'ownerLow', 'operator_railway_line_low', ownerPaint()],
     // Service view: the infrastructure in grey, under the services.
     ['service', 'network', 'standard_railway_line_low', SERVICE_TRACK],

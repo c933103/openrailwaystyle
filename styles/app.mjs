@@ -1,46 +1,46 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-grouped-railways';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-grouped-railways';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-grouped-railways';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-grouped-railways';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-grouped-railways';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-grouped-railways';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-grouped-railways';
-import {renderLegendUI} from './legend-ui.mjs?v=20261229-grouped-railways';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, orderFlatHits} from './feature-inspector.mjs?v=20261229-grouped-railways';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-grouped-track-data';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-grouped-track-data';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-grouped-track-data';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-grouped-track-data';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-grouped-track-data';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-grouped-track-data';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-grouped-track-data';
+import {renderLegendUI} from './legend-ui.mjs?v=20261229-grouped-track-data';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, orderFlatHits} from './feature-inspector.mjs?v=20261229-grouped-track-data';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-grouped-railways';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-grouped-railways';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-grouped-railways';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-grouped-railways';
-import {createWorldFonts} from './world-font.mjs?v=20261229-grouped-railways';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-grouped-railways';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-grouped-track-data';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-grouped-track-data';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-grouped-track-data';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-grouped-track-data';
+import {createWorldFonts} from './world-font.mjs?v=20261229-grouped-track-data';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-grouped-track-data';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-grouped-railways';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-grouped-railways';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-grouped-track-data';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, groupedAxleProperties, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-grouped-track-data';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-grouped-railways';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-grouped-railways';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-grouped-railways';
-import {departureItem} from './departures-ui.mjs?v=20261229-grouped-railways';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-grouped-railways';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-grouped-railways';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-grouped-railways';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-grouped-railways';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-grouped-railways';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-grouped-railways';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-grouped-railways';
-import {installWatchGesture} from './watch-map.mjs?v=20261229-grouped-railways';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-grouped-railways';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-grouped-railways';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-grouped-railways';
-import {createBundleReader} from './tile-bundles.mjs?v=20261229-grouped-railways';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-grouped-railways';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261229-grouped-railways';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-grouped-railways';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-grouped-railways';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-grouped-railways';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-grouped-railways';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-grouped-railways';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-grouped-track-data';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-grouped-track-data';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-grouped-track-data';
+import {departureItem} from './departures-ui.mjs?v=20261229-grouped-track-data';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-grouped-track-data';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-grouped-track-data';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-grouped-track-data';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-grouped-track-data';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-grouped-track-data';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-grouped-track-data';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-grouped-track-data';
+import {installWatchGesture} from './watch-map.mjs?v=20261229-grouped-track-data';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-grouped-track-data';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-grouped-track-data';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-grouped-track-data';
+import {createBundleReader} from './tile-bundles.mjs?v=20261229-grouped-track-data';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-grouped-track-data';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261229-grouped-track-data';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-grouped-track-data';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-grouped-track-data';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-grouped-track-data';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-grouped-track-data';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-grouped-track-data';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -108,7 +108,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-grouped-railways';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-grouped-track-data';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1206,24 +1206,33 @@ function showDetails(feature) {
     if (embeddedComma) row(dl, 'Gauge notation', 'A comma within one mapped entry is shown as recorded. Its meaning is uncertain.');
     // Other views have no country annotation from the axle lookup. Their
     // explicit load tags remain usable; their national class codes do not.
-    const axle = axleLoad({...p,axle_system:p.axle_system || (feature.source?.startsWith('axle') ? undefined : 'unknown')});
-    const shared = sharedAxleHighway(p);
-    const axleTitle = !shared ? 'Axle load' : axle?.physical != null ? 'Rail capacity only' : 'Reference class load';
-    row(dl,axleTitle,axle ? formatAxleLoad(axle,settings.units) : undefined);
-    row(dl,'Mapped axle capacity',p.axle_load);
-    row(dl,shared ? 'Shared-way limit (maxaxleload)' : 'Legal axle limit',p.maxaxleload);
-    const axleNotes=[];
-    if(shared)axleNotes.push(`Also mapped as highway=${shared}. The limit may apply to road vehicles. It is excluded from the rail value. Permission for trains is unknown`);
-    for(const [title,raw,numeric] of [['Capacity',p.axle_load,axle?.physical],['Legal limit',p.maxaxleload,axle?.legal]]){
-      if(raw==null||raw==='')continue;
-      if(shared && title==='Legal limit')continue;
-      if(numeric==null)axleNotes.push(title+' could not be interpreted');
-      else if(String(raw).includes(','))axleNotes.push(title+' uses a decimal comma');
+    if (groupedRailwayLine(feature)) {
+      const props = groupedAxleProperties(p);
+      const axle = axleLoad(props);
+      row(dl,'Overview axle estimate',axle ? formatAxleLoad(axle,settings.units) : undefined);
+      row(dl,'Track class',props.track_class);
+      if (axle) row(dl,'Axle-load interpretation','The provider may derive this value from a class. Individual limits are unavailable here.');
+      else if (props.track_class) row(dl,'Class interpretation','Axle load not established from this overview class');
+    } else {
+      const axle = axleLoad({...p,axle_system:p.axle_system || (feature.source?.startsWith('axle') ? undefined : 'unknown')});
+      const shared = sharedAxleHighway(p);
+      const axleTitle = !shared ? 'Axle load' : axle?.physical != null ? 'Rail capacity only' : 'Reference class load';
+      row(dl,axleTitle,axle ? formatAxleLoad(axle,settings.units) : undefined);
+      row(dl,'Mapped axle capacity',p.axle_load);
+      row(dl,shared ? 'Shared-way limit (maxaxleload)' : 'Legal axle limit',p.maxaxleload);
+      const axleNotes=[];
+      if(shared)axleNotes.push(`Also mapped as highway=${shared}. The limit may apply to road vehicles. It is excluded from the rail value. Permission for trains is unknown`);
+      for(const [title,raw,numeric] of [['Capacity',p.axle_load,axle?.physical],['Legal limit',p.maxaxleload,axle?.legal]]){
+        if(raw==null||raw==='')continue;
+        if(shared && title==='Legal limit')continue;
+        if(numeric==null)axleNotes.push(title+' could not be interpreted');
+        else if(String(raw).includes(','))axleNotes.push(title+' uses a decimal comma');
+      }
+      if(p.maxaxleload && !shared && p.axle_highway == null)row(dl,'Limit scope','This source did not check whether a road shares the track. The limit may apply to other vehicles.');
+      if(axleNotes.length)row(dl,'Axle-load interpretation',axleNotes.join('. '));
+      row(dl,'Track class',p['railway:track_class'] || p.track_class);
+      if(!axle && (p.track_class || p['railway:track_class'])) row(dl,'Class interpretation',p.axle_system==='fi' ? 'Finnish superstructure class; axle load not inferred' : 'Axle load not established from this class');
     }
-    if(p.maxaxleload && !shared && p.axle_highway == null)row(dl,'Limit scope','This source did not check whether a road shares the track. The limit may apply to other vehicles.');
-    if(axleNotes.length)row(dl,'Axle-load interpretation',axleNotes.join('. '));
-    row(dl,'Track class',p['railway:track_class'] || p.track_class);
-    if(!axle && (p.track_class || p['railway:track_class'])) row(dl,'Class interpretation',p.axle_system==='fi' ? 'Finnish superstructure class; axle load not inferred' : 'Axle load not established from this class');
     const loading = loadingGauge(p.loading_gauge, p);
     row(dl, 'Loading gauge', loading ? [loading.name, loadingDimensions(loading, settings.units), loading.note].filter(Boolean).join(' · ') + (p.loading_gauge !== loading.code ? ` (tagged: ${p.loading_gauge})` : '') : undefined);
     void addLoadingEvidence(dl, feature);
@@ -1655,7 +1664,7 @@ function localizeStyle(style) {
   // The previous style can still be served during a cache transition.
   if(style.sources.heritageDetail)style.sources.heritageDetail.tiles = [...style.sources.heritageAreas.tiles];
   style.sources.railway.url = `atlasrail://${unwrap(style.sources.railway.url)}`;
-  style.sources.loadingLow.url = `atlaslg://${unwrap(style.sources.loadingLow.url)}`;
+  style.sources.loadingLow.url = `atlasrail://${unwrap(style.sources.loadingLow.url)}`;
   style.sources.ownerLow.url = `atlasowner://${unwrap(style.sources.ownerLow.url)}`;
   style.sources.axleLow.url = `atlasaxle://${unwrap(style.sources.axleLow.url)}`;
   style.sources.axleRail.url = `atlasaxle://${unwrap(style.sources.axleRail.url)}`;
