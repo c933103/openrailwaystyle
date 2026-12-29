@@ -349,6 +349,34 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     }
     return changed;
   }
+  async function prepareRailEvidence(tile, signal) {
+    let changed = dataRoot ? await applySharedSpeeds(tile, signal) : false;
+    // The provider can emit "none" for one negative (e.g. railway:etcs=no)
+    // with other system tags absent. Keep that code for inspection, out of
+    // the slots used for whole-track claims. Atlas layers have their own
+    // explicit declarations, even when they share a tile or protocol.
+    for (const name of ['railway_line_high', 'signals_railway_line_low']) {
+      const layer = tile.layers[name];
+      if (!layer) continue;
+      for (let i = 0; i < layer.length; i++) {
+        const feature = layer.feature(i);
+        if (feature.type !== 2) continue;
+        const p = feature.properties;
+        if (p.train_protection0 === 'none' && !p.train_protection1 && !p.train_protection2 &&
+            !p.train_protection && !p['railway:train_protection']) {
+          p.provider_protection_negative = p.train_protection0;
+          delete p.train_protection0;
+          changed = true;
+        }
+        if (p.train_protection_construction === 'none' && !p.train_protection_stages) {
+          p.provider_construction_negative = p.train_protection_construction;
+          delete p.train_protection_construction;
+          changed = true;
+        }
+      }
+    }
+    return changed;
+  }
   // Railway tiles (atlasrail) and any other provider source drawn as stored
   // (atlastext: signals, entrances, points of interest) load the rare Han of
   // their text values before they are drawn.
@@ -362,10 +390,10 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     // cache's original for language changes, return visits and track counts.
     const data = (await get(url, controller.signal, false, visibleRailTilePriority(url, ORM))).slice(0);
     await storedGlyphs(data, url, controller.signal);
-    if (scheme === 'atlasrail' && dataRoot && data.byteLength) {
+    if (scheme === 'atlasrail' && data.byteLength) {
       try {
-        const tile = readTile(data, ['railway_line_high']);
-        const changed = await applySharedSpeeds(tile, controller.signal);
+        const tile = readTile(data, ['railway_line_high', 'signals_railway_line_low']);
+        const changed = await prepareRailEvidence(tile, controller.signal);
         controller.signal.throwIfAborted();
         return {data: encodeStoredTile(data, tile, changed)};
       } catch (error) {
@@ -428,7 +456,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
   async function axleTile(data, signal) {
     if(!data.byteLength) return data;
     const tile=readTile(data);
-    await applySharedSpeeds(tile, signal);
+    await prepareRailEvidence(tile, signal);
     for(const [sourceLayer,layer] of Object.entries(tile.layers)) {
       const grouped=groupedRailwayLine({sourceLayer});
       if(!grouped && !['railway_line_high','branch_lines'].includes(sourceLayer)) continue;
@@ -477,7 +505,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     const data = await get(url, controller.signal);
     if (!data?.byteLength) return {data: new ArrayBuffer(0)};
     const tile = readTile(data);
-    await applySharedSpeeds(tile, controller.signal);
+    await prepareRailEvidence(tile, controller.signal);
     for (const f of features(tile)) {
       const color = ownerColor(f.properties.owner);
       // A provider swatch without an owner name has no meaning on

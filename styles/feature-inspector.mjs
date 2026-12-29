@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-speed-context';
-import {supplyList} from './supply-list.mjs?v=20261229-speed-context';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-speed-context';
-import {contextDescription} from './context.mjs?v=20261229-speed-context';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-speed-context';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-speed-context';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-speed-context';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-provider-negatives';
+import {supplyList} from './supply-list.mjs?v=20261229-provider-negatives';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-provider-negatives';
+import {contextDescription} from './context.mjs?v=20261229-provider-negatives';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-provider-negatives';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-provider-negatives';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-provider-negatives';
 
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and
