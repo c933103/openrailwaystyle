@@ -13,6 +13,16 @@ const featureGroups=prefixes.map(prefix=>({prefix,keys:featureKeys.map(key=>pref
 const fuels=['oil','fuel','diesel','gas_oil','fuel_oil','petroleum','crude_oil','gas','natural_gas','lng','cng','lpg','biodiesel','hvo','biofuel'];
 const supplies={fuel:['fuel',11],coaling_facility:['coal',11],water_crane:['water',12],water_trough:['water',12],water_tank:['water',11],water_tower:['water',11],insulator:['electricity',14],ash_pit:['coal',13],sand_store:['servicing',13],charging_station:['battery',11],preheating:['electricity',12],feeder:['electricity',14],frequency_converter:['electricity',8],loading_rack:['servicing',11]};
 const supplyKinds=Object.keys(supplies);
+// A gathering pipe can be mapped down to each well. Use the recorded
+// network role to control density, never diameter or a geographic proxy.
+function pipelineZoom(substance,usage) {
+  if(substance==='hydrogen')return 8;
+  if(['water','steam'].includes(substance))return 10;
+  const roles=values(usage);
+  if(roles.includes('transmission'))return 7;
+  if(roles.some(role=>['gathering','distribution','facility'].includes(role)))return 10;
+  return 9;
+}
 export function energyNetworkKind(tags={}) {
   // The shared extracts contain tens of millions of poles and towers.
   // Avoid copying every tag at every lifecycle stage for each object.
@@ -49,7 +59,7 @@ export function energyNetworkKind(tags={}) {
     if(t.man_made==='goods_conveyor'&&coal)return {kind:'coal_conveyor',domain:'coal',minzoom:12,state};
     if(t.man_made==='petroleum_well')return {kind:'petroleum_well',domain:'fuel',minzoom:12,state};
     const substance=first(t,'substance',['hydrogen','water','steam',...fuels])||first(t,'content',['hydrogen','water','steam','coal','coke',...fuels]);
-    if(t.man_made==='pipeline'&&substance)return {kind:'pipeline',domain:substance==='hydrogen'?'hydrogen':['water','steam'].includes(substance)?'water':'fuel',minzoom:substance==='hydrogen'?8:['water','steam'].includes(substance)?10:7,state,substance};
+    if(t.man_made==='pipeline'&&substance)return {kind:'pipeline',domain:substance==='hydrogen'?'hydrogen':['water','steam'].includes(substance)?'water':'fuel',minzoom:pipelineZoom(substance,t.usage),state,substance};
     if(['storage_tank','silo','bunker_silo'].includes(t.man_made)&&substance)return {kind:'storage',domain:substance==='hydrogen'?'hydrogen':['water','steam'].includes(substance)?'water':['coal','coke'].includes(substance)?'coal':'fuel',minzoom:['coal','coke'].includes(substance)?10:11,state,substance};
     if(t.man_made==='gasometer')return {kind:'gasometer',domain:substance==='hydrogen'?'hydrogen':'fuel',minzoom:11,state,substance};
     if(t.man_made==='pumping_station')return {kind:'pumping_station',domain:substance==='hydrogen'?'hydrogen':['water','steam'].includes(substance)?'water':fuels.includes(substance)?'fuel':'unknown',minzoom:11,state,substance};

@@ -70,8 +70,27 @@ test('grid density changes at voltage boundaries without losing lines or overrid
     [{usage:'traction',voltage:'110000'},5],
     [{power:undefined,'construction:power':'line','construction:voltage':'110000'},8],
   ];
+  return checkStarts(rows,{power:'line'},energyNetworkGeoJSON);
+});
+
+test('pipeline roles control density without dropping local and unclassified pipes',async()=>{
+  const {energyNetworkGeoJSON}=await import('../scripts/energy-network-data.mjs');
+  const rows=[
+    [{usage:'transmission'},7],[{usage:'  TRANSMISSION ; distribution'},7],
+    [{usage:'transmission_line'},9],[{usage:'transit'},9],[{},9],
+    [{usage:'distribution'},10],[{usage:'gathering',substance:'oil'},10],
+    [{usage:'facility'},10],[{usage:'gathering; distribution'},10],
+    [{substance:'hydrogen',usage:'transmission'},8],[{substance:'water',usage:'transmission'},10],
+    [{substance:'steam'},10],[{substance:undefined,content:'gas',usage:'transmission'},7],
+    [{man_made:undefined,'disused:man_made':'pipeline',usage:'transmission','disused:usage':'facility'},10],
+    [{man_made:undefined,'construction:man_made':'pipeline',usage:'transmission'},7],
+  ];
+  return checkStarts(rows,{man_made:'pipeline',substance:'gas'},energyNetworkGeoJSON);
+});
+
+function checkStarts(rows,base,energyNetworkGeoJSON){
   const source=energyNetworkGeoJSON(rows.map(([tags],index)=>({
-    id:index+1,type:'way',tags:{power:'line',...tags},
+    id:index+1,type:'way',tags:{...base,...tags},
     geometry:[{lon:6.5,lat:51.3},{lon:6.7,lat:51.4}],
   })));
   assert.equal(source.features.length,rows.length);
@@ -87,4 +106,4 @@ test('grid density changes at voltage boundaries without losing lines or overrid
       assert.deepEqual(visible,new Set(rows.flatMap(([,start],i)=>start<=z?[i+1]:[])),String(z));
     }
   }
-});
+}
