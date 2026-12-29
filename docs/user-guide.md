@@ -17,6 +17,15 @@ each train calls at your station.
 
 A station's panel lists rail departures at matching or nearby stops from [Transitous](https://transitous.org), which combines operators' published timetables (GTFS) with their live updates (GTFS-RT) where they publish any: live rows show the expected time and the delay, others the timetabled time, and cancellations are marked. Coverage follows what operators publish. If no rail timetable stop matches within 400 metres, the panel reports that no nearby stop was matched; this does not establish that the station has no published timetable. A malformed or failed stop lookup is reported as a loading failure. “Journey from here” and “Journey to here” open the Transitous journey planner with the station filled in. Only opening a station sends its position to Transitous.
 
+At zooms 3–11, the worldwide station markers can also carry an official
+name, a UIC name and a country code from the mapped station. The board
+can match those names exactly, including a country suffix such as “(DE)”
+when the station records that code. The rail mode must agree for these
+extra matches. A UIC number, operator or network alone is insufficient.
+This helps distinguish some stations near borders. A station
+can still have several stops or a different name in the timetable. Older
+snapshots and other map sources may lack those fields.
+
 At zoom 14 and above, Infrastructure shows counts of mapped running tracks
 in boxes. Station counts also include sidings. A question mark after a number
 means some nearby track or station data failed to load. Both the number and
