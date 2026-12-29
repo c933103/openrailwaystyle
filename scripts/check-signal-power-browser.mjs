@@ -75,7 +75,7 @@ const methods=powerMethodsGeoJSON({elements:[
 // one that follows the planned/former setting.
 const electricitySignals=electricitySignalsGeoJSON({elements:[
   {type:'node',id:9460,lon:.0004,lat:.00115,tags:{railway:'signal','railway:signal:electricity':'FR:end_of_catenary','railway:signal:electricity:type':'end_of_catenary','railway:signal:electricity:form':'sign'}},
-  {type:'node',id:9461,lon:.0011,lat:.00115,tags:{railway:'signal','railway:signal:electricity':'DE-ESO:el2','railway:signal:electricity:type':'power_on',ref:'E7'}},
+  {type:'node',id:9461,lon:.0011,lat:.00115,tags:{railway:'signal','railway:signal:electricity':'DE-ESO:el2','railway:signal:electricity:type':'power_on','railway:signal:direction':'forward',ref:'E7'}},
   {type:'node',id:9462,lon:.0007,lat:-.001,tags:{railway:'signal','railway:signal:electricity':'DE-ESO:el1','railway:signal:electricity:deactivated':'yes'}},
 ]});
 // Keep finite energy fixtures inside the 412px mobile view at zoom 18,
@@ -338,7 +338,11 @@ try {for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]])
     for(const [point,id] of [[directed,9004],[undirected,9006]]) {
       await clickCoordinates(point.geometry.coordinates);await page.waitForSelector('#details:not([hidden])');
       assert.equal(await page.locator(`#detail-content a[href="https://www.openstreetmap.org/node/${id}"]`).count(),1);
-      assert.match(await page.locator('#detail-content').innerText(),/signal/i);await page.locator('#details-close').click();
+      const detail=await page.locator('#detail-content').innerText();
+      assert.match(detail,/signal/i);
+      assert.match(detail,point===directed?/Estimated travel direction[\s\S]*90° clockwise from north[\s\S]*nearby track/:/Direction of travel[\s\S]*Unavailable in this source/);
+      assert.doesNotMatch(detail,/Facing/);
+      await page.locator('#details-close').click();
     }
     await mode('infrastructure');
     const infraLegend=await page.evaluate(()=>[...document.querySelectorAll('#legend .legend-item')].map(row=>row.lastElementChild.textContent));
@@ -420,6 +424,7 @@ try {for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]])
       const rows=await page.locator('#detail-content dt').evaluateAll(terms=>Object.fromEntries(terms.map(term=>[term.textContent,term.nextElementSibling.textContent])));
       assert.equal(rows.Signal,value);
       assert.equal(await page.locator(`#detail-content a[href="https://www.openstreetmap.org/node/${id}"]`).count(),1);
+      assert.equal(rows['Direction of travel'],id==='9461'?'Along the mapped way (forward)':undefined);
       if(id==='9460')await page.locator('#details').screenshot({path:`browser-review/power-electricity-signal-details-${kind}.png`});
       await page.locator('#details-close').click();
     }

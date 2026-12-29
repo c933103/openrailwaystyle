@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-interior-markers';
-import {supplyList} from './supply-list.mjs?v=20261228-interior-markers';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261228-interior-markers';
-import {contextDescription} from './context.mjs?v=20261228-interior-markers';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-interior-markers';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-interior-markers';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-interior-markers';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-signal-travel';
+import {supplyList} from './supply-list.mjs?v=20261228-signal-travel';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261228-signal-travel';
+import {contextDescription} from './context.mjs?v=20261228-signal-travel';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-signal-travel';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-signal-travel';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-signal-travel';
 
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and
@@ -190,7 +190,14 @@ function showRailwayPointDetails(feature) {
     row(dl,'Mapped functions',categories.map(v=>String(v).replaceAll('_',' ')).join(', '));
     const inactive=[...new Set(Array.from({length:12},(_,i)=>p[`deactivated${i}`]===true?p[`category${i}`]:null).filter(Boolean))];
     row(dl,'Inactive components',inactive.map(v=>String(v).replaceAll('_',' ')).join(', '));
-    row(dl,'Facing',p.direction_both===true?'Both directions':typeof p.azimuth==='number'&&Number.isFinite(p.azimuth)?`${Math.round(((p.azimuth%360)+360)%360)}° clockwise from north`:undefined);
+    // The tile angle is derived from the nearest mapped line. Only an
+    // explicit both-directions flag establishes two-way applicability.
+    if (p.direction_both===true) row(dl,'Direction of travel','Both directions');
+    else if (Number.isFinite(p.azimuth)) {
+      const degrees=Math.round((p.azimuth%360+360)%360)%360;
+      row(dl,'Estimated travel direction',`${degrees}° clockwise from north`);
+      row(dl,'Basis','The provider uses a nearby track. The track or direction may be wrong.');
+    } else row(dl,'Direction of travel','Unavailable in this source');
   }
   if (!signal) {
     const message=textNode('p','Checking the Atlas entrance snapshot…','small');
