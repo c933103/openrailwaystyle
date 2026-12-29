@@ -51,7 +51,16 @@ export async function writeLifecycleSnapshot(dir, data, manifest, detail = lifec
       if(!stream.write(JSON.stringify([z,x,y,bytes.toString('base64')])+'\n')) await once(stream,'drain');
       tileCount++;
     }
+    // geojson-vt caches every transformed tile. This depth-first walk
+    // encodes it once. Children use the original source geometry until
+    // subdivision finishes, never the parent's transformed features.
+    tile.features.length = 0;
+    if (extra) {
+      extra.features.length = 0;
+      extra.source = null; // fine tiles are read only at the final zoom
+    }
     if(z<DETAIL_ZOOM) for(let dy=0;dy<2;dy++) for(let dx=0;dx<2;dx++) await visit(z+1,x*2+dx,y*2+dy);
+    tile.source = null;
   }
   await visit(0,0,0); stream.end(); await once(stream,'finish');
   return tileCount;
