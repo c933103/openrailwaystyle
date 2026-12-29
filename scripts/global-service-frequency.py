@@ -1432,6 +1432,10 @@ def compile_entry(entry, cache, output, date, graph, max_bytes, profiles, max_se
             result['unmapped_stops'] = result.pop('stops')
             result['segments'], result['stops'] = [], []
             result['source']['geometry_audit'] = {'reason': 'Geometry compilation exceeded time budget; frequencies retained as unmatched stop pairs'}
+    except compiler.CalendarWindowError as error:
+        # Identify the exact rejected input in the retry diagnostic, without
+        # giving a failed feed the inventory fields of a compiled output.
+        raise ValueError(f'{error} [source_sha256={digest}]') from error
     finally:
         signal.alarm(0); signal.signal(signal.SIGALRM, previous_handler)
     source = result['source']
@@ -1526,6 +1530,8 @@ def classify_failure(error):
         return 'source_access_denied', 'retrieval'
     if any(s in message for s in ('http error', 'urlerror', 'timed out', 'connection', 'invalid http range', 'truncated range', 'feed changed during')):
         return 'source_retrieval_error', 'retrieval'
+    if any(s in message for s in ('no service calendar', 'absent service calendar', 'no retained rail service calendar horizon')):
+        return 'calendar_unavailable', 'calendar'
     if 'calendar horizon' in message or "feed's validity" in message or 'service calendar' in message:
         return 'calendar_horizon', 'calendar'
     if 'memoryerror' in message or 'memory budget' in message:
