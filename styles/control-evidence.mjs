@@ -25,19 +25,24 @@ export function resolveProtectionCodes(values) {
 
 // Train protection in provider-compatible slots, retaining concurrent
 // railway:<system> tags rather than stopping at the first matching system.
-export const PROTECTION_ORDER = ['etcs', 'ctcs', 'ktcs', 'ptc', 'etms', 'itcs', 'eatc', 'atacs', 'cbtc', 'saet', 'nexteo', 'atms', 'tmacs',
+export const PROTECTION_ORDER = ['etcs', 'ctcs', 'ktcs', 'kavach', 'ptc', 'etms', 'itcs', 'eatc', 'atacs', 'cbtc', 'saet', 'nexteo', 'atms', 'tmacs',
   'lzb', 'tvm', 'zsl90', 'kcvb', 'kcvp', 'sacem', 'ouragan', 'octys', 'als', 'acses', 'ases', 'atb', 'ls', 'evm', 'atc',
   'pzb', 'zub', 'zbs', 'zsi127', 'kvb', 'kvbp', 'tpws', 'ebicab', 'jkv', 'satp', 'tbl', 'asfa', 'scmt', 'ssc', 'atp',
   'aws', 'caws', 'zst90', 'shp', 'ats', ...operatingMethods];
+// Variants share their parent's band and any explicit denial of the
+// parent. M is the metro form of KTCS, not a numeric level.
+const variants = new Map([
+  ['etcs', ['1','2','3']], ['ctcs', ['0','1','2','3']], ['ktcs', ['1','2','M']],
+]);
 export function protectionDetails(tags) {
   const systems = [];
   const levels = new Map();
   function record(system, value) {
     systems.push(system);
-    if (system !== 'etcs' && system !== 'ctcs') return;
-    const parts = String(value ?? '').split(';').map(s => s.trim());
-    const allowed = system === 'etcs' ? /^[1-3]$/ : /^[0-3]$/;
-    if (!parts.every(level => allowed.test(level))) return;
+    const allowed = variants.get(system);
+    if (!allowed) return;
+    const parts = String(value ?? '').split(';').map(s => s.trim().toUpperCase());
+    if (!parts.every(level => allowed.includes(level))) return;
     if (!levels.has(system)) levels.set(system, new Set());
     for (const level of parts) levels.get(system).add(level);
   }
@@ -59,8 +64,10 @@ export function protectionDetails(tags) {
     const lower = value.toLowerCase();
     const declaration = protectionDeclaration(value);
     if (declaration) { systems.push(declaration); continue; }
-    if (/^(?:etcs_[1-3]|ctcs_[0-3])$/.test(lower)) {
-      record(...lower.split('_'));
+    const base = lower.split('_',1)[0];
+    const suffix = lower.slice(base.length+1);
+    if (variants.get(base)?.includes(suffix.toUpperCase())) {
+      record(base, suffix);
       continue;
     }
     if (!PROTECTION_ORDER.includes(lower)) { systems.push(value); continue; }
@@ -76,8 +83,8 @@ export function protectionDetails(tags) {
   const codes = evidence.systems.filter(system => !conflicts.has(system)).map(system => {
     const values = levels.get(system);
     if (!values) return system;
-    if (values.size === 1) return system + '_' + [...values][0];
-    extra[system + '_levels'] = [...values].join(';');
+    if (values.size === 1) return system + '_' + [...values][0].toLowerCase();
+    extra[system === 'ktcs' ? 'ktcs_variants' : system + '_levels'] = [...values].join(';');
     return system;
   });
   // The method occupies its band. Keep a separate explicit declaration
