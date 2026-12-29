@@ -1,15 +1,15 @@
-export {stageGaugeLookup, stageWay} from './stage-gauges.mjs?v=20261229-control-variants';
-export {controlLookup, controlWay} from './control-tags.mjs?v=20261229-control-variants';
-export {speedLookup, speedWay} from './speed-tags.mjs?v=20261229-control-variants';
-import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-control-variants';
+export {stageGaugeLookup, stageWay} from './stage-gauges.mjs?v=20261229-tile-speed-evidence';
+export {controlLookup, controlWay} from './control-tags.mjs?v=20261229-tile-speed-evidence';
+export {speedLookup, speedWay} from './speed-tags.mjs?v=20261229-tile-speed-evidence';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-tile-speed-evidence';
 export {groupedRailwayLine};
-import {protectionDeclaration, resolveProtectionCodes, operatingMethods, protectionDetails, protectionStageEntries, protectionStages} from './control-evidence.mjs?v=20261229-control-variants';
-import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261229-control-variants';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261229-control-variants';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261229-control-variants';
+import {protectionDeclaration, resolveProtectionCodes, operatingMethods, protectionDetails, protectionStageEntries, protectionStages} from './control-evidence.mjs?v=20261229-tile-speed-evidence';
+import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261229-tile-speed-evidence';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261229-tile-speed-evidence';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261229-tile-speed-evidence';
 
-export {providerAxleProperties,axleClassConflict,axleFieldRows,axleLoad,formatAxleLoad,axlePaint,axleLabel,sharedAxleHighway} from './axle-load.mjs?v=20261229-control-variants';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261229-control-variants';
+export {providerAxleProperties,axleClassConflict,axleFieldRows,axleLoad,formatAxleLoad,axlePaint,axleLabel,sharedAxleHighway} from './axle-load.mjs?v=20261229-tile-speed-evidence';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261229-tile-speed-evidence';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -824,7 +824,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // can share a colour, so keep the original strings in the legend.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261229-control-variants';
+export {ownerColor} from './owner-color.mjs?v=20261229-tile-speed-evidence';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the

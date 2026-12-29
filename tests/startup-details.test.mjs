@@ -1254,7 +1254,7 @@ test('Power map clicks select energy context and each new method stroke',async()
 
 for (const mode of ['infrastructure','electrification','control','gauge','loading','owner','axle','speed'])
 test(mode+' track details distinguish speed from the active map theme', async () => {
-  const {dom,window,maps,errors}=await start({search:'?mode='+mode+'&language=en'});
+  const {dom,window,maps,errors}=await start({realLabelProtocols:true,search:'?mode='+mode+'&language=en'});
   try {
     const map=maps[0];map.handlers['style.load']();map.zoom=16;
     const panel=window.document.querySelector('#detail-content');
@@ -1290,6 +1290,17 @@ test(mode+' track details distinguish speed from the active map theme', async ()
       assert.doesNotMatch(show({speed_label:'signals'}),/Mapped speed|km\/h/);
     }
     assert.match(show({speed_label:'signals'}),/Speed labelsignals/);
+    const unchecked=show({id:'4052634-0',maxspeed:30,speed_label:'30'});
+    assert.match(unchecked,/Tile speed30 km\/h/);
+    assert.match(unchecked,/Tile label30 km\/h/);
+    assert.match(unchecked,/Shared track check unavailable/);
+    assert.match(unchecked,/road limit/);
+    assert.doesNotMatch(unchecked,/Mapped speed|Speed label/);
+    if(mode==='speed')assert.equal(panel.querySelector('.speed-value').textContent,'Rail speed unverified');
+    else assert.equal(panel.querySelector('.speed-value'),null);
+    assert.doesNotMatch(show({id:'4052634-0'}),/Shared track check unavailable/);
+    assert.doesNotMatch(show({id:'4052634-0',maxspeed:30},true),/Shared track check unavailable/);
+    assert.doesNotMatch(show({id:'4052634-0',speed_highway:'service',maxspeed:40}),/Shared track check unavailable/);
     const historic=show({state:'disused',maxspeed:60});
     assert.match(historic,/Former speed60 km\/h/);
     assert.doesNotMatch(historic,/Colour uses|Mapped speed|Speed label/);
