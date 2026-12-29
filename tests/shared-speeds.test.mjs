@@ -269,7 +269,7 @@ function fixtureProtocols(tiles, response) {
   }, {dataRoot:root});
   const read = async (scheme, name, controller = new AbortController()) =>
     (await protocols[scheme]({type:'arrayBuffer',url:scheme+'://https://tiles.example/'+name},controller)).data;
-  return {requests,read,protocol};
+  return {requests,read,protocol,protocols};
 }
 
 test('a failed shared-track check qualifies the raw speed in all three protocols without changing the provider tile', async () => {
@@ -402,4 +402,48 @@ test('a shared road on a miniature or preserved railway does not set its speed',
     [10,'miniature',false,undefined],[11,'miniature',false,8],[12,'miniature',true,undefined],
     [20,'preserved',false,undefined],[21,'preserved',false,8],[22,'preserved',true,undefined]
   ]);
+});
+
+test('only a cached detailed tile affected by a recovered observation needs replacement', async t => {
+  t.mock.timers.enable({apis:['Date'],now:Date.UTC(2026,11,29)});
+  const way = id => tile({railway_line_high:{features:[line({...provider,id:id+'-0'})]}});
+  const overview = tile({speed_railway_line_low:{features:[line({...provider,id:'65-0'})]}});
+  const schemes = ['atlasrail','atlasowner','atlasaxle'];
+  for (const failAgain of [false,true]) {
+    let calls = 0;
+    const {protocols,requests} = fixtureProtocols({shared:way(65),ordinary:way(66),overview},
+      () => ++calls === 1 || failAgain ? new Response('',{status:503}) : new Response(packed(sample)));
+    const fetch = (name,scheme='atlasrail') => protocols[scheme]({
+      type:'arrayBuffer',url:scheme+'://https://tiles.example/'+name,
+    },new AbortController());
+    const warning = await Promise.all(schemes.map(s => fetch('shared',s)));
+    const ordinary = await fetch('ordinary');
+    assert.equal((await fetch('overview')).speedRecheck,undefined);
+    assert.equal((await fetch('shared','atlastext')).speedRecheck,undefined);
+    assert.equal(calls,1);
+    for (const result of [...warning,ordinary]) assert.equal(result.speedRecheck.delay,30000);
+    t.mock.timers.tick(30000);
+    assert.deepEqual(await Promise.all(warning.map(r=>r.speedRecheck.ready())),schemes.map(()=>!failAgain));
+    assert.equal(await ordinary.speedRecheck.ready(),false);
+    assert.equal(calls,2);
+    if (!failAgain) for (const scheme of schemes) {
+      const result = await fetch('shared',scheme);
+      assert.equal(result.speedRecheck,undefined);
+      assert.equal(result.atlasCoverage,'complete');
+      assert.equal(readTile(result.data).layers.railway_line_high.feature(0).properties.maxspeed,48.28);
+    }
+    assert.equal(requests.filter(n=>n==='shared').length,1);
+    assert.equal(requests.filter(n=>n==='ordinary').length,1);
+  }
+});
+
+test('a closed rail protocol does not start a shared speed read when its recheck becomes due',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:Date.UTC(2026,11,29)});
+  const body=tile({railway_line_high:{features:[line({...provider,id:'65-0'})]}});
+  const {protocols,protocol,requests}=fixtureProtocols({body},()=>new Response('',{status:503}));
+  const {speedRecheck}=await protocols.atlasrail({type:'arrayBuffer',url:'atlasrail://https://tiles.example/body'},new AbortController());
+  protocol.dispose();
+  t.mock.timers.tick(30000);
+  assert.equal(await speedRecheck.ready(),false);
+  assert.deepEqual(requests,['body','shared-speeds.json.gz']);
 });

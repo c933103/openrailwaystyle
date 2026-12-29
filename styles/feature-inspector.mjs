@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-track-status';
-import {supplyList} from './supply-list.mjs?v=20261229-track-status';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-track-status';
-import {contextDescription} from './context.mjs?v=20261229-track-status';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-track-status';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-track-status';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-track-status';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-speed-recovery';
+import {supplyList} from './supply-list.mjs?v=20261229-speed-recovery';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-speed-recovery';
+import {contextDescription} from './context.mjs?v=20261229-speed-recovery';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-speed-recovery';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-speed-recovery';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-speed-recovery';
 
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and
