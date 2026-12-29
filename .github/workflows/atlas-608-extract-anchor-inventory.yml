@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6c31e45b132b9a14eb0e486afcae136c5c165183
+          ref: 1e29ef2a4accdec3a3a8179850130271144155b2
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -23,7 +23,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 6c31e45b132b9a14eb0e486afcae136c5c165183
+          test "$(git rev-parse HEAD)" = 1e29ef2a4accdec3a3a8179850130271144155b2
           node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);if(a!==26||b<12||(b===12&&c<1))throw Error("Node 26.12.1+ required")'
           npm ci --ignore-scripts --no-audit --no-fund
           mkdir -p anchor-inventory
@@ -56,16 +56,16 @@ jobs:
                   const p=join('anchor-inventory/staged',a.asset),st=await lstat(p);
                   assert(st.isFile()&&!st.isSymbolicLink()&&st.size===a.bytes&&st.size<=32*1024*1024);
                   const b=await readFile(p),v=verifiedRegion(e,b);assert.equal(sha(b),a.sha256);
-                  const states={};for(const r of v)states[r.state]=(states[r.state]??0)+1;
+                  const states={};for(const r of v.stations)states[r.state]=(states[r.state]??0)+1;
                   result.status='verified-regional-artifact';
-                  result.stations=v.length;result.states=states;
+                  result.stations=v.stations.length;result.states=states;result.explicitRelationProofCount=v.relationProofs.size;
                 }catch(err){result.error=err.code==='ENOENT'?'missing staged artifact':String(err.message).slice(0,300);}
               }
             }
             rows.push(result);
           }
           const report={scope:'Read-only inventory of actual repository-owned retained extract release. Does not fetch raw provider PBF, does not claim source coverage, does not run final assembled graph proof, does not publish.',
-            candidate:'6c31e45b132b9a14eb0e486afcae136c5c165183',index:found.name,normalizedIndexSha256:sha(orig),generation:index.generation,planSourceDate:index.planSourceDate,
+            candidate:'1e29ef2a4accdec3a3a8179850130271144155b2',index:found.name,normalizedIndexSha256:sha(orig),generation:index.generation,planSourceDate:index.planSourceDate,
             readiness:extractReadiness(index),coveragePlanPresent:Boolean(index.stationAnchorCoveragePlan),declaredCoverageDigest:index.stationAnchorCoverageSha256??null,
             computedCoverageDigest:anchorCoverageDigest(index.stationAnchorCoveragePlan),regionCount:regions.length,missing:index.missing??[],stage,
             declaredSidecars:rows.filter(r=>r.sidecar).length,verifiedSidecars:rows.filter(r=>r.status==='verified-regional-artifact').length,

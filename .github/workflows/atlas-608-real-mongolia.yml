@@ -12,14 +12,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: e5a999c7dabb85273d77753409988aade6e36acc
+          ref: 1e29ef2a4accdec3a3a8179850130271144155b2
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
           check-latest: true
       - run: |
-          test "$(git rev-parse HEAD)" = e5a999c7dabb85273d77753409988aade6e36acc
+          test "$(git rev-parse HEAD)" = 1e29ef2a4accdec3a3a8179850130271144155b2
           node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw Error("Node 26.12.1+ required")'
           npm ci --ignore-scripts --no-audit --no-fund
           sudo apt-get update -qq
@@ -78,8 +78,8 @@ jobs:
           try{const data=await readFile(join(on,'station-track-anchors.json.gz'));const parsed=JSON.parse(gunzipSync(data));assert.equal(parsed.stationSha256,sha(snapshot));anchors={count:parsed.stations.length,sha256:sha(data),bytes:data.length};}
           catch(e){if(e.code!=='ENOENT')throw e;}
           const parsed=JSON.parse(sidecar);
-          const states={};for(const r of parsed.results??[]){states[r.state]=(states[r.state]??0)+1;}
-          const result={candidate:'e5a999c7dabb85273d77753409988aade6e36acc',region:region.id,sourceDate,sourceTimestamp:manifest.sourceTimestamp,generation,sourceSha256:manifest.pbfSha256,filteredSha256:manifest.filteredSha256,regionalSidecar:manifest.anchors,states,canonicalStationCount:JSON.parse(gunzipSync(snapshot)).length,canonicalStationSha256:sha(snapshot),unchangedCanonicalBytes:true,staged,anchors,scope:'one real regional generation, no global coverage or live renderer qualification; no production write'};
+          const states={};for(const r of parsed.stations){states[r.state]=(states[r.state]??0)+1;}
+          const result={candidate:'1e29ef2a4accdec3a3a8179850130271144155b2',region:region.id,sourceDate,sourceTimestamp:manifest.sourceTimestamp,generation,sourceSha256:manifest.pbfSha256,filteredSha256:manifest.filteredSha256,regionalSidecar:manifest.anchors,regionalSchema:parsed.schema,regionalStationCount:parsed.stations.length,states,canonicalStationCount:JSON.parse(gunzipSync(snapshot)).length,canonicalStationSha256:sha(snapshot),unchangedCanonicalBytes:true,staged,anchors,scope:'one real regional generation, no global coverage or live renderer qualification; no production write'};
           console.log(JSON.stringify(result,null,2));await writeFile(join(summary,'result.json'),JSON.stringify(result,null,2));
           assert.ok(anchors?.count>0,'No final served-track anchors qualified; review evidence without weakening gates');
           JS
