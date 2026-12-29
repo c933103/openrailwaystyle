@@ -354,6 +354,19 @@ unless independent flag evidence says otherwise. A plan uses the proposal
 class, the other alternatives use the former class, and the tile retains
 the literal evidence in `lifecycle_source`. Station or platform subtypes,
 building outlines and contradictory modes cannot establish a new alignment.
+Some ways put another lifecycle state, `yes` or `railway` where a
+mode would normally appear. For the additional untyped candidates,
+look for a directly linked track type, positive gauge in millimetres,
+positive track count, track reference or a railway service role such
+as a siding. A road service label alone cannot qualify. A different
+stage's unconnected type, a name, owner or operator alone is insufficient.
+Two distinct former states give a `former` observation. A conflicting
+plan, construction or current use cannot supply that stage. The literal
+chain stays in `lifecycle_source`. The classifier never uses gauge to
+infer the mode. Only new full regional responses gain these selectors.
+An incremental update keeps the cached full response's exact query.
+The extract selection already retains lifecycle prefixes.
+
 The exclusion of non-track objects also applies to the original lifecycle
 states and flags. The converter checks station, platform, turntable and
 area tags, including on open platform edges. It checks bridge and former

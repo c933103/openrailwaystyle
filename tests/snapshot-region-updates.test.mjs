@@ -184,13 +184,18 @@ test('full regions add alignment evidence without reinterpreting older nine-mode
       'way["'+key+':railway"~"^('+modes+')$"]('+box+');').join('');
   assert.ok(saved.query.includes(extra));
   assert.doesNotMatch(saved.query,/\[historic=yes\]/);
-  const old=saved.query.replace(extra,'');
+  const status=['proposed','construction','disused','abandoned','razed','demolished','removed'];
+  const aliases=status.map(key=>'way["'+key+':railway"~"^(yes|railway|'+status.join('|')+')$"]('+box+');').join('');
+  assert.ok(saved.query.includes(aliases));
+  const prior=saved.query.replace(aliases,'');
+  const old=prior.replace(extra,'');
   assert.match(old,/\|miniature\|preserved/);
-  for(const query of [saved.query,old]) {
+  for(const query of [saved.query,prior,old]) {
     const updated=await run(t,{[name]:JSON.stringify({...saved,query})},
       {[box]:{text:`<osm><meta osm_base="${BASE}"/></osm>`}});
     assert.equal(updated.result.status,0,updated.result.stderr);
-    assert.ok(updated.requests.some(q=>q.includes('[adiff:') && q.includes('was:railway')===(query!==old)));
+    assert.ok(updated.requests.some(q=>q.includes('[adiff:') &&
+      q.includes('was:railway')===(query!==old) && q.includes('yes|railway|')===(query===saved.query)));
     assert.equal((await updated.read(name)).query,query);
   }
 });
