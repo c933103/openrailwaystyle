@@ -5,7 +5,7 @@
 // sources and stay light on its resources: one stop search and at most two
 // departure boards per station opened, and one trip request when a train is
 // expanded; nothing while panning.
-import {localMetres, MIN_RADIUS, withinRadius} from './local-distance.mjs?v=20261229-overview-owners';
+import {localMetres, MIN_RADIUS, withinRadius} from './local-distance.mjs?v=20261229-station-word-boundaries';
 export const TRANSITOUS_API = 'https://api.transitous.org/api/v1';
 export const TRANSITOUS_PLANNER = 'https://api.transitous.org/';
 export const TRANSITOUS_SOURCES = 'https://transitous.org/sources/';
@@ -53,8 +53,14 @@ function stopCandidates(body, regional) {
     modes:modes.map(m=>m==='AERIAL_LIFT'?'CABLE_CAR':m)}));
 }
 
-const stationWords = /\b(station|bahnhof|hbf|gare|estación|stazione)\b|駅|站|역/g;
-const simplify = name => name.replace(stationWords, '').replace(/[\s\-‐–—()（）.,'’]/g, '');
+// A station designator can be part of a proper name (駅前大通,
+// 长春站北, Adelaide Railway Station Tram Stop). Strip Latin words only
+// at a complete name boundary. Treat 駅, 站 and 역 as suffixes only,
+// once per component, including the native side of a bilingual label.
+const stationWords = /^(?:station|bahnhof|hbf|gare|estación|stazione)(?![\p{L}\p{M}\p{N}])|(?<![\p{L}\p{M}\p{N}])(?:station|bahnhof|hbf|gare|estación|stazione)\.?$/gu;
+const compactName = name => name.replace(/[\s\-‐–—()（）.,'’]/g, '');
+
+const simplify = name => compactName(name.trim().replace(stationWords, '').trim().replace(/[駅站역]$/u, ''));
 
 // Match complete names, not arbitrary substrings: Terminal 1 is not Terminal
 // 10, and Central is not Central Park. Keep explicitly supplied aliases and
@@ -66,21 +72,25 @@ const bilingualNames = [nativeName, latinName].map((part, i, parts) =>
   new RegExp(`^(${part})[\\s(/]+(${parts[1 - i]})\\)?$`, 'u'));
 const nativeLetter = /(?!\p{Script=Latin})\p{Letter}/u;
 function stopName(name) {
-  const text = String(name ?? '').normalize('NFKC').toLowerCase().trim()
+  const surface = String(name ?? '').normalize('NFKC').toLowerCase().trim()
     // A labelled platform is metadata; an unlabelled number remains part of
     // the station name. Never strip arbitrary parenthesized station suffixes.
     .replace(/[\s,(/‐–—-]+(?:platform|track|gleis|quai|binario|andén)\s+[\p{Letter}\p{Decimal_Number}]+(?:\s*[/,‐–—-]\s*[\p{Letter}\p{Decimal_Number}]+)*\)?$/u, '')
     .replace(/[\s,(]+[\p{Decimal_Number}]+番線\)?$/u, '')
-    .replace(stationWords, '').trim();
+    .trim();
+  const text = surface.replace(stationWords, '').trim();
   const bilingual = bilingualNames.map(pattern => text.match(pattern)).find(match => match &&
     nativeLetter.test(match[0]) && /\p{Script=Latin}/u.test(match[0]));
   const parts = bilingual ? bilingual.slice(1) : [];
   const separated = text.match(/^([^/()]+)\s*\/\s*([^/()]+)$/u) || text.match(/^([^/()]+)\s*\(([^/()]+)\)$/u);
-  return {names:[text, ...parts].map(simplify).filter(Boolean), native:parts.find(part => nativeLetter.test(part))?.trim(),
+  return {full:compactName(surface), names:[surface, ...parts].map(simplify).filter(Boolean), native:parts.find(part => nativeLetter.test(part))?.trim(),
     aliases:separated ? separated.slice(1).map(simplify).filter(Boolean) : []};
 }
 function compatibleStopNames(a, b) {
-  if (a.names[0] && a.names[0] === b.names[0]) return true;
+  // When a station name itself ends in 站, one extra suffix (站站)
+  // can agree with that complete name. Never remove both to match a third.
+  if (a.names[0] && (a.names[0] === b.names[0] || a.names[0] === b.full)) return true;
+  if (b.names[0] && b.names[0] === a.full) return true;
   // A shared Latin component can also be an operator: JR 東京 and JR 神田
   // are not aliases. Keep native identity when both names supply it.
   if (a.native && b.native && simplify(a.native) !== simplify(b.native)) return false;

@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261229-overview-owners';
+import {SEARCH_API} from './map-model.mjs?v=20261229-station-word-boundaries';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

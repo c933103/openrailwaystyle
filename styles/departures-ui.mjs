@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261229-overview-owners';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-overview-owners';
+import {clock, trainSchedule} from './departures.mjs?v=20261229-station-word-boundaries';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-station-word-boundaries';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
