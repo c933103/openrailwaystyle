@@ -57,7 +57,10 @@ export const EXTRACT_FILTERS = Object.freeze([
   ['wr/protect_class=22', 'heritage'],
   ['wr/heritage=1', 'heritage'],
   ['nwr/power,industrial,resource', 'civil energy network and supply sites'],
-  ['nwr/*:power,*:industrial,*:resource', 'energy network lifecycle states'],
+  // Osmium interprets a leading wildcard as one pattern, including
+  // any commas. Each wildcard must be an independent expression.
+  ...['power', 'industrial', 'resource'].map(key =>
+    [`nwr/*:${key}`, 'energy network lifecycle states']),
   ['nwr/man_made=pipeline,storage_tank,silo,bunker_silo,water_works,pumping_station,water_tower,water_tank,petroleum_well,goods_conveyor,gasometer', 'energy networks'],
   ...PREFIXES.map(prefix=>[`nwr/${prefix}man_made=pipeline,storage_tank,silo,bunker_silo,water_works,pumping_station,water_tower,water_tank,petroleum_well,goods_conveyor,gasometer`, 'energy network lifecycle states']),
   // Power facilities: a power or man_made object counts only with a railway
@@ -110,9 +113,9 @@ export const REFINEMENTS = Object.freeze({
 // The expressions file for `osmium tags-filter -e`.
 export const expressionsFile = () => `${EXTRACT_FILTERS.map(filter => filter.expression).join('\n')}\n`;
 
-// Whether one expression selects a key, by osmium's key matching: the key
-// list after the type prefix and before any `=`, each with an optional `*`
-// at either end.
+// Intended keys for selection and gap queries. A regional extract can
+// contain extra candidates. Osmium 1.18 can also match *:power inside
+// disused:power:note. That does not establish a lifecycle feature type.
 export function expressionKeys(expression) {
   const body = expression.replace(/^[nwr]+\//, '');
   const keys = body.split('=')[0];
