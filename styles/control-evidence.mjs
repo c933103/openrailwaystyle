@@ -25,7 +25,7 @@ export function resolveProtectionCodes(values) {
 
 // Train protection in provider-compatible slots, retaining concurrent
 // railway:<system> tags rather than stopping at the first matching system.
-const PROTECTION_ORDER = ['etcs', 'ctcs', 'ktcs', 'ptc', 'etms', 'itcs', 'eatc', 'atacs', 'cbtc', 'saet', 'nexteo', 'atms', 'tmacs',
+export const PROTECTION_ORDER = ['etcs', 'ctcs', 'ktcs', 'ptc', 'etms', 'itcs', 'eatc', 'atacs', 'cbtc', 'saet', 'nexteo', 'atms', 'tmacs',
   'lzb', 'tvm', 'zsl90', 'kcvb', 'kcvp', 'sacem', 'ouragan', 'octys', 'als', 'acses', 'ases', 'atb', 'ls', 'evm', 'atc',
   'pzb', 'zub', 'zbs', 'zsi127', 'kvb', 'kvbp', 'tpws', 'ebicab', 'jkv', 'satp', 'tbl', 'asfa', 'scmt', 'ssc', 'atp',
   'aws', 'caws', 'zst90', 'shp', 'ats', ...operatingMethods];

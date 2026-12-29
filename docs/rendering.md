@@ -583,6 +583,27 @@ measure the number of physical tracks or include hidden geometry.
 
 ## Train control levels in Atlas tiles
 
+In Train control, selecting a detailed track, an individual branch or an
+individual regional lifecycle line can also read a separate OSM observation.
+The ID must identify one way. A grouped line cannot borrow its first
+member's tags. The lookup preserves the key and value, including direction,
+source and stage qualifications. For example, a construction-stage ETCS tag
+can be visible alongside a negative on today's line. Neither changes the
+colour of the selected line. Check the dates, version and stage before
+comparing the two sources.
+
+The keys include [SOP](https://wiki.openstreetmap.org/wiki/Key:railway:sop)
+protection, automatic train operation and working methods such as
+[staff and ticket](https://www.artc.com.au/uploads/ANSY-506.pdf).
+A [radio network](https://wiki.openstreetmap.org/wiki/Key:railway:radio)
+can support several uses. Its presence alone cannot identify a protection
+system. Unprefixed tags and local codes are shown as recorded.
+
+A partial snapshot, a missing way, an unavailable file and a matching way
+without recognized keys are distinct outcomes. None proves absence of
+protection. Only the selected way's partition is requested. Further
+selections can reuse it. Late responses cannot replace a newer selection.
+
 The control bands group protection systems by family and transmission
 method. Two levels can share a colour. For example, ETCS levels 2 and 3
 share the radio-based shade. Atlas keeps ETCS 1–3 and CTCS 0–3 distinct
