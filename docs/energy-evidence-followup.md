@@ -23,6 +23,21 @@ permission to enter, loading access, commodities carried or current service.
 The inspector retains the qualifier. An absent flag or missing geometry
 cannot establish that a site has no rail access.
 
+An energy multipolygon must account for every boundary segment before a
+fill or an intersection can be used. Open fragments, unassigned holes,
+boundary points and nested outer relations can leave the perimeter
+unresolved. In that case the optional build retains the mapped points
+and member lines, labels the extent unverified and makes no spatial
+siding or loading-rack claim. A label point or a generator without a
+boundary role does not invalidate complete rings. For a network with
+line members, equipment points do not extend those lines.
+
+An explicit self-reference in a multipolygon cannot supply a ring. The
+inspector reports it and only the independent member geometry can be
+drawn. An empty result, other cycles, missing members, invalid coordinates
+or a trace jumping across the date line stop the candidate. These checks
+do not enable publication of the civil network.
+
 Circuit evidence requires a shared OSM node with an explicitly traction-tagged
 facility and matching voltage/frequency pairs, or an explicitly traction-tagged
 line. Continuation requires a shared endpoint and the same electrical pair.
