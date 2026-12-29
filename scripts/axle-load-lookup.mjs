@@ -5,7 +5,13 @@
 // track class follows (Finland's own, or the European one).
 import {encodeLoadingGauges} from '../styles/loading-gauge-list.mjs';
 
-export const AXLE_RAILWAYS = ['rail', 'narrow_gauge', 'light_rail', 'subway', 'monorail', 'funicular'];
+// Track forms can carry physical limits even without main-line traffic.
+// Preserved is a legacy track value. Neither it nor a freight category
+// establishes that a particular train currently operates on the way.
+export const AXLE_RAILWAYS = Object.freeze([
+  'rail', 'narrow_gauge', 'light_rail', 'subway', 'monorail', 'funicular',
+  'tram', 'miniature', 'preserved',
+]);
 // The Overpass filter for those railway values.
 export const AXLE_RAIL_FILTER = `[railway~"^(${AXLE_RAILWAYS.join('|')})$"]`;
 
