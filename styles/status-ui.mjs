@@ -1,7 +1,7 @@
-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261229-service-handoff-v2';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261229-service-handoff-v2';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261229-alignments';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261229-alignments';
 
-import {layerVisibility} from './layer-semantics.mjs?v=20261229-service-handoff-v2';
+import {layerVisibility} from './layer-semantics.mjs?v=20261229-alignments';
 
 // Snapshot only the ordered IDs, then read the actual live matching layers.
 // getStyle serializes every paint, filter and source; a timer or stale

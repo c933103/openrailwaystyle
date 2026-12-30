@@ -23,7 +23,7 @@ export function lifecycleRegression(features) {
   return {name:'남부내륙선',ways:nambu.length,bbox,ids:nambu.map(f=>f.id)};
 }
 
-export const stateCounts = features => Object.fromEntries(STATES.map(s=>[s,features.filter(f=>f.properties.state===s).length]));
+export const stateCounts = features => Object.fromEntries([...STATES,'former'].map(s=>[s,features.filter(f=>f.properties.state===s).length]));
 
 // Return the tile count. Report input path precision separately from tile
 // presence, since buffering can repeat a path in neighbouring tiles.
