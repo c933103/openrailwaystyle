@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import {flatCamera} from '../styles/flat-camera.mjs';
 import {flatVectorTile} from '../styles/flat-vector.mjs';
 import {compileFlatVectorQuery} from '../styles/flat-vector-query.mjs';
-import {orderFlatHits} from '../styles/feature-inspector.mjs';
+import {orderFlatHits,serviceChoices} from '../styles/feature-inspector.mjs';
 import vtPbf from 'vt-pbf';
 import {flatVectorFixture} from './fixtures/flat-vector.mjs';
 const tile={z:1,x:0,y:0};
@@ -24,6 +24,25 @@ const nestedVector=flatVectorTile(vtPbf.fromGeojsonVt({
 const nested=new Map([['v',[{tile,vector:nestedVector}]]]);
 const pick=(x,y,layers=[areaLayer,marker],priority=()=>0,allow)=>
   orderFlatHits(compileFlatVectorQuery(layers,{includeFill:()=>true})(camera,[x,y],nested,allow),priority).map(f=>f.id);
+
+test('Canvas keeps same-group service segments until it can rank painted paths by distance',()=>{
+  const segment=(ids,y,frequency)=>({type:2,
+    tags:{id:'relation-1',group_relation_ids:'[1,2]',segment_relation_ids:ids,frequency_am:frequency},
+    geometry:[[[1024,y],[3072,y]]],
+  });
+  const vector=flatVectorTile(vtPbf.fromGeojsonVt({rail:{features:[
+    segment('[1]',2112,7),segment('[2]',2048,7),segment('[2]',2128,7),
+    segment('[1]',2144,3),segment('[1,2]',2500,5),
+  ]}},{version:2,extent:4096}));
+  const source=new Map([['v',[{tile,vector},{tile,vector}]]]);
+  const query=compileFlatVectorQuery([{...line,id:'service-routes'}]);
+  const hits=orderFlatHits(query(camera,[128,128],source),()=>0);
+  const choices=serviceChoices(hits);
+  assert.deepEqual(choices.map(x=>[x.properties.segment_relation_ids,x.properties.frequency_am]),
+    [['[2]',7],['[1]',7],['[1]',3]],'nearest copy first, separate evidence retained, out-of-range line absent');
+  assert.equal(choices[0].distance,Math.min(...hits.map(hit=>hit.distance)));
+  assert.ok(choices[0].distance < choices[1].distance && choices[1].distance < choices[2].distance);
+});
 
 test('Canvas gives an actual marker hit precedence over its enclosing facility',()=>{
   assert.deepEqual(pick(128,128),[1,24,2]);

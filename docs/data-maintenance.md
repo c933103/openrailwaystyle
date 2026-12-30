@@ -75,6 +75,7 @@ The same workflow also plans which Geofabrik files the extract pipeline would do
   - **Checks against the working copy.** A region whose replication timestamp is older than its working copy's, or, with the same filter, with more than 5% fewer objects, is rejected and keeps its working copy.
   - **Record.** `extract.json` holds the sizes, SHA-256 of both files, the object counts, the timestamps, and the download and filter times. It and the filtered file go to an artifact kept 7 days, a hand-over to the publish job only. A failed region uploads `failed.json`, the reason.
   - **One retry on a new runner.** Geofabrik refuses some runner addresses outright: on 2026-11-28, 16 of 147 jobs were refused on every server address at their first request, while other runners downloaded in the same second. When a request never got a connection (refused, unreachable or a connect timeout; `connect: true` in `failed.json`), the job hands its matrix entry to the `refused` job. After the first pass, the `retry` job runs each such region once more on a new runner, through the same steps (`.github/actions/extract-region`) and limits, two at a time; its result replaces the first attempt's artifact. A failure after the connection was made, or a second refusal, is not retried: the region keeps its working copy until the next run.
+- **Infrastructure ownership.** The region and gap filters include both `route=tracks` and `route=railway` relations even without a separate railway key. The lifecycle builder checks the type, owner and member roles for the [inspector](rendering.md#ownership-evidence-on-selection). The broader filter changes both fingerprints. Verify the regional and gap inputs before assembly. The owner lookup can be absent on older releases.
 - **Filter selection.** The filter is intended to select at least what the Overpass queries do, subject to the Unicode limitation below. `tests/extract-filter.test.mjs` reads every key the current queries test and fails when one is neither selected nor listed as a refinement. A refinement is a key that only narrows objects already selected, such as `usage` on railway ways. osmium matches values with case. For the `usage` and `landuse` railway hints, the filter selects all ASCII case combinations of short substrings, including mixed-case hints such as `rAiLwAy`. This can also select unrelated values containing those substrings; the resulting size and filter cost are unmeasured. Non-ASCII case equivalence in Overpass is not proven covered, so full Unicode parity remains an open limitation. The polar basemap stays on Overpass: its roads, buildings and water would bring most of each region's data.
 - **Report.** The last job lists every region measured, unchanged and not measured, with totals, in the step summary and the `extract-report` artifact.
 - **Working copies** (`scripts/extract-release.mjs`; the publish job, on `main` only, the one writer). They are the assets of the `osm-extract` pre-release: one `region-<id>-<date>-<sha256 prefix>.osm.pbf` per region, and `index-<generation>.json` naming each region's current file with its source date, OSM timestamp, source size and MD5, SHA-256, object counts and filter.
@@ -254,6 +255,15 @@ road. See [shared alignment handling](rendering.md).
 
 The same pass builds `speed-tags/0.json.gz` through `speed-tags/63.json.gz`
 from versioned track ways before lifecycle or geometry filtering.
+The shared `TRACKS` inventory includes miniature and preserved railways.
+An entry with no speed keys records a track in the input without a mapped
+limit. Older snapshots may have no row for a miniature railway.
+Retain the seven `stage=yes` flags and each nonblank `stage:railway` value
+independently. Earlier dictionaries lack the prefixed fields. Site assembly
+collects positive observations into the optional `lifecycle` list in
+`shared-speeds.json.gz`, alongside its existing shared road list. Rebuild
+both from the same partitions. Neither a missing way nor an absent list
+establishes an operating railway.
 `manifest.json` records the partition and way counts under `speedTags`.
 Each JSON partition identifies its extract index, coverage and source dates.
 The triples are positive way ID differences, OSM versions and zero-based
@@ -266,8 +276,8 @@ describes the limits of this comparison with the line layer.
 
 The `control-tags` directory uses the same partitioning. `controlTags`
 in the manifest counts the versioned records and the subset with
-recognized tags. Track ways from the speed selection, miniature railways
-and accepted lifecycle ways are eligible. Record a flagged track once,
+recognized tags. The same nine track modes as the speed selection and
+accepted lifecycle ways are eligible. Record a flagged track once,
 including an ambiguous stage where the flags disagree. Each record starts
 with the snapshot stage. The remaining key/value pairs are original OSM
 observations. The field groups in `styles/control-tags.mjs` cover protection,
@@ -327,7 +337,7 @@ during the worldwide build. The source collection, zooms, buffers, detail
 recovery and publication checks stay unchanged.
 
 Atlas distinguishes a historical prefix on a reopened railway from a
-positive state flag on the way itself. For the seven supported railway
+positive state flag on the way itself. For the nine supported railway
 types, a single explicit lifecycle flag such as `construction=yes` or
 `demolished=yes` moves the track out of the operating branch and metro
 projection. The lifecycle layer keeps the track type, state and geometry.
@@ -336,9 +346,49 @@ a shared highway, Atlas withholds the way from both projections. When flags
 occur, the extract manifest reports `extract.flaggedTracks` and the subset
 `extract.ambiguousFlags`. Neither count verifies the actual operating date.
 
+The alignment reader also accepts direct railway values of `dismantled`,
+`destroyed`, `historic` and `planned`, and those prefixes or `was:` with a
+specific track type in the railway key. The ordinary railway rules have
+priority. An active primary track with a historical prefix stays active
+unless independent flag evidence says otherwise. A plan uses the proposal
+class, the other alternatives use the former class, and the tile retains
+the literal evidence in `lifecycle_source`. Station or platform subtypes,
+building outlines and contradictory modes cannot establish a new alignment.
+Some ways put another lifecycle state, `yes` or `railway` where a
+mode would normally appear. For the additional untyped candidates,
+look for a directly linked track type, positive gauge in millimetres,
+positive track count, track reference or a railway service role such
+as a siding. A road service label alone cannot qualify. A different
+stage's unconnected type, a name, owner or operator alone is insufficient.
+Two distinct former states give a `former` observation. A conflicting
+plan, construction or current use cannot supply that stage. The literal
+chain stays in `lifecycle_source`. The classifier never uses gauge to
+infer the mode. Only new full regional responses gain these selectors.
+An incremental update keeps the cached full response's exact query.
+The extract selection already retains lifecycle prefixes.
+
+The exclusion of non-track objects also applies to the original lifecycle
+states and flags. The converter checks station, platform, turntable and
+area tags, including on open platform edges. It checks bridge and former
+building footprints for ring closure. A closed way alone does not prove
+an area. An open bridge span or a line that once had a different use can
+still carry an alignment. Other layers keep their own facility records.
+The same selection feeds the stage-specific gauge, axle, control and owner
+records. Older applications validate every entry in the main dictionary.
+An optional `former` section therefore has its own count, dictionary,
+delta-coded IDs and, for gauges, capacity records. Its IDs must be disjoint
+from the main section. The manifest way total includes both counts. An old
+application can still read the original observations. The extract already
+keeps primary and prefixed railway keys.
+Applications and older downloads without these observations can differ.
+
 Full regional downloads and the extract include these flag selectors.
-Older Overpass regions keep their original query for incremental updates.
-Ways identified only by flags can be missing there until a full refresh.
+The regional selectors cover rail, narrow gauge, light rail, subway, tram,
+monorail, funicular, miniature and preserved ways. Older Overpass selections
+keep their exact queries for incremental updates. The oldest lacks flag
+selectors and the first two omit miniature and preserved types. Even the
+earlier nine-mode query lacks the alternative alignment selectors. Only a
+full refresh can discover unchanged ways outside a cached selection.
 The regional layer hands off to the detailed provider at zoom 12. That
 provider may use different observations or lifecycle rules.
 

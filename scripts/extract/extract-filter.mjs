@@ -49,6 +49,8 @@ export const EXTRACT_FILTERS = Object.freeze([
   ['nwr/*:railway:electricity', 'power facilities (state:railway:electricity)'],
   ['nwr/public_transport=station', 'stations'],
   ['r/route=subway,light_rail,tram,monorail,train,railway,funicular', 'service routes, railway ways'],
+  // Infrastructure parents may carry ownership without any railway key.
+  ['r/route=tracks', 'track relation context for the owner inspector'],
   ['w/embedded,embedded_rails', 'street running, crossings'],
   ['w/conveying', 'escalators and moving walkways'],
   ['w/highway=elevator', 'elevators'],

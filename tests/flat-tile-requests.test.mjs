@@ -201,3 +201,36 @@ test('only explicitly derived templates are auxiliary, irrespective of layer ID'
   assert.equal(isDeferredFlatTileSource('trackCounts',{tiles:['atlastracks://{z}/{x}/{y}','https://fixture.invalid/{z}/{x}/{y}']}),false);
   assert.equal(isDeferredFlatTileSource('not-tiled',{}),false);
 });
+
+test('a retained Canvas speed check waits for its own cooldown and keeps prior bytes until a useful replacement',async()=>{
+  for (const recover of [true,false,'retire','throw']) {
+    let time=0,finish,calls=0;
+    const {queue,pending}=harness(1,()=>time);
+    const old={vector:{},speedRecheck:{delay:30000,ready:async()=>{
+      ++calls;
+      if(recover==='throw')throw new Error('unavailable');
+      return new Promise(resolve=>{finish=resolve;});
+    }}};
+    const drawn=()=>queue.snapshot().frame.get('rail')[0].vector;
+    queue.update(plans([tile(1)]));await tick();
+    pending[0].resolve(old);await tick();
+    assert.equal(queue.nextRetry(),30000);
+    time=29999;queue.retryFailed();await tick();assert.equal(calls,0);
+    time++;queue.retryFailed();await tick();assert.equal(calls,1);
+    assert.equal(drawn(),old.vector);
+    if(recover==='retire')queue.update(plans([]));
+    finish?.(recover!==false);await tick();
+    if(recover===true){
+      assert.equal(pending.length,2);
+      const checked={vector:{},atlasCoverage:'complete'};
+      assert.equal(drawn(),old.vector);
+      pending[1].resolve(checked);await tick();
+      assert.equal(drawn(),checked.vector);
+    }else{
+      assert.equal(pending.length,1);
+      if(recover!=='retire')assert.equal(drawn(),old.vector);
+    }
+    time+=60000;queue.retryFailed();await tick();
+    assert.equal(queue.nextRetry(),Infinity);assert.equal(calls,1);
+  }
+});
