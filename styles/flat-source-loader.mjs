@@ -96,7 +96,9 @@ export function createFlatSourceLoader({protocols, fetcher = fetch, decodeRaster
       const result = await protocols.read({url,type},controller);
       controller.signal.throwIfAborted();
       if (result?.data == null) throw new Error('Tile provider did not return '+type);
-      return {data:result.data,url,atlasCoverage:url.startsWith('atlastracks://')?result.atlasCoverage:undefined};
+      const rail = /^(atlasrail|atlasowner|atlasaxle):\/\//.test(url);
+      return {data:result.data,url,atlasCoverage:rail||url.startsWith('atlastracks://')?result.atlasCoverage:undefined,
+        speedRecheck:rail?result.speedRecheck:undefined};
     }
     const result = await fetcher(url,{signal:controller.signal});
     if (!result.ok) throw flatHttpError(result,type);
@@ -126,9 +128,9 @@ export function createFlatSourceLoader({protocols, fetcher = fetch, decodeRaster
     },
     async load(source, tile, {controller, pixelRatio, rasterCredit}) {
       const url=flatTileURL(source,tile,{pixelRatio});
-      const {data,atlasCoverage} = await request(url,'arrayBuffer',controller);
+      const {data,atlasCoverage,speedRecheck} = await request(url,'arrayBuffer',controller);
       if (source.type === 'vector') return {vector:flatVectorTile(data,decodedLayers),
-        ...(atlasCoverage&&{atlasCoverage})};
+        ...(atlasCoverage&&{atlasCoverage}),...(speedRecheck&&{speedRecheck})};
       const credit=rasterCredit?.(url,tile);
       const image = await decodeBitmap(data,controller.signal);
       if (controller.signal.aborted) {
