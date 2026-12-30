@@ -9,7 +9,7 @@ import {STATES, TRACKS, waySpeed} from './lifecycle.mjs';
 import {SPEED_BYTES, SPEED_PARTS, isSpeedKey, readSpeedPart} from '../styles/speed-tags.mjs';
 import {SHARED_SPEED_BYTES, sharedSpeedIndex} from '../styles/shared-speeds.mjs';
 
-const track = new Set([...TRACKS, 'preserved']);
+const track = new Set(TRACKS);
 function observation(entries) {
   const tags = Object.fromEntries(entries);
   if (!track.has(tags.railway)) throw new Error('Unexpected railway in speed partition');

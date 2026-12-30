@@ -537,7 +537,7 @@ or labels. Coverage of the indexed ways cannot establish whether the line
 provider drew all of them or uses the same date.
 
 Include every `railway` way tagged rail, narrow_gauge, light_rail, subway,
-tram, monorail, funicular or preserved, even without a numeric limit or with
+tram, monorail, funicular, miniature or preserved, even without a numeric limit or with
 an explicit lifecycle flag. Keep every tag with a colon-delimited component
 equal to `maxspeed` and show the exact key, including notes, vehicle classes,
 directions, alternative namespaces, conditions and lifecycle prefixes.
@@ -793,7 +793,7 @@ selection still applies. If they disagree with each other, the panel shows
 both and the ordinary name or reference remains the label. This depends on
 which fields a source supplies at each zoom.
 
-The upstream railway tiles exclude planned/construction lines at zoom 7 and former infrastructure until still higher zooms. A **published worldwide lifecycle snapshot** fills that gap without sending viewer requests to Overpass. Railways under construction appear at every zoom, proposed railways from zoom 5, and former (disused, abandoned, razed) lines from zoom 7; metro lines in any state from zoom 7, and light rail, monorail, tram and funicular lines from zoom 10, like operating ones (the snapshot holds no miniature railways). The snapshot tiles start at zoom 5; `scripts/build-overview-tiles.mjs` derives zoom 0–4 tiles holding only construction from them during the site build. The snapshot continues unchanged through zoom 11, and the ordinary detail tiles take over at zoom 12. Full way geometries cross viewport and extraction boundaries without clipping gaps.
+The upstream railway tiles exclude planned/construction lines at zoom 7 and former infrastructure until still higher zooms. A **published worldwide lifecycle snapshot** fills that gap without sending viewer requests to Overpass. Railways under construction appear at every zoom, proposed railways from zoom 5, and former lines from zoom 7. Metro lines in any state start at zoom 7. Light rail, monorail, tram, funicular and miniature lines start at zoom 10. A preserved railway without its own lifecycle evidence does not indicate a closure. Earlier snapshots can lack miniature and preserved ways. The snapshot tiles start at zoom 5; `scripts/build-overview-tiles.mjs` derives zoom 0–4 tiles holding only construction from them during the site build. The snapshot continues unchanged through zoom 11, and the ordinary detail tiles take over at zoom 12. Full way geometries cross viewport and extraction boundaries without clipping gaps.
 
 Very short portions of an inactive railway can be smaller than a pixel.
 At zooms 10 and 11 newer snapshots use [finer coordinates](data-maintenance.md#railway-lifecycle-snapshot)

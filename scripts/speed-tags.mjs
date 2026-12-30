@@ -7,7 +7,7 @@ import {gzipSync} from 'node:zlib';
 import {TRACKS, STATES} from './lifecycle.mjs';
 import {SPEED_PARTS, SPEED_BYTES, isSpeedKey, readSpeedPart} from '../styles/speed-tags.mjs';
 
-const kinds = new Set([...TRACKS, 'preserved']);
+const kinds = new Set(TRACKS);
 const context = ['highway', 'railway:preferred_direction'];
 export function speedRecords() {
   const store = wayPartitions(readSpeedPart);
