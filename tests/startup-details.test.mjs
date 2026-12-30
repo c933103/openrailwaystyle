@@ -1252,6 +1252,89 @@ test('Power map clicks select energy context and each new method stroke',async()
  }finally{dom.window.close();}
 });
 
+test('a flag in the selected raw tags qualifies retained tile speed when the shared file predates lifecycle comparisons',async()=>{
+  const source={schema:1,complete:true,index:'old',oldest:'2026-12-01T10:00:00Z',newest:'2026-12-23T10:00:00Z'};
+  const speed={...source,ways:[64,2,0],parts:64,part:0,count:1,dictionary:[
+    [['railway','rail'],['disused','yes'],['maxspeed','35']]
+  ]};
+  const data={...source,ways:1,sha256:'1'.repeat(64),rows:[]};
+  const properties={id:'64-0',state:'present',feature:'rail',maxspeed:35,speed_label:'35'};
+  const tile=encodeTile.fromGeojsonVt({railway_line_high:{features:[{type:2,geometry:[[[1,1],[6,8]]],tags:properties}]}},{version:2});
+  const {dom,window,maps}=await start({realLabelProtocols:true,search:'?mode=speed&language=en',fetcher:async url=>{
+    if(String(url).endsWith('/shared-speeds.json.gz'))return Response.json(data);
+    if(String(url).endsWith('/fixture.pbf'))return new Response(tile);
+    if(String(url).endsWith('/speed-tags/0.json.gz'))return Response.json(speed);
+    return {ok:true,json:async()=>structuredClone(style)};
+  }});
+  try{
+    const map=maps[0];map.handlers['style.load']();map.zoom=16;
+    await maps.protocols.atlasrail({type:'arrayBuffer',url:'atlasrail://https://example.org/fixture.pbf'},new AbortController());
+    const panel=window.document.querySelector('#detail-content');
+    map.rendered=[{source:'railway',sourceLayer:'railway_line_high',layer:{id:'speed-tracks'},
+      properties,geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+    map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+    for(let n=0;n<15&&!panel.textContent.includes('disused=yes');n++)await tick();
+    assert.match(panel.textContent,/disused=yes/);
+    assert.match(panel.textContent,/lacks the independent lifecycle list/);
+    assert.equal(panel.querySelector('.speed-value').textContent,'Current rail speed unknown');
+    assert.match(panel.textContent,/Tile speed35 km\/h/);
+    assert.match(panel.textContent,/StatusOperating status uncertain/);
+    assert.doesNotMatch(panel.textContent,/Colour uses|Statuspresent/);
+  }finally{dom.window.close();}
+});
+
+test('track details distinguish a lifecycle flag from an earlier alignment across provider dates',async()=>{
+  const lifecycle=[
+    {id:21,version:4,mode:'miniature',tags:[['disused','yes']]},
+    {id:22,version:8,mode:'preserved',tags:[['abandoned:railway','rail']]},
+    {id:23,version:5,mode:'rail',tags:[['construction','yes'],['disused','yes']]},
+  ];
+  const data={schema:1,complete:true,index:'one',ways:3,oldest:'2026-12-01T10:00:00Z',
+    newest:'2026-12-23T10:00:00Z',sha256:'1'.repeat(64),lifecycle,rows:[]};
+  const tile=encodeTile.fromGeojsonVt({railway_line_high:{features:[{type:2,geometry:[[[8,9],[3,4]]],
+    tags:{id:'21-0',state:'present',feature:'miniature',maxspeed:40}}]}},{version:2});
+  let requests=0;
+  const {dom,window,maps,errors}=await start({realLabelProtocols:true,search:'?mode=speed&language=en',fetcher:async url=>{
+    if(String(url).endsWith('/shared-speeds.json.gz')){requests++;return new Response(gzipSync(JSON.stringify(data)));}
+    if(String(url).endsWith('/fixture.pbf'))return new Response(tile);
+    if(String(url).includes('/speed-tags/'))return new Response('',{status:404});
+    return {ok:true,json:async()=>structuredClone(style)};
+  }});
+  try{
+    const map=maps[0];map.handlers['style.load']();map.zoom=16;
+    await maps.protocols.atlasrail({type:'arrayBuffer',url:'atlasrail://https://example.org/fixture.pbf'},new AbortController());
+    const panel=window.document.querySelector('#detail-content');
+    function inspect(id,extra={}){
+      map.rendered=[{source:'railway',sourceLayer:'railway_line_high',layer:{id:'speed-tracks'},
+        properties:{id:id+'-0',state:'present',feature:'rail',...extra},
+        geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+      return panel.textContent;
+    }
+    const flagged=inspect(21,{feature:'miniature',osm_version:4});
+    assert.match(flagged,/StatusOperating status uncertain/);
+    assert.match(flagged,/OSM way 21 v4.*miniature.*2026-12-01/);
+    assert.match(flagged,/disused=yes/);
+    assert.match(flagged,/Current rail speed unknown/);
+    assert.doesNotMatch(flagged,/Statuspresent|No numeric speed in this layer/);
+    const old=inspect(22,{maxspeed:50});
+    assert.match(old,/abandoned:railway=rail/);
+    assert.match(old,/earlier alignment/);
+    assert.match(old,/no version/i);
+    assert.match(old,/50 km\/h/);
+    assert.doesNotMatch(old,/Operating status uncertain|Current rail speed unknown/);
+    const different=inspect(23,{osm_version:3,maxspeed:90});
+    assert.match(different,/construction=yes · disused=yes/);
+    assert.match(different,/different versions/);
+    assert.match(different,/Tile speed90 km\/h/);
+    assert.doesNotMatch(different,/road limit|Colour uses/);
+    assert.match(inspect(21,{feature:'tram',osm_version:4}),/different railway modes/);
+    assert.doesNotMatch(inspect(67),/Lifecycle tags|disused=yes/);
+    assert.equal(requests,1);
+    assert.deepEqual(errors,[]);
+  }finally{dom.window.close();}
+});
+
 for (const mode of ['infrastructure','electrification','control','gauge','loading','owner','axle','speed'])
 test(mode+' track details distinguish speed from the active map theme', async () => {
   const {dom,window,maps,errors}=await start({realLabelProtocols:true,search:'?mode='+mode+'&language=en'});

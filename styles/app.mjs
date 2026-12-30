@@ -1,47 +1,47 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-stage-names';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-stage-names';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-stage-names';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-stage-names';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-stage-names';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-stage-names';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-stage-names';
-import {renderLegendUI} from './legend-ui.mjs?v=20261229-stage-names';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, orderFlatHits} from './feature-inspector.mjs?v=20261229-stage-names';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-track-status-v2';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-track-status-v2';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-track-status-v2';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-track-status-v2';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-track-status-v2';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-track-status-v2';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-track-status-v2';
+import {renderLegendUI} from './legend-ui.mjs?v=20261229-track-status-v2';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, orderFlatHits} from './feature-inspector.mjs?v=20261229-track-status-v2';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-stage-names';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-stage-names';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-stage-names';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-stage-names';
-import {createWorldFonts} from './world-font.mjs?v=20261229-stage-names';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-stage-names';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-track-status-v2';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-track-status-v2';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-track-status-v2';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-track-status-v2';
+import {createWorldFonts} from './world-font.mjs?v=20261229-track-status-v2';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-track-status-v2';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-stage-names';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-stage-names';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-track-status-v2';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-track-status-v2';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-stage-names';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-stage-names';
-import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-stage-names';
-import {departureItem} from './departures-ui.mjs?v=20261229-stage-names';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-stage-names';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-stage-names';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-stage-names';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-stage-names';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-stage-names';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-stage-names';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-stage-names';
-import {installWatchGesture} from './watch-map.mjs?v=20261229-stage-names';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-stage-names';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-stage-names';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-stage-names';
-import {createBundleReader} from './tile-bundles.mjs?v=20261229-stage-names';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-stage-names';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261229-stage-names';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-stage-names';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-stage-names';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-stage-names';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-stage-names';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-stage-names';
-import {stationLocation} from './station-location.mjs?v=20261229-stage-names';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-track-status-v2';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-track-status-v2';
+import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-track-status-v2';
+import {departureItem} from './departures-ui.mjs?v=20261229-track-status-v2';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-track-status-v2';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-track-status-v2';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-track-status-v2';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-track-status-v2';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-track-status-v2';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-track-status-v2';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-track-status-v2';
+import {installWatchGesture} from './watch-map.mjs?v=20261229-track-status-v2';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-track-status-v2';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-track-status-v2';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-track-status-v2';
+import {createBundleReader} from './tile-bundles.mjs?v=20261229-track-status-v2';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-track-status-v2';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261229-track-status-v2';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-track-status-v2';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-track-status-v2';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-track-status-v2';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-track-status-v2';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-track-status-v2';
+import {stationLocation} from './station-location.mjs?v=20261229-track-status-v2';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -109,7 +109,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-stage-names';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-track-status-v2';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1112,7 +1112,7 @@ async function addControlEvidence(dl, feature) {
   status.replaceWith(content);
 }
 const inspectSpeeds = speedLookup((url, options) => fetch(url, options));
-async function addSpeedEvidence(dl, feature) {
+async function addSpeedEvidence(dl, feature, onFlag) {
   if (settings.mode !== 'speed') return;
   const id = speedWay(feature);
   if (!id) {
@@ -1122,17 +1122,18 @@ async function addSpeedEvidence(dl, feature) {
   }
   const label = textNode('dt', 'Speed tags'), status = textNode('dd', 'Checking way ' + id + '…');
   dl.append(label, status);
-  let rows;
-  try { rows = await inspectSpeeds(id, feature.properties.osm_version); }
+  let evidence;
+  try { evidence = await inspectSpeeds(id, feature.properties.osm_version); }
   catch { /* A missing or older snapshot cannot remove the map value. */ }
   if (currentFeature !== feature || !status.isConnected || settings.mode !== 'speed') return;
-  if (!rows) { status.textContent = 'Way tags unavailable for this snapshot'; return; }
+  if (!evidence) { status.textContent = 'Way tags unavailable for this snapshot'; return; }
+  if (evidence.flagged) onFlag();
   const content = document.createDocumentFragment();
-  for (const [key, value] of rows) row(content, key, value);
+  for (const [key, value] of evidence.rows) row(content, key, value);
   label.remove();
   status.replaceWith(content);
 }
-let loadingEvidence, sharedSpeedCheck;
+let loadingEvidence, sharedSpeedCheck, trackStage;
 async function addLoadingEvidence(dl, feature) {
   const way = osmObject(feature);
   if (settings.mode !== 'loading' || way?.type !== 'way' ||
@@ -1199,7 +1200,24 @@ function showDetails(feature) {
     return;
   }
   row(dl, 'Type', p.feature || (isBasemapStation ? p.subclass : p.railway) || (isStation ? 'station' : undefined));
-  row(dl, 'Status', p.state || (isPlatform ? 'Not recorded in this layer' : isBasemapStation ? 'Not verified by this source' : 'present'));
+  const stage = trackStage?.(feature);
+  const status = p.state || (isPlatform ? 'Not recorded in this layer' : isBasemapStation ? 'Not verified by this source' : 'present');
+  const statusCell = row(dl, 'Status', stage?.flagged ? 'Operating status uncertain' : status);
+  if (stage?.unavailable) {
+    row(dl, 'Lifecycle comparison', stage.unavailable === 'older'
+      ? 'This snapshot lacks the independent lifecycle list. The status comes from the map.'
+      : 'Independent way status unavailable. The map may describe a different date.');
+  } else if (stage) {
+    if (stage.flagged) row(dl, 'Map status', status);
+    row(dl, 'Lifecycle snapshot', stage.source);
+    row(dl, 'Lifecycle tags', stage.evidence);
+    if (stage.conflict === 'version') row(dl, 'Source comparison', 'The map and snapshot refer to different versions of this way.');
+    else if (stage.conflict === 'mode') row(dl, 'Source comparison', 'The map and snapshot show different railway modes.');
+    else if (!stage.versionKnown) row(dl, 'Source comparison', 'The tile supplies no version for this way. Dates may differ.');
+    row(dl, 'Status interpretation', stage.flagged
+      ? 'A lifecycle flag conflicts with the present track on the map. Current service and speed are unconfirmed.'
+      : 'A prefixed tag may describe an earlier alignment or a different stage. It does not establish a closure.');
+  }
   row(dl, 'Reference', (isPlatform && p.ref) || p.label || p.ref || p.railway_ref || p['railway:ref']);
   if(isPlatform){
     const zoom=useFlat?flatSourceContext?.getZoom():map?.getZoom();
@@ -1221,18 +1239,34 @@ function showDetails(feature) {
     const present = !p.state || p.state === 'present';
     const hasSpeed = numericSpeed(p.maxspeed) !== null;
     const check = present && (hasSpeed || String(p.speed_label ?? '').trim()) && sharedSpeedCheck?.(feature);
+    // A retained tile, older shared file or failed check can precede a
+    // positive flag in the on-demand way tags. Keep that number as tile
+    // evidence only. The async reader checks this is still the selection.
+    let speedNote;
+    const onFlag = () => {
+      if (stage?.flagged) return;
+      statusCell.textContent = 'Operating status uncertain';
+      row(dl, 'Map status', status);
+      if (hasSpeed && !check) row(dl, 'Tile speed', speed.mapped);
+      row(dl, 'Status interpretation', 'The way tags include a lifecycle flag. A tile speed cannot establish a current limit.');
+      panel.querySelector('.speed-value').textContent = 'Current rail speed unknown';
+      speedNote?.remove();
+    };
     if (check) {
       if (settings.mode === 'speed') panel.append(textNode('p', 'Rail speed unverified', 'speed-value'));
       if (hasSpeed) row(dl, 'Tile speed', speed.mapped);
       if (String(p.speed_label ?? '').trim()) row(dl, 'Tile label', speed.tagged);
-      row(dl, 'Speed interpretation', check === 'unapplied'
+      row(dl, 'Speed interpretation', check === 'status'
+        ? 'The tile still has a speed for a track with uncertain operating status.'
+        : check === 'unapplied'
         ? 'The shared track observation was not applied to this tile. Its speed may be a road limit.'
         : 'Shared track check unavailable. The tile speed may be a road limit.');
-      if (settings.mode === 'speed') void addSpeedEvidence(dl, feature);
+      if (settings.mode === 'speed') void addSpeedEvidence(dl, feature, onFlag);
     } else if (present && settings.mode === 'speed') {
-      panel.append(textNode('p', hasSpeed ? speed.mapped : 'No numeric speed in this layer', 'speed-value'));
-      row(dl, 'Speed label', speed.tagged);
-      void addSpeedEvidence(dl, feature);
+      panel.append(textNode('p', stage?.flagged ? 'Current rail speed unknown'
+        : hasSpeed ? speed.mapped : 'No numeric speed in this layer', 'speed-value'));
+      if (!stage?.flagged) row(dl, 'Speed label', speed.tagged);
+      void addSpeedEvidence(dl, feature, onFlag);
     } else if (present) {
       if (hasSpeed) row(dl, groupedRailwayLine(feature) ? 'Overview speed' : 'Mapped speed', speed.mapped);
       if (String(p.speed_label ?? '').trim()) row(dl, 'Speed label', speed.tagged);
@@ -1332,7 +1366,10 @@ function showDetails(feature) {
     void addControlEvidence(dl, feature);
     row(dl, 'Tunnel', p.tunnel === true ? 'Yes' : undefined);
     row(dl, 'Bridge', p.bridge === true ? 'Yes' : undefined);
-    if (present && settings.mode === 'speed') panel.append(textNode('p', 'Colour uses the numeric speed supplied for this line. A preferred direction can affect that value. In a forward / backward pair, directions follow the OSM way. Bare numbers are km/h.', 'small'));
+    if (present && !stage?.flagged && settings.mode === 'speed') {
+      speedNote = textNode('p', 'Colour uses the numeric speed supplied for this line. A preferred direction can affect that value. In a forward / backward pair, directions follow the OSM way. Bare numbers are km/h.', 'small');
+      panel.append(speedNote);
+    }
   }
   row(dl, 'Operator', Array.isArray(p.operator) ? p.operator.join(', ') : p.primary_operator || p.operator);
   row(dl, 'Owner', settings.mode === 'owner' && !isStation && !String(p.owner ?? '').trim() ? 'Not recorded in this layer' : p.owner);
@@ -2320,6 +2357,7 @@ async function initialize() {
     onRequestChange:requestRefresh.notify, isMoving:() => useFlat?isFlatMoving():Boolean(map?.isMoving() || map?.isZooming())});
   loadingEvidence = labelProtocols.loadingEvidence;
   sharedSpeedCheck = labelProtocols.sharedSpeedCheck;
+  trackStage = labelProtocols.trackStage;
   const reference=createReferenceReader({root:new URL('./data/mainline-reference/',import.meta.url)});
   tileProtocols.addProtocol('mainlinetiles',async(params,controller)=>{
     const data=await reference.tile(params.url.slice('mainlinetiles://'.length),controller.signal);
