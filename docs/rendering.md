@@ -1256,9 +1256,46 @@ and geometry simplification limit comparisons between zooms. The live
 source and Atlas source can fail independently. Seeing one does not
 establish that the other loaded.
 
+### Ownership evidence on selection
+
+Owner view keeps the displayed line label and colour when the inspector
+requests another observation. The live detail layer can inherit a name
+from a track relation. The
+[provider's membership selector](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/osm2pgsql-openrailwaymap.lua#L1277-L1295)
+and [post-import fallback](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/sql/railway_line.sql#L1-L8)
+explain one possible difference. A matching parent name cannot identify
+the provider version or prove where its value came from.
+
+The Geofabrik and gap-tile lifecycle pass observes the primary track
+modes before geometry selection. It also keeps the non-primary ways
+that supplied lifecycle features. Each ID has a version and stage, even
+without an owner tag. The inspector preserves literal owner and operator
+values, road context and related keys, including historical and
+language-qualified fields. It never substitutes an identifier, operator,
+former name or relationship for the way owner.
+
+Separately, keep every distinct empty-role membership of an owner-bearing
+`type=route` relation with `route=railway` or `route=tracks` present
+in the input. Repeated references to the same way in one relation count
+once. A rail service relation or a named role cannot supply that claim.
+Relation acquisition is incomplete. In particular, a `route=tracks`
+relation without another selected key can be missing from this extract.
+The geographic completeness flag describes the assembled inputs.
+Only an individual way ID from an Owner detail, branch, metro or
+lifecycle line can open a comparison. Group identities cannot.
+
+The lookup uses one of 64 `owner-tags` partitions per selection with
+the existing 4 MiB compressed and decoded bounds. The builder validates
+the versioned index and relation membership before publication. Older
+releases without the lookup, a failed read and an unmatched way leave
+the layer claim visible. An unavailable part is distinct from a matched
+way with no recorded owner. A later selection ignores an earlier
+response. Owner tags use the same attribution and dates as the lifecycle
+extract.
+
 ### Branch and metro ownership
 
-Owner view reads the infrastructure owner recorded on the railway way.
+Atlas branch and metro data read the owner recorded on the railway way.
 Branch lines at zooms 4–6 and metro lines at zooms 7–9 use the same
 owner colour as detailed tiles. An operator alone leaves ownership unknown.
 Colours are computed from trimmed, lowercased owner strings. This finite

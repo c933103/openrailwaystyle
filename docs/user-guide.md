@@ -369,9 +369,29 @@ name can describe many ways. The detail provider may use a different
 date and include information from track relations. A grey provider line
 can have a colour in its source data but no name to identify the owner.
 
+In **Owner**, select a single track to compare the displayed owner with
+a dated **Owner snapshot**. The **Way owner** and **Way operator** rows
+show separate OpenStreetMap fields. A track relation describes a group of
+ways. Its owner label can explain a difference in the detail tiles, but
+membership alone cannot identify the owner of this section. The map and
+the snapshot may have different dates or versions.
+
+An owner name can be missing even when there is an operator, an identifier
+or a historical claim. Related tags keep their original spelling. A list
+of names gives no shares or section boundaries. Generic names and malformed
+owner identifiers can have a warning. On a shared road and
+railway, the owner could refer to the road. These mapped records cannot
+establish legal title, current operating rights or access.
+
+A partial snapshot has gaps. A missing way match, a way with no owner
+name and an unavailable snapshot have different messages. Track relation
+coverage is limited even in a complete regional snapshot. A missing
+relation label does not exclude a parent. If a line combines several
+ways, zoom in and select an individual track.
+
 A repeated colour can represent different recorded owner
 names. The legend marks shared colours and lists names separately. Select
-a track for the original owner and operator fields. An unknown owner can
+a track to compare owner and operator fields. An unknown owner can
 reflect missing information in the layer, even on an operating railway.
 
 On a shared road and rail way, a weight restriction may be for road vehicles.
