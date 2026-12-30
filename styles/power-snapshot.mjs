@@ -1,5 +1,5 @@
-import {coversView,decodePowerBytes,padView,powerIndex,powerView} from './power-window.mjs?v=20261229-speed-recovery-v2';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-speed-recovery-v2';
+import {coversView,decodePowerBytes,padView,powerIndex,powerView} from './power-window.mjs?v=20261229-owner-tags-v2';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-owner-tags-v2';
 
 // The snapshots are published gzip-compressed only (*.geojson.gz). GitHub
 // Pages serves them as gzip bytes, while a server that decodes them over HTTP
@@ -9,7 +9,7 @@ export async function readGzipJson(response) {
 }
 
 function createPowerWorker() {
-  if(typeof Worker==='function')return new Worker(new URL('./power-window-worker.mjs?v=20261229-speed-recovery-v2',import.meta.url),{type:'module'});
+  if(typeof Worker==='function')return new Worker(new URL('./power-window-worker.mjs?v=20261229-owner-tags-v2',import.meta.url),{type:'module'});
 }
 
 // A missing or blocked module worker must not lose the snapshot. Retain
