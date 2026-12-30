@@ -990,8 +990,9 @@ function applySettings() {
 let attribution, flatCredits, attributionStateCleanup, controlLayout, servedBuild;
 function codeAttributionNode() {
   const span=document.createElement('span');span.className='atlas-build';
-  span.append(`Build ${assetVersion} · `);
-  if (servedBuild?.version && servedBuild.version !== assetVersion) span.append(`Label build ${servedBuild.version} · `);
+  const sourceVersion=assetVersion.replace(/--g[a-f0-9]{64}$/, '');
+  span.append(`Build ${sourceVersion} · `);
+  if (servedBuild?.version && servedBuild.version !== sourceVersion) span.append(`Label build ${servedBuild.version} · `);
   if (/^[a-f0-9]{40}$/i.test(servedBuild?.commit || '')) {
     const link=document.createElement(servedBuild.sourceUrl ? 'a' : 'span');
     if(servedBuild.sourceUrl)link.href=servedBuild.sourceUrl;
