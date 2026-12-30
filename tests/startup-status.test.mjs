@@ -467,6 +467,53 @@ test('changing service observations preserves independent expiry after the route
   } finally {dom.window.close();}
 });
 
+test('a renderer switch restores only the requested service segment and rebuilds its local choices', async () => {
+  const selection={key:{source:'serviceRoutes',sourceLayer:'service_routes',id:'relation:10',geometry:'LineString',
+    service:'[[10,20],[20]]'},at:[.5,0]};
+  const {dom,window,maps,errors}=await start({search:'?mode=service',rendererWork:{selection}});
+  try {
+    const map=maps[0],doc=window.document;map.handlers['style.load']();
+    map.project=([lng,lat])=>({x:500+lng*100,y:400+lat*100});
+    const hit=(segment,label)=>({source:'serviceRoutes',sourceLayer:'service_routes',layer:{id:'service-routes'},
+      properties:{id:'relation-10',name:label,kind:'rail',group_relation_ids:'[10,20]',segment_relation_ids:segment,i:0,n:1},
+      geometry:{type:'LineString',coordinates:[[0,0],[1,0]]}});
+    const links=()=>[...doc.querySelectorAll('[data-relation-scope=segment] a')].map(a=>a.href.split('/').pop());
+    const decoy=hit('[10]','Other segment'),chosen=hit('[20]','Updated label');
+    let queries=0;
+    const query=map.queryRenderedFeatures.bind(map);
+    map.queryRenderedFeatures=(...args)=>{
+      if(Array.isArray(args[0])&&args[1]?.layers?.includes('service-routes'))queries++;
+      return query(...args);
+    };
+    const wait=async condition=>{
+      for(let n=0;n<120&&!condition();n++)await new Promise(resolve=>setTimeout(resolve,10));
+      assert.ok(condition());
+    };
+    const regrouped=hit('[20]','Regrouped');
+    regrouped.properties.group_relation_ids='[10,20,30]';
+    map.rendered=[decoy,regrouped,hit('broken','Legacy')];
+    await wait(()=>queries>0);
+    assert.deepEqual(links(),[],'the first repainted service in the group must not replace a missing segment');
+    const different=hit('[20]','Updated label');
+    different.properties.frequency_until=2;
+    map.rendered=[decoy,chosen,different];
+    const before=queries;
+    await wait(()=>queries>before);
+    assert.deepEqual(links(),[],'do not guess between conflicting observations');
+    map.rendered=[decoy,chosen,hit('[20]','Updated label')];
+    await wait(()=>links().length>0);
+    assert.deepEqual(links(),['20']);
+    assert.equal(doc.querySelector('#detail-content h2').textContent,'Updated label');
+    const select=doc.querySelector('.service-choices select');
+    assert.equal(select.options.length,2);
+    select.selectedIndex=select.selectedIndex===0?1:0;
+    select.dispatchEvent(new window.Event('change'));
+    assert.deepEqual(links(),['10']);
+    assert.equal(window.sessionStorage.getItem('atlas_renderer_work_v1'),null);
+    assert.equal(errors.length,0);
+  } finally {dom.window.close();}
+});
+
 test('overlapping service segments stay independently selectable across tile copies and redraws', async () => {
   const {dom,window,maps,errors}=await start({search:'?mode=service',frequencyClock:{now:()=>1000,setTimer:()=>0,clearTimer:()=>{}}});
   try {

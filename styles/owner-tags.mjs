@@ -1,7 +1,7 @@
 // Way observations and parent claims have different scopes. Neither is
 // a legal register, and the line provider may use another observation.
-import {individualWayId, readWayPart, wayTagLookup} from './speed-tags.mjs?v=20261229-service-selection-v2';
-import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-service-selection-v2';
+import {individualWayId, readWayPart, wayTagLookup} from './speed-tags.mjs?v=20261229-service-handoff-v2';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-service-handoff-v2';
 
 const stages = new Set(['present','ambiguous','construction','proposed','disused','abandoned','razed','demolished','removed']);
 const positive = n => Number.isSafeInteger(n) && n > 0;
