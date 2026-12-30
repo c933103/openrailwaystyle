@@ -51,6 +51,11 @@ version, dates and mode before using either observation. A missing row
 can also mean the comparison was unavailable or the snapshot predates
 this check. These tags cannot confirm what trains run today.
 
+On some lines the source records more than one former status. Select
+the line to read the recorded tags. **Former** can mean that the exact
+condition of an alignment is unclear. A gauge or an owner listed there
+does not establish the gauge or owner of any present track.
+
 The inactive layer follows mapped railway lines. A platform, station building
 or land parcel with a railway status does not by itself locate a track.
 Some spans, tunnels and closed loops are railway lines in their own right.
