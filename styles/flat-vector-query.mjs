@@ -86,7 +86,10 @@ export function compileFlatVectorQuery(layers, {
           }));
           const proximity=hitDistance(polygonOutline?2:feature.type,query,paths,paint,polygonOutline);
           if(!Number.isFinite(proximity)) continue;
-          const identity=feature.properties.id ?? feature.id;
+          // One service group can have several contributors or timetable
+          // observations at this click. Rank their actual painted paths
+          // first. The inspector then removes repeat tile observations.
+          const identity=layer.id==='service-routes'?null:feature.properties.id ?? feature.id;
           const key=identity==null?null:JSON.stringify([layer.source,layer.sourceLayer,feature.type,identity]);
           const marker=layer.type==='circle' && u>=0 && u<=1 && v>=0 && v<=1
             ? markerDistance(point,paths,paint) : Infinity;

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {createInspectorRows, createFeatureInspector, trackChoices, trackSelector} from '../styles/feature-inspector.mjs';
+import {createInspectorRows, createFeatureInspector, trackChoices, trackSelector, serviceChoices, serviceRelations, serviceSelector} from '../styles/feature-inspector.mjs';
 import {renderLegendUI} from '../styles/legend-ui.mjs';
 
 function ui() {
@@ -14,6 +14,43 @@ function ui() {
   };
   return {dom, document, $, textNode, ...createInspectorRows(textNode)};
 }
+
+test('service choices keep conflicting observations but never mix layer hits or infer segment sources', () => {
+  const f = ui();
+  try {
+    const service = fields => ({
+      layer:{id:'service-routes'}, properties:{id:'relation-2', name:'<img>', group_relation_ids:'[2,7]', segment_relation_ids:'[7]', ...fields},
+    });
+    const a = service({frequency_until:2, frequency_am:1});
+    const copy = service({atlas_han:'cjkv', frequency_am:1, frequency_until:2, atlas_zh:'cn'});
+    const updated = service({frequency_until:7, frequency_am:1});
+    const rate = service({frequency_until:2, frequency_am:0});
+    const station = {layer:{id:'station-detail-large-names'}, properties:{name:'Station'}};
+    assert.deepEqual(serviceChoices([station,a,rate]),[]);
+    assert.deepEqual(serviceChoices([a,copy,station]),[]);
+    assert.deepEqual(serviceChoices([a,station,updated,copy,rate]),[a,updated,rate]);
+    assert.deepEqual(serviceRelations(a.properties),{group:[2,7],segment:[7],representative:2});
+    for(const bad of [{id:'relation-7'}, {segment_relation_ids:'[]'}, {segment_relation_ids:'[0]'},
+        {segment_relation_ids:'[9]'}, {segment_relation_ids:'[7.5]'}, {segment_relation_ids:'["7"]'},
+        {group_relation_ids:'[2,7,9007199254740993]'}, {group_relation_ids:null}, {segment_relation_ids:undefined}]) {
+      assert.equal(serviceRelations(service(bad).properties), null);
+    }
+    const legacy = service({segment_relation_ids:'not a list'});
+    const long = service({group_relation_ids:'[2,7,8,9,10]', segment_relation_ids:'[8,7,9,10,8]'});
+    let selected;
+    const label=serviceSelector(f.document,[a,updated,legacy,long],updated,'local',x=>{selected=x;});
+    const select=label.querySelector('select');
+    assert.equal(select.labels[0],label);
+    assert.equal(select.selectedIndex,1);
+    assert.equal(label.querySelector('img'),null);
+    assert.match(select.options[0].textContent,/Relation 7/);
+    assert.notEqual(select.options[0].textContent,select.options[1].textContent);
+    assert.match(select.options[2].textContent,/Segment sources unavailable/);
+    assert.match(select.options[3].textContent,/Relations 7, 8, 9 \+1/);
+    select.selectedIndex=3;select.dispatchEvent(new f.dom.window.Event('change'));
+    assert.equal(selected,long);
+  } finally {f.dom.window.close();}
+});
 
 test('overlapping tracks preserve hit order, way identity, state and keyboard selection', () => {
   const f = ui();

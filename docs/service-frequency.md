@@ -669,6 +669,14 @@ They retain the local label and the requested translation beside each source.
 An invalid, repeated or missing row disables this breakdown, leaving valid
 source links intact. Matching and group membership use the original records.
 
+If more than one service segment is hit, **Service segments here** keeps
+the first picked line selected and lists the other hit records. Select a
+record to see its own timetable evidence and source links. Two segments
+with the same service name or group can have different contributors or
+different frequency evidence. Only identical service attributes collapse
+across tile copies. The list describes what was picked on the map, so its
+length cannot give a count of routes using a physical track.
+
 Service details link both sets separately and label the display identity.
 Legacy or malformed provenance falls back to the representative link with an
 explicit unknown-constituents explanation. These identities provide provenance,
