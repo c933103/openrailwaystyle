@@ -2,11 +2,11 @@
 // snapshot. Incomplete or missing acquisition never changes live station layers.
 // Built by station-overview.mjs from the selected OSM source and published only
 // after an exhaustive geographic checkpoint. No public Overpass/ORM tile fanout.
-import {readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261229-service-selection-v2';
-import {createBundleReader} from './tile-bundles.mjs?v=20261229-service-selection-v2';
-import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261229-service-selection-v2';
-import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261229-service-selection-v2';
-export {nextStationGrowth} from './map-model.mjs?v=20261229-service-selection-v2';
+import {readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261229-service-handoff-v2';
+import {createBundleReader} from './tile-bundles.mjs?v=20261229-service-handoff-v2';
+import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261229-service-handoff-v2';
+import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261229-service-handoff-v2';
+export {nextStationGrowth} from './map-model.mjs?v=20261229-service-handoff-v2';
 
 export const WORLD_STATION_SOURCE = 'stationWorld';
 export const WORLD_STATION_DOTS = 'station-world-dots';
