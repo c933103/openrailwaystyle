@@ -1278,8 +1278,11 @@ Separately, keep every distinct empty-role membership of an owner-bearing
 `type=route` relation with `route=railway` or `route=tracks` present
 in the input. Repeated references to the same way in one relation count
 once. A rail service relation or a named role cannot supply that claim.
-Relation acquisition is incomplete. In particular, a `route=tracks`
-relation without another selected key can be missing from this extract.
+Both region and gap selectors ask for `route=tracks` independently of
+railway tags. Earlier inputs could miss that parent if it had no other
+selecting tag. Track routes are infrastructure, so this addition does
+not by itself select a passenger service. Relations can still be absent
+from an input or describe only part of a track.
 The geographic completeness flag describes the assembled inputs.
 Only an individual way ID from an Owner detail, branch, metro or
 lifecycle line can open a comparison. Group identities cannot.
