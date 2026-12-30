@@ -11,9 +11,7 @@ export function hasAlignmentTag(tags) {
 }
 
 function alignment(tags) {
-  if (!hasAlignmentTag(tags) || tags.area === 'yes' || (tags.building && tags.building !== 'no') ||
-      tags.landuse || tags.man_made === 'bridge' || tags.station || tags.public_transport || tags.platform ||
-      STATES.some(key => tags[key + ':building'] && tags[key + ':building'] !== 'no')) return;
+  if (!hasAlignmentTag(tags)) return;
   const evidence = [];
   const modes = new Set();
   let state, source;
@@ -40,6 +38,34 @@ function alignment(tags) {
   }
   if (modes.size > 1) return;
   return {state, source:tags.railway || source, kind:[...modes][0] || 'railway', evidence:evidence.join(' · ')};
+}
+
+// A status can describe the station, platform or structure itself. A
+// platform edge can be an open line, and a closed loop can carry track.
+// Never infer the object's role from ring closure or a gauge tag alone.
+const facilities = new Set(['station', 'halt', 'tram_stop', 'platform', 'platform_edge', 'stop_area',
+  'stop_position', 'station_entrance', 'subway_entrance', 'turntable', 'traverser']);
+const stages = [...STATES, ...ALIGNMENT_PREFIXES];
+const positive = tag => Boolean(tag && tag !== 'no');
+function facilityGeometry(tags, geometry, stage, typed) {
+  const closed = geometry?.length >= 4 && geometry[0] && geometry.at(-1) &&
+    geometry[0].lat === geometry.at(-1).lat && geometry[0].lon === geometry.at(-1).lon;
+  if (tags.area === 'yes' || positive(tags.building) || positive(tags.station) || positive(tags.platform) ||
+      facilities.has(tags.railway) || facilities.has(tags.public_transport)) return true;
+  if (positive(tags.landuse) && tags.area !== 'no') return true;
+  // Outlines describe structures. Open spans, tunnels and yard tracks
+  // can carry man_made=bridge or a former building use on the same line.
+  if (tags.man_made === 'bridge' && (closed || (!positive(tags.bridge) && !STATES.includes(tags.railway)))) return true;
+  for (const key of stages) {
+    if (closed && tags[key + ':man_made'] === 'bridge') return true;
+    if (positive(tags[key + ':building']) && (closed || (!typed && !positive(tags.tunnel) &&
+        !TRACKS.includes(tags[key + ':building']) && !TRACKS.includes(tags[key + ':railway'])))) return true;
+    // A different stage on an explicitly typed line can refer to another use.
+    if (key !== stage && typed) continue;
+    if (facilities.has(tags[key + ':railway']) || facilities.has(tags[key + ':public_transport']) ||
+        facilities.has(tags[key]) || tags[key + ':area'] === 'yes') return true;
+  }
+  return false;
 }
 
 // A prefixed tag alone can describe an older alignment of a reopened line.
@@ -157,6 +183,8 @@ export function toGeoJSON(json) {
     if (!state) continue;
     const kind = track ? tags.railway : tags[`${state}:railway`] || tags[state];
     if (!extra && kind && !TRACKS.includes(kind) && kind !== 'yes') continue;
+    const typed = extra ? extra.kind !== 'railway' : TRACKS.includes(kind);
+    if (facilityGeometry(tags, way.geometry, extra?.source || state, typed)) continue;
     const lines = []; let line = [];
     for (const point of way.geometry || []) {
       if (point && Number.isFinite(point.lon) && Number.isFinite(point.lat)) line.push([point.lon, point.lat]);
