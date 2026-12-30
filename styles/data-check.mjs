@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261230-vector-areas';
+import {SEARCH_API} from './map-model.mjs?v=20261230-network-role';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
