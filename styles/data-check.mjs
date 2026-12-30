@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261229-alignments';
+import {SEARCH_API} from './map-model.mjs?v=20261230-vector-areas';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

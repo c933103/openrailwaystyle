@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261229-alignments';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-alignments';
+import {clock, trainSchedule} from './departures.mjs?v=20261230-vector-areas';
+import {withAssetDeadline} from './asset-request.mjs?v=20261230-vector-areas';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
