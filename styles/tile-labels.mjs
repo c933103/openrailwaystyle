@@ -8,7 +8,7 @@ import {isRetryableProviderError, providerRetryDelay} from './provider-retry.mjs
 export {createMetadataRetries} from './provider-retry.mjs';
 import {groupedRailwayLine, railTileMetadata, zoomOverrides, railTileNeedsGlyphs, railProviderTileURL, visibleRailTilePriority} from './rail-source-catalog.mjs';
 import {createTrackCounter} from './track-work.mjs';
-import {correctSharedSpeed, detailSpeedWay, sharedSpeedReader, stageContext} from './shared-speeds.mjs';
+import {correctSharedSpeed, detailSpeedWay, sharedSpeedReader, SHARED_SPEED_RETRY, stageContext} from './shared-speeds.mjs';
 import {waitForSignal} from './asset-request.mjs';
 import {VectorTile} from '@mapbox/vector-tile';
 import Pbf from 'pbf';
@@ -357,7 +357,28 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     if (sharedSnapshot.lifecycle.get(id)?.flagged) return 'status';
     if (sharedSnapshot.byWay.has(id)) return 'unapplied';
   }
-  async function applySharedSpeeds(tile, signal) {
+  // Keep a URL, never the tile or its decoded features. A retained tile
+  // needs another render only if the shared list recovered and applying
+  // a row would change that very tile. Repeated failures use the same
+  // shared read and cooldown as new viewport demand.
+  function speedRecheck(url) {
+    const key = railProviderTileURL(url, ORM);
+    return {delay:SHARED_SPEED_RETRY, async ready() {
+      if (!pool.cachedBytes(key)) return false;
+      const snapshot = await sharedSpeeds();
+      if (!snapshot) return false;
+      sharedSnapshot = snapshot;
+      const bytes = pool.cachedBytes(key);
+      if (!bytes) return false;
+      const layer = readTile(bytes, ['railway_line_high']).layers.railway_line_high;
+      for (let i = 0; i < layer?.length; i++) {
+        const feature = layer.feature(i);
+        if (feature.type === 2 && correctSharedSpeed(feature.properties, snapshot)) return true;
+      }
+      return false;
+    }};
+  }
+  async function applySharedSpeeds(tile, signal, url, evidence) {
     signal?.throwIfAborted();
     const layer = tile.layers.railway_line_high;
     if (!layer?.length) return false;
@@ -370,15 +391,18 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       if (!id) continue;
       if (!snapshot) {
         snapshot = await waitForSignal(sharedSpeeds(), signal);
-        if (snapshot) sharedSnapshot = snapshot;
+        if (snapshot) {
+          sharedSnapshot = snapshot;
+          if (evidence) evidence.atlasCoverage = 'complete';
+        } else if (evidence) evidence.speedRecheck = speedRecheck(url);
       }
       if (!snapshot) return false;
       if (correctSharedSpeed(feature.properties, snapshot, id)) changed = true;
     }
     return changed;
   }
-  async function prepareRailEvidence(tile, signal) {
-    let changed = dataRoot ? await applySharedSpeeds(tile, signal) : false;
+  async function prepareRailEvidence(tile, signal, url, evidence) {
+    let changed = dataRoot ? await applySharedSpeeds(tile, signal, url, evidence) : false;
     // The provider can emit "none" for one negative (e.g. railway:etcs=no)
     // with other system tags absent. Keep that code for inspection, out of
     // the slots used for whole-track claims. Atlas layers have their own
@@ -421,9 +445,10 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     if (scheme === 'atlasrail' && data.byteLength) {
       try {
         const tile = readTile(data, ['railway_line_high', 'signals_railway_line_low']);
-        const changed = await prepareRailEvidence(tile, controller.signal);
+        const evidence = {};
+        const changed = await prepareRailEvidence(tile, controller.signal, url, evidence);
         controller.signal.throwIfAborted();
-        return {data: encodeStoredTile(data, tile, changed)};
+        return {data: encodeStoredTile(data, tile, changed), ...evidence};
       } catch (error) {
         controller.signal.throwIfAborted();
         // Optional decoration must not hide a railway tile.
@@ -481,10 +506,10 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       .catch(error=>{console.warn('Axle load list unavailable:',error.message);return null;});
     return axleList;
   }
-  async function axleTile(data, signal) {
+  async function axleTile(data, signal, url, evidence) {
     if(!data.byteLength) return data;
     const tile=readTile(data);
-    await prepareRailEvidence(tile, signal);
+    await prepareRailEvidence(tile, signal, url, evidence);
     for(const [sourceLayer,layer] of Object.entries(tile.layers)) {
       const grouped=groupedRailwayLine({sourceLayer});
       if(!grouped && !['railway_line_high','branch_lines'].includes(sourceLayer)) continue;
@@ -520,7 +545,9 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       const data=await get(url,controller.signal,true);
       return {data:{...data,tiles:data.tiles.map(t=>`atlasaxle://${t}`)}};
     }
-    return {data:await storedGlyphs(await axleTile((await get(url,controller.signal)).slice(0),controller.signal),url,controller.signal)};
+    const evidence = {};
+    const data = await axleTile((await get(url,controller.signal)).slice(0),controller.signal,url,evidence);
+    return {data:await storedGlyphs(data,url,controller.signal), ...evidence};
   });
   // Owner view: the railway tiles with each line's owner colour added
   // (owner_color, from the name; ownerColor).
@@ -533,7 +560,8 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     const data = await get(url, controller.signal);
     if (!data?.byteLength) return {data: new ArrayBuffer(0)};
     const tile = readTile(data);
-    await prepareRailEvidence(tile, controller.signal);
+    const evidence = {};
+    await prepareRailEvidence(tile, controller.signal, url, evidence);
     for (const f of features(tile)) {
       const color = ownerColor(f.properties.owner);
       // A provider swatch without an owner name has no meaning on
@@ -542,7 +570,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       else delete f.properties.owner_color;
     }
     const result = encode(tile);
-    return {data: await storedGlyphs(result.buffer.slice(result.byteOffset, result.byteOffset + result.byteLength),url,controller.signal)};
+    return {data: await storedGlyphs(result.buffer.slice(result.byteOffset, result.byteOffset + result.byteLength),url,controller.signal), ...evidence};
   });
   maplibregl.addProtocol('atlasbase',async (params,controller)=>{
     const [,lang,url] = /^atlasbase:\/\/([^/]+)\/(.+)$/.exec(params.url) || [];

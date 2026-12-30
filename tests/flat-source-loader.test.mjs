@@ -65,3 +65,17 @@ test('quadkey, prefix and BBOX use canonical XYZ even for a TMS tile',()=>{
   assert.equal(flatTileURL(source,{z:1,x:1,y:0}),
     'https://map.example/10/1/1?bbox=0,0,20037508.342789244,20037508.342789244');
 });
+
+test('Canvas relays speed recovery only for detailed rail protocols, independently of track counts',async()=>{
+  const protocols=createSharedTileProtocols(),speedRecheck={delay:30000,ready:async()=>true};
+  const loader=createFlatSourceLoader({protocols});
+  for(const scheme of ['atlasrail','atlasowner','atlasaxle','atlastext','atlastracks']){
+    const rail=['atlasrail','atlasowner','atlasaxle'].includes(scheme);
+    const source={type:'vector',tiles:[scheme+'://https://tiles.example/railway_line_high/{z}/{x}/{y}']};
+    const load=()=>loader.load(source,{z:12,x:1,y:3},options());
+    protocols.addProtocol(scheme,async()=>({data:flatVectorFixture(),speedRecheck}));
+    assert.equal((await load()).speedRecheck,rail?speedRecheck:undefined);
+    protocols.addProtocol(scheme,async()=>({data:flatVectorFixture(),atlasCoverage:'complete'}));
+    assert.equal((await load()).atlasCoverage,rail||scheme==='atlastracks'?'complete':undefined);
+  }
+});
