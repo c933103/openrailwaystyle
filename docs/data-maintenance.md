@@ -254,6 +254,9 @@ road. See [shared alignment handling](rendering.md).
 
 The same pass builds `speed-tags/0.json.gz` through `speed-tags/63.json.gz`
 from versioned track ways before lifecycle or geometry filtering.
+The shared `TRACKS` inventory includes miniature and preserved railways.
+An entry with no speed keys records a track in the input without a mapped
+limit. Older snapshots may have no row for a miniature railway.
 `manifest.json` records the partition and way counts under `speedTags`.
 Each JSON partition identifies its extract index, coverage and source dates.
 The triples are positive way ID differences, OSM versions and zero-based
@@ -266,8 +269,8 @@ describes the limits of this comparison with the line layer.
 
 The `control-tags` directory uses the same partitioning. `controlTags`
 in the manifest counts the versioned records and the subset with
-recognized tags. Track ways from the speed selection, miniature railways
-and accepted lifecycle ways are eligible. Record a flagged track once,
+recognized tags. The same nine track modes as the speed selection and
+accepted lifecycle ways are eligible. Record a flagged track once,
 including an ambiguous stage where the flags disagree. Each record starts
 with the snapshot stage. The remaining key/value pairs are original OSM
 observations. The field groups in `styles/control-tags.mjs` cover protection,
@@ -327,7 +330,7 @@ during the worldwide build. The source collection, zooms, buffers, detail
 recovery and publication checks stay unchanged.
 
 Atlas distinguishes a historical prefix on a reopened railway from a
-positive state flag on the way itself. For the seven supported railway
+positive state flag on the way itself. For the nine supported railway
 types, a single explicit lifecycle flag such as `construction=yes` or
 `demolished=yes` moves the track out of the operating branch and metro
 projection. The lifecycle layer keeps the track type, state and geometry.
@@ -337,8 +340,12 @@ occur, the extract manifest reports `extract.flaggedTracks` and the subset
 `extract.ambiguousFlags`. Neither count verifies the actual operating date.
 
 Full regional downloads and the extract include these flag selectors.
-Older Overpass regions keep their original query for incremental updates.
-Ways identified only by flags can be missing there until a full refresh.
+The regional selectors cover rail, narrow gauge, light rail, subway, tram,
+monorail, funicular, miniature and preserved ways. Both earlier Overpass
+selections keep their exact query for incremental updates. The oldest lacks
+flag selectors. Both can omit miniature and preserved ways unless the way
+also satisfied an earlier selector. A full regional refresh is required to
+recover unchanged ways outside the older selection.
 The regional layer hands off to the detailed provider at zoom 12. That
 provider may use different observations or lifecycle rules.
 

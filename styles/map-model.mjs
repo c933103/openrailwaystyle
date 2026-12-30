@@ -1,15 +1,15 @@
-export {stageGaugeLookup, stageWay} from './stage-gauges.mjs?v=20261229-stage-capacity';
-export {controlLookup, controlWay} from './control-tags.mjs?v=20261229-stage-capacity';
-export {speedLookup, speedWay} from './speed-tags.mjs?v=20261229-stage-capacity';
-import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-stage-capacity';
+export {stageGaugeLookup, stageWay} from './stage-gauges.mjs?v=20261229-stage-names';
+export {controlLookup, controlWay} from './control-tags.mjs?v=20261229-stage-names';
+export {speedLookup, speedWay} from './speed-tags.mjs?v=20261229-stage-names';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-stage-names';
 export {groupedRailwayLine};
-import {protectionDeclaration, resolveProtectionCodes, operatingMethods, protectionDetails, protectionStageEntries, protectionStages} from './control-evidence.mjs?v=20261229-stage-capacity';
-import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261229-stage-capacity';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261229-stage-capacity';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261229-stage-capacity';
+import {protectionDeclaration, resolveProtectionCodes, operatingMethods, protectionDetails, protectionStageEntries, protectionStages} from './control-evidence.mjs?v=20261229-stage-names';
+import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261229-stage-names';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261229-stage-names';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261229-stage-names';
 
-export {providerAxleProperties,axleClassConflict,axleFieldRows,axleLoad,formatAxleLoad,axlePaint,axleLabel,sharedAxleHighway} from './axle-load.mjs?v=20261229-stage-capacity';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261229-stage-capacity';
+export {providerAxleProperties,axleClassConflict,axleFieldRows,axleLoad,formatAxleLoad,axlePaint,axleLabel,sharedAxleHighway} from './axle-load.mjs?v=20261229-stage-names';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261229-stage-names';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -824,7 +824,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // can share a colour, so keep the original strings in the legend.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261229-stage-capacity';
+export {ownerColor} from './owner-color.mjs?v=20261229-stage-names';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
@@ -976,7 +976,7 @@ const cyrillic = value => /\p{Script=Cyrillic}/u.test(value || '');
 const nonempty = value => typeof value === 'string' && value.trim() !== '';
 // The same way can represent an inactive line and a present-day street,
 // path or bridge. Only the former has a railway-specific label here.
-const inactiveKinds = new Set(['rail','narrow_gauge','light_rail','subway','tram','monorail','funicular']);
+const inactiveKinds = new Set(['rail','narrow_gauge','light_rail','subway','tram','monorail','funicular','miniature','preserved']);
 const inactiveStates = new Set(['proposed','construction','disused','abandoned','razed','demolished','removed']);
 const noRailwayNames = Object.freeze([]);
 export function inactiveRailwayNames(p) {

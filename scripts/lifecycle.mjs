@@ -1,5 +1,5 @@
 export const STATES = ['proposed', 'construction', 'disused', 'abandoned', 'razed', 'demolished', 'removed'];
-export const TRACKS = ['rail', 'narrow_gauge', 'light_rail', 'subway', 'tram', 'monorail', 'funicular'];
+export const TRACKS = ['rail', 'narrow_gauge', 'light_rail', 'subway', 'tram', 'monorail', 'funicular', 'miniature', 'preserved'];
 // A prefixed tag alone can describe an older alignment of a reopened line.
 // An explicit way-level flag is separate evidence. Keep ambiguous cases
 // out of the operating and state-specific projections until resolved.

@@ -300,3 +300,24 @@ test('cancelling one detailed tile releases its wait and leaves the shared read 
     assert.equal(requests.filter(name=>name==='shared-speeds.json.gz').length,1);
   }
 });
+
+test('a shared road on a miniature or preserved railway does not set its speed',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'shared-mode-speeds-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const records=speedRecords();
+  for(const [i,railway] of ['miniature','preserved'].entries()){
+    const tags={railway,highway:'service',maxspeed:'60'};
+    records.add(10+i*10,3,tags);
+    records.add(11+i*10,3,{...tags,'railway:maxspeed':'8'});
+    records.add(12+i*10,3,{...tags,'railway:maxspeed':'8',disused:'yes'});
+  }
+  const meta={...source,speedTags:records.totals};
+  await writeFile(join(dir,'manifest.json'),JSON.stringify(meta));
+  await records.write(join(dir,'speed-tags'),meta);
+  await buildSharedSpeeds(dir);
+  const rows=JSON.parse(gunzipSync(await readFile(join(dir,'shared-speeds.json.gz')))).rows;
+  assert.deepEqual(rows.map(({id,mode,flagged,limit})=>[id,mode,flagged,limit]),[
+    [10,'miniature',false,undefined],[11,'miniature',false,8],[12,'miniature',true,undefined],
+    [20,'preserved',false,undefined],[21,'preserved',false,8],[22,'preserved',true,undefined]
+  ]);
+});
