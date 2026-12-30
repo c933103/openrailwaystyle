@@ -1,9 +1,9 @@
 // The line layer can contain a truncated list or a derived code without
 // the original tags. Keep this one versioned observation separate from
 // line colour and from any inference about the equipment in use.
-import {PROTECTION_ORDER, operatingMethods} from './control-evidence.mjs?v=20261230-network-role';
-import {readStageSections, readWayPart, individualWayId, wayTagLookup} from './speed-tags.mjs?v=20261230-network-role';
-import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261230-network-role';
+import {PROTECTION_ORDER, operatingMethods} from './control-evidence.mjs?v=20261230-power-detail';
+import {readStageSections, readWayPart, individualWayId, wayTagLookup} from './speed-tags.mjs?v=20261230-power-detail';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261230-power-detail';
 
 const states = new Set(['present','ambiguous','proposed','construction','disused','abandoned','razed','demolished','removed','former']);
 const categories = new Map();

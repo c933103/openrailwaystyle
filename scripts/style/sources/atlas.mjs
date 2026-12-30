@@ -13,6 +13,7 @@ export function atlasSources(majorStationData) {
     railReference: snapshot('mainlinetiles', 0, 6, {promoteId:'id'}),
     energyNetworkOverview: {type:'vector',tiles:['energynetwork://overview/{z}/{x}/{y}'],minzoom:5,maxzoom:7,attribution:ATTRIBUTION},
     energyNetworkContext: {type:'vector',tiles:['energynetwork://context/{z}/{x}/{y}'],minzoom:8,maxzoom:11,attribution:ATTRIBUTION},
+    energyNetworkEquipment: {type:'vector',tiles:['energynetwork://equipment/{z}/{x}/{y}'],minzoom:20,maxzoom:20,attribution:ATTRIBUTION},
     energyNetworkDetail: {type:'vector',tiles:['energynetwork://detail/{z}/{x}/{y}'],minzoom:12,maxzoom:14,attribution:ATTRIBUTION},
     electricMethods: {type:'geojson',data:{type:'FeatureCollection',features:[]},attribution:ATTRIBUTION},
     electricSignals: {type:'geojson',data:{type:'FeatureCollection',features:[]},attribution:ATTRIBUTION},

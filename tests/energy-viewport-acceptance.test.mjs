@@ -40,7 +40,7 @@ test('actual production protocol requests match ledger metadata and compressed f
  assert.equal(assertEnergyDemand({requests,protocolRequests}).repeatedResponses,0,'shared reader coalesces same bundle');
 });
 test('camera matrix covers rotation, pitch, globe, tier boundaries, overscale and dateline',()=>{
- for(const zoom of [5,7.75,8,11.75,12,14,16]){
+ for(const zoom of [5,7.75,8,11.75,12,14,16,19.75,20]){
   const cases=ENERGY_CAMERAS.filter(c=>c.zoom===zoom);assert.equal(cases.length,6);assert.ok(cases.some(c=>c.pitch===80));assert.ok(cases.some(c=>c.projection==='globe'&&c.pitch===60));assert.ok(cases.some(c=>c.projection==='mercator'&&c.pitch===60&&c.bearing!==0));assert.ok(cases.some(c=>c.pitch===0&&c.bearing!==0));
  }
  assert.ok(ENERGY_CAMERAS.some(c=>c.center[0]>179));assert.ok(ENERGY_CAMERAS.some(c=>c.center[1]>64));assert.equal(ENERGY_VIEWPORTS.length,2);
@@ -48,14 +48,14 @@ test('camera matrix covers rotation, pitch, globe, tier boundaries, overscale an
 test('sampling preserves production energy layer/source definitions and mode visibility',async()=>{
  const world=JSON.parse(await readFile(new URL('../styles/world.style.json',import.meta.url)));
  const active=energyAcceptanceStyle(world),inactive=energyAcceptanceStyle(world,false);
- assert.equal(Object.keys(active.sources).length,3);assert.equal(active.layers.length,world.layers.filter(l=>l.source?.startsWith('energyNetwork')).length);
+ assert.equal(Object.keys(active.sources).length,4);assert.equal(active.layers.length,world.layers.filter(l=>l.source?.startsWith('energyNetwork')).length);
  assert.ok(active.layers.every(l=>l.layout.visibility==='visible'));assert.ok(inactive.layers.every(l=>l.layout.visibility==='none'));
  for(const layer of active.layers){const original=world.layers.find(l=>l.id===layer.id);assert.deepEqual(layer.paint,original.paint);assert.deepEqual(layer.filter,original.filter);assert.equal(layer.minzoom,original.minzoom);assert.equal(layer.maxzoom,original.maxzoom);}
 });
 
 test('candidate hotspots target actual bundles and reject empty metadata-only candidates',async()=>{
  const files=energyFixtureFiles(),read=async path=>{assert.ok(files.has(path),path);return files.get(path);},size=async path=>(await read(path)).length;
- const cameras=await energyCandidateCameras('',{read,size});assert.equal(cameras.length,18);
+ const cameras=await energyCandidateCameras('',{read,size});assert.equal(cameras.length,24);
  for(const camera of cameras.filter(c=>c.expectedBundle)){assert.ok(files.has(camera.expectedBundle));assert.ok(camera.center.every(Number.isFinite));assert.equal(camera.pitch,0);}
  for(const key of files.keys())if(key.endsWith('index.json'))files.set(key,Buffer.from('{"bundles":[]}'));
  await assert.rejects(energyCandidateCameras('',{read,size}),/populated hotspot/);

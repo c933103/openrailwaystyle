@@ -1325,6 +1325,27 @@ files and a local reassembly. It makes no new requests to OSM providers.
 Every region and the assembled PBF must match the original digests.
 Missing, retired or changed inputs stop the experiment.
 
+The candidate needs free scratch space next to its output. During the
+input pass it writes sorted, compressed blocks of features and circuit
+node references. Track coordinates stay in memory as double precision
+values. The job resolves site members from the full assembly before it
+classifies a site. A member can be outside the region containing its
+parent. Neighbouring conductors must share a voltage, a frequency and
+a node at an endpoint of at least one line. An explicit traction
+facility can also supply evidence at an interior node. Spatial tile
+boundaries do not break these connections.
+
+Check progress records every million objects. `circuitVertices` counts
+line and electrical pair combinations. `nodeReferences` counts their
+junction entries and matching facility entries. `stagedBytes` measures
+compressed blocks written so far in that pass. Allow additional space
+for the next pass, the tile bundles and the export. The job builds each
+zoom tier from complete classified features in their original order,
+including the tile buffers and copies at the dateline. It keeps the
+350,000-byte rejection threshold for each compressed bundle. A failed
+run must leave the previous output intact. Use a fresh output path for
+each attempt.
+
 Check the candidate job summary and `energy-network-diagnostic`
 artifact. The optional job can fail while the railway workflow succeeds.
 Only a complete candidate that passes validation and viewport measurement
@@ -1350,20 +1371,44 @@ The builder preserves raw fuel tags and separates explicit railway servicing fro
 [mapped site access](energy-evidence-followup.md). Only a present siding or spur
 with positive length inside the site can promote an industrial area. Other
 track intersections, 35 m adjacency and loading racks are recorded separately.
-Track geometry wholly inside an area's hole is excluded. Its static
-MVT overview bundles cover z6–7 and include only features visible by z7; separate
-z8 detail bundles retain all feature geometry and zoom thresholds for overzoomed
-display. Closed power circuits and pipelines remain lines. Dateline-crossing
-polygons fail explicitly until their geometry can be verified.
-The builder rejects a bundle reaching 350 KB rather than dropping features. This
-is a per-bundle limit; the requested per-viewport budget requires measurement
-with the eventual client and is not certified by this check.
+Track geometry wholly inside an area's hole is excluded. The builder resolves
+junction, track, relation and rack evidence before partitioning features. It
+uses compressed temporary runs, so allow room for staging and the final files.
+Closed power circuits and pipelines remain lines. A mapped connection cannot
+prove that a particular train draws power from a site.
 
-This optional builder does not change `site.yml` or enable client requests.
-Snapshot publication, measured worldwide coverage/size, and Power-only client
-loading are separate rollout steps. Full circuit connectivity inference, high-
-latitude/dateline proximity verification and shared loading-rack relationships
-remain additional work; geometry evidence does not establish operational supply.
+The overview covers z5–7, context z8–11 and detail z12–14 with overzoom.
+In these bands the writer includes features at and above their display
+zoom. Schema 4 adds a separate equipment source at z20, alongside the
+overzoomed detail. Only this source receives the dense panel records.
+During classification the writer counts eligible individual panels and
+collectors in buffered z14 bounds. It counts a feature once per cell, wraps
+at the dateline and stops counting a cell once it exceeds 1,024 units.
+A bounding box requiring over 64 cells stays at the ordinary threshold.
+On replay, membership in any dense cell sets the display zoom for the
+entire feature, including copies on neighbouring tiles and the export.
+Panel bounds can overlap even when their exact footprints do not. A cell
+count measures potential display density, never capacity or a precise
+equipment inventory. Older or entirely sparse candidates need no new index.
+
+The map applies the recorded minimum zoom. Each tier's index lists x/y keys at its
+base zoom. When a compressed bundle reaches 350,000 bytes, keep its base tile
+and divide the deeper tiles among the four child areas. Repeat until every
+bundle fits. A single oversized tile still stops the build. Each tile retains
+its original vector bytes. The export includes every classified feature.
+
+A split candidate uses schema 3. Additional z/x/y keys in `children` point
+to the finer bundles. Read the deepest matching ancestor, including the
+tile itself. An area may have finer data without a tile at the base zoom.
+Schema 2 candidates have only the base keys. The validator checks the index,
+tile ownership, counts and sizes before use. The north-up estimate charges
+all children of each intersected base area. A file under the size limit can
+still belong to an over-budget view. Verify renderer demand separately using
+[the energy viewport checks](energy-viewport-acceptance.md).
+
+Candidate generation does not publish a snapshot or change the site's data
+selection. Verify worldwide coverage, hosting capacity and viewport sizes
+before enabling the optional layer.
 
 ### Station-search packs
 

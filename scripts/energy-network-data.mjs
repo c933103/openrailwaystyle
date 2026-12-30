@@ -13,6 +13,25 @@ const featureGroups=prefixes.map(prefix=>({prefix,keys:featureKeys.map(key=>pref
 const fuels=['oil','fuel','diesel','gas_oil','fuel_oil','petroleum','crude_oil','gas','natural_gas','lng','cng','lpg','biodiesel','hvo','biofuel'];
 const supplies={fuel:['fuel',11],coaling_facility:['coal',11],water_crane:['water',12],water_trough:['water',12],water_tank:['water',11],water_tower:['water',11],insulator:['electricity',14],ash_pit:['coal',13],sand_store:['servicing',13],charging_station:['battery',11],preheating:['electricity',12],feeder:['electricity',14],frequency_converter:['electricity',8],loading_rack:['servicing',11]};
 const supplyKinds=Object.keys(supplies);
+// A gathering pipe can be mapped down to each well. Use the recorded
+// network role to control density, never diameter or a geographic proxy.
+function pipelineZoom(substance,usage) {
+  if(substance==='hydrogen')return 8;
+  if(['water','steam'].includes(substance))return 10;
+  const roles=values(usage);
+  if(roles.includes('transmission'))return 7;
+  if(roles.some(role=>['gathering','distribution','facility'].includes(role)))return 10;
+  return 9;
+}
+// A single plant can contain hundreds of thousands of separately mapped
+// panels and collectors. Keep its plant and grid at context zooms. Draw
+// these individual units at the source's finest zoom. A fuel or a method
+// alone does not identify the equipment, and a mixed unit may be a turbine.
+function generatorZoom(type) {
+  const units=values(type);
+  return units.length&&units.every(v=>v==='solar_photovoltaic_panel'||v==='solar_thermal_collector')?14:11;
+}
+
 export function energyNetworkKind(tags={}) {
   // The shared extracts contain tens of millions of poles and towers.
   // Avoid copying every tag at every lifecycle stage for each object.
@@ -23,7 +42,7 @@ export function energyNetworkKind(tags={}) {
     const t=prefix || (inherited && inherited!==Object.prototype)
       ? Object.fromEntries(Object.entries(tags).filter(([key])=>key.startsWith(prefix)).map(([key,value])=>[key.slice(prefix.length),value]))
       : tags;
-    if(prefix)for(const key of ['voltage','frequency','substation','generator:source','substance','content','usage','resource','fuel',...HYDROGEN_FUEL_KEYS])if(t[key]===undefined&&tags[key]!==undefined)t[key]=tags[key];
+    if(prefix)for(const key of ['voltage','frequency','substation','generator:source','generator:type','substance','content','usage','resource','fuel',...HYDROGEN_FUEL_KEYS])if(t[key]===undefined&&tags[key]!==undefined)t[key]=tags[key];
     const state=prefix.slice(0,-1)||states.find(s=>tags[s]==='yes')||'present';
     const rail=t.railway&&first(t,'railway',supplyKinds);
     if(rail){
@@ -36,7 +55,12 @@ export function energyNetworkKind(tags={}) {
     if(power) {
       const voltage=Math.max(0,...values(t.voltage).filter(v=>/^\d+$/.test(v)).map(Number));
       const railwayFrequency=values(t.frequency).find(v=>['16.6','16.7','25'].includes(v));
-      const minzoom=power==='line'?(railwayFrequency||values(t.usage).some(v=>['traction','railway'].includes(v))||voltage>=380000?5:voltage>=220000?6:voltage>=110000?7:9):({minor_line:12,cable:8,plant:9,generator:11,substation:9,converter:8,frequency_converter:8,transformer:13})[power];
+      // Keep traction and the extra-high-voltage backbone at z5. Give the
+      // dense 110–149 kV networks their own band in the next tile tier.
+      const transmission=railwayFrequency||values(t.usage).some(v=>['traction','railway'].includes(v))||voltage>=380000
+        ?5:voltage>=220000?6:voltage>=150000?7:voltage>=110000?8:9;
+      const minzoom=power==='line'?transmission:power==='generator'?generatorZoom(t['generator:type'])
+        :({minor_line:12,cable:8,plant:9,substation:9,converter:8,frequency_converter:8,transformer:13})[power];
       const storage=first(t,'substation',['storage'])||first(t,'generator:source',['battery']);
       return {voltage,usage:t.usage,railwayFrequency,kind:storage?'battery_storage':power,domain:storage?'battery':'electricity',minzoom:storage?10:minzoom,state};
     }
@@ -45,7 +69,7 @@ export function energyNetworkKind(tags={}) {
     if(t.man_made==='goods_conveyor'&&coal)return {kind:'coal_conveyor',domain:'coal',minzoom:12,state};
     if(t.man_made==='petroleum_well')return {kind:'petroleum_well',domain:'fuel',minzoom:12,state};
     const substance=first(t,'substance',['hydrogen','water','steam',...fuels])||first(t,'content',['hydrogen','water','steam','coal','coke',...fuels]);
-    if(t.man_made==='pipeline'&&substance)return {kind:'pipeline',domain:substance==='hydrogen'?'hydrogen':['water','steam'].includes(substance)?'water':'fuel',minzoom:substance==='hydrogen'?8:['water','steam'].includes(substance)?10:7,state,substance};
+    if(t.man_made==='pipeline'&&substance)return {kind:'pipeline',domain:substance==='hydrogen'?'hydrogen':['water','steam'].includes(substance)?'water':'fuel',minzoom:pipelineZoom(substance,t.usage),state,substance};
     if(['storage_tank','silo','bunker_silo'].includes(t.man_made)&&substance)return {kind:'storage',domain:substance==='hydrogen'?'hydrogen':['water','steam'].includes(substance)?'water':['coal','coke'].includes(substance)?'coal':'fuel',minzoom:['coal','coke'].includes(substance)?10:11,state,substance};
     if(t.man_made==='gasometer')return {kind:'gasometer',domain:substance==='hydrogen'?'hydrogen':'fuel',minzoom:11,state,substance};
     if(t.man_made==='pumping_station')return {kind:'pumping_station',domain:substance==='hydrogen'?'hydrogen':['water','steam'].includes(substance)?'water':fuels.includes(substance)?'fuel':'unknown',minzoom:11,state,substance};
@@ -68,7 +92,7 @@ const trackModes=['rail','narrow_gauge','light_rail','tram','subway','monorail',
 export const isNetworkTrack=({type,tags={}})=>type==='way'&&Boolean(first(tags,'railway',trackModes))&&!states.some(state=>values(tags[state]).includes('yes'));
 // Missing or conflicting service, lifecycle and grade evidence may still
 // describe a nearby track. It cannot establish a mapped siding in this area.
-function mappedSiding(tags={}) {
+export function mappedSiding(tags={}) {
   const service=values(tags.service);
   return isNetworkTrack({type:'way',tags})&&values(tags.railway).every(v=>trackModes.includes(v))
     &&service.length>0&&service.every(v=>v==='siding'||v==='spur')
@@ -80,7 +104,7 @@ const coords=e=>(e.geometry||[]).map(p=>[p.lon,p.lat]);
 const linearNetwork=e=>e.tags?.area==='no'||['line','minor_line','cable','pipeline','coal_conveyor'].includes(energyNetworkKind(e.tags)?.kind);
 // An unmatched inner or an open outer invalidates the *entire* footprint
 // for both drawing and spatial attribution, even if another ring closed.
-function networkPolygons(e) {
+export function networkPolygons(e) {
   if(e.type==='node'||linearNetwork(e))return [];
   if(e.type!=='relation')return areaPolygons(e);
   if(e.tags?.type!=='multipolygon')return [];
@@ -122,7 +146,7 @@ function siteMemberGeometry(member,evidence) {
   }
   return geometry({...member,id:member.ref??member.id},evidence);
 }
-function geometry(e,evidence) {
+function geometry(e,evidence,footprint) {
   if(e.type==='relation'&&e.tags?.type==='site'){
     if(!e.members?.length)throw new Error(`Empty energy site ${e.id}`);
     return {type:'GeometryCollection',geometries:e.members.map(member=>siteMemberGeometry(member,evidence))};
@@ -140,7 +164,7 @@ function geometry(e,evidence) {
   }
   if(e.type==='node'){if(!validPoint(e))throw new Error(`Invalid energy node ${e.id}`);return {type:'Point',coordinates:[e.lon,e.lat]};}
   if(e.type==='relation'||e.type==='way'&&!linearNetwork(e)&&e.geometry?.length>=4&&e.geometry[0].lon===e.geometry.at(-1).lon&&e.geometry[0].lat===e.geometry.at(-1).lat) {
-    const polygons=networkPolygons(e);
+    const polygons=footprint??networkPolygons(e);
     if(e.type==='relation'&&!polygons.length) {
       evidence.membersOnly=true;
       return traces(e,evidence);
@@ -156,8 +180,7 @@ function geometry(e,evidence) {
 // threshold. Longitude wraps at the dateline and scale follows site latitude.
 const project=(p,origin)=>{let dx=p[0]-origin[0];dx=((dx+540)%360)-180;return [dx*111195*Math.cos(origin[1]*Math.PI/180),(p[1]-origin[1])*111195];};
 const pointSegment=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],d=dx*dx+dy*dy,t=d?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/d)):0;return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);};
-export function railRelationship(element,tracks,{adjacencyMetres=35}={}) {
-  const polygons=networkPolygons(element);
+export function railRelationship(element,tracks,{adjacencyMetres=35,polygons=networkPolygons(element)}={}) {
   if(polygons.some(p=>p.box[2]-p.box[0]>180))return {supply_tier:'civil_network',rail_served:false,siding_evidence:'Dateline relationship unverified'};
   if(!polygons.length)return {supply_tier:'civil_network',rail_served:false,siding_evidence:'Not recorded'};
   // Longitude discontinuities are not planar segments across the whole world.
@@ -178,7 +201,7 @@ export function railRelationship(element,tracks,{adjacencyMetres=35}={}) {
   tracks.sort((a,b)=>a.id.localeCompare(b.id));
   let contact;
   for(const track of tracks)for(const polygon of polygons)if(lineMeetsPolygon(track.line,polygon)){
-    if(mappedSiding(track.tags)&&entersSite(track.line,polygon))
+    if((track.mappedSiding??mappedSiding(track.tags))&&entersSite(track.line,polygon))
       return {supply_tier:'rail_served',rail_served:true,siding_evidence:'Mapped siding or spur enters site; servicing unverified',rail_sidings:track.id};
     contact??=track.id;
   }
@@ -194,15 +217,14 @@ export function railRelationship(element,tracks,{adjacencyMetres=35}={}) {
 }
 // Small spatial bins avoid comparing every worldwide site with every track.
 const longitudeBin=x=>((x+1800)%3600+3600)%3600-1800;
-function trackIndex(tracks) {
+export function trackIndex(tracks) {
   const bins=new Map(),wide=[];
   for(const track of tracks){
     const [w,s,e,n]=bounds(track.line),box=[Math.floor(w*10),Math.floor(s*10),Math.floor(e*10),Math.floor(n*10)];
     if((box[2]-box[0]+1)*(box[3]-box[1]+1)>1000){wide.push(track);continue;}
     for(let x=box[0];x<=box[2];x++)for(let y=box[1];y<=box[3];y++){const key=`${longitudeBin(x)}/${y}`;if(!bins.has(key))bins.set(key,[]);bins.get(key).push(track);}
   }
-  return element=>{
-    const polygons=networkPolygons(element);
+  return (element,polygons=networkPolygons(element))=>{
     if(!polygons.length||polygons.some(p=>p.box[2]-p.box[0]>180))return [];
     const [w,s,e,n]=bounds(polygons.flatMap(p=>p.outer));
     const dy=35/111195,dx=Math.min(180,dy/Math.max(Number.EPSILON,Math.cos(Math.max(Math.abs(s),Math.abs(n))*Math.PI/180)));
@@ -213,39 +235,54 @@ function trackIndex(tracks) {
     return [...found];
   };
 }
+export function loadingRack(e,kind=energyNetworkKind(e.tags)) {
+  if(kind?.kind!=='loading_rack'||kind.state!=='present')return;
+  const line=e.type==='node'&&validPoint(e)?[[e.lon,e.lat],[e.lon,e.lat]]:coords(e);
+  if(line.length>=2)return {id:`${e.type}-${e.id}`,line};
+}
+
+export function energyFeature(e,{nearbyTracks,nearbyRacks,circuits},kind=energyNetworkKind(e.tags)) {
+  if(!kind)return;
+  const traction=values(kind.usage).find(v=>['traction','railway'].includes(v));
+  const circuit=circuits.get(`${e.type}-${e.id}`);
+  const tractionBasis=traction?`usage=${traction}`:kind.railwayFrequency?`Mapped frequency=${kind.railwayFrequency} Hz`:undefined;
+  const lineStyle=['line','minor_line','cable'].includes(kind.kind)?(tractionBasis?'traction':kind.kind==='cable'?'cable':'grid'):kind.kind==='pipeline'?kind.domain:kind.kind==='coal_conveyor'?'coal':'other';
+  const polygons=kind.trackside?[]:networkPolygons(e);
+  let relationship=kind.trackside?{supply_tier:'trackside',rail_served:true,siding_evidence:'Explicit railway servicing tag'}:railRelationship(e,nearbyTracks(e,polygons),{polygons});
+  if(polygons.length&&kind.kind!=='loading_rack'){
+    const rack=railRelationship(e,nearbyRacks(e,polygons),{adjacencyMetres:0,polygons});
+    if(rack.intersecting_track){
+      const note='Mapped railway loading rack intersects site; supply connection unverified';
+      relationship={...relationship,loading_rack_evidence:rack.intersecting_track,siding_evidence:relationship.siding_evidence==='Not recorded'?note:relationship.siding_evidence+'. '+note};
+    }
+  }
+  const evidence={};
+  const shape=geometry(e,evidence,kind.trackside?undefined:polygons);
+  if(evidence.membersOnly){
+    const note='Member geometry only. Site extent unverified'+(evidence.selfReference?' (self-referencing boundary)':'');
+    relationship.siding_evidence=relationship.siding_evidence==='Not recorded'?note:relationship.siding_evidence+'. '+note;
+  }
+  // OSM tags named like derived evidence must never fabricate an association.
+  const tags={...e.tags};
+  for(const key of ['rail_sidings','nearby_track','intersecting_track','loading_rack_evidence'])delete tags[key];
+  const minzoom=kind.kind==='plant'&&relationship.rail_served?6:kind.minzoom;
+  return {type:'Feature',id:`${e.type}-${e.id}`,geometry:shape,properties:{...tags,osm_type:e.type,osm_id:String(e.id),energy_kind:kind.kind,energy_domain:kind.domain,energy_minzoom:minzoom,energy_voltage:kind.voltage||0,energy_line_style:lineStyle,...(tractionBasis?{traction_basis:tractionBasis}:{}),...(circuit||{}),power_state:kind.state,...relationship,
+    generation_source:e.tags?.['plant:source']||e.tags?.['generator:source']||'Not recorded',pipeline_substance:kind.substance||'Not recorded'}};
+}
 export function energyNetworkGeoJSON(elements) {
   const tracks=elements.filter(isNetworkTrack).map(e=>{if(!e.geometry||e.geometry.length<2||!e.geometry.every(validPoint))throw new Error(`Incomplete track ${e.id}`);return {id:`way-${e.id}`,line:coords(e),tags:e.tags};});
   const nearbyTracks=trackIndex(tracks);
   const circuits=tractionCircuitEvidence(elements);
-  const racks=elements.filter(e=>{const kind=energyNetworkKind(e.tags);return kind?.kind==='loading_rack'&&kind.state==='present';}).flatMap(e=>{const line=e.type==='node'&&validPoint(e)?[[e.lon,e.lat],[e.lon,e.lat]]:coords(e);return line.length>=2?[{id:`${e.type}-${e.id}`,line}]:[];});
-  const nearbyRacks=trackIndex(racks);
+  const racks=[];
+  for(const e of elements) {
+    const rack=loadingRack(e);
+    if(rack)racks.push(rack);
+  }
+  const indexes={circuits,nearbyTracks,nearbyRacks:trackIndex(racks)};
   const features=[];
   for(const e of elements) {
-    const kind=energyNetworkKind(e.tags);if(!kind)continue;
-    const traction=values(kind.usage).find(v=>['traction','railway'].includes(v));
-    const circuit=circuits.get(`${e.type}-${e.id}`);
-    const tractionBasis=traction?`usage=${traction}`:kind.railwayFrequency?`Mapped frequency=${kind.railwayFrequency} Hz`:undefined;
-    const lineStyle=['line','minor_line','cable'].includes(kind.kind)?(tractionBasis?'traction':kind.kind==='cable'?'cable':'grid'):kind.kind==='pipeline'?kind.domain:kind.kind==='coal_conveyor'?'coal':'other';
-    let relationship=kind.trackside?{supply_tier:'trackside',rail_served:true,siding_evidence:'Explicit railway servicing tag'}:railRelationship(e,nearbyTracks(e));
-    if(!kind.trackside&&kind.kind!=='loading_rack'){
-      const rack=railRelationship(e,nearbyRacks(e),{adjacencyMetres:0});
-      if(rack.intersecting_track){
-        const note='Mapped railway loading rack intersects site; supply connection unverified';
-        relationship={...relationship,loading_rack_evidence:rack.intersecting_track,siding_evidence:relationship.siding_evidence==='Not recorded'?note:relationship.siding_evidence+'. '+note};
-      }
-    }
-    const evidence={};
-    const shape=geometry(e,evidence);
-    if(evidence.membersOnly){
-      const note='Member geometry only. Site extent unverified'+(evidence.selfReference?' (self-referencing boundary)':'');
-      relationship.siding_evidence=relationship.siding_evidence==='Not recorded'?note:relationship.siding_evidence+'. '+note;
-    }
-    // OSM tags named like derived evidence must never fabricate an association.
-    const tags={...e.tags};
-    for(const key of ['rail_sidings','nearby_track','intersecting_track','loading_rack_evidence'])delete tags[key];
-    const minzoom=kind.kind==='plant'&&relationship.rail_served?6:kind.minzoom;
-    features.push({type:'Feature',id:`${e.type}-${e.id}`,geometry:shape,properties:{...tags,osm_type:e.type,osm_id:String(e.id),energy_kind:kind.kind,energy_domain:kind.domain,energy_minzoom:minzoom,energy_voltage:kind.voltage||0,energy_line_style:lineStyle,...(tractionBasis?{traction_basis:tractionBasis}:{}),...(circuit||{}),power_state:kind.state,...relationship,
-      generation_source:e.tags?.['plant:source']||e.tags?.['generator:source']||'Not recorded',pipeline_substance:kind.substance||'Not recorded'}});
+    const feature=energyFeature(e,indexes);
+    if(feature)features.push(feature);
   }
   return {type:'FeatureCollection',features:features.sort((a,b)=>a.id.localeCompare(b.id))};
 }

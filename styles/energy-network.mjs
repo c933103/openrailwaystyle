@@ -1,5 +1,5 @@
-import {createBundleReader} from './tile-bundles.mjs?v=20261230-network-role';
-import {ENERGY_TIERS} from './energy-network-schema.mjs?v=20261230-network-role';
+import {createBundleReader} from './tile-bundles.mjs?v=20261230-power-detail';
+import {ENERGY_TIERS,ENERGY_SOURCES,energyManifest,energyBundleLookup} from './energy-network-schema.mjs?v=20261230-power-detail';
 export {ENERGY_TIERS};
 export const ENERGY_DOMAINS=Object.freeze({electricity:{color:'#99000d',mark:'E',label:'Civil electricity'},fuel:{color:'#b35806',mark:'F',label:'Fuel supply chain'},coal:{color:'#8c510a',mark:'C',label:'Coal supply chain'},water:{color:'#41b6c4',mark:'W',label:'Water and steam supply'},battery:{color:'#008a83',mark:'B',label:'Battery storage'},hydrogen:{color:'#00acc1',mark:'H',label:'Hydrogen supply'},servicing:{color:'#6f7b82',mark:'S',label:'Rail servicing'}});
 export const ENERGY_NETWORK_LINES=Object.freeze([
@@ -17,23 +17,27 @@ export const ENERGY_DOMAIN_BADGE=['match',['get','energy_domain'],...Object.entr
 // The manifest is optional until the first complete extract publication. Even
 // its metadata costs zero requests outside Power; inactive tiles never fan out.
 export function createEnergyNetworkProtocol({root,active,fetcher=fetch}) {
-  let manifest;
+  let manifest,schema;
   const guardedFetch=(url,options)=>{if(!active())throw new DOMException('Power view inactive','AbortError');return fetcher(url,options);};
-  const readers=Object.fromEntries(Object.keys(ENERGY_TIERS).map(tier=>[tier,createBundleReader({root:new URL(tier+'/',root),fetcher:guardedFetch})]));
+  const readers=Object.fromEntries(Object.entries(ENERGY_SOURCES).map(([tier,limits])=>[tier,createBundleReader({
+    root:new URL(tier+'/',root),fetcher:guardedFetch,
+    bundleLookup:index=>energyBundleLookup(index,limits,schema),
+  })]));
   const available=()=>manifest||=guardedFetch(new URL('manifest.json',root)).then(async response=>{
     if(response.status===404)return false;
     if(!response.ok)throw new Error(`Energy manifest returned ${response.status}`);
     const data=await response.json();
-    return data.schema===2&&data.dataset==='energy-network'&&data.complete===true&&data.format==='atlas-tile-bundle-1'&&data.minzoom===5&&data.maxzoom===14;
+    schema=data.schema;
+    return energyManifest(data);
   }).catch(error=>{manifest=undefined;throw error;});
   return async(params,controller)=>{
     if(!active())return {data:new ArrayBuffer(0)};
-    const match=/^energynetwork:\/\/(overview|context|detail)\/(\d+)\/(\d+)\/(\d+)$/.exec(params.url);
+    const match=/^energynetwork:\/\/(overview|context|detail|equipment)\/(\d+)\/(\d+)\/(\d+)$/.exec(params.url);
     if(!match)throw new Error('Invalid energy tile');
     const [,tier,zs,xs,ys]=match,z=Number(zs),x=Number(xs),y=Number(ys);
-    if(z<ENERGY_TIERS[tier].minzoom||z>ENERGY_TIERS[tier].maxzoom||x>=2**z||y>=2**z)throw new Error('Invalid energy tile coordinate');
+    if(z<ENERGY_SOURCES[tier].minzoom||z>ENERGY_SOURCES[tier].maxzoom||x>=2**z||y>=2**z)throw new Error('Invalid energy tile coordinate');
     controller.signal.throwIfAborted();
-    if(!await available()||!active())return {data:new ArrayBuffer(0)};
+    if(!await available()||!active()||(tier==='equipment'&&schema!==4))return {data:new ArrayBuffer(0)};
     controller.signal.throwIfAborted();
     const data=await readers[tier].tile(z,x,y,controller.signal);
     return {data:data||new ArrayBuffer(0)};
