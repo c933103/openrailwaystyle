@@ -39,6 +39,27 @@ track or station data failed to load. Both the number and
 the type of box can change when data arrives. Hidden labels, a missing map
 tile or insufficient geometry can leave a location without a box.
 
+Miniature and preserved railways can also have a proposed, construction
+or former stage. A preserved railway may still run trains. Earlier snapshots
+can omit these stages, and miniature lines appear from zoom 10.
+
+Select a detailed track to compare a present line with any independent
+**Lifecycle tags** found for that way. A tag such as `disused:railway=rail`
+can refer to an earlier alignment. A flag such as `disused=yes` conflicts
+with a present track, so the current speed is uncertain. Check the way
+version, dates and mode before using either observation. A missing row
+can also mean the comparison was unavailable or the snapshot predates
+this check. These tags cannot confirm what trains run today.
+
+On some lines the source records more than one former status. Select
+the line to read the recorded tags. **Former** can mean that the exact
+condition of an alignment is unclear. A gauge or an owner listed there
+does not establish the gauge or owner of any present track.
+
+The inactive layer follows mapped railway lines. A platform, station building
+or land parcel with a railway status does not by itself locate a track.
+Some spans, tunnels and closed loops are railway lines in their own right.
+
 An inactive railway can share a path with a road or trail. If the source
 gives the railway its own name, Atlas uses it on the line. Select the line
 to see a different general name on the same way or conflicting railway names.
@@ -303,7 +324,7 @@ At regional scales, an **Overview line** can combine several ways. Zoom in to fi
 
 In track views other than Max speed, the line colour represents the selected theme. **Mapped speed** or **Overview speed** gives the speed as context when available. A source label may still give a direction or a nonnumeric value such as `signals`. A missing speed says nothing about the gauge, electrification, ownership or load.
 
-In Max speed, select a track to see the mapped infrastructure limit and its source label. In the Atlas overview, an override applies only to its own direction. A general limit of 70 mph with a backward limit of 50 mph reads **70 mph / 50 mph** in the direction of the OSM way. In the Atlas overview the colour follows the preferred direction when that limit is available, otherwise the highest available limit. The detailed provider can leave a missing preferred limit unknown. Where the shared-road lookup matches, Atlas checks for a rail-specific speed. Imperial track labels retain both sides of a pair and round each converted limit separately. The inspector also shows the source label with units for mixed values. These limits cannot predict train running speeds. Atlas does not apply conditional restrictions.
+In Max speed, select a track to see the mapped infrastructure limit and its source label. In the Atlas overview, an override applies only to its own direction. A general limit of 70 mph with a backward limit of 50 mph reads **70 mph / 50 mph** in the direction of the OSM way. In the Atlas overview the colour follows the preferred direction when that limit is available, otherwise the highest available limit. The detailed provider can leave a missing preferred limit unknown. Where the shared-road lookup matches, Atlas checks for a rail-specific speed. If the check fails, a visible detailed line can recheck once after 30 seconds while its tile stays cached. The original colour may still represent a road limit. Select the line again to see any update. Imperial track labels retain both sides of a pair and round each converted limit separately. The inspector also shows the source label with units for mixed values. These limits cannot predict train running speeds. Atlas does not apply conditional restrictions.
 
 Nearby facilities are straight-line context, not verified walking connections. Planning areas are mapped context, not legal boundary determinations or permission to build. Worldwide coverage does not guarantee that every feature is mapped.
 
@@ -357,9 +378,29 @@ name can describe many ways. The detail provider may use a different
 date and include information from track relations. A grey provider line
 can have a colour in its source data but no name to identify the owner.
 
+In **Owner**, select a single track to compare the displayed owner with
+a dated **Owner snapshot**. The **Way owner** and **Way operator** rows
+show separate OpenStreetMap fields. A track relation describes a group of
+ways. Its owner label can explain a difference in the detail tiles, but
+membership alone cannot identify the owner of this section. The map and
+the snapshot may have different dates or versions.
+
+An owner name can be missing even when there is an operator, an identifier
+or a historical claim. Related tags keep their original spelling. A list
+of names gives no shares or section boundaries. Generic names and malformed
+owner identifiers can have a warning. On a shared road and
+railway, the owner could refer to the road. These mapped records cannot
+establish legal title, current operating rights or access.
+
+A partial snapshot has gaps. A missing way match, a way with no owner
+name and an unavailable snapshot have different messages. Track relation
+coverage is limited even in a complete regional snapshot. A missing
+relation label does not exclude a parent. If a line combines several
+ways, zoom in and select an individual track.
+
 A repeated colour can represent different recorded owner
 names. The legend marks shared colours and lists names separately. Select
-a track for the original owner and operator fields. An unknown owner can
+a track to compare owner and operator fields. An unknown owner can
 reflect missing information in the layer, even on an operating railway.
 
 On a shared road and rail way, a weight restriction may be for road vehicles.

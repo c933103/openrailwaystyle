@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261229-dense-panels';
+import {SEARCH_API} from './map-model.mjs?v=20261230-power-detail';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

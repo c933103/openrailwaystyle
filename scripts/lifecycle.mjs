@@ -1,5 +1,121 @@
 export const STATES = ['proposed', 'construction', 'disused', 'abandoned', 'razed', 'demolished', 'removed'];
-export const TRACKS = ['rail', 'narrow_gauge', 'light_rail', 'subway', 'tram', 'monorail', 'funicular'];
+export const TRACKS = ['rail', 'narrow_gauge', 'light_rail', 'subway', 'tram', 'monorail', 'funicular', 'miniature', 'preserved'];
+// Alignment descriptions are not general-purpose lifecycle flags.
+// In particular, neither historic=yes nor was:railway on a reopened line
+// establishes that an operating track has closed.
+export const ALIGNMENT_PREFIXES = ['dismantled', 'destroyed', 'historic', 'was', 'planned'];
+export const ALIGNMENT_VALUES = ALIGNMENT_PREFIXES.filter(key => key !== 'was');
+export function hasAlignmentTag(tags) {
+  return ALIGNMENT_VALUES.includes(tags.railway) ||
+    (!tags.railway && ALIGNMENT_PREFIXES.some(key => TRACKS.includes(tags[key + ':railway'])));
+}
+
+function alignment(tags) {
+  if (!hasAlignmentTag(tags)) return;
+  const evidence = [];
+  const modes = new Set();
+  let state, source;
+  if (tags.railway) evidence.push('railway=' + tags.railway);
+  for (const key of ALIGNMENT_PREFIXES) {
+    const primary = tags.railway === key;
+    const scoped = tags[key + ':railway'];
+    if (!primary && !scoped) continue;
+    const group = key === 'planned' ? 'proposed' : 'former';
+    if (state && group !== state) return;
+    state = group;
+    source ??= key;
+    if (scoped) {
+      if (!TRACKS.includes(scoped)) return;
+      modes.add(scoped);
+      evidence.push(key + ':railway=' + scoped);
+    }
+    const kind = primary && tags[key];
+    if (kind) {
+      if (TRACKS.includes(kind)) modes.add(kind);
+      else if (kind !== 'yes' && kind !== 'railway') return;
+      evidence.push(key + '=' + kind);
+    }
+  }
+  if (modes.size > 1) return;
+  return {state, source:tags.railway || source, kind:[...modes][0] || 'railway', evidence:evidence.join(' · ')};
+}
+
+// Some records repeat a stage or the word railway instead of a track
+// mode. An inactive facility can use the same prefix. Require separate
+// line evidence and retain the exact stage expression for the inspector.
+export const UNTYPED_VALUES = ['yes', 'railway', ...STATES];
+const formerStages = new Set(['disused','abandoned','razed','demolished','removed']);
+const railServices = new Set(['siding','spur','crossover','yard']);
+function lineEvidence(tags, key) {
+  for (const prefix of ['',key + ':']) {
+    const gauge = tags[prefix + 'gauge'];
+    if (gauge && String(gauge).split(';').every(v => /^[1-9]\d*$/.test(v.trim()))) return true;
+    if (/^[1-9]\d*$/.test(tags[prefix + 'tracks'])) return true;
+    const ref = tags[prefix + 'railway:track_ref']?.trim();
+    if (ref && !/^(?:unknown|no|none|yes|\?)$/i.test(ref)) return true;
+    if ((!tags.highway || prefix) && railServices.has(tags[prefix + 'service'])) return true;
+  }
+  return false;
+}
+
+function untypedStage(tags) {
+  if (tags.railway && !STATES.includes(tags.railway)) return;
+  const keys = STATES.filter(key => tags[key + ':railway'] || key === tags.railway);
+  if (keys.length !== 1 || ALIGNMENT_PREFIXES.some(key => tags[key + ':railway'])) return;
+  const [key] = keys, scoped = tags[key + ':railway'];
+  const type = tags[key];
+  if (scoped && !UNTYPED_VALUES.includes(scoped)) return;
+  if (type && !TRACKS.includes(type) && !['yes','railway'].includes(type)) return;
+  if (!scoped && type !== 'railway') return;
+  // Follow only a literal chain, such as demolished:railway=disused
+  // followed by disused=rail. Another stage's type can describe a different use.
+  const inner = STATES.includes(scoped) && scoped !== key ? tags[scoped] : undefined;
+  if (inner && !TRACKS.includes(inner) && !['yes','railway'].includes(inner)) return;
+  if (TRACKS.includes(inner) && TRACKS.includes(type) && type !== inner) return;
+  const kind = [inner,type].find(mode => TRACKS.includes(mode)) || 'railway';
+  if (kind === 'railway' && !lineEvidence(tags, key)) return;
+
+  // Two former stages do not give a reliable chronology or a physical
+  // condition. A proposed or construction stage cannot be combined with
+  // another stage this way, since existence of the line is then unclear.
+  const mixed = STATES.includes(scoped) && scoped !== key;
+  if (mixed && (!formerStages.has(key) || !formerStages.has(scoped))) return;
+  const evidence = [];
+  if (tags.railway) evidence.push('railway=' + key);
+  if (scoped) evidence.push(key + ':railway=' + scoped);
+  if (type) evidence.push(key + '=' + type);
+  if (inner) evidence.push(scoped + '=' + inner);
+  return {state:mixed ? 'former' : key, source:key, kind, evidence:evidence.join(' · ')};
+}
+
+// A status can describe the station, platform or structure itself. A
+// platform edge can be an open line, and a closed loop can carry track.
+// Never infer the object's role from ring closure or a gauge tag alone.
+const facilities = new Set(['station', 'halt', 'tram_stop', 'platform', 'platform_edge', 'stop_area',
+  'stop_position', 'station_entrance', 'subway_entrance', 'turntable', 'traverser']);
+const stages = [...STATES, ...ALIGNMENT_PREFIXES];
+const positive = tag => Boolean(tag && tag !== 'no');
+function facilityGeometry(tags, geometry, stage, typed) {
+  const closed = geometry?.length >= 4 && geometry[0] && geometry.at(-1) &&
+    geometry[0].lat === geometry.at(-1).lat && geometry[0].lon === geometry.at(-1).lon;
+  if (tags.area === 'yes' || positive(tags.building) || positive(tags.station) || positive(tags.platform) ||
+      facilities.has(tags.railway) || facilities.has(tags.public_transport)) return true;
+  if (positive(tags.landuse) && tags.area !== 'no') return true;
+  // Outlines describe structures. Open spans, tunnels and yard tracks
+  // can carry man_made=bridge or a former building use on the same line.
+  if (tags.man_made === 'bridge' && (closed || (!positive(tags.bridge) && !STATES.includes(tags.railway)))) return true;
+  for (const key of stages) {
+    if (closed && tags[key + ':man_made'] === 'bridge') return true;
+    if (positive(tags[key + ':building']) && (closed || (!typed && !positive(tags.tunnel) &&
+        !TRACKS.includes(tags[key + ':building']) && !TRACKS.includes(tags[key + ':railway'])))) return true;
+    // A different stage on an explicitly typed line can refer to another use.
+    if (key !== stage && typed) continue;
+    if (facilities.has(tags[key + ':railway']) || facilities.has(tags[key + ':public_transport']) ||
+        facilities.has(tags[key]) || tags[key + ':area'] === 'yes') return true;
+  }
+  return false;
+}
+
 // A prefixed tag alone can describe an older alignment of a reopened line.
 // An explicit way-level flag is separate evidence. Keep ambiguous cases
 // out of the operating and state-specific projections until resolved.
@@ -108,11 +224,15 @@ export function toGeoJSON(json) {
     if (way.type !== 'way') continue;
     const tags = way.tags || {};
     const track = TRACKS.includes(tags.railway);
-    const state = track ? flaggedTrackState(tags) :
+    const standard = track ? flaggedTrackState(tags) :
       STATES.includes(tags.railway) ? tags.railway : STATES.find(s => TRACKS.includes(tags[`${s}:railway`]));
+    const kind = track ? tags.railway : standard && (tags[standard + ':railway'] || tags[standard]);
+    const known = standard && (!kind || TRACKS.includes(kind) || kind === 'yes');
+    const extra = !track && !known ? (!standard && alignment(tags)) || untypedStage(tags) : undefined;
+    const state = known ? standard : extra?.state;
     if (!state) continue;
-    const kind = track ? tags.railway : tags[`${state}:railway`] || tags[state];
-    if (kind && !TRACKS.includes(kind) && kind !== 'yes') continue;
+    const typed = extra ? extra.kind !== 'railway' : TRACKS.includes(kind);
+    if (facilityGeometry(tags, way.geometry, extra?.source || state, typed)) continue;
     const lines = []; let line = [];
     for (const point of way.geometry || []) {
       if (point && Number.isFinite(point.lon) && Number.isFinite(point.lat)) line.push([point.lon, point.lat]);
@@ -120,9 +240,10 @@ export function toGeoJSON(json) {
     }
     if (line.length > 1) lines.push(line);
     if (!lines.length) continue;
-    const {speed, evidence} = waySpeed(tags, state);
+    const {speed, evidence} = waySpeed(tags, extra?.source || state);
     features.push({ type: 'Feature', id: way.id, properties: {
-      id: way.id, osm_id: way.id, state, feature: TRACKS.includes(kind) ? kind : 'rail',
+      id: way.id, osm_id: way.id, state, feature: extra?.kind || (TRACKS.includes(kind) ? kind : 'rail'),
+      ...(extra && {lifecycle_source:extra.evidence}),
       name: tags.name || tags['name:en'] || '', ref: tags.ref || '',
       ...Object.fromEntries(Object.entries(tags).filter(([key]) => key.startsWith('name:'))),
       usage: tags.usage || '', service: tags.service || '', operator: tags.operator || '',

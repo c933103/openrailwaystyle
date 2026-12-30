@@ -70,3 +70,18 @@ test('Canvas keeps layer order, reports unsupported layers and honors interactio
   const separate=compileFlatScene([lower,{...upper,source:'second'}]);
   assert.deepEqual(separate.query(camera,[128,56],both).map(f=>f.layer.id),['upper','lower']);
 });
+
+test('Canvas picks the visible interior only for interactive vector areas',()=>{
+  const energy={id:'energy-detail-areas',type:'fill',source:'v','source-layer':'area',paint:{'fill-color':'red'}};
+  const background={...energy,id:'decoration'};
+  const pick=(scene,point=[65,100])=>scene.query(camera,point,frame).map(hit=>hit.layer.id);
+  const include=id=>id===energy.id;
+  const scene=compileFlatScene([energy,background],{include});
+  assert.deepEqual(pick(scene),[energy.id]);
+  assert.deepEqual(pick(scene,[128,128]),[],'the hole is empty');
+  assert.deepEqual(pick(compileFlatScene([energy])),[],'no implicit interactions on arbitrary vector fills');
+  assert.deepEqual(pick(compileFlatScene([background],{include})),[]);
+  assert.deepEqual(pick(compileFlatScene([{...energy,layout:{visibility:'none'}}],{include})),[]);
+  assert.deepEqual(pick(compileFlatScene([{...energy,filter:['==',['get','type'],'absent']}],{include})),[]);
+  assert.deepEqual(pick(compileFlatScene([{...energy,paint:{'fill-pattern':'unpainted'}}],{include})),[]);
+});

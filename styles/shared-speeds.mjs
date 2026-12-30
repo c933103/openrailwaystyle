@@ -1,13 +1,35 @@
-// The full tag dictionaries stay on demand. A small list of shared
-// road/rail ways is enough to check colour and labels on detailed lines.
+// The full tag dictionaries stay on demand. The bounded exceptions list
+// checks shared roads and lifecycle claims against detailed track tiles.
 import {readAssetBytes, withAssetDeadline} from './asset-request.mjs';
-import {speedWay} from './speed-tags.mjs';
+import {speedWay, isTrackStageTag} from './speed-tags.mjs';
 
+export const SHARED_SPEED_RETRY = 30000;
 export const SHARED_SPEED_BYTES = 1024 * 1024;
 const positive = n => Number.isSafeInteger(n) && n > 0;
 const utc = value => typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/.test(value) &&
   Number.isFinite(Date.parse(value));
 const text = value => typeof value === 'string' && value.trim() !== '';
+
+function stageIndex(records = [], ways, shared) {
+  const result = new Map();
+  if (!Array.isArray(records) || records.length > ways) throw new Error('Invalid track lifecycle');
+  let last = 0;
+  for (const record of records) {
+    const {id, version, mode, tags} = record ?? {};
+    if (!positive(id) || id <= last || !positive(version) || !text(mode) ||
+        !Array.isArray(tags) || !tags.length || tags.some(pair =>
+          !Array.isArray(pair) || pair.length !== 2 || !isTrackStageTag(pair[0],pair[1])) ||
+        new Set(tags.map(([key]) => key)).size !== tags.length)
+      throw new Error('Invalid track lifecycle tags');
+    const flagged = tags.some(([key]) => !key.includes(':'));
+    const road = shared.get(id);
+    if (road && (road.mode !== mode || road.version !== version || road.flagged !== flagged))
+      throw new Error('Invalid track lifecycle match');
+    result.set(id, {id, version, mode, tags, flagged});
+    last = id;
+  }
+  return result;
+}
 
 export function sharedSpeedIndex(data) {
   const {schema, index, complete, oldest, newest, sha256, ways, rows} = data;
@@ -31,7 +53,7 @@ export function sharedSpeedIndex(data) {
     byWay.set(id, record);
   }
   const range = [...new Set([oldest.slice(0, 10), newest.slice(0, 10)])].join(' to ');
-  return {byWay, range};
+  return {byWay, range, hasLifecycle:data.lifecycle !== undefined, lifecycle:stageIndex(data.lifecycle, ways, byWay)};
 }
 
 // Modify only the detailed way. Tiles may lack a revision. In that case
@@ -42,16 +64,40 @@ export function detailSpeedWay(p) {
   if (!p.feature && !p.railway && p.maxspeed == null && p.speed_label == null) return;
   return speedWay({source: 'railway', sourceLayer: 'railway_line_high', properties:p});
 }
-export function correctSharedSpeed(p, snapshot, id = detailSpeedWay(p)) {
-  const row = id && snapshot.byWay.get(id);
-  if (!row) return false;
-  const {version, mode, highway, flagged, general, rail, limit, unit, label, preferred} = row;
+function trackConflict(p, {version, mode}) {
   // The provider normalises these two feature classes in
   // railway_line_state. An explicit raw railway tag is still exact.
   const normalised = p.feature === 'rail' && ['narrow_gauge','preserved'].includes(mode);
-  const conflict = p.osm_version != null && String(p.osm_version) !== String(version) ? 'version'
+  return p.osm_version != null && String(p.osm_version) !== String(version) ? 'version'
     : (p.feature && p.feature !== mode && !normalised) || (p.railway && p.railway !== mode) ? 'mode'
-    : flagged ? 'status' : undefined;
+    : undefined;
+}
+
+export function stageContext(p, snapshot, id) {
+  const record = id && snapshot?.lifecycle?.get(id);
+  if (!record) return;
+  const {version, mode, tags, flagged} = record;
+  return {
+    flagged, conflict:trackConflict(p, record), versionKnown:p.osm_version != null,
+    source:'OSM way ' + id + ' v' + version + ' · railway=' + mode + ' · ' + snapshot.range,
+    evidence:tags.map(([k,v]) => k + '=' + v).join(' · '),
+  };
+}
+
+export function correctSharedSpeed(p, snapshot, id = detailSpeedWay(p)) {
+  const row = id && snapshot.byWay.get(id);
+  if (!row) {
+    // Independent evidence of a non-present stage cannot establish the
+    // current limit. Do not infer a new tile state or apply a former limit.
+    if (!id || !snapshot.lifecycle?.get(id)?.flagged ||
+        (p.maxspeed == null && p.speed_label == null && p.speed_unit == null)) return false;
+    delete p.maxspeed;
+    delete p.speed_label;
+    delete p.speed_unit;
+    return true;
+  }
+  const {version, mode, highway, flagged, general, rail, limit, unit, label, preferred} = row;
+  const conflict = trackConflict(p, row) ?? (flagged ? 'status' : undefined);
   // Replace the entire speed observation, including labels on tracks
   // where there is no numeric railway speed. Keep the rest of the tile.
   // The provider can infer preferred_direction from a road's oneway.
@@ -92,7 +138,7 @@ export function sharedSpeedReader(root, request, timeout = 3000) {
     }).catch(error => {
       console.warn('Using provider track speeds:', error.message);
       result = undefined;
-      retry = Date.now() + 30000;
+      retry = Date.now() + SHARED_SPEED_RETRY;
       return null;
     });
   };

@@ -1,13 +1,39 @@
-import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261229-dense-panels';
-import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-dense-panels';
+import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261230-power-detail';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261230-power-detail';
 
 // An optional record of the original way, separate from the value used
 // for colour. A covered way without a tag still has an ID and a version.
 // Partition by ID so a selection needs one small file, never a world index.
 export const SPEED_PARTS = 64, SPEED_BYTES = 4 * 1024 * 1024;
+const stageKey = /^(proposed|construction|disused|abandoned|razed|demolished|removed)(:railway)?$/;
+export const isTrackStageTag = (key, value) =>
+  typeof key === 'string' && stageKey.test(key) && (key.includes(':')
+    ? typeof value === 'string' && value.trim() !== '' : value === 'yes');
+const statusFlag = (key, value) => isTrackStageTag(key, value) && !key.includes(':');
 export const isSpeedKey = key => /(^|:)maxspeed(:|$)/.test(key);
 const positive = n => Number.isSafeInteger(n) && n > 0;
 const utc = date => typeof date === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(date) && Number.isFinite(Date.parse(date));
+
+// A former-alignment extension has its own delta stream and dictionary.
+// Validate metadata, row contents and disjoint way IDs before a lookup can
+// report a missing observation. Both sections share the same input dates.
+export function readStageSections(data, part, read) {
+  const {former, ...base} = data;
+  const original = read(base, part);
+  if (former === undefined) return original;
+  if (former?.schema !== 1 || !positive(former.count)) throw new Error('Invalid former alignment section');
+  const {count, dictionary, ways, capacities} = former;
+  const extra = read({...base, count, dictionary, ways, capacities}, part);
+  if (dictionary.some(tags => tags[0][1] !== 'former'))
+    throw new Error('Invalid former alignment stage');
+  // readWayPart has expanded both ID columns in place.
+  for (let i = 0; i < ways.length; i += 3)
+    if (original(ways[i]).tags) throw new Error('Duplicate way across lifecycle sections');
+  return way => {
+    const value = original(way);
+    return value.tags ? value : extra(way);
+  };
+}
 
 export function readSpeedPart(data, part) {
   return readWayPart(data, part, 'railway');
@@ -90,7 +116,8 @@ export function speedRows({way, complete, oldest, newest, version, tags}, tileVe
     if (key === 'highway' || key === 'railway') continue;
     if (isSpeedKey(key)) speeds.push([label(key), key + '=' + value]);
     else if (key === 'railway:preferred_direction') rows.push(['Way direction', key + '=' + value]);
-    else rows.push(['Status flag', key + '=' + value + ' · Operating status uncertain']);
+    else if (key.endsWith(':railway') && isTrackStageTag(key, value)) rows.push(['Lifecycle tag', key + '=' + value + ' · May describe a different alignment or time']);
+    else if (statusFlag(key, value)) rows.push(['Status flag', key + '=' + value + ' · Operating status uncertain']);
   }
   if (speeds.length) rows.push(['Speed tags', 'As mapped. Conditions and train classes are not evaluated. The map may use a different source date.'], ...speeds);
   else rows.push(['Speed tags', 'No maxspeed key on this version of the way']);
@@ -101,7 +128,11 @@ export function speedRows({way, complete, oldest, newest, version, tags}, tileVe
 // Bound the wire and decoded bodies. Some servers decode gzip on the way.
 export function speedLookup(request = fetch, timeout = 15000) {
   const lookup = wayTagLookup('speed-tags', readSpeedPart, request, timeout);
-  return async (way, tileVersion) => speedRows(await lookup(way), tileVersion);
+  return async (way, tileVersion) => {
+    const record = await lookup(way);
+    const flagged = record.tags?.some(([key, value]) => statusFlag(key, value)) ?? false;
+    return {rows:speedRows(record, tileVersion), flagged};
+  };
 }
 
 export function wayTagLookup(folder, decode, request, timeout) {

@@ -486,10 +486,26 @@ separate way has no effect.
 
 Site assembly also reads every partition of the same versioned way tags
 used for inspection. It checks the generation, dates and totals, then
-builds `data/shared-speeds.json.gz` only for shared tracks. Its digest
+builds `data/shared-speeds.json.gz` for shared tracks and tracks with
+independent lifecycle evidence. Its digest
 covers the concatenated gzip partitions in numeric order. This includes
 ways with no speed tag, since even on these a provider can supply a speed
 from another date. Legacy releases without partitions omit this file.
+
+The optional lifecycle list contains versioned positive stage flags and
+`stage:railway` values, including on ways without a highway or a speed
+tag. Show these separately from the present line's status. Prefixes alone
+can refer to an earlier alignment. They do not remove the speed. A positive
+flag withholds the present speed and label even if several flags disagree,
+versions differ or the mode conflicts. Leave the supplied geometry, state
+and other attributes intact. The lookup reports conflicting evidence without
+choosing a stage. A retained tile may have been drawn before this check
+succeeded. Its number remains labelled as a tile value in the inspector.
+If the raw Max speed lookup later finds a positive flag, qualify the number
+and operating status even when the compressed list was old or unavailable.
+That selection cannot repaint a retained tile.
+A missing match cannot establish operation. Earlier files can omit prefixes
+or the entire lifecycle list.
 
 On `railway_line_high`, use this observation for a current individual
 way in the standard, owner and axle protocols. Keep grouped lines, other
@@ -507,9 +523,15 @@ speed or speed label on an identifiable current detailed track as tile
 evidence in all themes. The Max speed headline marks the railway speed
 unverified. A successful retry can reveal that an older cached feature
 still lacks a shared track correction. Warn on that feature too.
-This check uses the existing loaded way index. It makes no new requests
-and cannot establish whether a way absent from that index shares a road
-at another date.
+After the 30-second cooldown, a still-visible detailed tile with cached
+geometry can recheck the shared list once. Canvas and WebGL keep drawing
+the tile during the read. The railway, owner and axle protocols share the
+same request. Only a tile with an applicable correction needs repainting.
+The recovery check consults the bounded provider cache. It skips evicted
+geometry, unrelated tiles and a second failed read. A panel already open
+can still show its original observation. Select the line again to inspect
+a replacement. An absent way cannot establish whether it shares a road at
+another date.
 
 Colour uses the numeric limit for `railway:preferred_direction` when available, otherwise the highest numeric limit. Compare converted values before rounding and preserve the selected unit. With no usable number the line stays grey. The `highspeed` classification cannot supply a speed. Directional labels keep the original OSM way orientation through chain assembly. The detailed railway provider supplies its own `maxspeed` and `speed_label` fields.
 
@@ -537,7 +559,7 @@ or labels. Coverage of the indexed ways cannot establish whether the line
 provider drew all of them or uses the same date.
 
 Include every `railway` way tagged rail, narrow_gauge, light_rail, subway,
-tram, monorail, funicular or preserved, even without a numeric limit or with
+tram, monorail, funicular, miniature or preserved, even without a numeric limit or with
 an explicit lifecycle flag. Keep every tag with a colon-delimited component
 equal to `maxspeed` and show the exact key, including notes, vehicle classes,
 directions, alternative namespaces, conditions and lifecycle prefixes.
@@ -784,6 +806,29 @@ Checked against known track counts in Tokyo, Ōmiya, Takasaki, Nagoya, Hong Kong
 
 ## Railway lifecycle
 
+The [OpenStreetMap rail mapping guide](https://wiki.openstreetmap.org/wiki/Open_Rail_Map#Tag_life-cycle)
+documents a former alignment as `historic:railway=narrow_gauge` on a path.
+[Demolished railways](https://wiki.openstreetmap.org/wiki/Demolished_railways)
+also describes overlapping usage of `railway=dismantled` and `railway=historic`.
+The regional layer groups these observations as **former**. That category
+does not say when a line closed or how much of it survives. A mapped plan
+uses the proposal pattern without implying authorization. Select a line to
+see the source spelling. A plain **railway** type means that this observation
+did not identify a more specific mode. A road limit on the same way cannot
+establish the railway's speed. Coverage depends on source date, and the
+detail provider can make a different selection at zoom 12.
+
+A lifecycle field can itself contain a status. For example, a mapped
+siding with `abandoned:railway=disused` is evidence of a former alignment.
+Those words alone do not identify how much track remains. The inspector
+retains both words and shows a more specific mode only if that chain
+identifies one, such as a linked `disused=narrow_gauge`.
+
+The lifecycle colours describe alignments. Station footprints, platform
+edges, turntable rings, building and bridge outlines and mapped land areas
+are not inferred to be running lines. A closed rail loop or a line across
+a bridge can still be an alignment.
+
 The general name on a way can be the name of a road, trail or bridge sharing
 the railway alignment. For an inactive track with a distinct `name:railway`
 or `name:railroad`, Atlas labels the railway with that recorded name in every
@@ -793,7 +838,7 @@ selection still applies. If they disagree with each other, the panel shows
 both and the ordinary name or reference remains the label. This depends on
 which fields a source supplies at each zoom.
 
-The upstream railway tiles exclude planned/construction lines at zoom 7 and former infrastructure until still higher zooms. A **published worldwide lifecycle snapshot** fills that gap without sending viewer requests to Overpass. Railways under construction appear at every zoom, proposed railways from zoom 5, and former (disused, abandoned, razed) lines from zoom 7; metro lines in any state from zoom 7, and light rail, monorail, tram and funicular lines from zoom 10, like operating ones (the snapshot holds no miniature railways). The snapshot tiles start at zoom 5; `scripts/build-overview-tiles.mjs` derives zoom 0–4 tiles holding only construction from them during the site build. The snapshot continues unchanged through zoom 11, and the ordinary detail tiles take over at zoom 12. Full way geometries cross viewport and extraction boundaries without clipping gaps.
+The upstream railway tiles exclude planned/construction lines at zoom 7 and former infrastructure until still higher zooms. A **published worldwide lifecycle snapshot** fills that gap without sending viewer requests to Overpass. Railways under construction appear at every zoom, proposed railways from zoom 5, and former lines from zoom 7. Metro lines in any state start at zoom 7. Light rail, monorail, tram, funicular and miniature lines start at zoom 10. A preserved railway without its own lifecycle evidence does not indicate a closure. Earlier snapshots can lack miniature and preserved ways. The snapshot tiles start at zoom 5; `scripts/build-overview-tiles.mjs` derives zoom 0–4 tiles holding only construction from them during the site build. The snapshot continues unchanged through zoom 11, and the ordinary detail tiles take over at zoom 12. Full way geometries cross viewport and extraction boundaries without clipping gaps.
 
 Very short portions of an inactive railway can be smaller than a pixel.
 At zooms 10 and 11 newer snapshots use [finer coordinates](data-maintenance.md#railway-lifecycle-snapshot)
@@ -1234,9 +1279,49 @@ and geometry simplification limit comparisons between zooms. The live
 source and Atlas source can fail independently. Seeing one does not
 establish that the other loaded.
 
+### Ownership evidence on selection
+
+Owner view keeps the displayed line label and colour when the inspector
+requests another observation. The live detail layer can inherit a name
+from a track relation. The
+[provider's membership selector](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/osm2pgsql-openrailwaymap.lua#L1277-L1295)
+and [post-import fallback](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/sql/railway_line.sql#L1-L8)
+explain one possible difference. A matching parent name cannot identify
+the provider version or prove where its value came from.
+
+The Geofabrik and gap-tile lifecycle pass observes the primary track
+modes before geometry selection. It also keeps the non-primary ways
+that supplied lifecycle features. Each ID has a version and stage, even
+without an owner tag. The inspector preserves literal owner and operator
+values, road context and related keys, including historical and
+language-qualified fields. It never substitutes an identifier, operator,
+former name or relationship for the way owner.
+
+Separately, keep every distinct empty-role membership of an owner-bearing
+`type=route` relation with `route=railway` or `route=tracks` present
+in the input. Repeated references to the same way in one relation count
+once. A rail service relation or a named role cannot supply that claim.
+Both region and gap selectors ask for `route=tracks` independently of
+railway tags. Earlier inputs could miss that parent if it had no other
+selecting tag. Track routes are infrastructure, so this addition does
+not by itself select a passenger service. Relations can still be absent
+from an input or describe only part of a track.
+The geographic completeness flag describes the assembled inputs.
+Only an individual way ID from an Owner detail, branch, metro or
+lifecycle line can open a comparison. Group identities cannot.
+
+The lookup uses one of 64 `owner-tags` partitions per selection with
+the existing 4 MiB compressed and decoded bounds. The builder validates
+the versioned index and relation membership before publication. Older
+releases without the lookup, a failed read and an unmatched way leave
+the layer claim visible. An unavailable part is distinct from a matched
+way with no recorded owner. A later selection ignores an earlier
+response. Owner tags use the same attribution and dates as the lifecycle
+extract.
+
 ### Branch and metro ownership
 
-Owner view reads the infrastructure owner recorded on the railway way.
+Atlas branch and metro data read the owner recorded on the railway way.
 Branch lines at zooms 4–6 and metro lines at zooms 7–9 use the same
 owner colour as detailed tiles. An operator alone leaves ownership unknown.
 Colours are computed from trimmed, lowercased owner strings. This finite
