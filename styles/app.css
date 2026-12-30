@@ -53,8 +53,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 /* Only the details content scrolls, so the close button stays in view. */
 .detail-panel{display:flex;flex-direction:column;overflow:hidden}
 #detail-content{overflow:auto;min-height:0;padding-right:4px}
-.track-choices{display:block;margin:10px 0 14px;font-size:12px;font-weight:600}
-.track-choices select{display:block;margin-top:4px;min-height:44px;width:100%;font-size:16px;text-overflow:ellipsis}
+.track-choices,.service-choices{display:block;margin:10px 0 14px;font-size:12px;font-weight:600}
+.track-choices select,.service-choices select{display:block;margin-top:4px;min-height:44px;width:100%;font-size:16px;text-overflow:ellipsis}
 .mode-picker{flex-wrap:wrap}.mode-picker button{flex:1 1 30%}
 .swatch.inactive-construction,.swatch.inactive-proposed,.swatch.inactive-former{height:3px;border-radius:0}
 .swatch.inactive-construction{background:repeating-linear-gradient(90deg,var(--swatch) 0 10px,transparent 10px 13px)}

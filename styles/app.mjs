@@ -1,47 +1,47 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-owner-tags-v2';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-owner-tags-v2';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-owner-tags-v2';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-owner-tags-v2';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-owner-tags-v2';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-owner-tags-v2';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-owner-tags-v2';
-import {renderLegendUI} from './legend-ui.mjs?v=20261229-owner-tags-v2';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, orderFlatHits} from './feature-inspector.mjs?v=20261229-owner-tags-v2';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-service-selection-v2';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-service-selection-v2';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-service-selection-v2';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-service-selection-v2';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-service-selection-v2';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-service-selection-v2';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-service-selection-v2';
+import {renderLegendUI} from './legend-ui.mjs?v=20261229-service-selection-v2';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, serviceChoices, serviceSelector, serviceRelations, orderFlatHits} from './feature-inspector.mjs?v=20261229-service-selection-v2';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-owner-tags-v2';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-owner-tags-v2';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-owner-tags-v2';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-owner-tags-v2';
-import {createWorldFonts} from './world-font.mjs?v=20261229-owner-tags-v2';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-owner-tags-v2';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-service-selection-v2';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-service-selection-v2';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-service-selection-v2';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-service-selection-v2';
+import {createWorldFonts} from './world-font.mjs?v=20261229-service-selection-v2';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-service-selection-v2';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-owner-tags-v2';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, ownerLookup, ownerWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-owner-tags-v2';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-service-selection-v2';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, ownerLookup, ownerWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-service-selection-v2';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-owner-tags-v2';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-owner-tags-v2';
-import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-owner-tags-v2';
-import {departureItem} from './departures-ui.mjs?v=20261229-owner-tags-v2';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-owner-tags-v2';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-owner-tags-v2';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-owner-tags-v2';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-owner-tags-v2';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-owner-tags-v2';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-owner-tags-v2';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-owner-tags-v2';
-import {installWatchGesture} from './watch-map.mjs?v=20261229-owner-tags-v2';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-owner-tags-v2';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-owner-tags-v2';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-owner-tags-v2';
-import {createBundleReader} from './tile-bundles.mjs?v=20261229-owner-tags-v2';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-owner-tags-v2';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261229-owner-tags-v2';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-owner-tags-v2';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-owner-tags-v2';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-owner-tags-v2';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-owner-tags-v2';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-owner-tags-v2';
-import {stationLocation} from './station-location.mjs?v=20261229-owner-tags-v2';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-service-selection-v2';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-service-selection-v2';
+import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-service-selection-v2';
+import {departureItem} from './departures-ui.mjs?v=20261229-service-selection-v2';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-service-selection-v2';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-service-selection-v2';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-service-selection-v2';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-service-selection-v2';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-service-selection-v2';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-service-selection-v2';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-service-selection-v2';
+import {installWatchGesture} from './watch-map.mjs?v=20261229-service-selection-v2';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-service-selection-v2';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-service-selection-v2';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-service-selection-v2';
+import {createBundleReader} from './tile-bundles.mjs?v=20261229-service-selection-v2';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-service-selection-v2';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261229-service-selection-v2';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-service-selection-v2';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-service-selection-v2';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-service-selection-v2';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-service-selection-v2';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-service-selection-v2';
+import {stationLocation} from './station-location.mjs?v=20261229-service-selection-v2';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -109,7 +109,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-owner-tags-v2';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-service-selection-v2';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1064,14 +1064,14 @@ function stationObject(osmId) {
 }
 // Keep the hit list for language and unit redraws without serializing it
 // into a restored selection or retaining a closed panel's tile features.
-const trackHits = new WeakMap();
+const segmentHits = new WeakMap();
 function inspectHits(hits, lngLat) {
-  const choices = trackChoices(hits);
+  const choices = hits[0].layer?.id === 'service-routes' ? serviceChoices(hits) : trackChoices(hits);
   for (const feature of choices.length ? choices : [hits[0]]) {
     if (!feature.properties.atlas_han) feature.properties = {...feature.properties, ...locate(lngLat.lng,lngLat.lat)};
     feature.clickLngLat = lngLat;
-    if (choices.length) trackHits.set(feature, choices);
-    else trackHits.delete(feature);
+    if (choices.length) segmentHits.set(feature, choices);
+    else segmentHits.delete(feature);
   }
   showDetails(hits[0]);
 }
@@ -1202,7 +1202,7 @@ function showDetails(feature) {
   const panel = $('detail-content'); panel.replaceChildren();
   panel.append(textNode('div', isPlatform?'RAILWAY PLATFORM':isStation ? 'RAILWAY STATION' : 'RAILWAY INFRASTRUCTURE', 'eyebrow'));
   panel.append(textNode('h2', (feature.layer?.id === 'owner-mainline' ? 'Railway ownership' : displayName(p, settings.language)) || (isPlatform ? (p.ref ? `Platform ${p.ref}` : 'Platform') : isStation ? 'Unnamed station' : 'Unnamed railway')));
-  const choices = trackHits.get(feature);
+  const choices = segmentHits.get(feature);
   if (choices) panel.append(trackSelector(document, choices, feature, settings.language, next => {
     showDetails(next);
     panel.querySelector('.track-choices select')?.focus({preventScroll:true});
@@ -1438,6 +1438,11 @@ function showServiceDetails(feature) {
   const p = feature.properties, panel = $('detail-content'); panel.replaceChildren();
   panel.append(textNode('div', 'RAIL SERVICE', 'eyebrow'), textNode('h2', displayName(p, settings.language) || p.ref || 'Unnamed service'));
   const dl = document.createElement('dl');
+  const choices = segmentHits.get(feature);
+  if (choices) panel.append(serviceSelector(document, choices, feature, settings.language, next => {
+    showDetails(next);
+    panel.querySelector('.service-choices select')?.focus({preventScroll:true});
+  }));
   row(dl, 'Type', SERVICE_KINDS[p.kind]);
   row(dl, 'Reference', p.ref);
   const relations = document.createDocumentFragment();
@@ -1470,20 +1475,13 @@ function showServiceDetails(feature) {
 // has the same stops or has a matched timetable. Old tiles disclose their limit.
 function serviceSourceRelations(panel, feature, dl) {
   const p = feature.properties;
-  const ids = value => {
-    try {
-      const parsed = JSON.parse(value);
-      return Array.isArray(parsed) && parsed.length && parsed.every(id => Number.isSafeInteger(id) && id > 0)
-        ? [...new Set(parsed)].sort((a, b) => a - b) : null;
-    } catch { return null; }
-  };
-  const group = ids(p.group_relation_ids), segment = ids(p.segment_relation_ids);
-  const representative = /^relation-([1-9]\d*)$/.exec(p.id || '')?.[1];
-  if (!group || !segment || Number(representative) !== group[0] || !segment.every(id => group.includes(id))) {
+  const sources = serviceRelations(p);
+  if (!sources) {
     osmLink(panel, feature);
     panel.append(textNode('p', 'Constituent source relations are unavailable in this tile. The linked representative does not establish which relations contribute to this segment.', 'small'));
     return;
   }
+  const {group, segment, representative} = sources;
   const section = textNode('section', '', 'service-source-relations');
   const names = serviceMemberLabels(p.service_member_labels, group);
   if (names) {
@@ -1500,7 +1498,7 @@ function serviceSourceRelations(panel, feature, dl) {
     section.append(textNode('h4', label));
     const list = document.createElement('ul'); list.dataset.relationScope = scope;
     for (const id of values) {
-      const item = document.createElement('li'), link = textNode('a', `Relation ${id}${scope === 'group' && id === Number(representative) ? ' (display identity)' : ''} ↗`);
+      const item = document.createElement('li'), link = textNode('a', `Relation ${id}${scope === 'group' && id === representative ? ' (display identity)' : ''} ↗`);
       link.href = `https://www.openstreetmap.org/relation/${id}`; link.target = '_blank'; link.rel = 'noopener';
       item.append(link);
       if (names) {
