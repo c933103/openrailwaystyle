@@ -9,13 +9,15 @@ import {SPEED_PARTS, SPEED_BYTES, isSpeedKey, readSpeedPart} from '../styles/spe
 
 const kinds = new Set(TRACKS);
 const context = ['highway', 'railway:preferred_direction'];
+const prefixes = STATES.map(state => state + ':railway');
 export function speedRecords() {
   const store = wayPartitions(readSpeedPart);
   const totals = {schema: 1, parts: SPEED_PARTS, ways: 0, withSpeedKeys: 0};
   function add(id, version, tags) {
     if (!kinds.has(tags.railway)) return;
     const speed = Object.keys(tags).filter(isSpeedKey).sort();
-    const keys = ['railway', ...context.filter(k => Object.hasOwn(tags, k)), ...STATES.filter(k => tags[k] === 'yes'), ...speed];
+    const keys = ['railway', ...context.filter(k => Object.hasOwn(tags, k)), ...STATES.filter(k => tags[k] === 'yes'),
+      ...prefixes.filter(k => tags[k]?.trim()), ...speed];
     store.add(id, version, keys.map(key => [key, tags[key]]));
     totals.ways++;
     if (speed.length) totals.withSpeedKeys++;
