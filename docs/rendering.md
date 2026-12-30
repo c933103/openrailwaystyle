@@ -818,6 +818,12 @@ did not identify a more specific mode. A road limit on the same way cannot
 establish the railway's speed. Coverage depends on source date, and the
 detail provider can make a different selection at zoom 12.
 
+A lifecycle field can itself contain a status. For example, a mapped
+siding with `abandoned:railway=disused` is evidence of a former alignment.
+Those words alone do not identify how much track remains. The inspector
+retains both words and shows a more specific mode only if that chain
+identifies one, such as a linked `disused=narrow_gauge`.
+
 The lifecycle colours describe alignments. Station footprints, platform
 edges, turntable rings, building and bridge outlines and mapped land areas
 are not inferred to be running lines. A closed rail loop or a line across
