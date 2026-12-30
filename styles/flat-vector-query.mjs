@@ -45,11 +45,11 @@ function hitDistance(type, point, paths, paint, closed=false) {
 }
 
 // Query the same clipped frame and paint/filter rules used for display.
-// Areas are opt-in for prepared feature snapshots with actual detail panels.
+// Areas require an explicit opt-in and a supported fill paint.
 export function compileFlatVectorQuery(layers, {
   include = () => true, includeFill = () => false, compileGeometry = compileFlatGeometryStyle,
 } = {}) {
-  const order = layers.filter(layer => (['line','circle'].includes(layer.type)||layer.type==='fill'&&includeFill(layer)) &&
+  const order = layers.filter(layer => (['line','circle'].includes(layer.type)||layer.type==='fill'&&layer.paint?.['fill-pattern']==null&&includeFill(layer)) &&
     layer['source-layer'] != null && layer.paint?.['line-pattern'] == null &&
     include(layer.id)).map(layer=>({type:layer.type,...compileGeometry(layer)})).reverse();
   return (camera, point, frame, allowFeature, styleZoom=camera.zoom) => {
