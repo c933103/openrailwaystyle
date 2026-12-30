@@ -1,5 +1,47 @@
 export const STATES = ['proposed', 'construction', 'disused', 'abandoned', 'razed', 'demolished', 'removed'];
 export const TRACKS = ['rail', 'narrow_gauge', 'light_rail', 'subway', 'tram', 'monorail', 'funicular', 'miniature', 'preserved'];
+// Alignment descriptions are not general-purpose lifecycle flags.
+// In particular, neither historic=yes nor was:railway on a reopened line
+// establishes that an operating track has closed.
+export const ALIGNMENT_PREFIXES = ['dismantled', 'destroyed', 'historic', 'was', 'planned'];
+export const ALIGNMENT_VALUES = ALIGNMENT_PREFIXES.filter(key => key !== 'was');
+export function hasAlignmentTag(tags) {
+  return ALIGNMENT_VALUES.includes(tags.railway) ||
+    (!tags.railway && ALIGNMENT_PREFIXES.some(key => TRACKS.includes(tags[key + ':railway'])));
+}
+
+function alignment(tags) {
+  if (!hasAlignmentTag(tags) || tags.area === 'yes' || (tags.building && tags.building !== 'no') ||
+      tags.landuse || tags.man_made === 'bridge' || tags.station || tags.public_transport || tags.platform ||
+      STATES.some(key => tags[key + ':building'] && tags[key + ':building'] !== 'no')) return;
+  const evidence = [];
+  const modes = new Set();
+  let state, source;
+  if (tags.railway) evidence.push('railway=' + tags.railway);
+  for (const key of ALIGNMENT_PREFIXES) {
+    const primary = tags.railway === key;
+    const scoped = tags[key + ':railway'];
+    if (!primary && !scoped) continue;
+    const group = key === 'planned' ? 'proposed' : 'former';
+    if (state && group !== state) return;
+    state = group;
+    source ??= key;
+    if (scoped) {
+      if (!TRACKS.includes(scoped)) return;
+      modes.add(scoped);
+      evidence.push(key + ':railway=' + scoped);
+    }
+    const kind = primary && tags[key];
+    if (kind) {
+      if (TRACKS.includes(kind)) modes.add(kind);
+      else if (kind !== 'yes' && kind !== 'railway') return;
+      evidence.push(key + '=' + kind);
+    }
+  }
+  if (modes.size > 1) return;
+  return {state, source:tags.railway || source, kind:[...modes][0] || 'railway', evidence:evidence.join(' · ')};
+}
+
 // A prefixed tag alone can describe an older alignment of a reopened line.
 // An explicit way-level flag is separate evidence. Keep ambiguous cases
 // out of the operating and state-specific projections until resolved.
@@ -108,11 +150,13 @@ export function toGeoJSON(json) {
     if (way.type !== 'way') continue;
     const tags = way.tags || {};
     const track = TRACKS.includes(tags.railway);
-    const state = track ? flaggedTrackState(tags) :
+    const standard = track ? flaggedTrackState(tags) :
       STATES.includes(tags.railway) ? tags.railway : STATES.find(s => TRACKS.includes(tags[`${s}:railway`]));
+    const extra = !track && !standard ? alignment(tags) : undefined;
+    const state = standard || extra?.state;
     if (!state) continue;
     const kind = track ? tags.railway : tags[`${state}:railway`] || tags[state];
-    if (kind && !TRACKS.includes(kind) && kind !== 'yes') continue;
+    if (!extra && kind && !TRACKS.includes(kind) && kind !== 'yes') continue;
     const lines = []; let line = [];
     for (const point of way.geometry || []) {
       if (point && Number.isFinite(point.lon) && Number.isFinite(point.lat)) line.push([point.lon, point.lat]);
@@ -120,9 +164,10 @@ export function toGeoJSON(json) {
     }
     if (line.length > 1) lines.push(line);
     if (!lines.length) continue;
-    const {speed, evidence} = waySpeed(tags, state);
+    const {speed, evidence} = waySpeed(tags, extra?.source || state);
     features.push({ type: 'Feature', id: way.id, properties: {
-      id: way.id, osm_id: way.id, state, feature: TRACKS.includes(kind) ? kind : 'rail',
+      id: way.id, osm_id: way.id, state, feature: extra?.kind || (TRACKS.includes(kind) ? kind : 'rail'),
+      ...(extra && {lifecycle_source:extra.evidence}),
       name: tags.name || tags['name:en'] || '', ref: tags.ref || '',
       ...Object.fromEntries(Object.entries(tags).filter(([key]) => key.startsWith('name:'))),
       usage: tags.usage || '', service: tags.service || '', operator: tags.operator || '',

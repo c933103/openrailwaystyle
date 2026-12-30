@@ -1,9 +1,9 @@
 // Way observations and parent claims have different scopes. Neither is
 // a legal register, and the line provider may use another observation.
-import {individualWayId, readWayPart, wayTagLookup} from './speed-tags.mjs?v=20261229-service-handoff-v2';
-import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-service-handoff-v2';
+import {individualWayId, readStageSections, readWayPart, wayTagLookup} from './speed-tags.mjs?v=20261229-alignments';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-alignments';
 
-const stages = new Set(['present','ambiguous','construction','proposed','disused','abandoned','razed','demolished','removed']);
+const stages = new Set(['present','ambiguous','construction','proposed','disused','abandoned','razed','demolished','removed','former']);
 const positive = n => Number.isSafeInteger(n) && n > 0;
 
 // Keep case and all qualifications, including sources and local names.
@@ -21,12 +21,17 @@ export function ownerWay(feature) {
       source === 'inactiveRegional' && sourceLayer === 'lifecycle') return individualWayId(p);
 }
 
-export function readOwnerPart(data, part) {
+function ownerSection(data, part) {
   const way = readWayPart(data, part, 'stage', 'owner-tags');
   for (const record of data.dictionary) {
     if (!stages.has(record[0][1]) || record.slice(1).some(([key]) => !ownerField(key)))
       throw new Error('Invalid owner observation');
   }
+  return way;
+}
+
+export function readOwnerPart(data, part) {
+  const way = readStageSections(data, part, ownerSection);
   if (!Array.isArray(data.relations)) throw new Error('Missing owner relations');
   const parents = new Map();
   let previous = 0;

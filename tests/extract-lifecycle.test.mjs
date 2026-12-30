@@ -36,7 +36,8 @@ const ELEMENTS = [
   way(7, [[2.8, 48.4], [2.81, 48.41]], {'abandoned:railway': 'yard'}), // not a track value
   way(8, [[2.9, 48.3], [2.91, 48.31]], {railway: 'Abandoned'}), // case matters
   way(9, [[3.0, 48.2], [3.01, 48.21]], {railway: 'abandoned;rail'}), // not exactly a state
-  way(10, [[3.1, 48.1], [3.11, 48.11]], {'historic:railway': 'rail'}), // not a state prefix
+  way(10, [[3.1, 48.1], [3.11, 48.11]], {'historic:railway': 'rail'}), // explicit historical track type
+  way(19, [[3.2, 48.0], [3.21, 48.01]], {'historic:railway': 'station'}), // other historic objects stay out
   // The loading-gauge list's ways.
   way(13, [[8.5, 47.3], [8.51, 47.31]], {railway: 'rail', loading_gauge: ' GC '}),
   way(14, [[8.6, 47.4], [8.61, 47.41]], {railway: 'subway', loading_gauge: 'DE:BOStrab', usage: 'main'}),
@@ -47,7 +48,7 @@ const ELEMENTS = [
   {type: 'node', id: 11, ...meta, lat: 1, lon: 1, tags: {railway: 'abandoned'}},
   {type: 'relation', id: 12, ...meta, members: [], tags: {railway: 'abandoned'}},
 ];
-const SELECTED = [1, 2, 3, 4, 5, 6];
+const SELECTED = [1, 2, 3, 4, 5, 6, 10];
 const GAUGES = [13, 14, 15, 17, 18];
 const pick = ({type, id, tags, geometry}) => ({type, id, tags, geometry});
 // The answer to regionQuery over the world (`out tags geom`).
@@ -93,7 +94,7 @@ test('supplementary loading evidence survives independently of the profile on el
   assert.deepEqual(primary,encodeLoadingGauges(gauges));
 });
 
-test('the selection is regionQuery\'s: railway=<state> exactly, or <state>:railway=<track>, ways only', async () => {
+test('the selection is regionQuery\'s: railway states and alternative alignment observations, ways only', async () => {
   assert.deepEqual(LIFECYCLE_TRACKS, ['rail', 'narrow_gauge', 'light_rail', 'subway', 'tram', 'monorail', 'funicular', 'miniature', 'preserved']);
   const source = await readFile(new URL('../scripts/build-snapshot.mjs', import.meta.url), 'utf8');
   assert.match(source, /function regionQuery\(box, includeFlags = true, tracks = TRACKS\.join\('\|'\)\)/,
@@ -154,7 +155,8 @@ test('lifecycle extract counts unresolved track flags separately from missing ge
 test('the same features as from the Overpass answer', async () => {
   const {features, counts} = await lifecycleFeatures('assembled.osm.pbf', {read: fakeRead()});
   assert.deepEqual(features, toGeoJSON(OVERPASS).features);
-  assert.deepEqual(features.map(f => f.id), [1, 2, 3, 4]);
+  assert.deepEqual(features.map(f => f.id), [1, 2, 3, 4, 10]);
+  assert.equal(features.at(-1).properties.lifecycle_source, 'historic:railway=rail');
   assert.deepEqual(counts, {read: ELEMENTS.length, kept: SELECTED.length + GAUGES.length, waysWithoutGeometry: 0});
   // Way ids in order whatever order the ways are read in.
   const shuffled = await lifecycleFeatures('x', {read: fakeRead([...ELEMENTS].reverse())});
@@ -171,28 +173,34 @@ test('the snapshot in the Overpass layout, with source.json naming what is not m
   const written = JSON.parse(await readFile(join(out, 'snapshot', 'manifest.json'), 'utf8'));
   const {tiles, ...rest} = manifest;
   assert.deepEqual(written, rest);
-  assert.deepEqual(written.controlTags, {schema:1, parts:64, ways:11, withControlKeys:0});
-  assert.deepEqual(written.ownerTags, {schema:1, parts:64, ways:11, withOwner:0, relations:0, memberships:0});
+  assert.deepEqual(written.controlTags, {schema:1, parts:64, ways:12, withControlKeys:0});
+  assert.deepEqual(written.ownerTags, {schema:1, parts:64, ways:12, withOwner:0, relations:0, memberships:0});
   const owners = join(out, 'snapshot', 'owner-tags');
   assert.equal((await readdir(owners)).length, 64);
   const controls = join(out, 'snapshot', 'control-tags');
   assert.equal((await readdir(controls)).length, 64);
-  for (const [id,stage] of [[1,'construction'],[3,'disused'],[5,'present'],[15,'present']]) {
+  for (const [id,stage] of [[1,'construction'],[3,'disused'],[5,'present'],[10,'former'],[15,'present']]) {
     const part = JSON.parse(gunzipSync(await readFile(join(controls, id + '.json.gz'))));
-    assert.deepEqual(part.ways, [id,2,0]);
-    assert.deepEqual(part.dictionary, [[['stage',stage]]]);
+    const section = stage === 'former' ? part.former : part;
+    assert.deepEqual(section.ways, [id,2,0]);
+    assert.deepEqual(section.dictionary, [[['stage',stage]]]);
     assert.equal(part.index, written.extract.index);
     const owner = JSON.parse(gunzipSync(await readFile(join(owners, id + '.json.gz'))));
     assert.equal(owner.kind, 'owner-tags');
-    assert.deepEqual(owner.ways, part.ways);
-    assert.deepEqual(owner.dictionary[0][0], ['stage',stage]);
+    const ownerSection = stage === 'former' ? owner.former : owner;
+    assert.deepEqual(ownerSection.ways, section.ways);
+    assert.deepEqual(ownerSection.dictionary[0][0], ['stage',stage]);
+    if (stage === 'former') {
+      assert.deepEqual([part.count,owner.count],[0,0]);
+      assert.deepEqual([part.dictionary,owner.dictionary],[[],[]]);
+    }
     assert.deepEqual(owner.relations, []);
     assert.equal(owner.index, written.extract.index);
   }
   assert.deepEqual(Object.keys(written).slice(0, 5), ['coverage', 'built', 'source', 'licence', 'parts'], 'the Overpass manifest\'s fields first');
   assert.equal(written.coverage, 'world', 'what the site\'s data check reads');
-  assert.deepEqual(written.parts, [{bbox: [-90, -180, 90, 180], timestamp: '2026-11-03T21:24:23Z', features: 4}]);
-  assert.deepEqual([written.features, written.states, written.regression], [4, stateCounts(data.features), lifecycleRegression(data.features)]);
+  assert.deepEqual(written.parts, [{bbox: [-90, -180, 90, 180], timestamp: '2026-11-03T21:24:23Z', features: 5}]);
+  assert.deepEqual([written.features, written.states, written.regression], [5, stateCounts(data.features), lifecycleRegression(data.features)]);
   assert.deepEqual([written.oldestSource, written.complete], ['2026-11-03T21:24:23Z', true]);
   const lines = (await readFile(join(out, 'snapshot', 'tiles.jsonl'), 'utf8')).trim().split('\n').map(JSON.parse);
   assert.equal(lines.length, tiles);

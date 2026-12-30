@@ -3,8 +3,9 @@
 //   node scripts/build-extract-lifecycle.mjs <assembled.osm.pbf> <assembled.osm.pbf.json> <output directory>
 // The selection of build-snapshot.mjs's regionQuery, way by way, over the
 // whole world (its region boxes together cover it): ways with railway= one
-// of the lifecycle STATES, <state>:railway= a track type, or an explicit
-// state flag on a railway track. They are kept
+// of the lifecycle STATES, <state>:railway= a track type, an explicit
+// state flag on a railway track, or an alternative alignment observation.
+// They are kept
 // as `out tags geom` gives them, converted by toGeoJSON and written by the
 // Overpass build's writer (lifecycle-files.mjs) into <output>/snapshot, for
 // scripts/pack-snapshot.py. The same read gives the loading-gauge list
@@ -22,7 +23,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {checkAssembly, coversWorld} from './build-extract-branch-lines.mjs';
 import {readElements} from './extract-elements.mjs';
-import {STATES, TRACKS, flaggedTrackState, toGeoJSON} from './lifecycle.mjs';
+import {STATES, TRACKS, flaggedTrackState, hasAlignmentTag, toGeoJSON} from './lifecycle.mjs';
 import {lifecycleDetail} from './lifecycle-tile.mjs';
 import {lifecycleRegression, stateCounts, writeLifecycleSnapshot} from './lifecycle-files.mjs';
 import {checkPolarFiles} from './polar-publication.mjs';
@@ -38,7 +39,7 @@ import {ownerRecords, isOwnerRelation} from './owner-tags.mjs';
 export const LIFECYCLE_TRACKS = TRACKS;
 export const isLifecycleWay = ({type, tags = {}}) => type === 'way'
   && (STATES.includes(tags.railway) || STATES.some(state => TRACKS.includes(tags[`${state}:railway`])) ||
-    flaggedTrackState(tags) !== undefined);
+    flaggedTrackState(tags) !== undefined || hasAlignmentTag(tags));
 
 // Same union and railway values as the Overpass loading-gauge list.
 export const isGaugeWay = ({type, tags = {}}) => type === 'way' && capacityTrack(tags) &&
