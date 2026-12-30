@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261230-vector-areas';
-import {supplyList} from './supply-list.mjs?v=20261230-vector-areas';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261230-vector-areas';
-import {contextDescription} from './context.mjs?v=20261230-vector-areas';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261230-vector-areas';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261230-vector-areas';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261230-vector-areas';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261230-network-role';
+import {supplyList} from './supply-list.mjs?v=20261230-network-role';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261230-network-role';
+import {contextDescription} from './context.mjs?v=20261230-network-role';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261230-network-role';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261230-network-role';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261230-network-role';
 
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and
@@ -280,8 +280,12 @@ function showRailwayPointDetails(feature) {
   osmLink(panel,feature);$('details').hidden=false;
 }
 function showPowerFacilityDetails(feature) {
-  const p=feature.properties, panel=$('detail-content'), label=feature.source?.startsWith('energyNetwork')?String(p.energy_kind||'Energy supply').replaceAll('_',' '):feature.source==='electricSubstations'?'Traction substation':feature.source==='electricCatenary'?(p.feature==='portal'?'Catenary portal':'Catenary mast'):powerFacilityName(p);
-  const heading=powerFacilityHint(p)?'ELECTRICITY FACILITY':'RAILWAY ENERGY SUPPLY';
+  const p=feature.properties, panel=$('detail-content'), network=feature.source?.startsWith('energyNetwork');
+  const label=network?String(p.energy_kind||'Energy supply').replaceAll('_',' '):feature.source==='electricSubstations'?'Traction substation':feature.source==='electricCatenary'?(p.feature==='portal'?'Catenary portal':'Catenary mast'):powerFacilityName(p);
+  // A siding can serve a site without establishing who uses its output.
+  const heading=network&&p.supply_tier!=='trackside'
+    ? (p.supply_tier==='rail_served'?'RAIL-RELATED SITE':'ENERGY NETWORK')
+    : (powerFacilityHint(p)?'ELECTRICITY FACILITY':'RAILWAY ENERGY SUPPLY');
   panel.replaceChildren(textNode('div',heading,'eyebrow'),textNode('h2',displayName(p,settings.language)||p.ref||label));
   const dl=document.createElement('dl');
   row(dl,'Type',label); row(dl,'Status',p.power_state||(feature.source==='electricSubstations'?'Not recorded':'present')); row(dl,'Reference',p.ref);

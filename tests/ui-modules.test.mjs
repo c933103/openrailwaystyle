@@ -223,6 +223,28 @@ test('late crossing lookup cannot replace a different selected feature', async (
   } finally { f.dom.window.close(); }
 });
 
+test('Power separates network context and siding evidence from a railway supply claim',()=>{
+  const f=ui();
+  try{
+    const inspector=createFeatureInspector({...f,settings:{language:'en'},osmLink:()=>{},signalSources:()=>[],getCurrentFeature:()=>null});
+    for(const [tier,kind,role,heading] of [
+      ['civil_network','generator','Civil network','ENERGY NETWORK'],
+      ['rail_served','plant','Rail-related site','RAIL-RELATED SITE'],
+      [undefined,'pipeline',null,'ENERGY NETWORK'],
+      ['unrecognised','storage',null,'ENERGY NETWORK'],
+      ['trackside','fuel','Trackside servicing','RAILWAY ENERGY SUPPLY'],
+    ]){
+      for(const source of ['energyNetworkOverview','energyNetworkContext','energyNetworkDetail']){
+        inspector.showPowerFacilityDetails({source,properties:{supply_tier:tier,energy_kind:kind,name:'Example'}});
+        const panel=f.$('detail-content');
+        assert.equal(panel.querySelector('.eyebrow').textContent,heading,source+' '+tier);
+        assert.equal(panel.querySelector('h2').textContent,'Example');
+        if(role)assert.ok(panel.textContent.includes(role));
+      }
+    }
+  }finally{f.dom.window.close();}
+});
+
 test('extracted Power UI retains energy context evidence and network legend',()=>{
  const f=ui();try{
   const settings={mode:'electrification',language:'en',units:'metric'};
