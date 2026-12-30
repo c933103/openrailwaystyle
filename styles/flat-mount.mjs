@@ -33,7 +33,7 @@ const tileLayer = layer => layer.type === 'raster' || flatReliefPaint(layer) || 
 // each geometry once for painting, hit testing and platform measurements.
 // This short-lived map belongs to one compilation. A subsequent style may
 // reuse a layer object with different paint or filters.
-export function compileFlatScene(layers, {include, includeFill} = {}) {
+export function compileFlatScene(layers, {include, includeFill, localData} = {}) {
   const enabled=layers.filter(layer=>layer.layout?.visibility!=='none');
   const geometry=new Map();
   const compileGeometry=layer=>{
@@ -41,7 +41,10 @@ export function compileFlatScene(layers, {include, includeFill} = {}) {
     return geometry.get(layer);
   };
   const draw=compileFlatFrame(enabled,{compileGeometry});
-  const query=compileFlatVectorQuery(enabled,{include,includeFill,compileGeometry});
+  // An application interaction filter opts its accepted vector fills into
+  // picking. Without one, keep only the platform and local shape defaults.
+  const areas=includeFill??(layer=>include!=null||layer.id==='platform-areas'||localData?.get(layer.source)?.shapes===true);
+  const query=compileFlatVectorQuery(enabled,{include,includeFill:areas,compileGeometry});
   // The platform tool also asks whether the layer exists in the style.
   const platformLayers=new Map();
   for(const layer of layers){
@@ -86,8 +89,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
   const reliefFor=layers=>new Map(layers.flatMap(layer=>{
     const paint=flatReliefPaint(layer);return paint?[[layer.source,paint]]:[];
   }));
-  const includeFill=layer=>layer.id==='platform-areas'||localData.get(layer.source)?.shapes===true;
-  const compile=layers=>compileFlatScene(layers,{include:interactiveLayer,includeFill});
+  const compile=layers=>compileFlatScene(layers,{include:interactiveLayer,localData});
   let compiledLayers=frameLayers(style), reliefBySource=reliefFor(compiledLayers);
   let scene=compile(compiledLayers);
   const curatedFallback=compileFlatCuratedStations(curatedStationData);
