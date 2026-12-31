@@ -19,8 +19,9 @@ test('mainline decoder remains bound to the current complete app and shell gener
   assert.ok(versions.length>0,label);
   assert.ok(versions.every(row=>row[1]===token),label+' version consistency');
  }
- const cache=worker.match(/CACHE = `\$\{PREFIX\}(\d+)`/);
- assert.ok(cache&&Number(cache[1])>=143,'cache generation must retain reference decoder change');
+ const cache=worker.match(/\bLEGACY_CACHE = `\$\{PREFIX\}(\d+)`/);
+ assert.ok(cache&&Number(cache[1])>=143,'legacy cache generation must retain reference decoder change');
+ assert.match(worker,/\bCACHE = BOUND_GENERATION \? BOUND_PREFIX\+BOUND_GENERATION : LEGACY_CACHE/);
  assert.match(worker,/'mainline-reference\.mjs'/);
  for(const module of ['reference-decode.mjs','reference-decode-pool.mjs','reference-decode-worker.mjs'])assert.ok(worker.includes(module),module);
 });
