@@ -519,12 +519,14 @@ export function createPlatformLengths(map,{active=()=>true,fetcher=fetch,delay=1
     vertices+=n;work+=cost;const result={anchor:platformScreenAnchor(f,map)};anchors.set(f,result);return result;
    };
    const better=(f,anchor,previous,span)=>!previous||!!anchor&&!previous.anchor||!!anchor===!!previous.anchor&&span(f)>span(previous.feature);
+   // Atlas snapshot tiles carry the mapped references and whole-edge
+   // lengths already. The alternate source keeps its object identity checks.
    for(const f of map.queryRenderedFeatures({layers:['platform-edges']})){
     if(candidates>=PLATFORM_UPDATE_LIMITS.candidates)break;
     const prepared=prepare(f);if(!prepared)continue;
     const id=platformIdentity(f);if(!id)continue;const key='edge/'+id,previous=desired.get(key);
     if(!previous&&desired.size>=PLATFORM_UPDATE_LIMITS.features)continue;
-    if(better(f,prepared.anchor,previous,platformSpan))desired.set(key,{kind:'edge',id,feature:f,anchor:prepared.anchor,url:map.getZoom()>=19?PLATFORM_API+id:null});
+    if(better(f,prepared.anchor,previous,platformSpan))desired.set(key,{kind:'edge',id,feature:f,anchor:prepared.anchor,url:map.getZoom()>=19&&!f.properties?.atlas_platform?PLATFORM_API+id:null});
    }
    const layers=['platform-areas','platform-outlines','platform-points'].filter(id=>!map.getLayer||map.getLayer(id));
    // Every rendered fragment seeds the measurement, so a separate visible
@@ -536,7 +538,7 @@ export function createPlatformLengths(map,{active=()=>true,fetcher=fetch,delay=1
     const object=platformObjectIdentity(f);if(!object)continue;const key='platform/'+object.key,previous=desired.get(key);
     if(!previous&&desired.size>=PLATFORM_UPDATE_LIMITS.features)continue;
     const tiles=seeds.get(key)||new Map();for(const t of platformTilesFor(f.geometry?.coordinates))tiles.set(t.join('/'),t);seeds.set(key,tiles);
-    if(better(f,prepared.anchor,previous,geometrySpan))desired.set(key,{kind:'platform',id:object.key,feature:f,anchor:prepared.anchor,url:PLATFORM_FEATURE_API+'standard_railway_platforms/'+object.key});
+    if(better(f,prepared.anchor,previous,geometrySpan))desired.set(key,{kind:'platform',id:object.key,feature:f,anchor:prepared.anchor,url:f.properties?.atlas_platform?null:PLATFORM_FEATURE_API+'standard_railway_platforms/'+object.key});
    }
    for(const [key,tiles] of seeds)if(desired.has(key))desired.get(key).seeds=[...tiles.values()];
   }
@@ -585,7 +587,7 @@ export function createPlatformLengths(map,{active=()=>true,fetcher=fetch,delay=1
  function enrich(feature){
   const p=feature.properties||{},platform=['platforms','platformNumbers'].includes(feature.source);
   const object=platform?platformObjectIdentity(feature):null,id=platform?object?.key:platformIdentity(feature);if(!id)return feature;
-  const values=cache.get((object?'platform/':'edge/')+id)||{},length=Number(values.length);
+  const values=cache.get((object?'platform/':'edge/')+id)||{},length=Number(values.length??(!platform&&p.atlas_platform?p.length:undefined));
   return {...feature,properties:{...p,...values,ref:platformReference(values.ref??p.ref),osm_type:object?.type||'way',osm_id:object?.id||id,feature:object?'platform':'platform_edge',...(length>0?{platform_length:length}:{})}};
  }
  // Favor an open inspector without interrupting in-flight work, adding a

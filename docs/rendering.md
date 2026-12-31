@@ -11,7 +11,7 @@ Railway Atlas owns the MapLibre style; data providers supply geometry and attrib
 | Component | Definition | Role |
 | --- | --- | --- |
 | Basemap | `scripts/style/sources/basemap.mjs` | En Liberté OpenMapTiles-compatible vector geometry and glyphs |
-| Railway detail | `scripts/style/sources/railway.mjs` | Shared logical ORM datasets and separate transformed source variants |
+| Railway detail | `scripts/style/sources/railway.mjs` | Atlas tiles and transformed source variants, with ORM available for failed reads |
 | Atlas data | `scripts/style/sources/atlas.mjs` | Published snapshots, curated stations and derived annotations |
 | Terrain and imagery | `scripts/style/sources/terrain.mjs` | DEM, contours, satellite and Carto providers |
 | Cartography | `scripts/style/layers/` | Atlas-owned land, water, boundaries, terrain, rail views, stations and infrastructure |
@@ -377,18 +377,23 @@ reversal and restoration. Renderer upgrades must retain these checks.
 
 ## Source availability and z7 handoff
 
-Main-line railway geometry comes from OpenRailwayMap's live vector service, not
-from the Atlas's regional branch-line snapshot. In all operating-rail views the
-simplified overview runs below zoom 7; at zoom 7 the renderer switches to the
-provider's `railway_line_high` tiles. The branch-line snapshot instead supplies
+Atlas first reads its [worldwide railway publication](rail-snapshot.md).
+Both renderers and their derived layers go through the same railway reader.
+The ORM address in the style identifies the logical dataset and XYZ cell.
+A normal read resolves it to Atlas files without contacting ORM. Only a
+failed Atlas read may use the corresponding public vector service.
+A cancelled view or a verified empty cell ends the read.
+
+Main lines use the thematic overview below zoom 7 and `railway_line_high`
+from zoom 7. The branch-line snapshot instead supplies
 branch lines at zooms 4–6 and subway lines at zooms 7–9. A separate, coarsely
 generalized Natural Earth railway underlay appears at zooms 4–6 underneath the
 thematic strokes. Its thin neutral dashed lines are geographic reference only,
 not verified operating status, speed, gauge, electrification or service. The
 underlay cannot replace complete mainline data or disguise tile errors; a
-visible branch never proves that the provider's mainline source is healthy.
+visible branch cannot establish mainline coverage.
 
-An upstream HTTP 520 or network failure can therefore hide rails even while the
+If both detailed sources fail, rails can be missing even while the
 basemap, regional station symbols and Atlas snapshot layers remain visible.
 A loaded source is not proof it contains track geometry. The browser map check
 inspects actual Wuhan `speed-tracks` rendered features at zoom 7, not just
@@ -396,7 +401,7 @@ inspects actual Wuhan `speed-tracks` rendered features at zoom 7, not just
 
 Known OpenRailwayMap XYZ source metadata is resolved locally, so hidden views
 no longer need their own external TileJSON request. Actual tile errors are not
-converted to empty success. The shared request pool limits transfers to six
+converted to empty success. Each source has a separate request pool so a stalled provider cannot occupy Atlas slots. Each pool limits transfers to six
 concurrent requests overall and four per origin, shares same-URL work, cancels
 obsolete queued tiles and gives visible geometry priority over derived counts.
 Timeouts apply to the transport, starting only when it gets a network slot;
@@ -1114,7 +1119,7 @@ The inspector keeps this unavailable state distinct from a known absence of
 shared ways, even when equipment details are present.
 
 
-Infrastructure view shows platform outlines, platform numbers and boarding-edge references from zoom 17. Platform geometry comes from `standard_railway_platforms`; these tiles contain names and typed OSM IDs but omit references. A separate GeoJSON source adds the references returned by `api/feature/openrailwaymap_platforms/standard_railway_platforms/<node-, way- or relation-ID>`. From zoom 19 each visible platform's label also shows its length, measured from the provider's own platform tiles at zoom 15 (about 1.2 km a tile at the equator), read as the map reads its tiles. A platform that leaves its tile is followed into the neighbouring tiles (at most nine), so the measurement covers the whole mapped object, not the visible fragment; one needing more tiles shows no length rather than a short one. As on upstream OpenRailwayMap, nothing is requested per platform from the OSM editing API or Overpass. Multiple references are shown together; no number is inferred from a platform name or nearby track. Point anchors follow the visible platform fragment, including when the viewport shows only its end. Close-zoom labels can overlap so station-name collision placement does not suppress platform values.
+Infrastructure view shows platform outlines, platform numbers and boarding-edge references from zoom 17. Platform geometry comes from `standard_railway_platforms`; Atlas tiles carry names, typed OSM IDs and mapped references. When using alternate tiles, a separate GeoJSON source adds references returned by `api/feature/openrailwaymap_platforms/standard_railway_platforms/<node-, way- or relation-ID>`. From zoom 19 each visible platform's label also shows its length, measured from the shared railway reader's platform tiles at zoom 15 (about 1.2 km a tile at the equator), read as the map reads its tiles. A platform that leaves its tile is followed into the neighbouring tiles (at most nine), so the measurement covers the whole mapped object, not the visible fragment; one needing more tiles shows no length rather than a short one. As on upstream OpenRailwayMap, nothing is requested per platform from the OSM editing API or Overpass. Multiple references are shown together; no number is inferred from a platform name or nearby track. Point anchors follow the visible platform fragment, including when the viewport shows only its end. Close-zoom labels can overlap so station-name collision placement does not suppress platform values.
 
 Platform details use the full node, way or relation ID. The boarding-edge
 lookup uses a separate way ID. A bare number on a platform cannot use an
@@ -1145,7 +1150,7 @@ converts the grouped points back to geographic coordinates for measurement.
 
 Platforms mapped as lines show their complete path length. Platform areas show an approximate longitudinal extent: the long side of the minimum-area oriented bounding rectangle of the complete outer ring, prefixed **≈**. Multipolygon parts are measured separately, taking the largest extent; inner holes do not enlarge the result. The provider's tiles and feature API do not carry a platform's `length` tag, so it is not used. Points have no measurement. These dimensions describe mapped geometry, not guaranteed usable boarding length; curves and irregular areas can differ from their rectangular extent. Platform inspection distinguishes this estimate from a separately mapped boarding-edge length.
 
-Boarding edges use `standard_railway_platform_edges`. Their references remain visible independently of the full-length lookup, including before a response and when it supplies no valid length. From zoom 19 the edge label also shows its complete length from `api/feature/openrailwaymap_platforms/standard_railway_platform_edges/<way id>`, following metric/imperial units. Lengths are never measured from a single clipped tile piece or inferred from a platform polygon's perimeter. Platform and edge lookups share one bounded queue of about one request per second, deduplicate objects, cancel when hidden or panned away, cache results, and pause for ten minutes after a 429. The five-second feature API deadline covers both response and body. Timeout and transient failures use a 30-second retry delay. Cancelling an obsolete read frees the queue even if the provider never settles it. A late answer cannot replace a newer observation. The independent tile measurement queue uses elapsed time for failed platform retries. Hiding value labels or leaving Infrastructure view stops these lookups. Measured lengths and the tiles read for them are cached; unit changes, font changes and later zooms reuse them.
+Boarding edges use `standard_railway_platform_edges`. Their references remain visible independently of the full-length lookup, including before a response and when it supplies no valid length. From zoom 19 the edge label also shows its complete length from Atlas or, for alternate tiles, from `api/feature/openrailwaymap_platforms/standard_railway_platform_edges/<way id>`, following metric/imperial units. Lengths are never measured from a single clipped tile piece or inferred from a platform polygon's perimeter. Platform and edge lookups share one bounded queue of about one request per second, deduplicate objects, cancel when hidden or panned away, cache results, and pause for ten minutes after a 429. The five-second feature API deadline covers both response and body. Timeout and transient failures use a 30-second retry delay. Cancelling an obsolete read frees the queue even if the provider never settles it. A late answer cannot replace a newer observation. The independent tile measurement queue uses elapsed time for failed platform retries. Hiding value labels or leaving Infrastructure view stops these lookups. Measured lengths and the tiles read for them are cached; unit changes, font changes and later zooms reuse them.
 
 Mapped railway signals appear from zoom 13 in Infrastructure and Train control, using the dedicated `railway_signals` source plus a worldwide static supplement for signals without a direction tag. References/captions appear from zoom 16. Station entrances remain in Infrastructure from zoom 16, with labels from zoom 17, using `standard_station_entrances`. Purple signal and teal entrance markers use neutral location symbols. Signal inspection shows recorded functions, inactive components and facing direction where supplied; it does not report a live signal aspect. Each point links to its exact OSM node. The value-label setting hides their text while keeping the location markers.
 

@@ -281,7 +281,7 @@ test('source replacement retires old recovery and disposal cancels every schedul
 });
 
 
-test('platform measurement fetches HTTP templates rather than MapLibre protocol URLs', async () => {
+test('platform measurement passes unwrapped HTTP templates to the shared railway reader', async () => {
   let options;
   const {dom,maps}=await start({platformGeometryOptions:value=>{options=value;}});
   try {
@@ -290,7 +290,7 @@ test('platform measurement fetches HTTP templates rather than MapLibre protocol 
     for(const raw of ['https://openrailwaymap.app/standard_railway_platforms/{z}/{x}/{y}',
       'http://127.0.0.1:4173/review-station-tiles/standard_railway_platforms/{z}/{x}/{y}.pbf']) {
       map.sources.platforms={tiles:[`atlasrail://${raw}`]};
-      assert.equal(options.tileURL(),raw,'measurement uses native fetch, not the renderer protocol dispatcher');
+      assert.equal(options.tileURL(),raw,'measurement keeps the canonical URL for the shared railway reader');
       map.sources.platforms={tiles:[raw]};assert.equal(options.tileURL(),raw,'unwrapped fallback stays valid');
     }
     map.sources.platforms={};assert.equal(options.tileURL(),undefined,'metadata not ready stays pending');
