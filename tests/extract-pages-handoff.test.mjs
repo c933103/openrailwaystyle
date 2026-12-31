@@ -75,11 +75,11 @@ test('workflows bind a verified delivery and can retry without acquisition', () 
   const readWorkflow = name => readFileSync(new URL('../.github/workflows/'+name,import.meta.url),'utf8');
   const assemble=readWorkflow('osm-assemble.yml'),site=readWorkflow('site.yml');
   assert.equal((assemble.match(/extract-pages-handoff\.mjs" stamp/g)??[]).length,10);
-  assert.match(assemble,/assemble:\n    if: '!inputs\.pages_only'/);
+  assert.match(assemble,/assemble:\n    if: github\.event_name == 'workflow_dispatch' && !inputs\.pages_only/);
   assert.match(assemble,/if: always\(\) && !cancelled\(\) && github\.ref == 'refs\/heads\/main' && \(needs\.assemble\.result == 'success' \|\| inputs\.pages_only\)/);
   assert.match(assemble,/gh workflow run site\.yml --ref main --field "extract_generation=\$GENERATION"/);
   assert.equal((site.match(/extract-pages-handoff\.mjs staged/g)??[]).length,11);
-  assert.equal((assemble.match(/Verify Node 26 security baseline/g)??[]).length,3);
+  assert.equal((assemble.match(/Verify Node 26 security baseline/g)??[]).length,4);
   const positions=['extract-pages-handoff.mjs pin','Choose each dataset','extract-pages-handoff.mjs check','Save reviewable site',
     'Verify published map with local railway fixture','Retain verified extract generation'].map(x=>site.indexOf(x));
   assert.ok(positions.every((n,i)=>n>=0 && (i===0 || n>positions[i-1])));
