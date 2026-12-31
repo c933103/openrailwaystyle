@@ -84,3 +84,67 @@ test('scoped status and unchanged raw ownership, gauge and control evidence reac
   assert.deepEqual(features,project(...elements));
   assert.deepEqual(stages,[[1,4,'former',nested],[3,4,'disused',elements[2].tags]]);
 });
+
+test('a literal mode placeholder needs independent track evidence, with or without a primary stage',()=>{
+  for(const key of STATES){
+    const field=key+':railway';
+    for(const primary of [false,true])for(const evidence of [
+      {gauge:'1435',tracks:'1',usage:'main'}, {[key+':tracks']:'2'},
+      {service:'siding'}, {[key+':service']:'yard'}, {'railway:track_ref':'A'},
+    ]){
+      const tags={...(primary&&{railway:key}),[field]:'*',...evidence};
+      assert.ok(isLifecycleWay(way(tags)),JSON.stringify(tags));
+      const [f]=selected(tags);
+      assert.ok(f,JSON.stringify(tags));
+      assert.deepEqual([f.properties.state,f.properties.feature,f.properties.lifecycle_source],
+        [key,'railway',(primary?'railway='+key+' · ':'')+field+'=*']);
+      assert.deepEqual(f.geometry.coordinates,[[120,22],[120.01,22]]);
+    }
+    const [typed]=selected({[field]:'*',[key]:'tram'});
+    assert.equal(typed.properties.feature,'tram');
+    assert.equal(typed.properties.lifecycle_source,field+'=* · '+key+'=tram');
+  }
+  const [adjacent]=selected({railway:'abandoned','disused:railway':'*',service:'spur'});
+  assert.deepEqual([adjacent.properties.state,adjacent.properties.feature,adjacent.properties.lifecycle_source],
+    ['abandoned','railway','railway=abandoned · disused:railway=*']);
+  const [shared]=selected({'removed:railway':'*','removed:tracks':'2',highway:'service',maxspeed:'30'});
+  assert.equal(shared.properties.maxspeed,undefined);
+  assert.equal(shared.properties.speed_unscoped,'maxspeed=30');
+});
+
+test('neither a placeholder nor another stage can turn a road, facility or a present line into an untyped line',()=>{
+  const scoped={'disused:railway':'*'};
+  const line={...scoped,railway:'disused',gauge:'1435'};
+  for(const tags of [
+    scoped, {...scoped,railway:'disused',usage:'main',owner:'Owner',name:'Line'},
+    {...scoped,railway:'disused',gauge:'*',tracks:'?', 'railway:track_ref':'*'},
+    {...scoped,'removed:gauge':'1435'}, {...scoped,highway:'service',service:'yard'},
+    {...scoped,'disused:railway':'**',gauge:'1435'}, {railway:'*',gauge:'1435'},
+    {...line,railway:'rail'}, {...line,railway:'station'}, {...line,area:'yes'},
+    {...line,landuse:'railway'}, {...line,building:'yes'}, {...line,'disused:building':'station'},
+    {...line,'disused:area':'yes'}, {...line,'disused:public_transport':'platform'},
+    {...line,'disused:platform':'yes'}, {railway:'proposed','proposed:railway':'*','proposed:station':'subway',tracks:'2'},
+    {...line,disused:'no'}, {...line,disused:'platform_edge'}, {...line,proposed:'yes'},
+    {...line,'abandoned:railway':'*'}, {...line,'was:railway':'rail'},
+    {railway:'proposed','disused:railway':'*',gauge:'1435'},
+  ])assert.deepEqual(selected(tags),[],JSON.stringify(tags));
+  assert.deepEqual(selected({railway:'rail','disused:railway':'*',construction:'yes',gauge:'1435'}),[]);
+  const ring=[...geometry,{lon:120,lat:21.9},geometry[0]];
+  assert.deepEqual(project({...way(scoped),geometry:ring}),[]);
+  assert.deepEqual(project({...way({...line,man_made:'bridge'}),geometry:ring}),[]);
+  assert.equal(selected({railway:'disused','disused:railway':'rail',gauge:'1435'})[0].properties.feature,'rail');
+});
+
+test('only independently supported placeholder alignments reach the per-way stage writers',async()=>{
+  const tags={railway:'disused','disused:railway':'*',gauge:'1435',tracks:'1','railway:etcs':'no',owner:'Owner'};
+  const siding={'abandoned:railway':'*',service:'siding'};
+  const elements=[way(tags),way({...tags,platform:'yes'},2),way(siding,3),way({'abandoned:railway':'*'},4)];
+  const stages=[];
+  const {features}=await lifecycleFeatures('fixture',{read:async(pbf,{keep,onElement})=>{
+    const accepted=elements.filter(keep);
+    accepted.forEach(onElement);
+    return {read:elements.length,kept:accepted.length,withoutGeometry:0};
+  },onStage:(...args)=>stages.push(args)});
+  assert.deepEqual(features.map(f=>f.id),[1,3]);
+  assert.deepEqual(stages,[[1,4,'disused',tags],[3,4,'abandoned',siding]]);
+});

@@ -1,6 +1,6 @@
 // Maintenance build only. Visitors never query Overpass.
 import {readFile, writeFile, mkdir, unlink, rename} from 'node:fs/promises';
-import {STATES, TRACKS, UNTYPED_VALUES, ALIGNMENT_PREFIXES, ALIGNMENT_VALUES, toGeoJSON} from './lifecycle.mjs';
+import {STATES, TRACKS, UNTYPED_VALUES, MODE_PLACEHOLDER, ALIGNMENT_PREFIXES, ALIGNMENT_VALUES, toGeoJSON} from './lifecycle.mjs';
 import {lifecycleRegression, stateCounts, writeLifecycleSnapshot} from './lifecycle-files.mjs';
 import {DELTA_FILE, applyDelta, recordChanges} from './snapshot-delta.mjs';
 import {updateElements} from './overpass-adiff.mjs';
@@ -123,9 +123,9 @@ async function readRegion(file, minimum) {
 }
 // The planned, construction and former ways of one region.
 function regionQuery(box, includeFlags = true, tracks = TRACKS.join('|')) {
-  return lineQuery(box, includeFlags, tracks, true, true);
+  return lineQuery(box, includeFlags, tracks, true, {untyped:true, placeholders:true});
 }
-function lineQuery(box, includeFlags, tracks, alignments, untyped = false) {
+function lineQuery(box, includeFlags, tracks, alignments, {untyped, placeholders} = {}) {
   const selectors = [`way[railway~"^(${STATES.join('|')})$"](${box});`, ...STATES.map(s => `way["${s}:railway"~"^(${tracks})$"](${box});`)];
   if (includeFlags) selectors.push(...STATES.map(s => `way[railway~"^(${tracks})$"][${s}=yes](${box});`));
   if (alignments) {
@@ -134,6 +134,8 @@ function lineQuery(box, includeFlags, tracks, alignments, untyped = false) {
   }
   if (untyped) selectors.push(...STATES.map(key =>
     `way["${key}:railway"~"^(${UNTYPED_VALUES.join('|')})$"](${box});`));
+  if (placeholders) selectors.push(...STATES.map(key =>
+    `way["${key}:railway"="${MODE_PLACEHOLDER}"](${box});`));
   return `[out:json][timeout:90][maxsize:134217728];(${selectors.join('')});out tags geom qt;`;
 }
 // A region downloaded again in full keeps its earlier data (`.previous`)
@@ -269,7 +271,8 @@ async function updateRegion(box, minimum=-Infinity) {
   const legacy = lineQuery(box, false, legacyTracks, false);
   const prior = [legacy, lineQuery(box, true, legacyTracks, false),
     lineQuery(box, true, TRACKS.join('|'), false), lineQuery(box, true, legacyTracks, true),
-    lineQuery(box, true, TRACKS.join('|'), true), regionQuery(box, true, legacyTracks)];
+    lineQuery(box, true, TRACKS.join('|'), true), lineQuery(box, true, legacyTracks, true, {untyped:true}),
+    lineQuery(box, true, TRACKS.join('|'), true, {untyped:true}), regionQuery(box, true, legacyTracks)];
   const query = !json.query ? legacy : prior.includes(json.query) ? json.query : regionQuery(box);
   let failure;
   const update=await updateElements({elements:json.elements,since:json.osm3s?.timestamp_osm_base,

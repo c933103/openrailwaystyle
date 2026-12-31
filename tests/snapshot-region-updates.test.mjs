@@ -187,15 +187,20 @@ test('full regions add alignment evidence without reinterpreting older nine-mode
   const status=['proposed','construction','disused','abandoned','razed','demolished','removed'];
   const aliases=status.map(key=>'way["'+key+':railway"~"^(yes|railway|'+status.join('|')+')$"]('+box+');').join('');
   assert.ok(saved.query.includes(aliases));
-  const prior=saved.query.replace(aliases,'');
+  // Quoted equality matches one literal asterisk. Never interpolate it into a regular expression.
+  const placeholders=status.map(key=>'way["'+key+':railway"="*"]('+box+');').join('');
+  assert.ok(saved.query.includes(placeholders));
+  const beforePlaceholders=saved.query.replace(placeholders,'');
+  const prior=beforePlaceholders.replace(aliases,'');
   const old=prior.replace(extra,'');
   assert.match(old,/\|miniature\|preserved/);
-  for(const query of [saved.query,prior,old]) {
+  for(const query of [saved.query,beforePlaceholders,prior,old]) {
     const updated=await run(t,{[name]:JSON.stringify({...saved,query})},
       {[box]:{text:`<osm><meta osm_base="${BASE}"/></osm>`}});
     assert.equal(updated.result.status,0,updated.result.stderr);
     assert.ok(updated.requests.some(q=>q.includes('[adiff:') &&
-      q.includes('was:railway')===(query!==old) && q.includes('yes|railway|')===(query===saved.query)));
+      q.includes('was:railway')===(query!==old) && q.includes('yes|railway|')===query.includes(aliases) &&
+      q.includes('="*"')===(query===saved.query)));
     assert.equal((await updated.read(name)).query,query);
   }
 });
