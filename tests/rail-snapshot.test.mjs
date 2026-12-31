@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequestPool} from '../styles/request-pool.mjs';
 import {createRailTileReader,createRailSnapshot,SNAPSHOT_MANIFEST} from '../styles/rail-snapshot.mjs';
-import {snapshotTileRequest} from '../styles/rail-snapshot-tiles.mjs';
+import encode from 'vt-pbf';
+import {indexRailParent,sliceRailParent,snapshotTileRequest} from '../styles/rail-snapshot-tiles.mjs';
 import {railProviderTileURL,RAIL_TILE_RANGES} from '../styles/rail-source-catalog.mjs';
 import {installLabelProtocols,readTile} from '../styles/tile-labels.mjs';
 import {ORM} from '../styles/map-model.mjs';
@@ -242,4 +243,23 @@ test('a stalled Atlas transport expires and a later view retries Atlas before th
   assert.ok((await read(physical(),signal,{})).byteLength);
   assert.equal(calls[2],SNAPSHOT_MANIFEST);
   assert.equal(calls.filter(url=>url.startsWith(ORM)).length,1);
+});
+
+test('child tile boundaries retain painted tracks and equipment inside the 64-unit margin',()=>{
+  // A line 32 units west and an entrance 32 units east of a child cell
+  // still paint into it. Features 96 units outside must stay out.
+  const extent=4096*1024,z=16,x=32,y=32,n=2**(z-10),size=extent/n;
+  const at=(u,v)=>[x*size+u*size/4096,y*size+v*size/4096];
+  const track=dx=>({type:2,geometry:[[at(-dx,500),at(-dx,1600)]],tags:{id:String(dx)+'-0'}});
+  const entrance=dx=>({type:1,geometry:[at(4096+dx,1000)],tags:{id:dx}});
+  const name='standard_station_entrances';
+  const parent=indexRailParent(encode.fromGeojsonVt({
+    [line]:{features:[track(32),track(96)]},[name]:{features:[entrance(32),entrance(96)]}
+  },{version:2,extent}));
+  const slice=layer=>readTile(sliceRailParent(parent,{x,y,z,px:0,py:0,layer})).layers[layer];
+  const tracks=slice(line),points=slice(name);
+  assert.equal(tracks.length,1);
+  assert.deepEqual(tracks.feature(0).bbox(),[-32,500,-32,1600]);
+  assert.equal(points.length,1);
+  assert.deepEqual(points.feature(0).bbox(),[4128,1000,4128,1000]);
 });

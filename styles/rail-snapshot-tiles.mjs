@@ -10,6 +10,7 @@ import {RAIL_PROVIDER} from './vector-tile-validation.mjs';
 
 const line = 'railway_line_high', stations = 'standard_railway_text_stations';
 const platforms = 'standard_railway_platforms';
+const extent = 4096, margin = 64;
 
 export function snapshotTileRequest(address) {
   let url;
@@ -85,9 +86,9 @@ export function sliceRailParent(parent,{x,y,z,px,py,layer}) {
     const {source,boxes} = indexed;
     const features = [];
     const scale = 2**(z-10), size = source.extent / scale;
-    // Station membership is based on buffered footprints. A label whose
-    // center is just outside the cell can still affect a z14 track group.
-    const buffer = name === stations ? size/64 : 0;
+    // Preserve the clipper's margin in parent units. A track stroke or
+    // marker can paint inside the child even when its geometry is outside.
+    const buffer = size * margin / extent;
     const west = (x - px*scale)*size, north = (y - py*scale)*size;
     for (let i=0; i<source.length; i++) {
       const k = i*4;
@@ -102,9 +103,9 @@ export function sliceRailParent(parent,{x,y,z,px,py,layer}) {
     // Clip lines/rings crossing a child boundary. Returning an over-scaled
     // parent here would duplicate track-count halos and corrupt distances.
     const tile = geojsonvt({type:'FeatureCollection',features},
-      {extent:4096,buffer:64,tolerance:0,maxZoom:z,indexMaxZoom:0}).getTile(z,x,y);
+      {extent,buffer:margin,tolerance:0,maxZoom:z,indexMaxZoom:0}).getTile(z,x,y);
     if (tile?.features.length) layers[name] = tile;
   }
-  const result = encode.fromGeojsonVt(layers,{version:2,extent:4096});
+  const result = encode.fromGeojsonVt(layers,{version:2,extent});
   return result.buffer.slice(result.byteOffset,result.byteOffset+result.byteLength);
 }
