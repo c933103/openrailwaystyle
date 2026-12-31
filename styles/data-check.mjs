@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261231-inspection-choices';
+import {SEARCH_API} from './map-model.mjs?v=20261231-refresh-inspection';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

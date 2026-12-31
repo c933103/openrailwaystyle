@@ -1,5 +1,6 @@
 // Keep startup fixtures in separate Node test processes: evaluated VM modules
 // retain their contexts on Node 24 even after JSDOM closes and GC runs.
+import {readTile} from '../styles/tile-labels.mjs';
 import {test,encodeTile,assert,gzipSync,model,powerFacilities,stationFallbackModule,featureFilter,code,style,start,tick,providerHubTile,deferredHubHarness} from './startup-harness.mjs';
 
 test('all views keep hollow stations sized to line width before the first frame and throughout zoom changes',async()=>{
@@ -1321,6 +1322,84 @@ test('Power map clicks select energy context and each new method stroke',async()
    assert.ok(text.includes(method),id);
   }
  }finally{dom.window.close();}
+});
+
+test('an open panel follows verified track tile recovery, including withdrawal of a road limit',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:Date.UTC(2026,11,30)});
+  const entry={version:4,mode:'tram',highway:'service',flagged:false,general:'maxspeed=30'};
+  const data={schema:1,complete:true,index:'one',ways:3,oldest:'2026-12-01T10:00:00Z',
+    newest:'2026-12-23T10:00:00Z',sha256:'1'.repeat(64),
+    rows:[{...entry,id:47,rail:'maxspeed:tram=40',limit:40,unit:'km/h',label:'40'},{...entry,id:48}]};
+  const raw=id=>({id:id+'-0',feature:'tram',state:'present',osm_version:4,maxspeed:30,speed_label:'30',speed_unit:'km/h'});
+  const lines=[47,48,49].map(id=>({type:2,geometry:[[[8,9],[3,4]]],tags:raw(id)}));
+  const tile=encodeTile.fromGeojsonVt({railway_line_high:{features:lines}},{version:2});
+  let reads=0;
+  const {dom,window,maps,errors}=await start({realLabelProtocols:true,search:'?mode=speed&language=en',fetcher:async url=>{
+    if(String(url).endsWith('/shared-speeds.json.gz'))return ++reads===1?new Response('',{status:503}):Response.json(data);
+    if(String(url).endsWith('.pbf'))return new Response(tile);
+    if(String(url).includes('/speed-tags/'))return new Response('',{status:404});
+    return {ok:true,json:async()=>structuredClone(style)};
+  }});
+  try {
+    const map=maps[0],doc=window.document;map.handlers['style.load']();map.zoom=16;
+    map.project=([lng,lat])=>({x:500+lng*100,y:400+lat*100});
+    const read=async name=>{
+      const {data}=await maps.protocols.atlasrail({type:'arrayBuffer',url:'atlasrail://https://example.org/'+name+'.pbf'},new AbortController());
+      const layer=readTile(data).layers.railway_line_high;
+      return lines.map((_,i)=>({source:'railway',sourceLayer:'railway_line_high',layer:{id:'speed-tracks'},
+        properties:layer.feature(i).properties,geometry:{type:'LineString',coordinates:[[0,0],[1,0]]}}));
+    };
+    const original=await read('failed');
+    const panel=doc.getElementById('detail-content');
+    const title=()=>panel.querySelector('.speed-value')?.textContent;
+    const link=()=>panel.querySelector('a')?.href;
+    const menu=()=>panel.querySelector('.track-choices select');
+    const click=hits=>{
+      map.rendered=hits;
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+    };
+    const frame=hits=>{
+      map.rendered=hits;
+      map.handlers.sourcedata({sourceId:'railway',tile:{}});
+      map.handlers.render();
+    };
+    click(original);
+    assert.equal(title(),'Rail speed unverified');
+    assert.match(panel.textContent,/Shared track check unavailable/);
+    t.mock.timers.tick(30000);
+    const fresh=await read('recovered');
+    assert.equal(reads,2);
+    assert.equal(title(),'Rail speed unverified','a loaded comparison alone cannot certify a retained feature');
+    frame([fresh[1]]);
+    assert.equal(title(),'Rail speed unverified','do not transfer a neighbour');
+    frame([{...fresh[0],properties:{...fresh[0].properties,osm_version:5}},...fresh.slice(1)]);
+    frame([{...fresh[0],properties:{...fresh[0].properties,maxspeed:80}},...fresh.slice(1)]);
+    assert.equal(title(),'Rail speed unverified','ignore a different revision or value');
+    menu().focus();
+    frame(fresh);
+    assert.equal(title(),'40 km/h');
+    assert.match(panel.textContent,/Shared track snapshot/);
+    assert.doesNotMatch(panel.textContent,/Shared track check unavailable/);
+    assert.equal(doc.activeElement,menu());
+    assert.equal(link(),'https://www.openstreetmap.org/way/47');
+    // Reopen an older copy. The latest explicit selection must win.
+    click(original);
+    menu().selectedIndex=1;
+    menu().dispatchEvent(new window.Event('change'));
+    frame(fresh);
+    await tick();
+    assert.equal(link(),'https://www.openstreetmap.org/way/48');
+    assert.equal(title(),'No numeric speed in this layer');
+    assert.match(panel.textContent,/Shared track snapshot/);
+    assert.doesNotMatch(panel.textContent,/Tile speed30/);
+    click(original);
+    doc.getElementById('details-close').click();
+    frame(fresh);
+    await tick();
+    assert.equal(doc.getElementById('details').hidden,true);
+    assert.equal(reads,2);
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
 });
 
 test('a flag in the selected raw tags qualifies retained tile speed when the shared file predates lifecycle comparisons',async()=>{

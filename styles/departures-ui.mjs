@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261231-inspection-choices';
-import {withAssetDeadline} from './asset-request.mjs?v=20261231-inspection-choices';
+import {clock, trainSchedule} from './departures.mjs?v=20261231-refresh-inspection';
+import {withAssetDeadline} from './asset-request.mjs?v=20261231-refresh-inspection';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
