@@ -433,6 +433,135 @@ test('expired unoffered overnight and hourly evidence remains visible only in se
  }finally{dom.window.close();}
 });
 
+test('changing service observations preserves independent expiry after the route leaves the viewport',async()=>{
+  let stamp=1000,scheduled;
+  const frequencyClock={now:()=>stamp,setTimer:(fn,delay)=>(scheduled={fn,delay}),clearTimer:()=>{scheduled=undefined;}};
+  const {dom,window,maps,errors}=await start({search:'?mode=service',frequencyClock});
+  try {
+    const map=maps[0],doc=window.document;map.handlers['style.load']();
+    map.project=([lng,lat])=>({x:500+lng*100,y:400+lat*100});
+    const hit=(until,value)=>({
+      source:'serviceRoutes',sourceLayer:'service_routes',layer:{id:'service-routes'},
+      properties:{id:'relation-1',group_relation_ids:'[1,2]',segment_relation_ids:'[2]',ref:'R',kind:'rail',i:0,n:1,
+        frequency_until:until,frequency_offpeak:value,frequency_high_offpeak:value,frequency_quality_offpeak:'scheduled'},
+      geometry:{type:'LineString',coordinates:[[0,0],[1,0]]},
+    });
+    const details=doc.getElementById('detail-content');
+    const picker=()=>details.querySelector('.service-choices select');
+    const select=i=>{picker().selectedIndex=i;picker().dispatchEvent(new window.Event('change'));};
+    map.rendered=[hit(7,3),hit(2,5)];
+    map.handlers.click({point:{x:550,y:400},lngLat:{lng:.5,lat:0}});
+    assert.match(details.textContent,/3\/h\/direction/);
+    select(1);assert.match(details.textContent,/5\/h\/direction/);
+    map.sourceFeatures=[];map.handlers.sourcedata({sourceId:'serviceRoutes',tile:{}});
+    assert.equal(scheduled?.delay,1001);
+    stamp=2001;scheduled.fn();
+    assert.equal(picker().selectedIndex,1);
+    assert.match(details.textContent,/Matched frequency profile has expired/);
+    assert.doesNotMatch(details.textContent,/5\/h\/direction/);
+    select(0);assert.match(details.textContent,/3\/h\/direction/);
+    assert.equal(scheduled?.delay,5000);
+    select(1);assert.match(details.textContent,/Matched frequency profile has expired/);
+    assert.equal(errors.length,0);
+    window.dispatchEvent(new window.Event('pagehide'));
+  } finally {dom.window.close();}
+});
+
+test('a renderer switch restores only the requested service segment and rebuilds its local choices', async () => {
+  const selection={key:{source:'serviceRoutes',sourceLayer:'service_routes',id:'relation:10',geometry:'LineString',
+    service:'[[10,20],[20]]'},at:[.5,0]};
+  const {dom,window,maps,errors}=await start({search:'?mode=service',rendererWork:{selection}});
+  try {
+    const map=maps[0],doc=window.document;map.handlers['style.load']();
+    map.project=([lng,lat])=>({x:500+lng*100,y:400+lat*100});
+    const hit=(segment,label)=>({source:'serviceRoutes',sourceLayer:'service_routes',layer:{id:'service-routes'},
+      properties:{id:'relation-10',name:label,kind:'rail',group_relation_ids:'[10,20]',segment_relation_ids:segment,i:0,n:1},
+      geometry:{type:'LineString',coordinates:[[0,0],[1,0]]}});
+    const links=()=>[...doc.querySelectorAll('[data-relation-scope=segment] a')].map(a=>a.href.split('/').pop());
+    const decoy=hit('[10]','Other segment'),chosen=hit('[20]','Updated label');
+    let queries=0;
+    const query=map.queryRenderedFeatures.bind(map);
+    map.queryRenderedFeatures=(...args)=>{
+      if(Array.isArray(args[0])&&args[1]?.layers?.includes('service-routes'))queries++;
+      return query(...args);
+    };
+    const wait=async condition=>{
+      for(let n=0;n<120&&!condition();n++)await new Promise(resolve=>setTimeout(resolve,10));
+      assert.ok(condition());
+    };
+    const regrouped=hit('[20]','Regrouped');
+    regrouped.properties.group_relation_ids='[10,20,30]';
+    map.rendered=[decoy,regrouped,hit('broken','Legacy')];
+    await wait(()=>queries>0);
+    assert.deepEqual(links(),[],'the first repainted service in the group must not replace a missing segment');
+    const different=hit('[20]','Updated label');
+    different.properties.frequency_until=2;
+    map.rendered=[decoy,chosen,different];
+    const before=queries;
+    await wait(()=>queries>before);
+    assert.deepEqual(links(),[],'do not guess between conflicting observations');
+    map.rendered=[decoy,chosen,hit('[20]','Updated label')];
+    await wait(()=>links().length>0);
+    assert.deepEqual(links(),['20']);
+    assert.equal(doc.querySelector('#detail-content h2').textContent,'Updated label');
+    const select=doc.querySelector('.service-choices select');
+    assert.equal(select.options.length,2);
+    select.selectedIndex=select.selectedIndex===0?1:0;
+    select.dispatchEvent(new window.Event('change'));
+    assert.deepEqual(links(),['10']);
+    assert.equal(window.sessionStorage.getItem('atlas_renderer_work_v1'),null);
+    assert.equal(errors.length,0);
+  } finally {dom.window.close();}
+});
+
+test('overlapping service segments stay independently selectable across tile copies and redraws', async () => {
+  const {dom,window,maps,errors}=await start({search:'?mode=service',frequencyClock:{now:()=>1000,setTimer:()=>0,clearTimer:()=>{}}});
+  try {
+    const map=maps[0],doc=window.document;map.handlers['style.load']();
+    map.project=([lng,lat])=>({x:500+lng*100,y:400+lat*100});
+    const segment=(ids,y,patch={})=>({
+      source:'serviceRoutes',sourceLayer:'service_routes',layer:{id:'service-routes'},
+      properties:{id:'relation-10',name:'Local','name:en':'Regional',ref:'S',kind:'rail',i:0,n:1,
+        group_relation_ids:'[10,20]',segment_relation_ids:ids, ...patch},
+      geometry:{type:'LineString',coordinates:[[0,y],[1,y]]},
+    });
+    const open=features=>{
+      map.rendered=features;
+      map.handlers.click({point:{x:550,y:400},lngLat:{lng:.5,lat:0}});
+    };
+    const picker=()=>doc.querySelector('#detail-content .service-choices select');
+    const choose=i=>{
+      const select=picker();select.selectedIndex=i;select.dispatchEvent(new window.Event('change'));
+      assert.equal(doc.activeElement,picker());
+      assert.equal(picker().selectedIndex,i);
+    };
+    const contributors=()=>[...doc.querySelectorAll('[data-relation-scope=segment] a')].map(a=>a.href.split('/').pop());
+    const a=segment('[10]',.03), b=segment('[20]',0), duplicate=segment('[20]',.01);
+    const missing=segment('[40]',.04,{id:'relation-30',name:'<img>',group_relation_ids:'[30]'});
+    const other=segment('[80]',.02,{id:'relation-80',name:'Express',group_relation_ids:'[80]'});
+    open([a,b,duplicate,missing,other]);
+    assert.deepEqual(contributors(),['20'],'nearest drawn service remains first');
+    assert.equal(picker()?.options.length,4,'keep separate segment sources and remove repeated tile hits');
+    assert.match(picker().parentNode.textContent,/Service segments here \(4\)/);
+    assert.match(picker().options[0].textContent,/\b20\b/);
+    assert.doesNotMatch(picker().options[0].textContent,/\b10\b/);
+    assert.equal(picker().querySelector('img'),null);
+    choose(1);assert.deepEqual(contributors(),['10']);
+    const lang=doc.getElementById('language');lang.value='en';lang.dispatchEvent(new window.Event('change'));
+    assert.equal(picker().selectedIndex,1);
+    assert.match(picker().options[1].textContent,/Regional/);
+    assert.deepEqual(contributors(),['10']);
+    choose(2);assert.deepEqual(contributors(),[]);
+    assert.match(doc.getElementById('detail-content').textContent,/unavailable in this tile/);
+    assert.doesNotMatch(picker().options[2].textContent,/\b40\b/);
+    choose(3);assert.deepEqual(contributors(),['80']);
+    choose(0);assert.deepEqual(contributors(),['20']);
+    doc.getElementById('details-close').click();
+    open([b,duplicate]);assert.equal(picker(),null,'a fresh click forgets previous candidates');
+    assert.equal(errors.length,0);
+  } finally {dom.window.close();}
+});
+
 test('service details expose exact grouped and segment OSM sources, retain them on redraw, and disclose legacy limits', async () => {
  const {buildTiles,LAYER}=await import('../scripts/service-routes.mjs');
  const {serviceProvenanceFixture}=await import('../scripts/service-provenance-fixture.mjs');
@@ -459,6 +588,25 @@ test('service details expose exact grouped and segment OSM sources, retain them 
   assert.deepEqual(links('segment'),urls([20]),'translated redraw retains provenance');
   doc.getElementById('details-close').click();assert.equal(doc.getElementById('details').hidden,true);
   show({...south,segment_relation_ids:'[30]'});assert.deepEqual(links('segment'),urls([30]),'reopening a branch replaces previous contributors');
+  const members=[
+   [30,'支線',{'name:en':'Branch'},'West','A','Metro'],
+   [10,'普通',{'name:en':'Local'},'East','A','Metro'],
+   [20,'快速',{'name:en':'Rapid'},'East','A','Metro'],
+  ];
+  const withLabels=rows=>show({...south,name:'A',operator:'East / West',service_member_labels:JSON.stringify(rows)});
+  withLabels(members);
+  const details=()=>doc.getElementById('detail-content').textContent;
+  assert.match(details(),/Names in groupLocal \/ Rapid \/ Branch/);
+  assert.match(details(),/Names on this segmentRapid/);
+  assert.match(details(),/Operators on this segmentEast/);
+  assert.match(doc.querySelector('[data-relation-scope="segment"]').textContent,/Rapid · 快速 · A · East/);
+  assert.doesNotMatch(doc.querySelector('[data-relation-scope="segment"]').textContent,/Local|West/);
+  for(const rows of [[members[0],members[0],members[2]],members.slice(1),[...members.slice(1),[99,'Foreign',{},'','','']],
+   [[30,'bad',{'name:en':false},'','',''],...members.slice(1)]]){
+   withLabels(rows);
+   assert.doesNotMatch(details(),/Names on this segment|Operators on this segment|Foreign/);
+   assert.deepEqual(links('segment'),urls([20]));
+  }
   for(const group of ['[10,20]','[20,10,20]']){
    show({...south,id:'relation-20',group_relation_ids:group,segment_relation_ids:'[20]'});
    assert.deepEqual(links('group'),[],'a noncanonical representative invalidates group provenance');
@@ -648,4 +796,41 @@ test('neutral rail reference starts hidden and follows only the selected track o
   assert.equal(visibility(),'none');
   assert.equal(map.getLayoutProperty('infrastructure-reference-main','visibility'),'visible');
  }finally{f.dom.window.close();}
+});
+
+test('railway and place search request rare Han only for displayed text and preserve the original name',async()=>{
+ const requests=[];
+ const rail=[{osm_id:13,latitude:12,longitude:34,railway:'station',name:'Central 𫴶河',operator:'栐帶𠀧','name:fr':'Hidden 𧒽'}];
+ const places=[{osm_type:'node',osm_id:14,lat:'13',lon:'35',class:'place',type:'town',name:'Town 𪜀',display_name:'Town 𪜀'}];
+ const fetcher=async input=>{
+   const url=String(input);
+   requests.push(url);
+   const data=url.includes('rare-han-v1/index.json')?{blocks:[0x2bd,0x200,0x2a7,0x274]}:
+     url.includes('/facility')?rail:url.includes('nominatim')?places:structuredClone(style);
+   return {ok:true,status:200,json:async()=>data};
+ };
+ const {dom,window,fonts,errors}=await start({fontFaces:true,fetcher});
+ const doc=window.document, slices=()=>fonts.filter(face=>face.family==='Atlas Rare Han');
+ try {
+   assert.equal(slices().length,0);
+   doc.getElementById('search-input').value='Central';
+   doc.getElementById('search-form').dispatchEvent(new window.Event('submit',{cancelable:true}));
+   for(let i=0;i<100&&slices().length<3;i++)await new Promise(r=>setTimeout(r,0));
+   const results=doc.getElementById('search-results');
+   assert.equal(results.hidden,false);
+   assert.match(results.textContent,/Central 𫴶河/);
+   assert.match(results.textContent,/栐帶𠀧/);
+   assert.match(results.textContent,/Town 𪜀/);
+   assert.equal(slices().length,3,'only the three visible blocks, without waiting for fonts');
+   for(const block of ['2bd','200','2a7'])assert.ok(slices().some(f=>f.url.includes('rare-han-v1/'+block+'.woff2')));
+   assert.equal(requests.filter(r=>r.includes('rare-han-v1/index.json')).length,1);
+   const runs=[...results.querySelectorAll('[data-cjk-glyphs]')];
+   assert.deepEqual(runs.map(n=>n.textContent),['𫴶河','栐帶𠀧','𪜀']);
+   for(const run of runs)assert.match(run.style.fontFamily,/Atlas Rare Han/);
+   const before=results.textContent;
+   for(const face of slices())face.finish();
+   await new Promise(r=>setTimeout(r,0));
+   assert.equal(results.textContent,before);
+   assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
 });

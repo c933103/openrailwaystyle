@@ -53,6 +53,16 @@ node scripts/build-overview-tiles.mjs
 if [ -f "$snapshot_dir/rail-data/loading-gauge.json" ]; then
   cp "$snapshot_dir/rail-data/loading-gauge.json" styles/data/
 fi
+if [ -d "$snapshot_dir/rail-data/speed-tags" ]; then
+  cp -R "$snapshot_dir/rail-data/speed-tags" styles/data/
+fi
+node scripts/build-shared-speeds.mjs styles/data
+if [ -d "$snapshot_dir/rail-data/stage-gauges" ]; then
+  cp -R "$snapshot_dir/rail-data/stage-gauges" styles/data/
+fi
+if [ -d "$snapshot_dir/rail-data/control-tags" ]; then
+  cp -R "$snapshot_dir/rail-data/control-tags" styles/data/
+fi
 if [ -d "$snapshot_dir/rail-data/polar" ]; then
   cp -R "$snapshot_dir/rail-data/polar" styles/data/
 fi
@@ -191,6 +201,15 @@ node scripts/check-polar-parity-browser.mjs
 node scripts/check-terrain-deadlines-browser.mjs
 ```
 
+The signal and power fixture checks the startup selector, then waits for
+MapLibre to stop moving and report both the style and viewport tiles loaded.
+It repeats that readiness check after a mode change or camera jump, under the
+existing page deadline of 60 seconds. A responsive page can still be loading a
+new zoom's sources. Once settled, each required layer still has 20 seconds
+to return rendered features. A stalled renderer, a settled but empty layer,
+a paint mismatch or a browser error fails the check. The 60-minute CI group
+limit, fixture isolation and desktop and mobile assertions all apply.
+
 The fixture test verifies city-centred Infrastructure railway-line rendering near
 Wuhan at zoom levels 6, 7 and 8 with **synthetic**, provider-shaped vector tiles,
 including a negative control with decoded geometry filtered out of the active layer.
@@ -242,6 +261,23 @@ already returned by that query, without fetching another range or provider
 response. The client retains up to 32 ranked Atlas matches, in addition to
 provider matches, and asks for a narrower query when further local matches
 were left out.
+
+Station search joins only the current typed OSM object and version.
+The build reads [current names](https://wiki.openstreetmap.org/wiki/Names)
+from `name`, `alt_name`, `official_name`, `short_name`, `loc_name`, `reg_name`,
+`nat_name` and `int_name` and their supported language variants. Only the
+alternative fields are split into [semicolon lists](https://wiki.openstreetmap.org/wiki/Semi-colon_value_separator).
+These matches do not supply identity evidence or override map labels.
+An older sidecar can supply fewer spellings until rebuilt.
+
+Full names outrank partial matches. Within each group the main names
+come first, with literal spelling ahead of plain Latin fallback within
+each class. Keep all preceding primary and accent postings when a common
+prefix is too large for the single 96 KiB range. Where possible, a full
+alternative spelling then uses one narrower range with all matching
+original rows. A broad prefix with no ordinary range can still offer
+exact names, including two- and three-code-point names. Both cases
+retain the incomplete-coverage warning and the original decoding limits.
 
 Canvas overview station labels give curated hubs first placement. Only a
 current-language curated name with a placed text box suppresses provider

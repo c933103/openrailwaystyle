@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {constantTile} from './helpers/terrain-grid.mjs';
 import assert from 'node:assert/strict';
 import {terrainTask, sharedTerrainTiles, TERRAIN_TIMEOUT_MS, REPAIR_TIMEOUT_MS} from '../styles/terrain-requests.mjs';
 import {createElevation} from '../styles/elevation.mjs';
@@ -52,10 +53,10 @@ for (const stall of ['headers', 'body', 'decode']) test(`actual elevation transp
   globals(t, {
     fetch: (url, {signal}) => {calls.push({url, signal}); return failing && stall === 'headers' ? blocked.promise : Promise.resolve(response());},
     createImageBitmap: () => {
-      const image = {width: 1, height: 1, closed: false, close() {this.closed = true;}}; bitmaps.push(image);
+      const image = {width: 64, height: 64, closed: false, close() {this.closed = true;}}; bitmaps.push(image);
       return failing && stall === 'decode' ? blocked.promise : Promise.resolve(image);
     },
-    OffscreenCanvas: class {getContext() {return {drawImage() {}, getImageData: () => ({width: 1, data: pixel(14).data})};}},
+    OffscreenCanvas: class {getContext() {return {drawImage() {}, getImageData: () => ({width: 64, data: constantTile(14).data})};}},
   });
   const elevation = createElevation('https://terrain.fixture/{z}/{x}/{y}', {zoom: 2});
   const first = elevation.heights([[1, 1], [2, 2]]); await flush();
@@ -76,7 +77,7 @@ test('stalled profile tiles settle as explicit gaps and only missing tiles retry
   const advance = clocks(t), calls = [];
   let fail = true;
   const terrain = createElevation('fixture/{z}/{x}/{y}', {zoom: 2, load: (url, signal) => {
-    calls.push({url, signal}); return fail && url.includes('/3/') ? new Promise(() => {}) : Promise.resolve(pixel(10));
+    calls.push({url, signal}); return fail && url.includes('/3/') ? new Promise(() => {}) : Promise.resolve(constantTile(10));
   }});
   const h = profileHarness({heights: terrain.heights}); t.after(h.close);
   const first = h.show('Partial', [[-170, 10], [80, 10]]); await flush();
@@ -92,11 +93,12 @@ for (const action of ['close', 'new profile']) test(`profile ${action} aborts ol
   clocks(t); const calls = [];
   const terrain = createElevation('fixture/{z}/{x}/{y}', {zoom: 2, load: (url, signal) => {const d = deferred(); calls.push({...d, signal}); return d.promise;}});
   const h = profileHarness({heights: terrain.heights}); t.after(h.close);
-  const old = h.show('Old'); await flush(); assert.equal(calls.length, 1);
+  const line = [[1, 1], [1.002, 1]];
+  const old = h.show('Old', line); await flush(); assert.equal(calls.length, 1);
   if (action === 'close') h.dismiss();
-  const next = h.show('New'); await flush(); await old;
+  const next = h.show('New', line); await flush(); await old;
   assert.equal(calls[0].signal.aborted, true); assert.equal(calls.length, 2);
-  calls[1].resolve(pixel(20)); await next; const rendered = h.content().textContent;
+  calls[1].resolve(constantTile(20)); await next; const rendered = h.content().textContent;
   calls[0].resolve(pixel(99)); await flush(); assert.equal(h.content().textContent, rendered);
   assert.match(rendered, /New/); assert.doesNotMatch(rendered, /99 m/);
 });
@@ -104,7 +106,7 @@ for (const action of ['close', 'new profile']) test(`profile ${action} aborts ol
 test('optional elevation repair has its own total deadline and preserves a usable fine tile', async t => {
   const advance = clocks(t), calls = [];
   const elevation = createElevation('fixture/{z}/{x}/{y}', {load: (url, signal) => {
-    calls.push({url, signal}); return url.startsWith('fixture/14/') ? Promise.resolve(pixel(31)) : new Promise(() => {});
+    calls.push({url, signal}); return url.startsWith('fixture/14/') ? Promise.resolve(constantTile(31)) : new Promise(() => {});
   }});
   const result = elevation.heights([[1, 1]]); await flush(); assert.equal(calls.length, 2);
   await advance(REPAIR_TIMEOUT_MS); assert.deepEqual(await result, [31]); assert.equal(calls[1].signal.aborted, true);

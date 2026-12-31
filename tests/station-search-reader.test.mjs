@@ -18,7 +18,7 @@ function setup(options={}){
   const reader=createStationSearchReader({root,bootstrap:options.bootstrap,fetcher:async (url,opts)=>{
     calls.push([url,opts]); const p=new URL(url);
     if(p.pathname===rootPath+'manifest.json')return options.off?new Response(null,{status:404}):json({schema:1,generation,cap:98304});
-    if(p.pathname===rootPath+generation+'/'+pack+'.json')return json({schema:1,generation:options.stale?'b'.repeat(64):generation,entries:options.entries??{[key]:[start,payload.length,1]}});
+    if(p.pathname===rootPath+generation+'/'+pack+'.json')return json({schema:1,generation:options.stale?'b'.repeat(64):generation,limited:options.limited,entries:options.entries??{[key]:[start,payload.length,1]}});
     assert.equal(p.pathname,rootPath+generation+'/'+pack+'.pack');
     assert.equal(opts.headers.Range,'bytes='+start+'-'+end);
     const body=options.noRange ? new ReadableStream({pull(c){++rangeBodyRead;c.enqueue(new Uint8Array(200));c.close();}},{highWaterMark:0}) : payload;
@@ -26,6 +26,45 @@ function setup(options={}){
   }});
   return {calls,reader,get rangeBodyRead(){return rangeBodyRead;}};
 }
+test('current alternatives find stations, without replacing their primary language or proving identity',async()=>{
+  const {tileStations,railwaySearchRows}=await import('../styles/map-model.mjs');
+  const labels={alt_name:'Taoyuan; Peach Garden',old_name:'Oldtown','short_name:etymology':'Other'};
+  const f=setup({data:{schema:1,generation,rows:[[...station.slice(0,6),labels,station[7]]]}});
+  const {features}=await f.reader('Taoyuan');
+  const p=features[0].properties;
+  assert.equal(p.old_name,undefined);
+  assert.equal(p['short_name:etymology'],undefined);
+  const places=tileStations(features,'Peach Garden',[121,25]);
+  assert.equal(places.length,1);assert.equal(places[0].osm_id,123);
+  assert.equal(railwaySearchRows(places,r=>r.name)[0].title,'桃園');
+  assert.deepEqual(tileStations(features,'Oldtown',[121,25]),[]);
+  const other={...features[0],properties:{...p,id:'node-456',name:'Taoyuan'}};
+  const matches=tileStations([...features,other],'Taoyuan',[121,25]);
+  assert.deepEqual(matches.map(r=>r.osm_id),[456,123]);
+  assert.equal(tileStations(features,'Taoyuan',[121,25],[{...matches[0],name:'Taoyuan'}]).length,1);
+  const only={...features[0],properties:{...p,name:null,alt_name:'Hořice; Plzeň'}};
+  const folded=tileStations([only],'Plzen',[121,25]);
+  assert.equal(railwaySearchRows(folded,r=>r.name)[0].title,'Plzeň');
+  assert.equal(folded[0].name,null);
+});
+test('an exact indexed alias outranks a partial drawn copy before the result limit',async()=>{
+  const {tileStations}=await import('../styles/map-model.mjs');
+  const point=(id,name,x,extra={})=>({properties:{id,name,...extra},geometry:{type:'Point',coordinates:[x,0]}});
+  const drawn=point('node-123','Central East',1);
+  const indexed=point('node-123','Central East',1,{alt_name:'Central'});
+  const nearby=Array.from({length:33},(_,i)=>point('node-'+(200+i),'Central Park '+i,i/100));
+  for(const copies of [[drawn,indexed],[indexed,drawn]]){
+    const results=tileStations([...nearby,...copies],'Central',[0,0],[],32);
+    assert.equal(results.length,32);
+    assert.equal(results[0].osm_id,123);
+    assert.equal(results[0].name,'Central East');
+    assert.equal(results[0].alt_name,'Central');
+    assert.equal(results[1].osm_id,200);
+    assert.equal(tileStations(copies,'Central',[0,0]).length,1);
+  }
+  const first=point('node-123','Central East',1,{ref:'drawn'});
+  assert.equal(tileStations([first,indexed],'Central East',[0,0])[0].ref,'drawn');
+});
 test('station index reads only the selected range and preserves typed station fields',async()=>{
  const f=setup();assert.equal(f.calls.length,0);
  const result=await f.reader('Taoyuan');
@@ -68,6 +107,14 @@ test('capped prefix can return exact-name rows without implying completeness',as
  assert.equal(f.calls.length,4,'no extra range without an exact key');
 });
 
+test('a limited prefix can answer a specific name in a single bounded range and still warns',async()=>{
+ const len=gzipSync(JSON.stringify({schema:1,generation,rows:[station]})).length;
+ const f=setup({limited:{[key]:true},entries:{[key]:[0,10,1],[stationExactKey('Taoyuan')]:[start,len,1]}});
+ const hit=await f.reader('Taoyuan');
+ assert.equal(hit.status,'limited');
+ assert.equal(hit.features[0].properties.id,'way-123');
+ assert.equal(f.calls.length,3);
+});
 test('first-party HTML bootstrap skips the manifest without any startup request',async()=>{
  const f=setup({bootstrap:'1:'+generation+':98304'});
  assert.equal(f.calls.length,0);
@@ -142,4 +189,12 @@ test('the hosted browser fixture replaces an already populated Pages descriptor'
  assert.equal(stationSearchPreviewEntry('<head>'+empty+'</head>',fixture),stationSearchPreviewEntry(staged,fixture));
  for(const broken of ['<head></head>',staged+staged,staged+staged.replace(generation,'bad'),staged.replace(generation,'bad')])
   assert.throws(()=>stationSearchPreviewEntry(broken,fixture));
+});
+
+test('search retains literal matches and signals a capped fallback without requesting a second range',async()=>{
+ const f=setup({limited:{[key]:true}});
+ const result=await f.reader('Taoyuan');
+ assert.equal(result.status,'limited');
+ assert.equal(result.features[0].properties.id,'way-123');
+ assert.equal(f.calls.length,3);
 });

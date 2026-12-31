@@ -60,6 +60,38 @@ class CatalogueProvenance(unittest.TestCase):
         with patch.object(sys, 'argv', argv), patch('sys.stdout', new_callable=io.StringIO):
             pipeline.main()
 
+    def test_gtfs_japan_feed_terms_are_bound_to_the_catalogue_and_its_published_inventory(self):
+        jp = self.root/'jp.json'
+        jp.write_text(json.dumps({'code':200,'body':[{'organization_id':'rail','feed_id':'city',
+            'feed_license':'CC BY 4.0','feed_license_url':'https://creativecommons.org/licenses/by/4.0/deed.ja',
+            'organization_email':'fixture-only'}]}))
+        source='https://api.gtfs-data.jp/v2/organizations/rail/feeds/city/files/feed.zip'
+        mobility=self.root/'mobility.csv'
+        mobility.write_text(mobility.read_text().replace('https://provider.test/regional.zip',source))
+        for available in (True, False):
+            if not available:jp.unlink()
+            with patch.object(sys, 'argv', ['frequency_catalogue.py','--licences',str(self.root/'license.json'),
+                    '--feeds-directory',str(self.root/'feeds'),'--transitous-ref',PIN,
+                    '--mobility-csv',str(mobility),'--gtfs-jp-feeds',str(jp),
+                    '--output',str(self.catalogue),'--report',str(self.report)]),patch('sys.stdout',new_callable=io.StringIO):
+                pipeline.registry.main()
+            output=self.root/('available' if available else 'offline')
+            self.run_compiler(output,extra=('--inventory-only',))
+            inventory=json.loads((output/'inventory-0.json').read_text())
+            provenance=inventory['catalogue_provenance']
+            self.assertEqual(provenance['sources'][-1],pipeline.registry.GTFS_JP_FEEDS)
+            self.assertEqual(provenance['input_sha256']['gtfs_jp_feeds'],
+                             hashlib.sha256(jp.read_bytes()).hexdigest() if available else None)
+            entry=next(e for e in inventory['entries'] if e['catalogue'].get('source')==source)
+            self.assertEqual(entry['status'],'pending')
+            self.assertEqual(entry['terms']['spdx_identifiers'],['CC-BY-4.0'] if available else [])
+            self.assertEqual(entry['catalogue']['gtfs_jp_terms'],'matched' if available else 'unverified')
+            self.assertNotIn('fixture-only',json.dumps(inventory))
+            report=json.loads(self.report.read_text())
+            report['input_sha256']['gtfs_jp_feeds']=None if available else 'a'*64
+            with self.assertRaisesRegex(ValueError,'gtfs-data.jp input identity'):
+                pipeline.catalogue_provenance(self.report,report['catalogue_sha256'],3,True,report)
+
     def test_report_to_shards_to_manifest_preserves_all_sources_and_accounting(self):
         self.assertEqual(self.data['schema'], 4)
         self.assertEqual(self.data['catalogue_sha256'], self.hash)

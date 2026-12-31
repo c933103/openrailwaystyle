@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {createInspectorRows, createFeatureInspector} from '../styles/feature-inspector.mjs';
+import {createInspectorRows, createFeatureInspector, trackChoices, trackSelector, serviceChoices, serviceRelations, serviceSelector} from '../styles/feature-inspector.mjs';
 import {renderLegendUI} from '../styles/legend-ui.mjs';
 
 function ui() {
@@ -14,6 +14,86 @@ function ui() {
   };
   return {dom, document, $, textNode, ...createInspectorRows(textNode)};
 }
+
+test('service choices keep conflicting observations but never mix layer hits or infer segment sources', () => {
+  const f = ui();
+  try {
+    const service = fields => ({
+      layer:{id:'service-routes'}, properties:{id:'relation-2', name:'<img>', group_relation_ids:'[2,7]', segment_relation_ids:'[7]', ...fields},
+    });
+    const a = service({frequency_until:2, frequency_am:1});
+    const copy = service({atlas_han:'cjkv', frequency_am:1, frequency_until:2, atlas_zh:'cn'});
+    const updated = service({frequency_until:7, frequency_am:1});
+    const rate = service({frequency_until:2, frequency_am:0});
+    const station = {layer:{id:'station-detail-large-names'}, properties:{name:'Station'}};
+    assert.deepEqual(serviceChoices([station,a,rate]),[]);
+    assert.deepEqual(serviceChoices([a,copy,station]),[]);
+    assert.deepEqual(serviceChoices([a,station,updated,copy,rate]),[a,updated,rate]);
+    assert.deepEqual(serviceRelations(a.properties),{group:[2,7],segment:[7],representative:2});
+    for(const bad of [{id:'relation-7'}, {segment_relation_ids:'[]'}, {segment_relation_ids:'[0]'},
+        {segment_relation_ids:'[9]'}, {segment_relation_ids:'[7.5]'}, {segment_relation_ids:'["7"]'},
+        {group_relation_ids:'[2,7,9007199254740993]'}, {group_relation_ids:null}, {segment_relation_ids:undefined}]) {
+      assert.equal(serviceRelations(service(bad).properties), null);
+    }
+    const legacy = service({segment_relation_ids:'not a list'});
+    const long = service({group_relation_ids:'[2,7,8,9,10]', segment_relation_ids:'[8,7,9,10,8]'});
+    let selected;
+    const label=serviceSelector(f.document,[a,updated,legacy,long],updated,'local',x=>{selected=x;});
+    const select=label.querySelector('select');
+    assert.equal(select.labels[0],label);
+    assert.equal(select.selectedIndex,1);
+    assert.equal(label.querySelector('img'),null);
+    assert.match(select.options[0].textContent,/Relation 7/);
+    assert.notEqual(select.options[0].textContent,select.options[1].textContent);
+    assert.match(select.options[2].textContent,/Segment sources unavailable/);
+    assert.match(select.options[3].textContent,/Relations 7, 8, 9 \+1/);
+    select.selectedIndex=3;select.dispatchEvent(new f.dom.window.Event('change'));
+    assert.equal(selected,long);
+  } finally {f.dom.window.close();}
+});
+
+test('overlapping tracks preserve hit order, way identity, state and keyboard selection', () => {
+  const f = ui();
+  try {
+    const hit=(osm_id,source='branchLines',id='infrastructure-branch-overview',state='present')=>({
+      source, layer:{id}, properties:{osm_id,name:'<b>Line</b>', 'name:ja':'鉄道', state},
+    });
+    const first=hit(1672896), second=hit(22,'railway','infrastructure-tracks');
+    const former=hit(22,'inactiveRegional','inactive-regional-disused','disused');
+    const station=hit(1,'stations','station-detail-large-names');
+    const service=hit(2,'serviceRoutes','service-routes');
+    const context=hit(3,'openmaptiles','context-transport-bus-label');
+    const crossing=hit(4,'levelCrossings','infrastructure-level-crossings');
+    const hits=[first,hit(1672896),second,former,station,service,context,crossing,hit(undefined)];
+    const choices=trackChoices(hits);
+    assert.deepEqual(choices,[first,second,former]);
+    for(const winner of [station,service,context,crossing,hit(undefined)])assert.deepEqual(trackChoices([winner,...hits]),[]);
+    assert.deepEqual(trackChoices([]),[]);
+    assert.deepEqual(trackChoices([first,hit(1672896)]),[]);
+    const control=hit(23,'control','control-overview-system-2');
+    assert.deepEqual(trackChoices([control,hit(23,'control','control-overview'),second]),[control,second]);
+    const sameId=hit(23),mixed=trackChoices([control,sameId]);
+    assert.deepEqual(mixed,[control,sameId]);
+    const selector=trackSelector(f.document,mixed,control,'local',()=>{});
+    assert.match(selector.querySelector('option').textContent,/Overview line/);
+    assert.doesNotMatch(selector.querySelector('option').textContent,/Way 23/);
+    assert.match(selector.querySelectorAll('option')[1].textContent,/Way 23/);
+    let picked;
+    const label=trackSelector(f.document,choices,second,'local',feature=>{picked=feature;});
+    const select=label.querySelector('select');
+    assert.ok(select.labels[0]===label);
+    assert.equal(select.selectedIndex,1);
+    assert.equal(label.querySelector('b'),null);
+    assert.match(select.options[0].textContent,/1672896/);
+    assert.match(select.options[2].textContent,/disused/);
+    select.selectedIndex=2;
+    select.dispatchEvent(new f.dom.window.Event('change'));
+    assert.equal(picked,former);
+    const translated=trackSelector(f.document,choices,picked,'ja',()=>{});
+    assert.equal(translated.querySelector('select').selectedIndex,2);
+    assert.match(translated.textContent,/鉄道/);
+  } finally { f.dom.window.close(); }
+});
 
 test('inspector rows retain zero and render recorded markup as text', () => {
   const f = ui();
@@ -44,6 +124,89 @@ test('legend redraw preserves displayed disclosures before queued toggle events'
   } finally { f.dom.window.close(); }
 });
 
+test('snapshot crossing text distinguishes CSV escaping, literal punctuation and equipment lists',async()=>{
+  const f=ui();
+  try{
+    const inspector=createFeatureInspector({...f,settings:{language:'en'},osmLink:()=>{},
+      signalSources:()=>[],getCurrentFeature:()=>null,crossingDataHasTags:async()=>true});
+    const panel=f.$('detail-content');
+    const inspect=properties=>{
+      inspector.showInfrastructureContext({id:42,sourceLayer:'level_crossings',properties:{kind:'road',...properties}});
+      return Object.fromEntries([...panel.querySelectorAll('dt')].map(dt=>[dt.textContent,dt.nextElementSibling.textContent]));
+    };
+    const first=inspect({ref:'"km 18,145"',name:'"St ""Anne""_1; 東"',description:'"a,\nb; c_1 <em>plain</em>"',
+      'crossing:barrier':'half;double_half','crossing:light':'"red,amber"'});
+    assert.equal(first.Reference,'km 18,145');
+    assert.equal(first.Name,'St "Anne"_1; 東');
+    assert.equal(first.Description,'a,\nb; c_1 <em>plain</em>');
+    assert.equal(panel.querySelector('em'),null);
+    assert.equal(first.Barriers,'half, double half');
+    assert.equal(first.Lights,'red,amber');
+    assert.equal(inspect({ref:'"""3,5"""'}).Reference,'"3,5"','decode just one field layer');
+    assert.equal(inspect({name:'"literal"'}).Name,'"literal"');
+    assert.equal(inspect({name:'"a,"b"'}).Name,'"a,"b"');
+    assert.equal(inspect({name:'"a,b'}).Name,'"a,b');
+    assert.equal(inspect({name:'Bridge_Lane;West'}).Name,'Bridge_Lane;West');
+    assert.equal(inspect({ref:123}).Reference,undefined);
+  }finally{f.dom.window.close();}
+});
+
+test('crossing associations are independent of display zoom, equipment and provider symbols', async () => {
+  const f=ui();
+  try {
+    const inspector=createFeatureInspector({...f,settings:{language:'en'},osmLink:()=>{},
+      signalSources:()=>[],getCurrentFeature:()=>null,crossingDataHasTags:async()=>true});
+    const panel=f.$('detail-content');
+    for(const [track_link,expected] of [
+      ['track','Shares a node with mapped track'],
+      ['mixed','Shares a node with mapped track and other railway features'],
+      ['other','Only other railway features share this node'],
+      ['unlinked','No railway way shares this node in the snapshot'],
+      [undefined,'Unavailable in this snapshot'],['future','Unavailable in this snapshot'],
+      ['constructor','Unavailable in this snapshot']]){
+      for(const minor of [false,true]){
+        inspector.showInfrastructureContext({id:42,sourceLayer:'level_crossings',
+          properties:{kind:minor?'foot':'road',minor,track_link,'crossing:barrier':'half'}});
+        assert.equal(panel.querySelector('dd').textContent,expected);
+        assert.equal(panel.querySelector('h2').textContent,minor?'Pedestrian level crossing':'Road level crossing');
+        assert.match(panel.textContent,/Barriershalf/);
+        assert.equal(panel.textContent.includes('safe passage'),!expected.includes('Unavailable'));
+      }
+    }
+    inspector.showInfrastructureContext({id:42,sourceLayer:'level_crossings',
+      properties:{kind:'foot',track_link:'mixed',tags_unreadable:true}});
+    assert.match(panel.textContent,/track and other railway features/);
+    assert.match(panel.textContent,/tags could not be read/);
+    inspector.showInfrastructureContext({id:42,sourceLayer:'level_crossings',
+      properties:{kind:'road',track_link:'unlinked'}});
+    await Promise.resolve();
+    assert.match(panel.textContent,/No railway way shares/);
+    assert.match(panel.textContent,/No equipment is tagged/);
+    inspector.showInfrastructureContext({id:42,sourceLayer:'points_of_interest',
+      properties:{feature:'general/light-barrier',track_link:'track'}});
+    assert.match(panel.textContent,/Unavailable in this provider tile/);
+    assert.match(panel.textContent,/Lights and barriers/);
+    assert.doesNotMatch(panel.textContent,/Shares a node/);
+    inspector.showInfrastructureContext({sourceLayer:'level_crossings',properties:{kind:'foot',minor:false}});
+    assert.doesNotMatch(panel.textContent,/Railway link/);
+  } finally { f.dom.window.close(); }
+});
+
+test('an overview dot uses the resolved node for the railway link', async () => {
+  const f=ui();
+  try {
+    const selected={sourceLayer:'level_crossings',properties:{kind:'road'},clickLngLat:{lng:0,lat:0}};
+    const inspector=createFeatureInspector({...f,settings:{language:'en'},osmLink:()=>{},
+      signalSources:()=>[],getCurrentFeature:()=>selected,crossingDataHasTags:async()=>true,
+      nearestCrossing:async()=>({id:12,properties:{kind:'foot',track_link:'other'}})});
+    inspector.showInfrastructureContext(selected);
+    await Promise.resolve();
+    const panel=f.$('detail-content');
+    assert.equal(panel.querySelector('h2').textContent,'Pedestrian level crossing');
+    assert.equal(panel.querySelector('dd').textContent,'Only other railway features share this node');
+  } finally { f.dom.window.close(); }
+});
+
 test('late crossing lookup cannot replace a different selected feature', async () => {
   const f = ui(); let resolve, selected;
   try {
@@ -60,6 +223,28 @@ test('late crossing lookup cannot replace a different selected feature', async (
   } finally { f.dom.window.close(); }
 });
 
+test('Power separates network context and siding evidence from a railway supply claim',()=>{
+  const f=ui();
+  try{
+    const inspector=createFeatureInspector({...f,settings:{language:'en'},osmLink:()=>{},signalSources:()=>[],getCurrentFeature:()=>null});
+    for(const [tier,kind,role,heading] of [
+      ['civil_network','generator','Civil network','ENERGY NETWORK'],
+      ['rail_served','plant','Rail-related site','RAIL-RELATED SITE'],
+      [undefined,'pipeline',null,'ENERGY NETWORK'],
+      ['unrecognised','storage',null,'ENERGY NETWORK'],
+      ['trackside','fuel','Trackside servicing','RAILWAY ENERGY SUPPLY'],
+    ]){
+      for(const source of ['energyNetworkOverview','energyNetworkContext','energyNetworkDetail']){
+        inspector.showPowerFacilityDetails({source,properties:{supply_tier:tier,energy_kind:kind,name:'Example'}});
+        const panel=f.$('detail-content');
+        assert.equal(panel.querySelector('.eyebrow').textContent,heading,source+' '+tier);
+        assert.equal(panel.querySelector('h2').textContent,'Example');
+        if(role)assert.ok(panel.textContent.includes(role));
+      }
+    }
+  }finally{f.dom.window.close();}
+});
+
 test('extracted Power UI retains energy context evidence and network legend',()=>{
  const f=ui();try{
   const settings={mode:'electrification',language:'en',units:'metric'};
@@ -70,4 +255,19 @@ test('extracted Power UI retains energy context evidence and network legend',()=
   inspector.showPowerFacilityDetails({source:'energyNetworkDetail',properties:{energy_kind:'battery_storage',supply_tier:'civil_network',siding_evidence:'Not recorded',power_state:'present',fuel:'hvo;diesel'}});
   const text=f.$('detail-content').textContent;assert.match(text,/battery storage/);assert.match(text,/Civil network/);assert.match(text,/Not recorded/);assert.match(text,/hvo;diesel/);
  }finally{f.dom.window.close();}
+});
+
+test('Service distinguishes missing route geometry from absence of trains in both width modes', () => {
+  const f = ui();
+  try {
+    for (const serviceWidth of ['equal', 'frequency']) {
+      renderLegendUI({...f, settings:{mode:'service', units:'metric', serviceWidth, frequencyPeriod:'offpeak'},
+        inView:[], legendState:{}, serviceDataStatus:{state:'failed'}, periodCovered:() => false});
+      const note = f.$('legend').querySelector('.legend-note').textContent;
+      assert.match(note, /Grey track means no service overlay is visible here/);
+      assert.match(note, /route selection, missing geometry or zoom/);
+      assert.match(note, /Trains may still run/);
+      assert.doesNotMatch(note, /grey tracks have no service mapped/i);
+    }
+  } finally { f.dom.window.close(); }
 });

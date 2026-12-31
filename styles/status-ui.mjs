@@ -1,7 +1,7 @@
-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261226-density-certificate';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261226-density-certificate';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261231-density-certificate';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261231-density-certificate';
 
-import {layerVisibility} from './layer-semantics.mjs?v=20261226-density-certificate';
+import {layerVisibility} from './layer-semantics.mjs?v=20261231-density-certificate';
 
 // Snapshot only the ordered IDs, then read the actual live matching layers.
 // getStyle serializes every paint, filter and source; a timer or stale
@@ -29,6 +29,11 @@ export function mapErrorMessage({railRecovery, stationFailures, errors, settings
     ...['stations','stationMed'].filter(id=>stationFailures?.hasSourceFailure(id))])];
   const stationFailed=failed.some(id=>['stations','stationLow','stationMed'].includes(id));
   const trackFailed=failed.some(id=>['railway','network','speed','electric','control','gaugeLow','ownerLow','ownerRail','axleLow','axleRail','loadingLow'].includes(id));
+  if(settings.mode==='owner' && failed.includes('railReference')) {
+    return 'Atlas ownership data unavailable. ' +
+      (trackFailed||railFailed||stationFailed?'OpenRailwayMap data is also incomplete. ':'') +
+      'A grey line here cannot confirm that ownership is missing.';
+  }
   if(railFailed||stationFailed||trackFailed){
     const kind=stationFailed&&trackFailed?'station and track data':stationFailed?'station data':'railway data';
     return 'OpenRailwayMap '+kind+' unavailable. '+(railFailed?'Retrying failed tiles. ':'')+

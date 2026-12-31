@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {featureFilter} from '@maplibre/maplibre-gl-style-spec';
-import {streetRunning} from '../styles/street-running.mjs';
+import {streetRunning, INACTIVE_RAIL} from '../styles/street-running.mjs';
+import {STATES} from '../scripts/lifecycle.mjs';
 import {contextDescription,nearbyTransport} from '../styles/context.mjs';
 const style=JSON.parse(await readFile(new URL('../styles/world.style.json',import.meta.url)));
 const match=(id,p,zoom,type=2)=>{const l=style.layers.find(l=>l.id===id);return zoom>=(l.minzoom||0)&&featureFilter(l.filter).filter({zoom},{type,properties:p});};
@@ -21,6 +22,31 @@ test('local connection symbols appear at street zoom and retain their own catego
   assert.equal(nearbyTransport([0,0],[f],500,14).length,0);assert.equal(nearbyTransport([0,0],[f],500,15)[0].category.id,id);
  }
 });
+test('local jurisdictions enter with the available detail and remain distinct from other borders',()=>{
+ const id='context-constraints-local-boundaries';
+ const layer=style.layers.find(l=>l.id===id);
+ assert.ok(layer);
+ assert.equal(layer['source-layer'],'boundary');
+ assert.deepEqual(layer.metadata['atlas:settings'],['constraints']);
+ assert.equal(layer.maxzoom,undefined);
+ const thresholds=new Map([[5,7],[6,7],[7,11],[8,11],[9,12],[10,12]]);
+ for(let level=1;level<=12;level++)for(let z=0;z<=19;z++)for(const admin_level of [level,String(level)]){
+  const show=z>=(thresholds.get(level)??Infinity);
+  assert.equal(match(id,{admin_level},z),show,JSON.stringify({admin_level,z}));
+ }
+ for(const x of [0,'0',false,'no','false',null]){
+  assert.ok(match(id,{admin_level:8,maritime:x,disputed:x,claimed_by:'',class:'administrative'},14));
+ }
+ for(const fields of [{class:'aboriginal_lands'},{class:'protected_area'},{maritime:1},{maritime:'1'},
+   {disputed:true},{disputed:'yes'},{claimed_by:'AA'},{disputed:'unknown'},{admin_level:'6;8'},
+   {admin_level:null},{admin_level:8.5}]){
+  assert.ok(!match(id,{admin_level:8,...fields},14),JSON.stringify(fields));
+ }
+ for(const type of [1,3])assert.ok(!match(id,{admin_level:8},14,type));
+ assert.ok(match('regional-borders',{admin_level:4},5));
+ assert.ok(!match('regional-borders',{admin_level:6},12));
+ assert.ok(style.layers.indexOf(layer)<style.layers.findIndex(l=>l.id==='regional-borders'));
+});
 test('Indigenous jurisdictions are separate from protection and administrative borders',()=>{
  assert.ok(match('context-constraints-indigenous-area',{class:'aboriginal_lands'},8,3));
  assert.ok(!match('context-constraints-protected-area',{class:'aboriginal_lands'},8,3));
@@ -30,6 +56,25 @@ test('Indigenous jurisdictions are separate from protection and administrative b
 test('street running needs explicit active shared-road evidence, never tram classification or proximity alone',()=>{
  for(const p of [{railway:'tram'},{railway:'rail',embedded:'no'},{highway:'residential',embedded_rails:'no'},{highway:'residential',embedded_rails:'disused'},{railway:'disused',embedded:'yes'},{highway:'footway',embedded_rails:'rail'}]) assert.equal(streetRunning(p),null,JSON.stringify(p));
  for(const p of [{railway:'rail',embedded:'yes'},{highway:'residential',embedded_rails:'tram'}]) assert.ok(streetRunning(p));
+});
+test('street running excludes conflicting railway states from new and previously published tiles',()=>{
+ assert.deepEqual(INACTIVE_RAIL,STATES);
+ const road={highway:'secondary',embedded_rails:'tram'};
+ const rail={railway:'rail',embedded:'yes'};
+ const layer='infrastructure-street-running';
+ for(const state of STATES){
+  for(const tags of [{...road,railway:state},{...road,railway:state,[state+':railway']:'tram'},
+     {...rail,[state]:'yes'},{...road,railway:'tram',[state]:'yes'}]) {
+   assert.equal(streetRunning(tags),null,JSON.stringify(tags));
+   for(const z of [13,16,20])assert.equal(match(layer,tags,z),false,JSON.stringify(tags));
+  }
+  for(const tags of [road,rail,{...rail,[state]:'no'},{...rail,[state+':railway']:'tram'},
+     {...road,[state+':railway']:'tram'},{...road,railway:'tram',[state]:'no'}]){
+   assert.ok(streetRunning(tags),JSON.stringify(tags));
+   assert.ok(match(layer,tags,13),JSON.stringify(tags));
+   assert.ok(!match(layer,tags,12));
+  }
+ }
 });
 test('only level crossings receive a crossing marker',()=>{
  assert.ok(match('infrastructure-level-crossings',{type:'level_crossing',feature:'general/crossing'},15,1));

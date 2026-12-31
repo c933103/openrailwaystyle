@@ -18,6 +18,9 @@ export function compileFlatGeometryStyle(layer) {
     const spec = latest[kind + '_' + type][name];
     return [key,normalizePropertyExpression(layer[kind]?.[name] ?? spec.default,spec)];
   });
+  // The style-spec evaluator classifies constant/camera expressions as feature
+  // independent. Source/composite expressions still evaluate per feature with
+  // its state; canonical and both zoom contexts remain bound to this tile.
   const sortSpec = latest.layout_line['line-sort-key'];
   const sortValue = type === 'line' ? layer.layout?.['line-sort-key'] : null;
   const sort = sortValue == null ? null : normalizePropertyExpression(sortValue,sortSpec);
@@ -28,10 +31,40 @@ export function compileFlatGeometryStyle(layer) {
     sourceLayer: layer['source-layer'],
     needGeometry,
     sort,
+    // Identical raw expressions use the same Style Specification and inputs.
+    sortKey:sort?JSON.stringify(sortValue):null,
     includes: (global,feature,canonical)=>filter(global,feature,canonical),
     visibleAt(zoom) {
       return layer.layout?.visibility !== 'none' &&
         zoom >= (layer.minzoom ?? -Infinity) && zoom < (layer.maxzoom ?? Infinity);
+    },
+    prepare(global,canonical,filterGlobal=global) {
+      let values;
+      return (feature,state={})=>{
+        if(!filter(filterGlobal,feature,canonical))return null;
+        if(!values){
+          values=new Array(compiled.length);
+          for(let i=0;i<compiled.length;i++){
+            const [key,e]=compiled[i];
+            if(e.kind==='constant'||e.kind==='camera'){
+              const value=e.evaluate(global,feature,state,canonical);
+              values[i]=(key==='color'||key==='strokeColor')&&value!=null?value.toString():value;
+            }
+          }
+        }
+        const paint={type};
+        for(let i=0;i<compiled.length;i++){
+          const [key,e]=compiled[i];
+          if(e.kind==='constant'||e.kind==='camera')paint[key]=values[i];
+          else{
+            const value=e.evaluate(global,feature,state,canonical);
+            paint[key]=(key==='color'||key==='strokeColor')&&value!=null?value.toString():value;
+          }
+        }
+        if(paint.dash)paint.dashPixels=paint.dash.map(d=>d*paint.width);
+        delete paint.dash;
+        return paint;
+      };
     },
     resolve(global, feature, state = {}, canonical, filterGlobal=global) {
       if (!filter(filterGlobal,feature,canonical)) return null;
@@ -57,4 +90,19 @@ export function flatGeometryOrder(style,features,global,canonical,topFirst=false
   }).sort((a,b)=>a.key-b.key);
   if(topFirst)ranked.reverse();
   return ranked.map(({feature})=>feature);
+}
+
+// This cache is strictly frame-local. The decoded feature array and canonical
+// tile identify the data; the caller provides one immutable global zoom
+// context for this frame. No additional references survive a tile eviction.
+export function createFlatFrameGeometryOrder(global, sharedKeys) {
+  const cached=new Map();
+  return (geometry,features,canonical)=>{
+    const key=geometry.sortKey==null?null:JSON.stringify([geometry.source,geometry.sourceLayer,geometry.sortKey]);
+    if(!geometry.sort||!sharedKeys.has(key))return flatGeometryOrder(geometry,features,global,canonical);
+    if(!cached.has(features))cached.set(features,new Map());
+    const groups=cached.get(features),identity=JSON.stringify([key,canonical?.z,canonical?.x,canonical?.y]);
+    if(!groups.has(identity))groups.set(identity,flatGeometryOrder(geometry,features,global,canonical));
+    return groups.get(identity);
+  };
 }

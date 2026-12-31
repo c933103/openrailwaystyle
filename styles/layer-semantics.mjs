@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261226-density-certificate';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261231-density-certificate';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;

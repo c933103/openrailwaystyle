@@ -18,6 +18,7 @@ on:
     paths:
       - .github/workflows/service-frequency.yml
       - scripts/acquire-gap-tiles.mjs
+      - scripts/axle-load-lookup.mjs
       - scripts/branch-lines.mjs
       - scripts/build-aerialways.mjs
       - scripts/build-branch-lines.mjs
@@ -43,10 +44,12 @@ on:
       - scripts/crossing-rows.mjs
       - scripts/download-stages.mjs
       - scripts/electricity-signal-data.mjs
+      - scripts/frequency_catalogue.py
       - scripts/gap-tiles.mjs
       - scripts/heritage-data.mjs
       - scripts/heritage-files.mjs
       - scripts/lifecycle.mjs
+      - scripts/loading-gauge-evidence.mjs
       - scripts/maintain-data-workflows.mjs
       - scripts/osm-geometry.mjs
       - scripts/overpass-adiff.mjs
@@ -71,7 +74,10 @@ on:
       - scripts/service-acquisition-trigger.mjs
       - scripts/service-geometry-health.mjs
       - scripts/service-geometry.mjs
+      - scripts/service-line-index.json
+      - scripts/service-line-pairs.mjs
       - scripts/service-routes.mjs
+      - scripts/service-selection.mjs
       - scripts/signals-data.mjs
       - scripts/snapshot-delta.mjs
       - scripts/staged-overpass.mjs
@@ -80,20 +86,25 @@ on:
       - scripts/station-overview.mjs
       - scripts/station-point.mjs
       - scripts/street-running-files.mjs
+      - scripts/timetable-feed-bindings.json
+      - scripts/timetable-feed-bindings.mjs
       - scripts/timetable-frequency-version.mjs
       - scripts/timetable-frequency.mjs
       - scripts/timetable-operator-bindings.json
       - scripts/timetable-operator-bindings.mjs
       - styles/bathymetry.mjs
+      - styles/control-evidence.mjs
       - styles/conveying.mjs
       - styles/crossing-tags.mjs
       - styles/han-region.mjs
       - styles/loading-gauge-list.mjs
+      - styles/owner-color.mjs
       - styles/pbf-utf8.mjs
       - styles/polar.mjs
       - styles/power-facilities.mjs
       - styles/retry-after.mjs
       - styles/street-running.mjs
+      - styles/supply-list.mjs
       - styles/tile-bundles.mjs
   workflow_dispatch:
     inputs:
@@ -114,6 +125,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       runs: ${{ steps.plan.outputs.runs }}
+      service_maintenance: ${{ steps.plan.outputs.service_maintenance }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -131,6 +143,28 @@ jobs:
           DATASET: ${{ inputs.dataset }}
           DATA_SOURCES: ${{ vars.DATA_SOURCES }}
         run: node scripts/osm-update-plan.mjs
+  service-maintenance:
+    needs: plan
+    if: github.ref == 'refs/heads/main' && needs.plan.outputs.service_maintenance == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Verify Node 26 security baseline
+        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      - name: Retire removed diagnostics and refresh missing or older matcher aggregates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/maintain-data-workflows.mjs
   update:
     needs: plan
     if: needs.plan.outputs.runs != '' && needs.plan.outputs.runs != '[]'

@@ -1,12 +1,14 @@
 from collections import defaultdict
 import csv
 import gzip
+import hashlib
 import importlib.util
 import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 spec = importlib.util.spec_from_file_location('gtfs_frequency',Path(__file__).parent.parent/'scripts/gtfs-frequency.py')
@@ -16,6 +18,75 @@ CONFIG = {'source':{'id':'fixture'},'profiles':{'am':{'start':'07:00:00','end':'
 
 
 class GTFSFrequency(unittest.TestCase):
+    def test_surrounding_padding_is_removed_before_any_calendar_comparison(self):
+        patterns = {'t': [('A', '08:00:00'), ('B', '08:10:00')]}
+        for when, kind in [('20261005', '2'), ('20261010', '1')]:
+            with self.subTest(when=when, kind=kind):
+                day = when[:4] + '-' + when[4:6] + '-' + when[6:]
+                path = self.feed(patterns, patterns, exceptions=[
+                    {'service_id':'W','date':when,'exception_type':kind}])
+                before = compiler.compile_feed(path, CONFIG, day)
+                with zipfile.ZipFile(path) as z:
+                    original = {name:z.read(name) for name in z.namelist()}
+                for target in ['feed_info.txt', 'calendar.txt', 'calendar_dates.txt', 'all']:
+                    with self.subTest(target=target):
+                        with zipfile.ZipFile(path,'w') as z:
+                            for name, data in original.items():
+                                if target == 'all' or name == target:
+                                    for value in [b'20260101', b'20261231', when.encode()]:
+                                        data = data.replace(value, b' ' + value + b' \t')
+                                z.writestr(name, data)
+                        after = compiler.compile_feed(path, CONFIG, day)
+                        self.assertEqual(after['segments'], before['segments'])
+                        self.assertEqual(after['source']['calendar_audit'], before['source']['calendar_audit'])
+
+    def test_padded_exceptions_keep_their_order_validity_and_id(self):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data,'w') as z:
+            z.writestr('calendar_dates.txt',
+                       'service_id,date,exception_type\n'
+                       'W, 20261005,1\nW,20261005 ,2\nW, 20271012 ,1\n'
+                       ' W,20261005,1\nW,20271015 ,2\n')
+        with zipfile.ZipFile(data) as z:
+            state = compiler.CalendarExceptions(z, compiler.dt.date(2026,10,5), {}, {'W',' W'})
+        self.assertEqual(state.bounds, {'W':['20261005','20271012'],' W':['20261005','20261005']})
+        ids = {'W'}
+        state.apply(0, ids)
+        self.assertEqual(ids, {' W'})
+
+    def test_padded_feed_bounds_still_exclude_expired_and_future_days(self):
+        patterns = {'t':[('A','08:00:00'),('B','08:10:00')]}
+        path = self.feed(patterns, patterns)
+        with zipfile.ZipFile(path) as z:
+            files = {name:z.read(name) for name in z.namelist()}
+        files['feed_info.txt'] = b'feed_start_date,feed_end_date\n 20261005 , 20261006 \n'
+        with zipfile.ZipFile(path, 'w') as z:
+            for name, data in files.items():
+                z.writestr(name, data)
+        for day in ['2026-10-04', '2026-10-07']:
+            with self.assertRaisesRegex(ValueError, "outside the feed's validity") as caught:
+                compiler.compile_feed(path, CONFIG, day)
+            self.assertIn('selected='+day, str(caught.exception))
+            self.assertIn('feed_start=20261005' if day.endswith('04') else 'feed_end=20261006', str(caught.exception))
+        for day in ['2026-10-05', '2026-10-06']:
+            self.assertTrue(compiler.compile_feed(path, CONFIG, day)['segments'])
+
+    def test_malformed_rail_dates_cannot_be_hidden_by_another_calendar_bound(self):
+        patterns = {'t':[('A','08:00:00'),('B','08:10:00')]}
+        path = self.feed(patterns, patterns, exceptions=[
+            {'service_id':'W','date':'20261005','exception_type':'2'}])
+        with zipfile.ZipFile(path) as z:
+            files = {name:z.read(name) for name in z.namelist()}
+        for bad in [b'   ', b'20261 05', b' 20260229 ', b'2026105', b'2026-10-05']:
+            for target, value in [('calendar.txt',b'20260101'), ('calendar_dates.txt',b'20261005'),
+                                  ('feed_info.txt',b'20261231')]:
+                with self.subTest(target=target, date=bad):
+                    with zipfile.ZipFile(path,'w') as z:
+                        for name, data in files.items():
+                            z.writestr(name, data.replace(value,bad) if name == target else data)
+                    with self.assertRaisesRegex(ValueError, 'Invalid GTFS date'):
+                        compiler.compile_feed(path, CONFIG, '2026-10-05')
+
     def test_time_padding_preserves_optional_and_extended_hour_values(self):
         for value, expected in [(None, None), ('', None), (' 6:57:00', 25020),
                                 ('6:57:00 ', 25020), ('\t24:01:02\t', 86462),
@@ -80,8 +151,10 @@ class GTFSFrequency(unittest.TestCase):
                     files['calendar_dates.txt']=b'service_id,date,exception_type\nW,20261101,1\nW,20261001,2\n'
                 with zipfile.ZipFile(path,'w') as z:
                     for name,data in files.items():z.writestr(name,data)
-                with self.assertRaisesRegex(ValueError,'before.*service calendar'):
+                with self.assertRaisesRegex(ValueError,'before.*service calendar') as caught:
                     compiler.compile_feed(path,CONFIG,'2026-10-05')
+                self.assertIn('next_trip_day=2026-11-01', str(caught.exception))
+                self.assertIn('latest_trip_day=unknown', str(caught.exception))
                 # An earlier added rail service extends the lower boundary.
                 files['calendar_dates.txt']=b'service_id,date,exception_type\nW,20261001,1\n'
                 with zipfile.ZipFile(path,'w') as z:
@@ -107,6 +180,39 @@ class GTFSFrequency(unittest.TestCase):
                 self.assertEqual(segments[('B','C')]['profiles']['am']['display_tph'],.5)
                 self.assertEqual(result['source']['calendar_audit']['trip_patterns_before_service_start'],1)
 
+    def test_reference_between_dated_services_shows_both_limits_without_inventing_a_continuous_span(self):
+        patterns = {'early':[('A','23:00:00'),('B','25:10:00')], 'later':[('B','08:00:00'),('C','08:10:00')]}
+        path = self.feed(patterns, patterns)
+        with zipfile.ZipFile(path) as z:
+            files = {n:z.read(n) for n in z.namelist() if n != 'calendar.txt'}
+        files['calendar_dates.txt'] = b'service_id,date,exception_type\nW,20261002,1\nN,20261006,1\n'
+        files['trips.txt'] = b'trip_id,route_id,service_id\nearly,R,W\nlater,R,N\n'
+        with zipfile.ZipFile(path,'w') as z:
+            for name, data in files.items():
+                z.writestr(name, data)
+        with self.assertRaisesRegex(ValueError,'outside every retained rail service calendar') as caught:
+            compiler.compile_feed(path, CONFIG, '2026-10-05')
+        self.assertIn('latest_trip_day=2026-10-03', str(caught.exception))
+        self.assertIn('next_trip_day=2026-10-06', str(caught.exception))
+
+    def test_expiry_evidence_keeps_metadata_and_rail_bound_separate_from_spill(self):
+        patterns = {'t': [('A', '23:59:00'), ('B', '50:10:00')]}
+        path = self.feed(patterns, patterns)
+        for metadata, expected in [(b'20261225', '20261225'), (None, 'unknown')]:
+            with self.subTest(metadata=metadata):
+                with zipfile.ZipFile(path) as z:
+                    rows = {n:z.read(n) for n in z.namelist() if n != 'feed_info.txt'}
+                if metadata:
+                    rows['feed_info.txt'] = b'feed_end_date\n  '+metadata+b'  \n'
+                with zipfile.ZipFile(path,'w') as z:
+                    for name, data in rows.items():
+                        z.writestr(name, data)
+                with self.assertRaisesRegex(ValueError, 'calendar horizon') as caught:
+                    compiler.compile_feed(path, CONFIG, '2027-01-04')
+                evidence = str(caught.exception)
+                for part in ('selected=2027-01-04', 'feed_end='+expected, 'rail_end=20261231', 'max_spill_days=2'):
+                    self.assertIn(part, evidence)
+
     def test_calendar_horizon_retains_multi_day_departures_after_final_service_day(self):
         patterns={'late':[('A','00:00:00'),('B','103:00:00'),('C','103:10:00')]}
         path=self.feed(patterns,patterns)
@@ -128,8 +234,10 @@ class GTFSFrequency(unittest.TestCase):
         files['trips.txt']=b'trip_id,route_id,service_id\nold,R,W\nrecent,R,NEW\n'
         with zipfile.ZipFile(path,'w') as z:
             for name,data in files.items():z.writestr(name,data)
-        with self.assertRaisesRegex(ValueError,'every retained rail service calendar horizon'):
+        with self.assertRaisesRegex(ValueError,'every retained rail service calendar horizon') as caught:
             compiler.compile_feed(path,{**CONFIG,'canonical_routes':True},'2026-10-05')
+        self.assertIn('latest_trip_day=2026-10-04', str(caught.exception))
+        self.assertNotIn('latest_trip_day=2026-10-08', str(caught.exception))
 
     def test_declared_feed_end_retains_multi_day_departures_and_bounds_service_days(self):
         patterns={'late':[('A','00:00:00'),('B','103:00:00'),('C','103:10:00')]}
@@ -263,6 +371,102 @@ class GTFSFrequency(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'retained stop-row budget'):
                 compiler.compile_feed(path,CONFIG,'2026-10-05')
 
+    def test_calendar_overrides_stream_past_row_limit_and_keep_last_action(self):
+        from unittest.mock import patch
+        patterns = {'t':[('A','56:00:00'),('B','56:10:00')]}
+        exceptions = [{'service_id': 'other', 'date': '20261003', 'exception_type': '1'}]*16
+        for order, expected in [('121', .5), ('212', 0)]:
+            rows = exceptions + [{'service_id': 'W', 'date': '20261003', 'exception_type': k} for k in order]
+            path = self.feed(patterns, patterns, exceptions=rows)
+            with patch.object(compiler, 'MAX_TABLE_ROWS', 5):
+                with zipfile.ZipFile(path) as z, self.assertRaisesRegex(ValueError, 'row budget'):
+                    list(compiler.read(z, 'calendar_dates.txt'))
+                result = compiler.compile_feed(path, CONFIG, '2026-10-05')
+            self.assertEqual(result['segments'][0]['profiles']['am']['display_tph'], expected)
+
+    def test_calendar_projection_keeps_full_bounds_and_only_relevant_day_overrides(self):
+        import datetime as dt
+        from unittest.mock import patch
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, 'w') as z:
+            z.writestr('calendar_dates.txt', 'service_id,date,exception_type\n'
+                       'W,20201201,1\nW,20300501,1\nother,20310101,1\n'
+                       'W,20251004,1\nW,20251003,2\nX,20261005,2\nY,20261004,3\n')
+        date = dt.date(2026,10,5)
+        with zipfile.ZipFile(data) as z:
+            state = compiler.CalendarExceptions(z, date, {}, {'W','X'})
+            self.assertEqual(state.bounds, {'W':['20201201','20300501']})
+            self.assertEqual(set(state.overrides), {'W','X'})
+            ids = {'X'}
+            state.apply(0,ids)
+            self.assertEqual(ids,set())
+            state.apply(366,ids)
+            self.assertEqual(ids,{'W'})
+            with self.assertRaisesRegex(ValueError,'Invalid calendar exception'):
+                state.apply(1,ids)
+            with self.assertRaisesRegex(ValueError,'absent service calendar'):
+                compiler.CalendarExceptions(z, date, {}, {'missing'})
+            with patch.object(compiler, 'MAX_TABLE_BYTES', 1), self.assertRaisesRegex(ValueError,'byte budget'):
+                compiler.CalendarExceptions(z, date, {}, {'W'})
+            with patch.object(compiler, 'MAX_TABLE_ROWS', 1), self.assertRaisesRegex(ValueError,'retained service budget'):
+                compiler.CalendarExceptions(z, date, {}, {'W','X'})
+
+    def test_stop_index_keeps_rail_evidence_past_unrelated_rows(self):
+        from unittest.mock import patch
+        body = ('trip_id,stop_id,stop_sequence,departure_time,shape_dist_traveled,pickup_type,drop_off_type,other\n'
+                + 'bus,Z,1,08:00:00,12,0,0,x\n'*20
+                + 'r,C,12, 25:01:00 ,9.1,2,0,"x,y"\nr,A,1,,0,0,1,z\n')
+        raw = io.BytesIO()
+        with zipfile.ZipFile(raw, 'w') as z:
+            z.writestr('stop_times.txt',body)
+        with zipfile.ZipFile(raw) as z, patch.object(compiler, 'MAX_TABLE_ROWS', 4):
+            with self.assertRaisesRegex(ValueError, 'row budget'):
+                list(compiler.read(z, 'stop_times.txt'))
+            indexed = compiler.stop_index(z, {'r'})
+            self.assertEqual(list(indexed), ['r'])
+            first, second = indexed['r']
+            self.assertEqual((first['stop_id'], first['stop_sequence'], first.get('departure_time')),
+                             ('C','12',' 25:01:00 '))
+            self.assertEqual(first.get('shape_dist_traveled'), '9.1')
+            self.assertEqual(first.get('pickup_type'), '2')
+            self.assertEqual(second.get('drop_off_type'), '1')
+            self.assertEqual(second.get('departure_time'), '')
+            self.assertIsNone(first.get('other'))
+            with patch.object(compiler, 'MAX_STOP_INDEX_BYTES', 1), self.assertRaisesRegex(ValueError,'byte budget'):
+                compiler.stop_index(z, {'r'})
+            with patch.object(compiler, 'MAX_TABLE_BYTES', 1), self.assertRaisesRegex(ValueError,'byte budget'):
+                compiler.stop_index(z, {'r'})
+
+    def test_long_stop_table_keeps_every_call_and_interleaved_trip(self):
+        from unittest.mock import patch
+        trips = {'first':[('A','07:50:00'),('B','08:10:00'),('C','08:20:00')],
+                 'second':[('C','08:00:00'),('B','08:10:00'),('A','08:20:00')]}
+        path = self.feed(trips,trips)
+        with zipfile.ZipFile(path) as z:
+            files = {name: z.read(name) for name in z.namelist()}
+        header, *rows = files['stop_times.txt'].splitlines(keepends=True)
+        files['stop_times.txt'] = header + b''.join(rows[i] for i in (0,3,2,5,1,4))
+        with zipfile.ZipFile(path, 'w') as z:
+            for name, data in files.items():
+                z.writestr(name, data)
+
+        def full_rows(z, retained):
+            indexed = defaultdict(list)
+            for row in compiler.read(z, 'stop_times.txt'):
+                if row['trip_id'] in retained:
+                    indexed[row['trip_id']].append(row)
+            return indexed
+
+        with patch.object(compiler, 'stop_index', full_rows):
+            expected = compiler.compile_feed(path,CONFIG,'2026-10-05',matching_evidence=True)
+        with patch.object(compiler,'MAX_TABLE_ROWS',4):
+            actual = compiler.compile_feed(path,CONFIG,'2026-10-05',matching_evidence=True)
+        self.assertEqual(actual,expected)
+        self.assertEqual(len(actual['segments']),2)
+        for segment in actual['segments']:
+            self.assertEqual(segment['expected_directions'], [0,1])
+            self.assertEqual(segment['profiles']['am']['display_tph'], .5)
+
     def test_compressed_row_bomb_fails_in_isolation_and_next_feed_compiles(self):
         import http.server
         import threading
@@ -340,6 +544,116 @@ sys.exit(module.compile_one(sys.argv[2], sys.argv[3]))
         self.assertIsNotNone(paths.patterns[paths.pattern_key(trips['north'],times['north'])])
         self.assertIsNone(paths.patterns[paths.pattern_key(trips['equator'],times['equator'])])
         self.assertAlmostEqual(paths.distance((0,80),(.01,80)),193.305,places=2)
+
+    def test_spatial_candidate_bounds_skip_remote_points_but_preserve_small_gaps(self):
+        spec = importlib.util.spec_from_file_location('shape_paths', Path(compiler.__file__).with_name('gtfs-shapes.py'))
+        shapes = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(shapes)
+
+        class Observed(shapes.ShapePaths):
+            def project_segment(self, p, a, b):
+                if getattr(self, 'distant', None) == p:
+                    self.probes += 1
+                return super().project_segment(p, a, b)
+
+        for a, b, near, distant, expected in [
+            # About 11 cm off the segment, versus a vertex inside the same
+            # 100 m grid cell but several metres too far away.
+            ((0., 0.), (.004, 0.), (.002, .000001), (.002, .00008), (.002, 0.)),
+            # A short edge in one cell, then a split just across each grid axis.
+            ((.0001, .0001), (.0003, .0001), (.0002, .000101), (.0002, .0002), (.0002, .0001)),
+            ((.0001, -.000001), (.0003, -.000001), (.0002, 0.), (.0002, .00008), (.0002, -.000001)),
+            ((-.000001, .0001), (-.000001, .0003), (0., .0002), (.00008, .0002), (-.000001, .0002)),
+            # A long diagonal still uses the line walk.
+            ((-.01, -.01), (.01, .01), (0., 0.), (.00999, .01005), (0., 0.)),
+            # About 12 cm apart, across the date line at high latitude.
+            ((179.9999, 89.899), (179.9999, 89.901), (-179.9995, 89.9),
+             (179.9999, 89.90108), (179.9999, 89.9)),
+        ]:
+            with self.subTest(a=a):
+                paths = Observed([], {}, {}, {}, {})
+                paths.distant, paths.probes = distant, 0
+                support = (('shape', 1), (a, b))
+                other = (('shape', 2), (near, distant))
+
+                def path():
+                    yield a, b, 0, support
+
+                result, ambiguous = paths.reconcile({'main': path}, {near: {other}, distant: {other}})
+                self.assertEqual(ambiguous, set())
+                self.assertEqual([(p, q) for p, q, *_ in result['main']()], [(a, expected), (expected, b)])
+                self.assertEqual(paths.probes, 0)
+
+    def test_replaying_precomputed_splits_releases_projection_topology(self):
+        import gc
+        import weakref
+        from collections import defaultdict
+        spec = importlib.util.spec_from_file_location('shape_paths', Path(compiler.__file__).with_name('gtfs-shapes.py'))
+        shapes = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(shapes)
+
+        class Boundaries(defaultdict):
+            pass
+
+        paths = shapes.ShapePaths([], {}, {}, {}, {})
+        a, b, middle = (179.999, 0.), (180.001, 0.), (-180., 0.)
+        support = (('shape', 1), (paths.canonical(a), paths.canonical(b)))
+        other = (('shape', 2), (middle, paths.canonical(b)))
+        extra = Boundaries(set, {middle: {other}})
+        ref = weakref.ref(extra)
+
+        def forward():
+            yield a, b, 0, support
+
+        def backward():
+            yield b, a, 3, support
+
+        resolved, ambiguous = paths.reconcile({'out': forward, 'back': backward}, extra)
+        del extra
+        gc.collect()
+        self.assertIsNone(ref(), 'a returned edge reader still owns the spatial reconciliation indexes')
+        self.assertEqual(ambiguous, set())
+        for _ in range(2):
+            outward, inbound = list(resolved['out']()), list(resolved['back']())
+            self.assertEqual(len(outward), 2)
+            self.assertEqual([(u, v) for u, v, *_ in outward], [(v, u) for u, v, *_ in reversed(inbound)])
+            self.assertEqual([anchor for _, _, anchor, _ in inbound], [3, 3])
+            self.assertEqual(outward[0][1], (180., 0.))
+
+    def test_repeated_shapes_bind_each_train_to_its_own_calls_even_after_eviction(self):
+        from unittest.mock import patch
+        spec = importlib.util.spec_from_file_location('shape_paths', Path(compiler.__file__).with_name('gtfs-shapes.py'))
+        shapes = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(shapes)
+        points = {'a': (179.9, 10), 'b': (-179.9, 10)}
+        rows = [{'shape_id': 's', 'shape_pt_sequence': i, 'shape_pt_lon': x, 'shape_pt_lat': y}
+                for i, (x, y) in enumerate(points.values())]
+        trips = {name: {'route_id': name[0], 'shape_id': 's'} for name in ('A1','A2','B1','B2','C1')}
+        stops = {k: {'stop_lon': x, 'stop_lat': y} for k, (x, y) in points.items()}
+        times = {name: [{'stop_id': k, 'stop_sequence': i, 'departure_time': hour+':00:00'}
+                        for i, k in enumerate(points)] for name, hour in zip(trips, ('08','15','09','25','13'))}
+        for limit in (0, 1, 2, 4):
+            with self.subTest(limit=limit), patch.object(shapes, 'MAX_CACHED_EDGES', limit):
+                paths = shapes.ShapePaths(rows, trips, times, stops, {})
+                def edges(name):
+                    result = paths.segments(trips[name], times[name])
+                    self.assertEqual(len(result), 2)
+                    for edge, _, stop, _ in result:
+                        self.assertIs(stop, times[name][0])
+                        self.assertEqual(edge[0], name[0])
+                    self.assertLessEqual(paths.cached_edges, limit)
+                    return [(key, direction, geom) for key, direction, _, geom in result]
+                first = edges('A1')
+                self.assertEqual(paths.cached_edges, 2 if limit >= 2 else 0)
+                with patch.object(paths, 'normalized', wraps=paths.normalized) as normalize:
+                    self.assertEqual(edges('A2'), first)
+                    self.assertEqual(normalize.called, limit < 2)
+                second = edges('B1')
+                self.assertEqual(edges('B2'), second)
+                self.assertEqual(paths.cached_edges, min(limit//2*2, 4))
+                edges('C1')
+                self.assertFalse(any(key[0] == 'C' for key in paths.edge_cache))
+                self.assertEqual(edges('A1'), first)
 
     def test_antimeridian_shapes_are_short_and_split_at_the_dateline(self):
         spec=importlib.util.spec_from_file_location('shape_paths',Path(__file__).parent.parent/'scripts/gtfs-shapes.py')
@@ -1000,6 +1314,43 @@ sys.exit(module.compile_one(sys.argv[2], sys.argv[3]))
         self.assertEqual([s['geometry'] for s in result['segments']], [[e, f]])
         self.assertIsNone(result['segments'][0]['profiles']['am']['display_tph'])
 
+    def test_rail_shape_budget_counts_each_selected_point_once_even_with_shared_or_mixed_shapes(self):
+        path = self.shape_feed()
+        before = compiler.compile_feed(path, CONFIG, '2026-10-05', geometry=True)
+        self.assertTrue(before['segments'])
+        with zipfile.ZipFile(path) as z:
+            files = {n:z.read(n) for n in z.namelist()}
+        header, *points = files['shapes.txt'].splitlines()
+        self.assertEqual(len(points), 16)  # 'c' is shared by local and express trips
+        unrelated = [b'bus,0,30,55', b'bus,1,30,56', b'unused,0,55,19']
+        def replace(rows):
+            files['shapes.txt'] = b'\n'.join([header, *rows]) + b'\n'
+            with zipfile.ZipFile(path, 'w') as z:
+                for name, data in files.items():
+                    z.writestr(name, data)
+        with patch.object(compiler, 'MAX_TABLE_ROWS', len(points)):
+            for label, rows in [('first', unrelated + points), ('last', points + unrelated),
+                                ('interleaved', points[:3] + unrelated + points[3:])]:
+                with self.subTest(order=label):
+                    replace(rows)
+                    with zipfile.ZipFile(path) as z, self.assertRaisesRegex(ValueError,'shapes.txt exceeds row budget'):
+                        list(compiler.read(z, 'shapes.txt'))
+                    after = compiler.compile_feed(path, CONFIG, '2026-10-05', geometry=True)
+                    digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                    self.assertNotEqual(digest, before['source']['sha256'])
+                    self.assertEqual(after, {**before, 'source':{**before['source'], 'sha256':digest}})
+            # The entire input still counts toward the expanded table limit.
+            replace(points + unrelated * 200)
+            with patch.object(compiler, 'MAX_TABLE_BYTES', len(files['shapes.txt']) - 1):
+                with self.assertRaisesRegex(ValueError, 'shapes.txt exceeds expanded byte budget'):
+                    compiler.compile_feed(path, CONFIG, '2026-10-05', geometry=True)
+            # A repeated point cannot disappear before the retained row check.
+            replace(points + unrelated + points[:1])
+            with self.assertRaisesRegex(ValueError, 'shapes.txt exceeds .*row budget'):
+                compiler.compile_feed(path, CONFIG, '2026-10-05', geometry=True)
+        with self.assertRaisesRegex(ValueError, 'Duplicate shape sequence'):
+            compiler.compile_feed(path, CONFIG, '2026-10-05', geometry=True)
+
     def test_shape_geometry_branches_express_and_reverse_density(self):
         result=compiler.compile_feed(self.shape_feed(),CONFIG,'2026-10-05',geometry=True)
         trunk=[s for s in result['segments'] if all(p[0]==24 and p[1]<=60.01 for p in s['geometry'])]
@@ -1020,6 +1371,53 @@ sys.exit(module.compile_one(sys.argv[2], sys.argv[3]))
         result=compiler.compile_feed(self.shape_feed(missing=True),CONFIG,'2026-10-05',geometry=True)
         self.assertEqual(result['source']['geometry_audit']['routes_with_incomplete_active_geometry'],['R'])
         self.assertTrue(all(s['profiles']['am']['display_tph'] is None for s in result['segments']))
+
+    def test_stop_pair_audit_matches_independent_pass_without_inheriting_shape_withholding(self):
+        path = self.shape_feed(missing=True)
+        config = {**CONFIG, 'include_unmapped': True}
+        plain = compiler.compile_feed(path, config, '2026-10-05', geometry=True)
+        separate = compiler.compile_feed(path, CONFIG, '2026-10-05')
+        self.assertEqual(plain['unmapped_stops'], separate['stops'])
+        self.assertEqual(plain['unmapped_segments'], separate['segments'])
+        self.assertTrue(any(row['profiles']['am']['display_tph'] for row in separate['segments']))
+        self.assertTrue(all(row['profiles']['am']['display_tph'] is None for row in plain['segments']))
+        with patch.object(compiler, 'PLAIN_AUDIT_ROWS', 1):
+            compact = compiler.compile_feed(path, {**config, 'compact_unmapped': True}, '2026-10-05', geometry=True)
+            # No change to standalone output, even above the internal threshold.
+            self.assertEqual(compiler.compile_feed(path, config, '2026-10-05', geometry=True), plain)
+        self.assertNotIn('unmapped_segments', compact)
+        self.assertEqual(compact['unmapped_format'], 'stop-pairs-v1')
+        self.assertEqual(compiler.unmapped_count(compact), len(separate['segments']))
+        restored = json.loads(json.dumps(compact))
+        self.assertEqual(list(compiler.unmapped_rows(restored)), separate['segments'])
+        for key in set(plain) - {'unmapped_segments'}:
+            self.assertEqual(compact[key], plain[key], key)
+            self.assertEqual(restored[key], json.loads(json.dumps(plain[key])), key)
+
+    def test_compact_audit_shares_only_complete_pairs_and_preserves_order_and_metadata(self):
+        base = {'route_id': '1', 'agency_id': 'company', 'valid_until': '2026-12-30',
+                'stops': ['A', 'B'], 'expected_directions': [0], 'profiles': {'am': {'display_tph': .5}}}
+        rows = [base, {**base, 'route_id': '2'}, {**base, 'agency_id': 'other'},
+                {**base, 'valid_until': '2027-01-01'}, {**base, 'expected_directions': [0, 1]},
+                {**base, 'stops': ['A', 'C']}, {**base, 'profiles': {'am': {'display_tph': None}}}, base]
+        with patch.object(compiler, 'PLAIN_AUDIT_ROWS', len(rows) - 1):
+            plain = compiler.collect_stop_pairs(iter(rows[:-1]), True)
+            self.assertEqual(plain, {'unmapped_segments': rows[:-1]})
+            audit = compiler.collect_stop_pairs(iter(rows), True)
+        self.assertEqual(len(audit['unmapped_pairs']), 4)
+        self.assertEqual(len(audit['unmapped_profiles']), 2)
+        self.assertEqual(compiler.unmapped_count(audit), len(rows))
+        self.assertEqual(list(compiler.unmapped_rows(audit)), rows)
+        self.assertEqual(list(compiler.unmapped_rows(plain)), rows[:-1])
+        for bad in [{**audit, 'unmapped_format': 'unknown'}, {**audit, 'unmapped_segments': []}]:
+            with self.assertRaisesRegex(ValueError, 'audit format'):
+                list(compiler.unmapped_rows(bad))
+        for invalid in (-1, True, '0', 10):
+            for target in ('unmapped_groups', 'unmapped_pairs'):
+                bad = json.loads(json.dumps(audit))
+                bad[target][0][3] = [invalid] if target == 'unmapped_groups' else invalid
+                with self.assertRaisesRegex(ValueError, 'audit index'):
+                    list(compiler.unmapped_rows(bad))
 
     def test_shapeless_feed_follows_existing_curved_tracks_and_keeps_unmapped_rates(self):
         path=self.shape_feed()
@@ -1043,6 +1441,48 @@ sys.exit(module.compile_one(sys.argv[2], sys.argv[3]))
         self.assertEqual(result['segments'],[])
         self.assertTrue(result['unmapped_segments'])
         self.assertTrue(any(s['profiles']['am']['display_tph'] is not None for s in result['unmapped_segments']))
+
+    def test_reference_windows_are_resolved_once_per_agency_and_compilation(self):
+        from unittest.mock import patch
+        path = self.shape_feed()
+        with zipfile.ZipFile(path) as z:
+            files = {name: z.read(name) for name in z.namelist()}
+        files['agency.txt'] += b'B,Second,America/New_York\n'
+        files['routes.txt'] += b'S,1,B,S\n'
+        for trip in (b't2', b't4'):
+            files['trips.txt'] = files['trips.txt'].replace(trip+b',R,', trip+b',S,')
+        with zipfile.ZipFile(path, 'w') as z:
+            for name, data in files.items():
+                z.writestr(name, data)
+        for geometry in (False, True):
+            with self.subTest(geometry=geometry), \
+                 patch.object(compiler, 'local_boundary', wraps=compiler.local_boundary) as boundary, \
+                 patch.object(compiler, 'service_start', wraps=compiler.service_start) as start:
+                for day in ('2026-10-05', '2026-10-06'):
+                    result = compiler.compile_feed(path, CONFIG, day, geometry=geometry)
+                    self.assertEqual({s['agency_id'] for s in result['segments']}, {'A', 'B'})
+                    for zone in ('Europe/Helsinki', 'America/New_York'):
+                        calls = [str(c.args[0]) for c in boundary.call_args_list if c.args[2].key == zone]
+                        self.assertEqual(calls, [day] * (2 * len(CONFIG['profiles'])))
+                        origins = [str(c.args[0]) for c in start.call_args_list if c.args[1].key == zone]
+                        self.assertEqual(origins.count(day), 1)
+                    for agency in ('A', 'B'):
+                        self.assertTrue(any(s['profiles']['am']['display_tph'] for s in result['segments']
+                                            if s['agency_id'] == agency))
+                    boundary.reset_mock()
+                    start.reset_mock()
+
+    def test_reused_windows_still_reject_invalid_local_times(self):
+        path = self.shape_feed()
+        for geometry in (False, True):
+            for day, start, end, error in (
+                ('2026-03-29', '03:15:00', '04:30:00', 'nonexistent DST'),
+                ('2026-10-25', '02:45:00', '03:30:00', 'ambiguous'),
+                ('2026-10-05', '08:00:00', '08:00:00', 'positive duration'),
+            ):
+                config = {**CONFIG, 'profiles': {'test': {'start': start, 'end': end}}}
+                with self.subTest(geometry=geometry, day=day), self.assertRaisesRegex(ValueError, error):
+                    compiler.compile_feed(path, config, day, geometry=geometry)
 
     def test_hourly_and_overnight_profiles_use_local_time_and_prior_service_days(self):
         patterns={name:[('A',start),('B',end)] for name,start,end in [
@@ -1123,6 +1563,54 @@ sys.exit(module.compile_one(sys.argv[2], sys.argv[3]))
         self.assertEqual(set(result),{'a','other'})
         self.assertEqual(result['a']['source_route_ids'],['a','b'])
         self.assertEqual(trips['b']['route_id'],'a')
+
+    def test_interleaved_routes_keep_directions_quality_missing_and_late_invalid_workings_separate(self):
+        regular=[('A','08:00:00'),('B','08:15:00')]
+        patterns={'a':regular,'b':regular,'c':regular,'d':regular,'e':regular,
+                  'f':[('B','08:00:00'),('A','08:15:00')],
+                  'g':[('A',''),('B','08:15:00')],'z':[('A','08:30:00')]}
+        # Same hours and counts as one scheduled departure, different quality.
+        frequency=[{'trip_id':'e','start_time':'07:00:00','end_time':'09:00:00',
+                    'headway_secs':'7200','exact_times':'0'}]
+        path=self.feed(patterns,patterns,frequency)
+        with zipfile.ZipFile(path) as z:
+            files={name:z.read(name) for name in z.namelist()}
+        trips=['a,Y,W','b,X,W','c,W,W','d,V,W','e,U,W','f,X,W','g,T,W','z,Y,W']
+        files['routes.txt']=('route_id,route_type,agency_id\n'+''.join(r+',1,A\n' for r in 'YXWVUT')).encode()
+        for order in (trips,list(reversed(trips))):
+            files['trips.txt']=('trip_id,route_id,service_id\n'+'\n'.join(order)+'\n').encode()
+            with zipfile.ZipFile(path,'w') as z:
+                for name,data in files.items():z.writestr(name,data)
+            result=compiler.compile_feed(path,CONFIG,'2026-10-05')
+            rows={r['route_id']:r for r in result['segments']}
+            self.assertEqual(list(rows),list('TUVWXY'))
+            self.assertEqual(rows['X']['expected_directions'],[0,1])
+            self.assertEqual(rows['V']['expected_directions'],[0])
+            with patch.object(compiler, 'PLAIN_AUDIT_ROWS', 1):
+                audit = compiler.compile_feed(path, {**CONFIG, 'include_unmapped': True, 'compact_unmapped': True},
+                                              '2026-10-05', geometry=True)
+            self.assertEqual(list(compiler.unmapped_rows(audit)), result['segments'])
+            self.assertEqual(audit['unmapped_stops'], result['stops'])
+            morning={r:d['profiles']['am'] for r,d in rows.items()}
+            self.assertEqual([v['display_tph'] for v in morning.values()],[None,.5,.5,.5,.5,None])
+            self.assertEqual(morning['U']['quality'],'headway_estimate')
+            self.assertEqual(morning['V']['quality'],'scheduled')
+            self.assertEqual(morning['W'],morning['V'])
+            self.assertIsNone(morning['W']['backward_tph'])
+            self.assertEqual(morning['X']['backward_tph'],.5)
+            self.assertEqual(rows['X']['profiles']['pm']['display_tph'],0)
+            self.assertIsNone(rows['Y']['profiles']['pm']['display_tph'])
+
+    def test_sparse_profile_counting_reuses_completed_values_without_coalescing_segments(self):
+        pattern=[('A','08:00:00'),('B','08:15:00'),('C','08:30:00'),('D','16:00:00')]
+        config={**CONFIG,'profiles':{str(i):{'start':f'{i:02}:00:00','end':f'{i+1:02}:00:00'} for i in range(23)}}
+        result=compiler.compile_feed(self.feed(['train'],{'train':pattern}),config,'2026-10-05')
+        self.assertEqual([s['stops'] for s in result['segments']],[['A','B'],['B','C'],['C','D']])
+        self.assertEqual(len({id(s['profiles']) for s in result['segments']}),1)
+        for segment in json.loads(json.dumps(result))['segments']:
+            self.assertEqual(len(segment['profiles']),23)
+            self.assertEqual([p['forward_tph'] for p in segment['profiles'].values()],
+                             [int(i==8) for i in range(23)])
 
     def test_incomplete_single_stop_trip_withholds_affected_route_instead_of_entire_feed(self):
         patterns={'valid':[('A','08:00:00'),('B','08:10:00')],'bad':[('A','08:30:00')]}

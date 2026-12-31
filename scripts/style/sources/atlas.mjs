@@ -1,6 +1,6 @@
-import {OVERVIEW_ZOOM, DETAIL_ZOOM} from '../../crossing-data.mjs';
+import {OVERVIEW_ZOOM, DETAIL_ZOOM, TRAM_ZOOM} from '../../crossing-data.mjs';
 import {SIGNAL_OVERVIEW_ZOOM, SIGNAL_ZOOM} from '../../signals-data.mjs';
-import {HERITAGE_MIN_ZOOM, HERITAGE_MAX_ZOOM} from '../../heritage-data.mjs';
+import {HERITAGE_MIN_ZOOM, HERITAGE_MAX_ZOOM, HERITAGE_DETAIL_ZOOM} from '../../heritage-data.mjs';
 import {CONVEYING_ZOOM, AERIALWAY_ZOOM} from '../../conveying-data.mjs';
 
 const ATTRIBUTION = '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, ODbL</a>';
@@ -13,6 +13,7 @@ export function atlasSources(majorStationData) {
     railReference: snapshot('mainlinetiles', 0, 6, {promoteId:'id'}),
     energyNetworkOverview: {type:'vector',tiles:['energynetwork://overview/{z}/{x}/{y}'],minzoom:5,maxzoom:7,attribution:ATTRIBUTION},
     energyNetworkContext: {type:'vector',tiles:['energynetwork://context/{z}/{x}/{y}'],minzoom:8,maxzoom:11,attribution:ATTRIBUTION},
+    energyNetworkEquipment: {type:'vector',tiles:['energynetwork://equipment/{z}/{x}/{y}'],minzoom:20,maxzoom:20,attribution:ATTRIBUTION},
     energyNetworkDetail: {type:'vector',tiles:['energynetwork://detail/{z}/{x}/{y}'],minzoom:12,maxzoom:14,attribution:ATTRIBUTION},
     electricMethods: {type:'geojson',data:{type:'FeatureCollection',features:[]},attribution:ATTRIBUTION},
     electricSignals: {type:'geojson',data:{type:'FeatureCollection',features:[]},attribution:ATTRIBUTION},
@@ -29,6 +30,7 @@ export function atlasSources(majorStationData) {
     inactiveRegional: snapshot('railtiles', 0, 10, {promoteId:'osm_id'}),
     crossingsOverview: snapshot('crossingtiles', OVERVIEW_ZOOM, OVERVIEW_ZOOM),
     crossingsDetail: snapshot('crossingtiles', DETAIL_ZOOM, DETAIL_ZOOM),
+    tramCrossings: snapshot('crossingtiles', TRAM_ZOOM, TRAM_ZOOM),
     // The provider's low-zoom mainline data omits these operating branches.
     branchLines: snapshot('branchtiles', 4, 9),
     serviceRoutes: {...snapshot('servicetiles', 7, 12), attribution:ATTRIBUTION+' · <a href="frequency-credits.html">Frequency sources</a>'},
@@ -38,5 +40,6 @@ export function atlasSources(majorStationData) {
     aerialways: snapshot('aerialwaytiles', AERIALWAY_ZOOM, AERIALWAY_ZOOM),
     // Historic areas the basemap's park layer does not hold (heritage-data.mjs).
     heritageAreas: snapshot('heritagetiles', HERITAGE_MIN_ZOOM, HERITAGE_MAX_ZOOM),
+    heritageDetail: snapshot('heritagetiles', HERITAGE_DETAIL_ZOOM, HERITAGE_DETAIL_ZOOM),
   };
 }

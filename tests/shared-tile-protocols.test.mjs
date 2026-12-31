@@ -47,7 +47,9 @@ test('app startup sends the real provider registrations through the shared regis
   assert.match(app, /createSharedTileProtocols\(useFlat \? \{\} : \{\s*forward:retainedTrackRecovery\.forward\(maplibregl\.addProtocol\.bind\(maplibregl\)\),\s*\}\)/);
   assert.doesNotMatch(app, /maplibregl\.addProtocol\(/);
   assert.match(app, /mountFlatMap\(\{[\s\S]+?protocols:tileProtocols/);
-  for (const call of ['installLabelProtocols(tileProtocols,', 'dem.setupMaplibre(tileProtocols)',
+  const deferred=await readFile(new URL('../styles/viewport-settle.mjs',import.meta.url),'utf8');
+  assert.match(deferred,/for\(const scheme of \['atlas-shared','atlas-contour'\]\) protocols\.addProtocol\(scheme,/);
+  for (const call of ['installLabelProtocols(tileProtocols,', 'createDeferredDem({protocols:tileProtocols,',
       'installBathymetry(tileProtocols,', 'installTerrain3D(tileProtocols,',
       'installWorldStationLifecycle({map,maplibregl:tileProtocols,']) assert.ok(app.includes(call), call);
 });

@@ -1,6 +1,5 @@
-// Loading gauge by OSM way ID, for colouring the zoom 0–6 overview tiles,
-// which carry way IDs but no loading gauge. Built from an Overpass CSV list
-// (scripts/build-loading-gauge-list.mjs); stored as the distinct values plus,
+// Loading gauge by OSM way ID, for inspecting an individual track.
+// Built from an extract or an Overpass CSV list. Store distinct values plus,
 // for each, its sorted way IDs as base-128 varint gaps, in base64.
 export function encodeLoadingGauges(rows) {
   const byValue = new Map();
@@ -43,3 +42,45 @@ export const parseCsv = text => text.split('\n').filter(Boolean).map(line => {
   const [id, value = ''] = line.split('\t');
   return [Number(id), value.replace(/^"(.*)"$/, '$1').replace(/""/g, '"').trim()];
 });
+
+// Independent way-level observations. The order is also the CSV contract.
+// A width can describe e.g. a container, so keep the actual tag and never
+// use a number, local reference or combined-traffic code as a profile.
+const QUALIFIER_LABELS = {
+  'loading_gauge:ref': 'Local reference',
+  'loading_gauge:maxwidth': 'Tagged max width',
+  'loading_gauge:maxheight': 'Tagged max height',
+  'loading_gauge:combined_traffic': 'Combined traffic',
+  'loading_gauge:combined_traffic:2': 'Combined traffic (2)',
+  'loading_gauge:combined_traffic:3': 'Combined traffic (3)',
+};
+export const LOADING_KEYS = Object.freeze(Object.keys(QUALIFIER_LABELS));
+
+// Decode only the supplementary records on demand. A missing extension
+// (old list) or broken secondary stream must never change a line's colour.
+export function loadingInspector(list, profiles) {
+  let qualifiers;
+  return (id, currentProfile) => {
+    if (!list.qualifiers) return null;
+    qualifiers ||= decodeLoadingGauges(list.qualifiers, JSON.parse);
+    const fields = qualifiers.get(id);
+    const profile = profiles.get(id);
+    const rows = [];
+    if (!fields) {
+      if (profile && profile !== currentProfile) {
+        rows.push(['Profile in way snapshot', profile]);
+        rows.push(['Loading-gauge evidence', 'The OpenStreetMap way snapshot and this tile may be from different dates.']);
+      }
+      return rows;
+    }
+    for (const key of LOADING_KEYS) {
+      const value = fields[key];
+      if (typeof value === 'string' && value.trim()) rows.push([QUALIFIER_LABELS[key], value]);
+    }
+    if (!rows.length) return [];
+    if (!profile || profile !== currentProfile)
+      rows.unshift(['Profile in way snapshot', profile || 'No profile recorded']);
+    rows.push(['Loading-gauge evidence', 'Raw OpenStreetMap way tags. Dimensions can describe a load or container. Route clearance cannot be inferred.']);
+    return rows;
+  };
+}

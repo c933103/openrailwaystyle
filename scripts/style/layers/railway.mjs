@@ -1,4 +1,4 @@
-import { MODES, INFRASTRUCTURE, speedPaint as speedColours, speedLabel, electrificationPaint, controlPaint, controlSystemExpression, controlCountExpression, gaugePaint, loadingPaint, ownerPaint, loadingLabel, axlePaint, axleLabel, labelExpression, trainProtectionShort, TRAIN_PROTECTION } from '../../../styles/map-model.mjs';
+import { MODES, INFRASTRUCTURE, speedPaint as speedColours, speedLabel, electrificationPaint, controlPaint, controlSystemExpression, controlCountExpression, gaugePaint, gaugeWidthExpression, loadingPaint, ownerPaint, loadingLabel, axlePaint, axleLabel, labelExpression, controlLabelExpression } from '../../../styles/map-model.mjs';
 import {present, notFerry, hasService, byKindZoom, hasRack} from './railway-expressions.mjs';
 import {POWER_METHOD_STROKES} from '../../../styles/power-facilities.mjs';
 import {serviceFrequencyPaint} from '../../../styles/service-frequency.mjs';
@@ -45,7 +45,11 @@ export function createRailwayLayers() {
   // Dual or multiple gauge: the track is split lengthwise, the first gauge's
   // colour on one half and the second's on the other. Dashes would clash with
   // the dashed tunnel core and the inactive-line patterns.
-  const isDual = ['>', ['to-number', ['coalesce', ['get','gaugeint1'], 0], 0], 0];
+  // A second gauge may be described without a known width. Keep its
+  // unknown-colour half as well as supporting numeric-only provider tiles.
+  const isDual = ['any',
+    ['>', ['to-number', ['coalesce', ['get','gaugeint1'], 0], 0], 0],
+    ['!=', ['coalesce', ['get','gauge1'], ''], '']];
   const halfWidth = ['interpolate', ['linear'], ['zoom'],
     7, ['case', isDual, 0.8, 1.6], 11, ['case', hasService, ['case', isDual, 0.55, 1.1], ['case', isDual, 1.4, 2.8]],
     16, ['case', hasService, ['case', isDual, 1, 2], ['case', isDual, 2.4, 4.8]], 20, ['case', isDual, 3.5, 7]];
@@ -127,8 +131,8 @@ export function createRailwayLayers() {
     ['electrification', 'electric', 'electrification_railway_line_low', electricPaint],
     ['control', 'control', 'signals_railway_line_low', controlPaint()],
     ['gauge', 'gaugeLow', 'track_railway_line_low', gaugePaint()],
-    ['loading', 'loadingLow', 'standard_railway_line_low', loadingPaint()],
-    ['axle','axleLow','standard_railway_line_low',axlePaint()],
+    ['loading', 'loadingLow', 'track_railway_line_low', loadingPaint()],
+    ['axle','axleLow','track_railway_line_low',axlePaint()],
     ['owner', 'ownerLow', 'operator_railway_line_low', ownerPaint()],
     // Service view: the infrastructure in grey, under the services.
     ['service', 'network', 'standard_railway_line_low', SERVICE_TRACK],
@@ -144,6 +148,18 @@ export function createRailwayLayers() {
       layout:{'line-cap':'butt','line-join':'round'},
       paint:{'line-color':gaugePaint(1), 'line-width':branchHalfWidth, 'line-offset':branchDualOffset(1)}});
     modeLayers.push(line(`${mode}-overview`, source, sourceLayer, 0, 7, color, mode === 'control' ? controlBandPaint(width, 0) : {}));
+    // Separate from the neutral outage underlay. Atlas only merges ways
+    // whose explicit owners and other retained attributes agree. Branch
+    // ownership stays with the existing individual-way source.
+    if (mode === 'owner') modeLayers.push({
+      id:'owner-mainline', type:'line', source:'railReference',
+      'source-layer':'atlas_mainline_overview', maxzoom:7,
+      metadata:{'atlas:views':['owner'],'atlas:initial-hidden':true},
+      filter:['all', ['in',['get','classification'],['literal',['main','unknown']]],
+        ['has','owner_color'], ['!=',['coalesce',['get','owner'],''],'']],
+      layout:{'line-cap':'round','line-join':'round','line-sort-key':['-',3,['get','rank']]},
+      paint:{'line-color':ownerPaint(),'line-width':width},
+    });
     const trackPaint = {
       'line-opacity': mode === 'infrastructure' ? 1 : ['case', ['==', ['get', 'tunnel'], true], 0.65, 1],
       'line-width': mode === 'gauge' ? halfWidth : trackWidth(),
@@ -237,7 +253,7 @@ export function createRailwayLayers() {
     paint:{'text-color':'#4a453f','text-halo-color':'#fffef8','text-halo-width':2},
   });
   // Running tracks side by side (counted from the mapped geometry by the
-  // atlasrail protocol; see track-count.mjs): a small numbered badge on the
+  // atlastracks protocol; see track-count.mjs): a small numbered badge on the
   // middle track of each bundle, kept apart from each other, in the
   // Infrastructure view. Where badges would collide, surface tracks win over
   // tunnels, then larger counts. Each kind has its own badge (app.mjs);
@@ -245,7 +261,9 @@ export function createRailwayLayers() {
   const badge = (id, filter, layout, paint) => groups.badges.push({
     id, type: 'symbol', source: 'trackCounts', 'source-layer': 'atlas_track_counts', minzoom: 14,
     filter: ['all', ['>=', ['to-number', ['get', 'tracks'], 0], 1], filter],
-    layout: { 'text-field': ['to-string', ['get', 'tracks']], 'text-font': ['Noto Sans Bold'], 'text-size': 11,
+    layout: {
+      'text-field': ['concat', ['to-string', ['get', 'tracks']], ['case', ['==', ['get', 'partial'], true], '?', '']],
+      'text-font': ['Noto Sans Bold'], 'text-size': 11,
       'icon-text-fit': 'both', 'icon-text-fit-padding': [2, 5, 1, 5], ...layout }, paint });
   badge('infrastructure-track-count', ['!=', ['get', 'station'], true],
     { 'icon-image': ['case', ['==', ['get', 'tunnel'], true], 'track-badge-tunnel', 'track-badge'],
@@ -268,11 +286,19 @@ export function createRailwayLayers() {
   const kv = ['case', ['>=', volts, 1000], ['concat', ['to-string', ['/', ['round', ['/', volts, 10]], 100]], ' kV'], ['concat', ['to-string', volts], ' V']];
   valueLabel('electrification-labels', ['>', volts, 0],
     ['case', ['==', hz, 0], ['concat', kv, ' DC'], ['>', hz, 0], ['concat', kv, ' ', ['to-string', ['/', ['round', ['*', hz, 10]], 10]], ' Hz'], kv]);
-  const shortName = index => ['match', controlSystemExpression(index), ...TRAIN_PROTECTION.flatMap(([code]) => [code, trainProtectionShort(code)]), controlSystemExpression(index)];
-  valueLabel('control-labels', ['>', controlCountExpression(), 0],
-    ['concat', shortName(0), ...[1, 2].map(index => ['case', ['!=', controlSystemExpression(index), ''], ['concat', ' + ', shortName(index)], ''])]);
-  valueLabel('gauge-labels', ['>', ['to-number', ['coalesce', ['get', 'gaugeint0'], 0], 0], 0],
-    ['concat', ['get', 'gauge0'], ['case', ['has', 'gauge1'], ['concat', ' / ', ['get', 'gauge1']], ''], ' mm']);
+  valueLabel('control-labels', ['>', controlCountExpression(), 0], controlLabelExpression());
+  // Only measured widths share a unit. A paired description such as
+  // "narrow" is kept on its own side of the slash, without "mm".
+  const first = ['var','firstWidth'], second = ['var','secondWidth'];
+  const known = width => ['>',width,0];
+  const gaugeText = i => ['to-string',['coalesce',['get','gauge'+i],'']];
+  valueLabel('gauge-labels', ['any',known(gaugeWidthExpression(0)),known(gaugeWidthExpression(1))],
+    ['let','firstWidth',gaugeWidthExpression(0),'secondWidth',gaugeWidthExpression(1),
+      ['case',
+        ['all',known(first),known(second)], ['concat',first,' / ',second,' mm'],
+        known(first), ['concat',first,' mm',['case',['!=',gaugeText(1),''],['concat',' / ',gaugeText(1)],'']],
+        known(second), ['concat',['case',['!=',gaugeText(0),''],['concat',gaugeText(0),' / '],''],second,' mm'],
+        '']]);
   valueLabel('loading-labels', ['has', 'loading_gauge'], loadingLabel());
   valueLabel('axle-labels',['>', ['to-number',['get','axle_tonnes'],0],0],axleLabel(), 'axleRail');
   valueLabel('owner-labels', ['has', 'owner'], ['get', 'owner']);

@@ -3,16 +3,16 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import Pbf from 'pbf';
 import {VectorTile} from '@mapbox/vector-tile';
-import {formatSpeed} from '../styles/map-model.mjs';
-import {STAGES, BRANCH_DATA_VERSION, migrateBranchState, buildTiles, partQuery, quarters, readTable, simplify, toFeatures, trainProtection, trainProtections, writeTable} from '../scripts/branch-lines.mjs';
+import {formatSpeed, ownerColor} from '../styles/map-model.mjs';
+import {STAGES, BRANCH_DATA_VERSION, migrateBranchState, buildTiles, partQuery, quarters, readTable, simplify, railwayThemeProperties, toFeatures, trainProtection, trainProtections, writeTable} from '../scripts/branch-lines.mjs';
 
-test('branch schema migration requeues all regions without losing completion safeguards or daily budget history', () => {
+for (const version of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) test(`branch schema v${version} migration requeues all regions without losing completion safeguards or daily budget history`, () => {
   const completed = '2026-10-03T00:00:00Z', runs = [{at: completed, bytes: 12345678}];
-  const state = {version:2, stages:Object.fromEntries(STAGES.map((stage,i) => [stage.name, {
+  const state = {version, stages:Object.fromEntries(STAGES.map((stage,i) => [stage.name, {
     completed, pending:i === 1 ? [{part:0,box:[1,2,3,4]}] : null, seen:[201,202], lines:321,
   }])), runs};
   assert.equal(migrateBranchState(state), state);
-  assert.equal(state.version, BRANCH_DATA_VERSION); assert.equal(BRANCH_DATA_VERSION, 3);
+  assert.equal(state.version, BRANCH_DATA_VERSION); assert.equal(BRANCH_DATA_VERSION, 12);
   assert.equal(state.runs, runs, 'a migration retains download budget history');
   for (const stage of Object.values(state.stages)) {
     assert.equal(stage.completed, null, 'all regions will be fetched in existing order');
@@ -24,7 +24,7 @@ test('branch schema migration requeues all regions without losing completion saf
   state.stages.japan.pending = [{part:0,box:[20,122,46,154]}]; state.stages.japan.seen = [203];
   const progress = structuredClone(state);
   migrateBranchState(state);
-  assert.deepEqual(state, progress, 'subsequent version3 runs continue their saved progress');
+  assert.deepEqual(state, progress, 'subsequent current-version runs continue their saved progress');
 });
 
 test('branch-line stages: the requested order, Japan first and the rest of the world last', () => {
@@ -53,7 +53,7 @@ test('branch-line tags become the fields of the detailed railway tiles', () => {
   assert.deepEqual(b.properties, {osm_id: 43, feature: 'narrow_gauge', usage: 'branch', state: 'present', name: '', maxspeed: 64.374, speed_unit: 'mph', speed_label: '40 mph / -', electrification_state: 'no',
     gauge0: '762', gaugeint0: 762, gauge1: '1067', gaugeint1: 1067, train_protection0: 'etcs_2'});
   assert.throws(() => toFeatures({remark: 'runtime error: Query timed out', elements: []}), /timed out/);
-  assert.equal(trainProtection({'railway:ctcs': '1'}), 'ctcs');
+  assert.equal(trainProtection({'railway:ctcs': '1'}), 'ctcs_1');
   assert.equal(trainProtection({'railway:pzb': 'yes', 'railway:lzb': 'yes'}), 'lzb', 'the more advanced system first');
   assert.equal(trainProtection({}), undefined);
   assert.deepEqual(simplify([[0, 0], [1, 0.0001], [2, 0]]), [[0, 0], [2, 0]]);
@@ -88,6 +88,17 @@ test('branch-line tags become the fields of the detailed railway tiles', () => {
   assert.deepEqual(gap.geometry, {type: 'MultiLineString', coordinates: [[[0, 0], [1, 0]], [[5, 5], [6, 5]]]}, 'a missing node splits the way');
 });
 
+test('retained branch stages lose previously inferred widths before retiling', () => {
+  const [line] = toFeatures({elements: [{type:'way', id:7, tags:{railway:'rail', usage:'branch', gauge:'narrow;broad'},
+    geometry:[{lat:37.4, lon:139.9}, {lat:37.6, lon:140.3}]}]});
+  const retained = {...line, stage:'japan', properties:{...line.properties, gaugeint0:1067, gaugeint1:1668}};
+  const numeric = {...retained, id:8, properties:{...retained.properties, osm_id:8, gauge0:'1067', gauge1:'1668'}};
+  const table = readTable(writeTable(new Map([[7, retained], [8, numeric]])));
+  assert.deepEqual(table.get(7), {...line, stage:'japan'});
+  assert.deepEqual(table.get(8), numeric);
+  assert.deepEqual(readTable(writeTable(table)), table);
+});
+
 test('branch-line table and tiles: z4–6 only, the style\'s fields and the OSM way id', () => {
   const [feature] = toFeatures({elements: [{type: 'way', id: 7, tags: {railway: 'rail', usage: 'branch', name: 'Test', maxspeed: '85'}, geometry: [{lat: 37.4, lon: 139.9}, {lat: 37.6, lon: 140.3}]}]});
   const table = new Map([[7, {...feature, stage: 'japan'}]]);
@@ -98,6 +109,41 @@ test('branch-line table and tiles: z4–6 only, the style\'s fields and the OSM 
   assert.equal(layer.feature(0).id, 7);
   assert.deepEqual([layer.feature(0).properties.usage, layer.feature(0).properties.maxspeed, layer.feature(0).properties.stage], ['branch', 85, undefined]);
 });
+test('a recorded train control level survives both tagging schemes without turning into a different level', () => {
+  for (const [system, levels] of [['etcs',[1,2,3]],['ctcs',[0,1,2,3]],['ktcs',[1,2,'m']]]) {
+    for (const n of levels) {
+      const code = system + '_' + n;
+      const direct = {['railway:' + system]:String(n)};
+      const listed = {'railway:train_protection':system.toUpperCase(), ['railway:train_protection:' + system]:String(n)};
+      assert.deepEqual(trainProtections(direct), [code]);
+      assert.deepEqual(trainProtections(listed), [code]);
+      assert.deepEqual(trainProtections({...direct,...listed}), [code]);
+      assert.deepEqual(trainProtections({...direct,'railway:train_protection':system}), [code]);
+    }
+    for (const value of ['yes','2?','2;unknown','4','-1']) assert.deepEqual(trainProtections({['railway:' + system]:value}), [system]);
+  }
+  assert.deepEqual(trainProtections({'railway:etcs':'no','railway:ctcs':'no'}), []);
+  assert.deepEqual(trainProtections({'railway:etcs':'3','railway:pzb':'yes','railway:train_protection':'NL:ATB'}), ['etcs_3','pzb','NL:ATB']);
+});
+
+test('Korean variants and Kavach survive direct tags, lists, denials and staged records', () => {
+  const props = tags => railwayThemeProperties({railway:'rail',...tags});
+  const mixed = props({'railway:ktcs':'1;2','railway:train_protection':'KTCS_2;KTCS_M;Kavach',
+    'railway:kavach':'4.0', 'construction:railway:kavach':'4.0'});
+  assert.deepEqual([mixed.train_protection0,mixed.train_protection1], ['ktcs','kavach']);
+  assert.equal(mixed.ktcs_variants,'1;2;M');
+  assert.deepEqual(JSON.parse(mixed.train_protection_stages),{'construction:railway:kavach':'4.0'});
+  assert.deepEqual(trainProtections({'railway:ktcs':'M','railway:train_protection':'KTCS_M'}), ['ktcs_m']);
+  assert.deepEqual(trainProtections({'railway:train_protection':'KAVACH;KTCS_1;KR:KTCS'}), ['kavach','ktcs_1','KR:KTCS']);
+  assert.deepEqual(trainProtections({'railway:kavach':'no','construction:railway:kavach':'4.0'}), []);
+  for (const [key,listed] of [['ktcs','KTCS_2'],['kavach','KAVACH']]) {
+    const p=props({['railway:'+key]:'no','railway:train_protection':listed+';LZB'});
+    assert.equal(p.train_protection_conflicts,key);
+    assert.equal(p.train_protection0,'lzb');
+    assert.equal(p.train_protection1,undefined);
+  }
+});
+
 test('branch and metro tiles preserve simultaneous control systems and unknown list codes', () => {
   const tags = {'railway:etcs':'2','railway:lzb':'yes','railway:pzb':'yes'};
   assert.deepEqual(trainProtections(tags), ['etcs_2','lzb','pzb']);
@@ -164,4 +210,78 @@ test('style: branch lines under the main overview lines in every view, from zoom
   assert.ok(JSON.stringify(dual.filter).includes('gaugeint1') && ids.indexOf(dual.id) > ids.indexOf(branch.id));
   assert.ok(ids.indexOf(dual.id) < ids.indexOf('gauge-overview'), 'both halves under the main lines');
   assert.ok(branch.paint['line-offset'] && dual.paint['line-offset'], 'the two gauges side by side');
+});
+
+test('branch and metro overview tiles preserve mapped owners independently of operators', () => {
+  const elements = ['rail', 'narrow_gauge', 'subway'].flatMap((railway, i) =>
+    ['  鉄道局  ', '  ', undefined].map((owner, j) => ({
+      type: 'way', id: 100 + 3*i + j, tags: {railway, usage: 'branch', owner, operator: 'Operator'},
+      geometry: [{lat: 35, lon: 139}, {lat: 35.1, lon: 139.1}],
+    })));
+  const table = readTable(writeTable(new Map(toFeatures({elements}).map(f => [f.id, f]))));
+  const seen = new Set();
+  for (const [key, bytes] of buildTiles(table)) {
+    const layer = new VectorTile(new Pbf(bytes)).layers.branch_lines;
+    for (let i = 0; i < layer.length; i++) {
+      const {id, properties} = layer.feature(i);
+      const mapped = (id - 100) % 3 === 0;
+      assert.equal(properties.owner, mapped ? '鉄道局' : undefined);
+      assert.equal(properties.owner_color, mapped ? ownerColor('鉄道局') : undefined);
+      assert.equal(properties.operator, 'Operator');
+      seen.add(key.split('/')[0] + '/' + id);
+    }
+  }
+  assert.equal(seen.size, elements.length * 3);
+});
+
+test('operating methods retain independent evidence about protection and construction', async()=>{
+  const {railwayThemeProperties:props} = await import('../scripts/branch-lines.mjs');
+  const {trainProtectionStages} = await import('../styles/map-model.mjs');
+  for (const method of ['twc','tcb']) {
+    const key = 'railway:' + method;
+    const direct = {[key]:'yes'};
+    assert.deepEqual(trainProtections(direct), [method]);
+    assert.deepEqual(trainProtections({...direct,'railway:train_protection':method.toUpperCase()}), [method]);
+    assert.deepEqual(trainProtections({...direct,'railway:etms':'yes'}), ['etms',method]);
+    assert.deepEqual(trainProtections({...direct,'railway:train_protection':'yes'}), [method,'yes']);
+    assert.deepEqual(trainProtections({...direct,'railway:train_protection':'no'}), [method]);
+    assert.equal(props({...direct,'railway:train_protection':'no'}).train_protection, method+';none');
+    assert.equal(props({[key]:'no','railway:train_protection':method}).train_protection_conflicts, method);
+    for (const value of ['no','noyes','hes','unknown']) assert.deepEqual(trainProtections({[key]:value}), []);
+    const stage = props({['construction:'+key]:'yes'});
+    assert.equal(stage.train_protection0,undefined);
+    assert.deepEqual(trainProtectionStages(stage)[0].systems,[method]);
+  }
+});
+
+test('presence, denial and conflicting declarations cannot create extra control systems', async()=>{
+  const {railwayThemeProperties} = await import('../scripts/branch-lines.mjs');
+  const props = tags => railwayThemeProperties(tags);
+  for (const no of ['NO',' No ','none','no train protection']) {
+    assert.deepEqual(trainProtections({'railway:etms':no}), []);
+    assert.deepEqual(trainProtections({'railway:etms':no,'railway:aws':'yes'}), ['aws']);
+    assert.deepEqual(trainProtections({'railway:train_protection':no}), ['none']);
+    assert.deepEqual(trainProtections({'railway:train_protection':no,'railway:pzb':'yes'}), []);
+    assert.equal(props({'railway:train_protection':no,'railway:pzb':'yes'}).train_protection_conflicts,'pzb');
+  }
+  for (const method of ['TWC','TCB','twc','tCb']) {
+    for (const value of [method,'no;'+method, method+';NONE']) {
+      const tags = {'railway:train_protection':value};
+      assert.deepEqual(trainProtections(tags), [method.toLowerCase()]);
+      assert.equal(props(tags).train_protection_conflicts,undefined);
+    }
+  }
+  assert.deepEqual(trainProtections({'railway:etcs':'no','railway:train_protection':'ETCS_2;CTCS_0'}),['ctcs_0']);
+  assert.equal(props({'railway:etcs':'no','railway:train_protection':'ETCS_2'}).train_protection_conflicts,'etcs');
+  assert.deepEqual(trainProtections({'railway:ctcs':'0','railway:pzb':'   '}),['ctcs_0']);
+  assert.deepEqual(trainProtections({'railway:train_protection':'Yes'}),['yes']);
+  assert.deepEqual(trainProtections({'railway:train_protection':'Yes;no'}),[]);
+  assert.deepEqual(trainProtections({'railway:atc':'yes','railway:atp':'yes','railway:train_protection':'yes'}),['atc','atp']);
+  const disputed = {'railway:lzb':' yes; NO ','railway:pzb':'no','railway:train_protection':'PZB;ETCS;Custom:ATP;AWS;SHP'};
+  assert.deepEqual(trainProtections(disputed),['etcs','Custom:ATP','aws','shp']);
+  assert.equal(props(disputed).train_protection_conflicts,'lzb;pzb');
+  assert.equal(props(disputed).train_protection,'etcs;Custom:ATP;aws;shp');
+  assert.equal(props({'railway:pzb':'no','railway:train_protection':'pzb'}).train_protection0,undefined);
+  assert.equal(props({'railway:etcs':'2;no'}).train_protection_conflicts,'etcs');
+  assert.equal(props({'railway:etcs':'2;no'}).etcs_levels,undefined);
 });

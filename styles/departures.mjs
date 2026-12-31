@@ -5,6 +5,7 @@
 // sources and stay light on its resources: one stop search and at most two
 // departure boards per station opened, and one trip request when a train is
 // expanded; nothing while panning.
+import {localMetres, MIN_RADIUS, withinRadius} from './local-distance.mjs?v=20261231-density-certificate';
 export const TRANSITOUS_API = 'https://api.transitous.org/api/v1';
 export const TRANSITOUS_PLANNER = 'https://api.transitous.org/';
 export const TRANSITOUS_SOURCES = 'https://transitous.org/sources/';
@@ -13,7 +14,6 @@ export const TRANSITOUS_SOURCES = 'https://transitous.org/sources/';
 // buses do not use up the requested number of departures.
 export const RAIL_MODES = new Set(['HIGHSPEED_RAIL', 'LONG_DISTANCE', 'NIGHT_RAIL', 'REGIONAL_FAST_RAIL', 'REGIONAL_RAIL', 'SUBURBAN', 'RAIL', 'METRO', 'SUBWAY', 'TRAM', 'FUNICULAR', 'CABLE_CAR']);
 const RADIUS_M = 400;
-const EARTH_RADIUS_M = 6371000;
 const RAIL_STOP_MODES = ['RAIL', 'TRAM', 'FUNICULAR', 'CABLE_CAR'];
 const MAP_STOPS = 'https://api.transitous.org/api/v6/map/stops';
 const REVERSE_STOPS = `${TRANSITOUS_API}/reverse-geocode`;
@@ -25,7 +25,9 @@ function stopLookup({lat, lon}) {
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat)>90) throw new Error('Invalid station coordinates');
   if (lon<-180 || lon>180) lon=((lon%360)+540)%360-180;
   const degrees=180/Math.PI;
-  const dy=RADIUS_M/EARTH_RADIUS_M*degrees+0.00002;
+  // Bound both angular spans using the smallest radius on WGS 84.
+  // Include a margin for rounding the outgoing coordinates to 7 decimals.
+  const dy=RADIUS_M/MIN_RADIUS*degrees+0.00002;
   const maxAbsLat=Math.abs(lat)+dy;
   const dx=dy/Math.cos(maxAbsLat/degrees);
   if (maxAbsLat>=90 || lon-dx<=-180 || lon+dx>=180) {
@@ -51,14 +53,14 @@ function stopCandidates(body, regional) {
     modes:modes.map(m=>m==='AERIAL_LIFT'?'CABLE_CAR':m)}));
 }
 
-const metres = (a, b) => {
-  // Use the short arc at the antimeridian, as for ordinary nearby stops.
-  const dx = ((b.lon - a.lon) % 360 + 540) % 360 - 180;
-  const r = Math.PI / 180, x = dx * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r;
-  return Math.hypot(x, y) * EARTH_RADIUS_M;
-};
-const stationWords = /\b(station|bahnhof|hbf|gare|estación|stazione)\b|駅|站|역/g;
-const simplify = name => name.replace(stationWords, '').replace(/[\s\-‐–—()（）.,'’]/g, '');
+// A station designator can be part of a proper name (駅前大通,
+// 长春站北, Adelaide Railway Station Tram Stop). Strip Latin words only
+// at a complete name boundary. Treat 駅, 站 and 역 as suffixes only,
+// once per component, including the native side of a bilingual label.
+const stationWords = /^(?:station|bahnhof|hbf|gare|estación|stazione)(?![\p{L}\p{M}\p{N}])|(?<![\p{L}\p{M}\p{N}])(?:station|bahnhof|hbf|gare|estación|stazione)\.?$/gu;
+const compactName = name => name.replace(/[\s\-‐–—()（）.,'’]/g, '');
+
+const simplify = name => compactName(name.trim().replace(stationWords, '').trim().replace(/[駅站역]$/u, ''));
 
 // Match complete names, not arbitrary substrings: Terminal 1 is not Terminal
 // 10, and Central is not Central Park. Keep explicitly supplied aliases and
@@ -69,38 +71,82 @@ const latinName = '[\\p{Script=Latin}\\p{Mark}\\p{Decimal_Number}\\s.\'’‐–
 const bilingualNames = [nativeName, latinName].map((part, i, parts) =>
   new RegExp(`^(${part})[\\s(/]+(${parts[1 - i]})\\)?$`, 'u'));
 const nativeLetter = /(?!\p{Script=Latin})\p{Letter}/u;
+// "Railway Station" and "Tram Stop" can be part of a neighbouring
+// stop's proper name. Keep one additional reading for the complete
+// surface only, before any station words or aliases are taken out.
+function modeDesignator(surface) {
+  const suffix = /\s+((?:railway|railroad|train|rail)\s+station|tram\s+stop)\.?$/u.exec(surface);
+  if (!suffix) return;
+  const core = compactName(surface.slice(0, suffix.index));
+  if (/\p{Letter}/u.test(core)) return {core, station:suffix[1].startsWith('tram') ? 'tram' : 'train'};
+}
 function stopName(name) {
-  const text = String(name ?? '').normalize('NFKC').toLowerCase().trim()
+  const surface = String(name ?? '').normalize('NFKC').toLowerCase().trim()
     // A labelled platform is metadata; an unlabelled number remains part of
     // the station name. Never strip arbitrary parenthesized station suffixes.
     .replace(/[\s,(/‐–—-]+(?:platform|track|gleis|quai|binario|andén)\s+[\p{Letter}\p{Decimal_Number}]+(?:\s*[/,‐–—-]\s*[\p{Letter}\p{Decimal_Number}]+)*\)?$/u, '')
     .replace(/[\s,(]+[\p{Decimal_Number}]+番線\)?$/u, '')
-    .replace(stationWords, '').trim();
+    .trim();
+  const text = surface.replace(stationWords, '').trim();
   const bilingual = bilingualNames.map(pattern => text.match(pattern)).find(match => match &&
     nativeLetter.test(match[0]) && /\p{Script=Latin}/u.test(match[0]));
   const parts = bilingual ? bilingual.slice(1) : [];
   const separated = text.match(/^([^/()]+)\s*\/\s*([^/()]+)$/u) || text.match(/^([^/()]+)\s*\(([^/()]+)\)$/u);
-  return {names:[text, ...parts].map(simplify).filter(Boolean), native:parts.find(part => nativeLetter.test(part))?.trim(),
+  return {full:compactName(surface), designator:modeDesignator(surface),
+    names:[surface, ...parts].map(simplify).filter(Boolean), native:parts.find(part => nativeLetter.test(part))?.trim(),
     aliases:separated ? separated.slice(1).map(simplify).filter(Boolean) : []};
 }
 function compatibleStopNames(a, b) {
-  if (a.names[0] && a.names[0] === b.names[0]) return true;
+  // When a station name itself ends in 站, one extra suffix (站站)
+  // can agree with that complete name. Never remove both to match a third.
+  if (a.names[0] && (a.names[0] === b.names[0] || a.names[0] === b.full)) return true;
+  if (b.names[0] && b.names[0] === a.full) return true;
   // A shared Latin component can also be an operator: JR 東京 and JR 神田
   // are not aliases. Keep native identity when both names supply it.
   if (a.native && b.native && simplify(a.native) !== simplify(b.native)) return false;
   return a.names.some(name => b.names.includes(name));
 }
 
-function hasStopName(candidate, names, suppliedAliases) {
+function sameModeName(a, b, station, modes) {
+  const left = a.designator, right = b.designator;
+  if (!left && !right) return false;
+  if ((left && left.station !== station) || (right && right.station !== station)) return false;
+  if ((left?.core ?? a.full) !== (right?.core ?? b.full)) return false;
+  const family = station === 'train' ? 'rail' : 'tram';
+  return modes.some(mode => RAIL_MODES.has(mode) && modeFamily(mode) === family);
+}
+function hasStopName(candidate, names, suppliedAliases, station) {
   const own = stopName(candidate.name);
-  return names.some(name => compatibleStopNames(own, name)) ||
+  return names.some(name => compatibleStopNames(own, name) || sameModeName(own, name, station, candidate.modes)) ||
     (own.aliases.length > 1 && own.aliases.every(alias => suppliedAliases.has(alias)));
 }
 
-// The timetable stops that are this station: rail stops within 400 m, those
-// named like the station first, then the nearest. Several timetables can
-// cover one station (two operators), so up to two are kept.
-export function pickStops(candidates, station, limit = 2) {
+// This supplementary evidence comes from a single station object. No
+// suffix stripping or comparison of isolated words: in particular (DE)
+// must be supplied by the map before it can agree with a timetable label.
+export function stationStopLabels(properties) {
+  const {name, official_name, uic_name, 'addr:country':country} = properties;
+  // The original display field is clipped at 256 characters. At that
+  // boundary we cannot establish a complete name from the tile alone.
+  const whole = value => typeof value === 'string' && value.trim() && !/[;\p{Cc}]/u.test(value);
+  const aliases = new Set([official_name,uic_name].filter(value =>
+    whole(value) && value !== name && Array.from(value).length <= 256));
+  const labels = new Set(aliases);
+  if (/^[A-Z]{2}$/.test(country)) {
+    const primary = whole(name) && Array.from(name).length < 256 ? [name] : [];
+    for (const label of [...primary,...aliases]) labels.add(label + ' (' + country + ')');
+  }
+  return [...labels].sort();
+}
+function exactStopLabel(candidate, station) {
+  if (!station.exactNames?.includes(candidate.name)) return false;
+  const family = {train:'rail',tram:'tram',subway:'metro',funicular:'funicular'}[station.station];
+  return family && candidate.modes.some(mode => RAIL_MODES.has(mode) && modeFamily(mode) === family);
+}
+
+// Separate evidence of a name match from a proximity search. Preserve
+// the reason and the number of distinct eligible stops before the cap.
+function selectStops(candidates, station, limit = 2) {
   const names = (station.names || []).map(stopName);
   // Same-script slash/parenthesized aliases need independent map evidence for
   // every component; otherwise Central (North) could become Central again.
@@ -108,12 +154,28 @@ export function pickStops(candidates, station, limit = 2) {
   const scored = candidates
     .filter(c => c.type === 'STOP' && (c.modes || []).some(m => RAIL_MODES.has(m)) && Number.isFinite(c.lat) && Number.isFinite(c.lon))
     .map(c => {
-      return {stop: c, distance: metres(station, c), named:hasStopName(c,names,suppliedAliases)};
+      const primary = hasStopName(c,names,suppliedAliases,station.station);
+      const named = primary || exactStopLabel(c,station);
+      return {stop:c, distance:localMetres([station.lon,station.lat], [c.lon,c.lat]), primary, named};
     })
-    .filter(c => c.distance <= RADIUS_M)
-    .sort((a, b) => (b.named - a.named) || a.distance - b.distance);
-  const picked = scored.some(c => c.named) ? scored.filter(c => c.named) : scored;
-  return picked.slice(0, limit).map(c => c.stop);
+    .filter(c => withinRadius(c.distance,RADIUS_M))
+    .sort((a, b) => (b.primary - a.primary) || a.distance - b.distance);
+  const named = scored.some(c => c.named);
+  const seen = new Set();
+  const eligible = scored.filter(({stop, named: match}) => {
+    if ((named && !match) || seen.has(stop.id)) return false;
+    seen.add(stop.id);
+    return true;
+  });
+  const picked = eligible.slice(0, limit);
+  const selection = picked.length && (!named || eligible.length > picked.length)
+    ? {nearby: !named, eligible: eligible.length, distances: picked.map(c => Math.round(c.distance))}
+    : undefined;
+  return {stops: picked.map(c => c.stop), selection};
+}
+
+export function pickStops(candidates, station, limit = 2) {
+  return selectStops(candidates, station, limit).stops;
 }
 
 // A route "name" that only repeats the numeric end of its route ID (some
@@ -124,6 +186,27 @@ const opaqueName = (name, routeId) => /^\d{5,}$/.test(name || '') && String(rout
 // distinct numeric public routes into wildcard matches across feeds.
 const numericName = name => /^\p{Decimal_Number}+$/u.test(name);
 const labelText = value => String(value || '').trim();
+// Keep a single source spelling of each name, even after successive merges.
+// Preserve leading zeroes, suffixes, punctuation and distinct public numbers.
+const nameKey = value => value.normalize('NFKC').replace(/\s+/gu, ' ');
+function publicNames(rows, field) {
+  const names = new Map();
+  for (const row of rows) for (const name of row[field]) {
+    const key = nameKey(name);
+    if (!names.has(key) || name < names.get(key)) names.set(key, name);
+  }
+  return [...names.values()].sort();
+}
+function trainName(time) {
+  const name = labelText(time.tripShortName);
+  // A working's own trip ID may legitimately contain its train number.
+  if (!name || opaqueName(name, time.routeId)) return '';
+  // An echoed numeric route label is not an independent train name. Do
+  // not reintroduce a hidden label by changing its placement on the board.
+  if (numericName(name) && [time.displayName, time.routeShortName]
+    .some(label => nameKey(labelText(label)) === nameKey(name))) return '';
+  return name;
+}
 // Rows of different families (main-line rail, metro, tram, funicular, cable
 // car) are never one train. A feed that classifies a train differently from
 // another leaves two rows rather than hiding a departure.
@@ -181,6 +264,10 @@ function conflictingSourceTrips(group) {
   }
   return false;
 }
+// A missing name can connect otherwise incompatible services through a
+// third board. Check the original matching labels after grouping, including
+// numeric labels suppressed from the display. Do not remove candidate edges.
+const conflictingLines = group => new Set(group.map(row => row.matchingLine).filter(Boolean)).size > 1;
 const conflictingDirections = group => new Set(group.map(row => row.directionId).filter(value => value !== null)).size > 1;
 const sameEvent = (a, b) => Boolean(datedTripSource(a.tripId) && a.tripId === b.tripId &&
   a.routeId && a.routeId === b.routeId && a.stopId && a.stopId === b.stopId &&
@@ -191,7 +278,8 @@ const compareText = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 // Stable presentation ties must not depend on either feed or observation order.
 const rowOrder = row => JSON.stringify([row.line, row.matchingLine, row.headsign, row.mode, row.tz ?? null,
   row.color, row.textColor, row.track, row.departure, row.scheduled, row.live, row.delay, row.cancelled,
-  row.tripId, row.stopId, row.tripScheduled, row.tripEvent, row.routeId, row.directionId]);
+  row.tripId, row.stopId, row.tripScheduled, row.tripEvent, row.routeId, row.directionId,
+  row.trainNames, row.routeNames, row.lineIsTrain]);
 const compareRows = (a, b) => Number(!a.line) - Number(!b.line) || a.headsign.length - b.headsign.length || compareText(rowOrder(a), rowOrder(b));
 const mergeObservations = group => {
   const ordered = [...group].sort(compareRows), keep = ordered[0];
@@ -206,6 +294,7 @@ const mergeObservations = group => {
   const liveTrack = group.map(r => r.liveTrack).filter(Boolean)
     .sort((a, b) => b.departure - a.departure || compareText(a.track, b.track))[0] || null;
   const merged = {...keep, cancelled: group.some(r => r.cancelled), liveTrack,
+    trainNames: publicNames(group, 'trainNames'), routeNames: publicNames(group, 'routeNames'),
     track: liveTrack?.track || live?.track || keep.track || ordered.find(r => r.track)?.track || ''};
   // Keep the ID and its own stop together. Prefer the named observation, but
   // a feed without a trip ID must not hide another feed's usable trip link.
@@ -265,7 +354,9 @@ function validateDepartureTime(time) {
 // those first could remove a competing train and unlock a previously unsafe
 // merge. Conflicting numeric destination components also reject the whole
 // group at this final stage, as do different complete destinations after
-// recognized service tags and source-fixtured bilingual aliases are resolved. These
+// recognized service tags and source-fixtured bilingual aliases are resolved.
+// A group also needs one consistent known line unless the boarding event
+// itself is established across the entire group.
 // Distinct trip instances with the same recognized MOTIS dataset tag also
 // veto a group: separate stop-board lists do not prove separate feeds. These
 // guards only reject an existing group; they never remove competitors or
@@ -288,11 +379,13 @@ function parseDepartureList(times, list) {
     const place = time.place || {}, departure = Date.parse(place.departure ?? place.arrival), scheduled = Date.parse(place.scheduledDeparture ?? place.scheduledArrival ?? place.departure ?? place.arrival);
     if (!Number.isFinite(departure)) continue;
     const names = [time.displayName, time.routeShortName].filter(name => name && !opaqueName(name, time.routeId));
-    const matchingLine = names[0] || time.tripShortName || time.routeLongName || '';
+    const matchingLine = names[0] || (!opaqueName(labelText(time.tripShortName), time.routeId) && time.tripShortName) || time.routeLongName || '';
     const longName = labelText(time.routeLongName), hasLongName = longName && !numericName(longName);
-    const line = [...names, time.tripShortName, time.routeLongName].map(labelText)
+    const train = trainName(time);
+    const routeLabel = [...names, longName].map(labelText)
       .filter(name => !opaqueName(name, time.routeId))
-      .find(name => name && (hasLongName || !numericName(name))) || '';
+      .find(name => name && (hasLongName || !numericName(name)));
+    const line = routeLabel || (numericName(train) ? '' : train);
     const headsign = time.headsign || time.tripTo?.name || '';
     const event = place.scheduledDeparture != null ? 'departure' : place.scheduledArrival != null ? 'arrival' : place.departure != null ? 'departure' : 'arrival';
     // JSON tuples preserve field boundaries even when IDs/names contain '|'.
@@ -305,6 +398,8 @@ function parseDepartureList(times, list) {
         [place.scheduledDeparture ?? null, place.scheduledArrival ?? null, departure]]);
     const row = {
       departure, scheduled, event, tz: place.tz, line, matchingLine, headsign,
+      ...(!routeLabel && line ? {lineIsTrain: true} : {}),
+      trainNames: train ? [train] : [], routeNames: hasLongName ? [longName] : [],
       routeId: time.routeId || '', directionId: time.directionId == null ? null : String(time.directionId),
       tripId: typeof time.tripId === 'string' ? time.tripId : '',
       stopId: typeof place.stopId === 'string' ? place.stopId : '',
@@ -358,7 +453,7 @@ function mergeDepartureRows(observations, {now = Date.now(), count = 10} = {}) {
   }
   const out = groups.map(group => {
     const row = mergeObservations(group), candidate = expanded.get(group[0]);
-    if (candidate && (sameEventGroup(candidate) || new Set(candidate.map(member => member.matchingLine).filter(Boolean)).size <= 1) &&
+    if (candidate &&
         group.every(member => candidate.includes(member)) &&
         candidate.every(member => !upcoming.has(member) || group.includes(member))) {
       // Only cancellation crosses the expiry boundary. Live/platform data and
@@ -392,7 +487,10 @@ function departureGroups(rows, {allCandidates = false} = {}) {
   for (const group of groups.values()) {
     if (new Set(group.map(r => r.list)).size < group.length ||
         !Number.isFinite(group[0].scheduled) || !group.every(row => row.scheduled === group[0].scheduled && row.event === group[0].event) ||
-        (!sameEventGroup(group) && (group.some(row => row.presentations) ||
+        // Test label conflicts only after checking all competitors. A
+        // missing number must never bridge two otherwise distinct trains.
+        (!sameEventGroup(group) && (conflictingLines(group) || publicNames(group, 'trainNames').length > 1 ||
+          group.some(row => row.presentations) ||
           !group.every(row => destinationNumbers(row.to) === destinationNumbers(group[0].to)) ||
           conflictingDestinationText(group))) || conflictingSourceTrips(group) || conflictingDirections(group)) {
       out.push(...group.map(row => [row])); continue;
@@ -461,26 +559,23 @@ export function plannerLink(direction, place, name) {
 // Fetch the selected stop boards for a station. Keep only safe per-stop
 // outcomes: fulfilled means that request loaded, not complete area coverage.
 // Empty rows alone do not establish that all selected boards loaded.
-export async function stationDepartures(station, {signal, fetch: get = fetch, onProgress, identifiedStops, onNamedStops} = {}) {
+export async function stationDepartures(station, {signal, fetch: get = fetch, onProgress, identifiedStops, identifiedSelection, onNamedStops} = {}) {
   const json = async url => { const r = await get(url, {signal}); if (!r.ok) throw new Error(`Transitous returned ${r.status}`); return r.json(); };
-  let stops = identifiedStops;
+  let stops = identifiedStops, selection = identifiedSelection;
   if (!stops) {
     const lookup = stopLookup(station);
-    stops = pickStops(stopCandidates(await json(lookup.url), lookup.regional), station);
-    if (stops.length && onNamedStops) {
-      const names = (station.names || []).map(stopName);
-      const suppliedAliases = new Set(names.map(name => name.names[0]).filter(Boolean));
-      if (stops.every(stop=>hasStopName(stop,names,suppliedAliases)))onNamedStops(stops);
-    }
+    ({stops, selection} = selectStops(stopCandidates(await json(lookup.url), lookup.regional), station));
+    if (stops.length && !selection?.nearby) onNamedStops?.(stops, selection);
   }
   if (!stops.length) return {stops, rows: [], stopResults: []};
+  const source = selection ? {stops, selection} : {stops};
   // Publish safe, provisional states without changing final reconciliation.
   // A successful but empty first board is not a quiet combined timetable.
   const settled = new Array(stops.length).fill(null);
   const progress = () => {
     if (!onProgress || settled.every(Boolean)) return;
     const lists = settled.filter(result => result?.status === 'fulfilled').map(result => result.value);
-    onProgress({stops, rows: mergeDepartureRows(lists.flat()), stopResults: stops.map(({id}, i) =>
+    onProgress({...source, rows: mergeDepartureRows(lists.flat()), stopResults: stops.map(({id}, i) =>
       ({stopId: id, status: settled[i]?.status ?? 'pending'}))});
   };
   const record = (index, status, value) => {
@@ -504,5 +599,5 @@ export async function stationDepartures(station, {signal, fetch: get = fetch, on
   const lists = results.filter(r => r.status === 'fulfilled').map(r => r.value);
   if (!lists.length) throw results[0].reason;
   const stopResults = results.map((result, i) => ({stopId: stops[i].id, status: result.status}));
-  return {stops, rows: mergeDepartureRows(lists.flat()), stopResults};
+  return {...source, rows: mergeDepartureRows(lists.flat()), stopResults};
 }

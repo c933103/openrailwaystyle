@@ -72,7 +72,7 @@ test('generator identity follows actual transform dependencies and package lock,
    assert.notEqual(await referenceInputDigest(root),renderer,path);
    await writeFile(file,bytes);
   }
-  for(const path of [...DATA_INPUTS,'styles/pbf-utf8.mjs','styles/owner-color.mjs']){
+  for(const path of [...DATA_INPUTS,'styles/pbf-utf8.mjs','styles/owner-color.mjs', 'styles/control-evidence.mjs', 'styles/supply-list.mjs']){
    const file=join(root,path),bytes=await readFile(file);await writeFile(file,Buffer.concat([bytes,Buffer.from('\n')]));
    assert.notEqual(await referenceDataInputDigest(root),data,path);await writeFile(file,bytes);
   }

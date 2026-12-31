@@ -504,3 +504,45 @@ test('traditional Mongolian station fallback preserves local geometry if the scr
     } finally { adapter.dispose(); }
   }
 });
+
+test('inactive line names refer to the railway even when the same way names a road or trail',async()=>{
+  const {TRACKS,STATES} = await import('../scripts/lifecycle.mjs');
+  const {LANGUAGES} = await import('../styles/map-model.mjs');
+  const road = {name:'South Main Street','name:ja':'本通り','name:railway':'Hudson Valley Railway'};
+  for(const feature of TRACKS) for(const state of STATES) for(const [language] of LANGUAGES) {
+    const p = {...road,feature,state,atlas_han:'cjkv'};
+    assert.equal(chooseName(p,language),'Hudson Valley Railway');
+    assert.equal(chooseName({...p,'name:railway':'','name:railroad':'Rail line'},language),'Rail line');
+    assert.equal(chooseName({...p,name:'',ref:'Other'},language),'Hudson Valley Railway');
+  }
+  const p = {...road,feature:'rail',state:'abandoned'};
+  assert.equal(chooseName({...p,'name:railroad':' Hudson Valley Railway '},'ja'),'Hudson Valley Railway');
+  assert.equal(chooseName({...p,'name:railway':'天北線','name:railroad':'Conflicting',atlas_han:'cjkv','name:ja':''},'ja'),road.name);
+  assert.equal(chooseName({...p,'name:railway':road.name},'ja'),road['name:ja']);
+  assert.equal(chooseName({...p,'name:railway':'  '},'ja'),road['name:ja']);
+  assert.equal(chooseName({...p,feature:'station'},'ja'),road['name:ja']);
+  assert.equal(chooseName({...p,state:'present'},'ja'),road['name:ja']);
+  assert.equal(chooseName({...p,state:null},'ja'),road['name:ja']);
+});
+
+test('an anonymous provider colour cannot be mistaken for an Atlas owner name',async()=>{
+  const {ownerColor}=await import('../styles/owner-color.mjs');
+  for(const source of ['operator_railway_line_low','railway_line_high']){
+    const rows=[{operator:'Adif',owner_color:'#123456'},{owner:' ',owner_color:'#112233'},
+      {owner:'Adif AV',operator:'Adif',owner_color:'#aaaaaa'}];
+    const features=rows.map((props,i)=>({type:2,geometry:[[[0,i],[100,i]]],tags:{...props,id:i+'-0'}}));
+    const body=encode.fromGeojsonVt({[source]:{features}},{version:2,extent:4096});
+    const protocols={};
+    installLabelProtocols({addProtocol:(id,fn)=>{protocols[id]=fn;}},{},async()=>({
+      ok:true,status:200,arrayBuffer:async()=>Uint8Array.from(body).buffer,
+    }));
+    const {data}=await protocols.atlasowner({url:'atlasowner://https://example.org/'+source+'/6/32/21'},new AbortController());
+    const out=readTile(data).layers[source];
+    assert.equal(out.length,3);
+    assert.equal(out.feature(0).properties.operator,'Adif');
+    assert.equal(out.feature(0).properties.owner_color,undefined);
+    assert.equal(out.feature(1).properties.owner_color,undefined);
+    assert.equal(out.feature(2).properties.owner_color,ownerColor('Adif AV'));
+    assert.equal(out.feature(2).properties.operator,'Adif');
+  }
+});

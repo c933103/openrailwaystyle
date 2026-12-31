@@ -41,6 +41,20 @@ export async function selectedGeneration(chosen, read) {
     commits: Object.fromEntries(selected.map(([id, value]) => [id, value.ref]))};
 }
 
+// A normal main delivery adopts the complete generation observed before
+// staging; an explicit assembly request remains a strict equality gate.
+export function generationForPin(current, expected = '') {
+  if (expected && (!sha256.test(expected) || current.generation !== expected))
+    throw Error('Selected complete extract generation differs from requested generation');
+  return expected || current.generation || '';
+}
+
+export function verifyExtractSelection(expected, used) {
+  const extracts = used.filter(row => row.source === 'extract').map(row => row.id).sort();
+  if (JSON.stringify(extracts) !== JSON.stringify(Object.keys(expected).sort()))
+    throw Error('A pinned extract was not actually selected during staging, or an unpinned extract appeared');
+}
+
 export function verifyStagedCommits(expected, observed) {
   for (const [dataset, commit] of Object.entries(expected)) {
     const staged = observed.filter(row => row[0] === dataset).map(row => row[1]);
@@ -124,23 +138,31 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
       console.log(pending ? 'A complete held extract generation is not the last verified Pages generation.' :
         'No selected complete extract generation needs a Pages request.');
     } else if (phase === 'pin' || phase === 'check') {
-      const expected = process.env.EXPECTED_EXTRACT_GENERATION;
-      if (!sha256.test(expected ?? '') || current.generation !== expected)
-        throw Error('Selected complete extract generation differs from requested generation');
+      const expected = process.env.EXPECTED_EXTRACT_GENERATION || '';
       const path = join(process.env.RUNNER_TEMP, 'pages-extract-pins.json');
       const stagedPath = join(process.env.RUNNER_TEMP, 'pages-extract-staged.jsonl');
       if (phase === 'pin') {
+        const generation = generationForPin(current, expected);
         await writeFile(path, JSON.stringify(current.commits));
         await writeFile(stagedPath, '');
+        // Only the runner environment (not public workflow input) is changed.
+        await appendFile(process.env.GITHUB_ENV, 'EXPECTED_EXTRACT_GENERATION=' + generation + '\n');
       } else {
-        if (await readFile(path, 'utf8') !== JSON.stringify(current.commits))
-          throw Error('Selected extract refs changed while building the site');
+        // An empty pin must never certify an extract chosen after pinning.
+        // Preserve normal Overpass fallback if no complete extract was selected.
+        const pinned = JSON.parse(await readFile(path, 'utf8'));
+        if (expected) {
+          generationForPin(current, expected);
+          if (JSON.stringify(pinned) !== JSON.stringify(current.commits))
+            throw Error('Selected extract refs changed while building the site');
+        } else if (Object.keys(pinned).length) {
+          throw Error('Expected extract generation was lost between pin and check');
+        }
         const used = JSON.parse(await readFile(join(process.env.RUNNER_TEMP, 'data-sources.json'), 'utf8'));
-        const extracts = used.filter(row => row.source === 'extract').map(row => row.id).sort();
-        if (JSON.stringify(extracts) !== JSON.stringify(Object.keys(current.commits)))
-          throw Error('A pinned extract was not actually selected during staging');
+        verifyExtractSelection(pinned, used);
         const staged = (await readFile(stagedPath, 'utf8')).trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
-        verifyStagedCommits(current.commits, staged);
+        verifyStagedCommits(pinned, staged);
+        await appendFile(process.env.GITHUB_OUTPUT, 'generation=' + expected + '\n');
       }
     } else throw Error('Expected stamp, request, pin, staged or check');
   }

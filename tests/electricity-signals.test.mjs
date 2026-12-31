@@ -54,9 +54,17 @@ test('dots draw only in Power view; deactivated ones follow the planned/former s
 
 test('details show the recorded electricity function; the help explains the dots',()=>{
   assert.deepEqual(electricitySignalRows({'railway:signal:electricity':'DE-ESO:el2','railway:signal:electricity:type':'power_on','railway:signal:electricity:form':'sign','railway:signal:electricity:frequency':'16.7',power_state:'deactivated',ref:'E7','railway:signal:direction':'backward'}),[
-    ['Signal','DE-ESO:el2'],['Function','power on'],['Form','sign'],['Frequency','16.7 Hz'],['Status','Deactivated'],['Reference','E7'],['Facing','backward']]);
+    ['Signal','DE-ESO:el2'],['Function','power on'],['Form','sign'],['Frequency','16.7 Hz'],['Status','Deactivated'],['Reference','E7'],['Direction of travel','Against the mapped way (backward)']]);
   assert.ok(POWER_FACILITY_EXPLANATION.includes(ELECTRICITY_SIGNAL_NOTE));
   assert.match(ELECTRICITY_SIGNAL_NOTE,/not live aspects/);
+});
+
+test('travel follows the recorded way direction, independently of the electrical turn instruction',()=>{
+  const rows=direction=>electricitySignalRows({'railway:signal:direction':direction,'railway:signal:electricity:turn_direction':'left'});
+  for(const [tag,value] of [['forward','Along the mapped way (forward)'],['both','Both directions (both)'],
+    ...['reverse','forward;backward','270','back_ward','Both'].map(tag=>[tag,`Uninterpreted tag (${tag})`])])
+    assert.deepEqual(rows(tag),[['Turn direction','left'],['Direction of travel',value]]);
+  for(const missing of [null,'',' ',90]) assert.deepEqual(rows(missing),[['Turn direction','left']]);
 });
 
 test('the staged builder publishes a complete, validated world snapshot',async()=>{

@@ -2,10 +2,59 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {featureFilter} from '@maplibre/maplibre-gl-style-spec';
-import {contextCategory, contextLayerInteractive, nearbyTransport, distanceMetres} from '../styles/context.mjs';
+import {CONTEXT_CATEGORIES, contextCategory, contextLayerInteractive, nearbyTransport, distanceMetres} from '../styles/context.mjs';
 import {readSettings,settingsQuery} from '../styles/map-model.mjs';
 const style=JSON.parse(await readFile(new URL('../styles/world.style.json',import.meta.url)));
 const visible=(layer,properties,zoom=14)=>zoom>=layer.minzoom && featureFilter(layer.filter).filter({zoom},{type:1,properties});
+test('POI labels and inspection agree on missing, specific and conflicting types',()=>{
+  const filters=style.layers.filter(l=>l.id.startsWith('context-') && l['source-layer']==='poi')
+    .map(l=>({id:l.id,min:l.minzoom,accept:featureFilter(l.filter).filter}));
+  const check=(properties,category)=>{
+    const message=JSON.stringify(properties);
+    assert.equal(contextCategory(properties,'poi')?.id,category?.id,message);
+    for(const zoom of new Set([11,(category?.zoom||12)-1,category?.zoom||12,18])){
+      const labels=filters.filter(f=>zoom>=f.min && f.accept({zoom},{type:1,properties})).map(f=>f.id);
+      const expected=category && zoom>=(category.zoom||12) ? [`context-${category.group}-${category.id}-label`] : [];
+      assert.deepEqual(labels,expected,`${message} at z${zoom}`);
+    }
+  };
+  for(const category of CONTEXT_CATEGORIES){
+    for(const value of category.values||[]){
+      for(const subclass of [undefined,null,'',value])check({class:value,subclass},category);
+      for(const parent of ['other','aerialway','place_of_worship'])check({class:parent,subclass:value},category);
+    }
+    for(const parent of category.classes||[]){
+      for(const subclass of [undefined,null,'','station'])check({class:parent,subclass},category);
+    }
+  }
+  for(const properties of [{},{class:'other',subclass:''},{class:'bus_station',subclass:'unknown'},
+    {class:'bus_station',subclass:0},{class:'bus_station',subclass:false}])check(properties,null);
+});
+
+test('visitor accommodation needs evidence of an overnight stay for travellers',()=>{
+  const layer=style.layers.find(l=>l.id==='context-destinations-hotel-label');
+  const included=['hotel','motel','hostel','guest_house','bed_and_breakfast','chalet','alpine_hut'];
+  const excluded=['dormitory','lodging','apartment','shelter','camp_site','caravan_site','unknown'];
+  assert.ok(contextLayerInteractive(layer.id));
+  for (const value of [...included,...excluded]) {
+    const wanted=included.includes(value);
+    for (const properties of [{class:'lodging',subclass:value},{class:value},{class:value,subclass:''}]) {
+      const title=JSON.stringify(properties);
+      assert.equal(visible(layer,properties,13),false,title);
+      assert.equal(visible(layer,properties,14),wanted,title);
+      assert.equal(visible(layer,properties,18),wanted,title);
+      assert.equal(contextCategory(properties,'poi')?.id==='hotel',wanted,title);
+      assert.equal(contextCategory(properties,'landuse'),null,title);
+      assert.deepEqual(nearbyTransport([0,0],[{properties,sourceLayer:'poi',geometry:{type:'Point',coordinates:[0,0]}}]),[],title);
+    }
+  }
+  for (const subclass of excluded) {
+    const properties={class:'hotel',subclass};
+    assert.equal(visible(layer,properties),false,subclass);
+    assert.equal(contextCategory(properties,'poi'),null,subclass);
+  }
+});
+
 test('transport distinguishes interchanges from ordinary stops and private airfields',()=>{
   const bus=style.layers.find(l=>l.id==='context-transport-bus-label');
   assert.ok(visible(bus,{class:'bus',subclass:'bus_station'}));

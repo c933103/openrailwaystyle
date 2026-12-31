@@ -11,10 +11,10 @@ const SOURCE_ORDER = [
   'openmaptiles', 'network', 'speed', 'electric', 'control', 'gaugeLow',
   'loadingLow', 'ownerLow', 'ownerRail', 'axleLow', 'axleRail', 'axleBranch',
   'railway', 'railBackbone', 'railReference', 'trackCounts', 'stationMajor', 'platforms', 'platformEdges',
-  'platformLengths', 'platformNumbers', 'railwaySignals', 'railwaySignalSupplementOverview', 'railwaySignalSupplement', 'electricSubstations', 'electricSignals', 'electricFacilities', 'electricMethods', 'energyNetworkOverview', 'energyNetworkContext', 'energyNetworkDetail', 'electricCatenary', 'stationEntrances',
+  'platformLengths', 'platformNumbers', 'railwaySignals', 'railwaySignalSupplementOverview', 'railwaySignalSupplement', 'electricSubstations', 'electricSignals', 'electricFacilities', 'electricMethods', 'energyNetworkOverview', 'energyNetworkContext', 'energyNetworkEquipment', 'energyNetworkDetail', 'electricCatenary', 'stationEntrances',
   'stationLow', 'stationMed', 'stations', 'inactiveRegional', 'crossings',
-  'crossingsOverview', 'crossingsDetail', 'branchLines', 'serviceRoutes',
-  'streetRunning', 'conveying', 'aerialways', 'heritageAreas', 'contours', 'seabedContours', 'seabedContoursClose',
+  'crossingsOverview', 'crossingsDetail', 'tramCrossings', 'branchLines', 'serviceRoutes',
+  'streetRunning', 'conveying', 'aerialways', 'heritageAreas', 'heritageDetail', 'contours', 'seabedContours', 'seabedContoursClose',
   'satellite', 'carto', 'relief', 'bathymetry', 'terrain3d',
 ];
 

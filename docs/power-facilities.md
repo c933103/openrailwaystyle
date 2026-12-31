@@ -16,17 +16,14 @@ At regional zoom, railway power plants appear from zoom 10 and traction
 substations from 11. Generators and converters appear from 12. Train refuelling,
 fuel storage, coaling and water facilities appear from 13, and traction feeding
 points from 14.
-Facilities are drawn as they are mapped, the way topographic maps draw built
-structures: a facility mapped as an area (depot, tank footprint, coaling stage,
-substation, power station) is its outline with one neutral man-made fill; one
-mapped as a line is a line; one mapped as a point (water crane, small supply
-point) is a small plain dot. All kinds share the same ink: there are no
-pictograms, no colour by supply group and no type or name text on the map,
-following OpenStreetMap's standard style and OpenInfraMap, which print names
-or values but never type words. Planned and former facilities are fainter with
-a dashed outline and follow the planned/former infrastructure setting.
-Selecting a facility shows its recorded type, status, operator, voltage,
-frequency, supplies, contents and output where available.
+
+The snapshot keeps each facility's mapped shape. Areas have a coloured
+outline and translucent fill. Lines remain lines and points appear as dots
+with a light rim. The colour indicates the supply group. Planned and former
+facilities use fainter fills, dashed outlines and hollow dots when enabled.
+Selecting a facility shows its type, status, operator, voltage, frequency,
+supplies, contents and output where available. The separate provider
+substation footprints use a grey outline and fill.
 
 The maintenance snapshot keeps each facility's geometry (Overpass `out geom`):
 closed ways and multipolygon relations become areas with their holes, open
@@ -34,11 +31,24 @@ ways lines, nodes points. A relation without rings keeps its centre point.
 Cached Overpass responses are reused only for the exact current query, so
 earlier centre-point responses are not mixed into a shape snapshot.
 
-The Power legend is a fixed key, not a list of what is in view: every current
-system with its voltage range (lighter is lower voltage), the facility drawing
-(an outlined area and a dot, with their planned/former forms when that setting
-is on), and every means-of-delivery stroke. Track strokes are not labelled with
-type words either; the legend explains them.
+The Power legend is a fixed key. It includes electrical systems, delivery
+strokes, neutral shape examples and coloured point samples. The colours apply
+to all three snapshot geometries. Each of the following rows describes a
+legend sample, whether or not a matching feature is in view.
+
+| Colour | Legend sample |
+|---|---|
+| Amber | Electricity supply |
+| Teal | Battery charging |
+| Brown | Train refuelling point (fuel type where mapped) |
+| Brown | Railway fuel tank |
+| Dark grey | Steam engine coaling |
+| Blue | Steam engine water |
+| Blue | Railway water storage |
+
+Brown and blue each cover both storage and servicing. Check the selected
+feature's type before inferring a use. The water category includes individual
+cranes, towers and tanks. Their more specific names appear in the details.
 
 Supply details preserve independent source attributes. Named `fuel` values and
 positive `fuel:*` declarations are displayed together as **Recorded supplies**.
@@ -77,6 +87,16 @@ The supplementary selection includes:
 - Water towers and storage tanks explicitly tagged for railway use; storage
   tanks also need recorded water or fuel contents.
 
+The snapshot includes electricity equipment selected solely by frequency
+or by `landuse=railway`. These are possible connections. Details show the
+mapped equipment and function and say which evidence left railway use
+unconfirmed. For instance [way 210857324](https://www.openstreetmap.org/way/210857324)
+records a distribution substation and 16.7 Hz. The frequency is used by
+[traction networks](https://bahnprojekte-lausitz.deutschebahn.com/bahnstromleitung)
+but does not establish that this substation feeds trains. The separate
+detailed provider footprint requires `substation=traction` in its
+[import](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/osm2pgsql-openrailwaymap.lua).
+
 The current selection omits general-grid facilities without one of these
 railway-use hints; this does not imply that the electricity grid serves no
 trains, nor satisfy the whole-grid requirement. The map shows mapped supplies,
@@ -104,9 +124,20 @@ view changes. Visitors never query Overpass.
 
 `traction-data` holds each power snapshot twice: as plain GeoJSON and as a gzip copy
 (`.geojson.gz`). The site deploys only the gzip copies of the energy supplies,
-conductor rails and chargers, and electrification signals. The application
-decompresses them in the browser (`readGzipJson` in `styles/power-facilities.mjs`).
-It also reads plain JSON when a server has already decoded the response.
+conductor rails and chargers, and electrification signals. A selected regional
+extract can supply the same three gzip files without the plain copies.
+The browser accepts gzip bytes or a response already decoded by the server.
+
+The Power view requests each complete file on first use, from zoom 10 for
+facilities and methods and zoom 13 for signals. A worker decodes each
+snapshot and indexes its geometry bounds. Both Canvas and WebGL receive
+whole features intersecting a padded region around the view, in their
+original order. Panning beyond that region selects new features from the
+same snapshot. Changing language regenerates local labels. If the worker
+is unavailable, the browser uses the same bytes and selection locally.
+This reduces main-thread work without reducing the download size or
+changing the selection of mapped supplies.
+
 `site.yml` validates the gzip copies against their manifests, then removes
 the uncompressed files from the site, which saves about 100 MB of the
 GitHub Pages limit. The plain files stay on `traction-data` for the workflows
@@ -124,8 +155,9 @@ Primary references:
 ## Electrification signals
 
 Power shows electrification signals from zoom 13 as small amber dots with a
-dark outline, distinct from the neutral facility dots: signals such as
-announce or lower pantograph, main switch off and on, and end of catenary.
+dark outline. Present supply points have a light rim. Examples of signals
+include advance warnings, instructions to lower the pantograph or switch
+the main switch off or on, and the end of the catenary.
 Selection is by tag alone: every `railway=signal` node recording
 `railway:signal:electricity` (other than `no`), whatever its national value.
 The provider's signal tiles mark a signal as electricity only when its value,
@@ -329,18 +361,14 @@ the first recorded value; a malformed list is not partially normalized.
 These are recorded tags, not deductions from rolling stock, nearby supplies,
 or `electrified=no`. The existing Overpass selection stays unchanged.
 
-These schema additions become available when a complete extract snapshot is
-published. Existing clients continue to use their current strokes; additional
-propulsion display is a separate presentation change.
+These attributes require a published extract snapshot that includes them.
+Older snapshots can lack the tags needed to draw a propulsion stroke.
 
 ## Power display domains
 
-Facility colours now follow the same kind definitions as the colour key: amber
-for electricity, teal for charging, brown for recorded fuel supplies, dark grey
-for coal and blue for water. Area outlines and point geometry remain intact;
-planned/former shapes retain the existing faint and dashed treatment. The
-composition baseline deliberately changes only the existing active/former supply
-point colour contracts.
+The facility colours in the [legend](#railway-energy-supply-facilities)
+come from the same kind definitions as the map. A signal, a supply point
+and a traction stroke each have a different key.
 
 Explicit propulsion flags from extract snapshots add steam and maglev casings
 and battery/hydrogen outer strokes. The legend samples use those same stroke
@@ -362,13 +390,40 @@ provider instead of enlarging the global supplement.
 
 The Power view alone requests the optional `energy-network-data` snapshot. Deployment validates its manifest, bundle indexes, compressed sizes, and tile coordinates before including it. An absent branch creates an unavailable manifest; transport failures remain deployment failures. Until a complete refreshed extract snapshot passes publication checks, the client returns empty tiles.
 
-Overview bundles serve zooms 5–7, context bundles serve zooms 8–11, and detail bundles serve zooms 12–14 and retain feature-specific visibility thresholds, including zoom-13 storage and service detail. Domain colours, circuit patterns and point badges distinguish electricity, fuels, coal, water/steam, battery, hydrogen and servicing. Civil site outlines are dashed; rail-served outlines require the builder's explicit intersection or proximity evidence, which remains visible in the inspector. Traction circuit styling requires an explicit railway/traction usage tag. It does not assert that a nearby grid circuit supplies a railway.
+Overview bundles serve zooms 5–7, context bundles serve zooms 8–11, and detail bundles serve zooms 12–14 and retain feature-specific visibility thresholds, including zoom-13 storage and service detail. Domain colours, circuit patterns and point badges distinguish electricity, fuels, coal, water/steam, battery, hydrogen and servicing. Civil sites have dashed outlines. A solid outline for an industrial site requires a [mapped siding or spur entering the site](energy-evidence-followup.md). The inspector distinguishes this from other track intersections, nearby tracks and loading racks. These observations cannot confirm deliveries or access. Traction circuit styling requires an explicit railway/traction usage tag. It does not assert that a nearby grid circuit supplies a railway.
 
-Expanded propulsion data preserves overhead trolley/rigid subtypes and aligned voltage/frequency pairs. Two voltage colours occupy opposite halves of the track; all original voltage strings remain available in the inspector. Additional voltage values remain text evidence. Plain single-voltage overhead tracks stay in the existing provider source.
+Expanded propulsion data preserves overhead trolley and rigid subtypes. From
+zoom 10, a track with two mapped supplies can show a different colour on
+each half. Select the power stroke to read the first two distinct voltages.
+The extract uses one shared frequency or the frequency at the corresponding
+source position when the lists have equal lengths. Zero Hz denotes DC.
+The inspector marks a missing pairing as unknown and lists further voltages
+separately. A raw tag can contain a list or an unrelated term. It does not
+establish a pairing. If one voltage repeats with conflicting frequencies,
+the converter leaves its frequency unknown.
 
-Detailed geometry is encoded through zoom 14, with sub-metre quantization at the equator, and bundled at zoom 12. Schema 2 prevents older coarse-only snapshots from passing the client gate. The 350 KB limit is per compressed bundle, not a measured viewport total. Global snapshot acquisition, viewport measurement, and fixture-browser rendering remain required before declaring the worldwide rollout complete.
+Atlas branch, metro and mainline overviews use the first supply for the
+single track colour. Select a line for both supplies and the recorded lists.
+The inspector distinguishes a shared frequency from unmatched lists by
+showing the original values. For example, `750;25000` with `0;50` means
+750 V DC and 25,000 V AC at 50 Hz. With `0;50;60` the pairing is unclear.
+The details keep those three values separately. Construction and proposed
+lists appear with their stage when that stage supplies the overview. They
+do not set the operating colour. Older tiles and detailed provider lines
+can have less information. Mapped supplies alone cannot establish which
+is in use.
 
-The manual assembly workflow also builds a complete energy candidate, validates it and retains a seven-day artifact with cold viewport accounting. It does not publish this candidate. `measure-energy-network.mjs` sums compressed bundles plus metadata over conservative north-up flat desktop windows, including dateline wrapping. Its report distinguishes failures of the 350 KB viewport budget from individual-file limits; rotated, pitched and globe browser requests still require measurement before publication.
+The energy builder carries every eligible geometry through subdivision. Each vector tile includes only features whose first display zoom has been reached. An empty parent can still have visible children. For `power=line`, an explicit railway usage or a mapped traction frequency starts at zoom 5. Other lines start at zoom 5 for 380 kV and above, 6 for 220 kV, 7 for 150 kV, 8 for 110 kV and 9 for lower or unknown voltages. Each threshold uses the highest numeric voltage in the list, in volts. This separates dense regional lines from the overview while keeping the full data export.
+
+Fuel and gas pipelines appear at zoom 7 for an explicit transmission role, zoom 10 for gathering, distribution and facility pipes, and zoom 9 for missing or other roles. A list containing transmission starts at 7. Staged roles take precedence over unprefixed usage for the corresponding stage. Hydrogen starts at 8 and water or steam at 10 regardless of pipeline role. These display thresholds do not establish who uses a pipe. The full geometry remains in the export.
+
+The candidate shows electricity plants from zoom 9, or 6 for plants with siding evidence. Individual generators start at zoom 11 except for separately mapped photovoltaic panels and solar thermal collectors, which normally start at 14. The later zoom requires an explicit `generator:type` of `solar_photovoltaic_panel` or `solar_thermal_collector` for every listed unit. A solar source alone leaves the generator at 11. A stage-specific type takes precedence. Battery storage keeps its own threshold. A row of panels cannot establish the site boundary or capacity. All of these units stay in the feature export.
+
+Where there are more than 1,024 of these units in a buffered zoom 14 tile, individual units in that group appear at zoom 20. A 512-pixel tile with a regular 32 by 32 array has only 16 pixels of space per unit. The threshold is a display rule. It says nothing about generation capacity. A unit that crosses the boundary appears at the same zoom on both sides. Other generators, lines, plants and substations remain on the ordinary map at close range. An earlier candidate may only contain the three original zoom bands.
+
+Ordinary detail geometry reaches zoom 14 with sub-metre quantization at the equator. Schema 2 uses fixed bundle zooms 5, 8 and 12. Schema 3 adds a list of smaller child bundles in dense areas. Readers select the deepest listed ancestor of a requested tile. Schema 4 adds the separate equipment source at zoom 20. Every format rejects a compressed bundle of 350,000 bytes or more. If a single tile reaches that size, the candidate fails. Global acquisition, camera measurements and browser rendering checks remain necessary before worldwide rollout.
+
+The manual assembly workflow also builds a complete energy candidate, validates it and retains a seven-day artifact with cold viewport accounting. It does not publish this candidate. `measure-energy-network.mjs` sums compressed bundles plus metadata over conservative north-up flat desktop windows, including dateline wrapping. Its report distinguishes failures of the 350 KB viewport budget from individual-file limits. Rotated, pitched and globe browser requests still require measurement before publication.
 
 The [camera budget acceptance](energy-viewport-acceptance.md) adds actual renderer
 request sampling for rotated, 60°/80° pitched and globe views, tier boundaries,

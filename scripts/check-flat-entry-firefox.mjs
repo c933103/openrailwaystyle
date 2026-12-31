@@ -1739,14 +1739,22 @@ try {
     };
     await lp.waitForFunction(hasRed);
     const legend=lp.locator('#legend');
-    await legend.getByText(/1[,.]?435 mm/).waitFor();
+    // The help also mentions 1435 mm. Only a painted legend row can
+    // attest visible track and the explanation cannot replace that row.
+    const standard=legend.locator('.legend-item').getByText(/^1[,.]?435 mm \(standard\)$/);
+    const note=legend.locator('.legend-note').filter({hasText:/1432 and 1435 mm/});
+    const checkGauge=async()=>{
+      await standard.waitFor();
+      assert.equal(await note.count(),1);
+    };
+    await checkGauge();
     if(await legend.getByText(/1[,.]?067 mm|1[,.]?000 mm/).count())throw Error('Unpainted gauge appeared in legend');
     const speed=lp.getByRole('button',{name:'Max speed',exact:true});
     await speed.click();
     await legend.getByText(/Mapped maximum speed/).waitFor();
     assert.equal(await legend.getByText(/1[,.]?435 mm/).count(),0);
     await gauge.click();
-    await legend.getByText(/1[,.]?435 mm/).waitFor();
+    await checkGauge();
     assert.deepEqual(await lp.evaluate(()=>window.webglAttempts),[]);
     console.log('Canvas thematic legend follows visible, painted gauge; offscreen and transparent values are excluded.');
   } finally {railFailureFixture='';await legendCase.context.close();}

@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {JSDOM} from 'jsdom';
-import {stationDepartures, departureRows, plannerLink, TRANSITOUS_SOURCES} from '../styles/departures.mjs';
+import {stationLocation, stationLocationFields} from '../styles/station-location.mjs';
+import {WORLD_STATION_SOURCE} from '../styles/station-world.mjs';
+import {stationStopLabels, stationDepartures, departureRows, plannerLink, TRANSITOUS_SOURCES} from '../styles/departures.mjs';
 import {departureItem} from '../styles/departures-ui.mjs';
 import {displayName, osmObject} from '../styles/map-model.mjs';
 
@@ -177,7 +179,7 @@ function boardDom(feed) {
   let now = 1000;
   const settings = {language: 'en'};
   const context = vm.createContext({document, AbortSignal, AbortController, DOMException, setTimeout, clearTimeout,
-    departureItem, plannerLink, TRANSITOUS_SOURCES,
+    departureItem, plannerLink, TRANSITOUS_SOURCES, WORLD_STATION_SOURCE, stationStopLabels, stationLocation,
     Date: {now: () => now}, settings, displayName, osmObject,
     stationDepartures: (station, options) => stationDepartures(station, {...options, fetch: (...args) => feed.current.fetch(...args)}),
     textNode: (tag, text, className = '') => {
@@ -272,6 +274,47 @@ test('DOM retains same-script composite operators only when both aliases are sup
     } finally {view.dom.window.close();}
   }
 });
+test('a new world-station spelling bypasses the old nearby result and keeps the exact stop for both links', async t => {
+  const candidates = [{...stop('a'), name:'West Park (DE)', lat:.001}, {...stop('b'), name:'West', lat:.0001}];
+  const feed = {current:fixture({candidates, times:[observation]})};
+  const view = boardDom(feed);
+  t.after(()=>view.dom.window.close());
+  const station = {name:'Park West',id:'node-123',station:'train'}, source = WORLD_STATION_SOURCE;
+  const newer = {...station,uic_name:'West Park','addr:country':'DE'};
+  view.show(station,{source}); await view.settle();
+  assert.equal(feed.current.calls.length,3);
+  assert.match(view.panel.textContent,/Nearby departures/);
+  view.show(newer,{source}); await view.settle();
+  assert.equal(feed.current.calls.length,5);
+  assert.doesNotMatch(view.panel.textContent,/Nearby departures/);
+  const links = [...view.panel.querySelectorAll('.departure-links a')];
+  assert.equal(links.length,2);
+  for(const [i,key] of ['fromPlace','toPlace'].entries())
+    assert.equal(new URL(links[i].href).searchParams.get(key),'a');
+  view.show(newer,{source}); await view.settle();
+  assert.equal(feed.current.calls.length,5);
+});
+
+test('the mapped centre replaces a rounded station query and supplies both coordinate links',async t=>{
+  const lon=.00015, lat=.00485;
+  const candidates=[{...stop('a'),name:'Riverside',lat,lon}];
+  const feed={current:fixture({candidates,times:[observation]})}, view=boardDom(feed);
+  t.after(()=>view.dom.window.close());
+  const p={name:'North Depot',id:'node-42',station:'train'}, extra={source:WORLD_STATION_SOURCE};
+  view.show(p,extra); await view.settle();
+  assert.equal(feed.current.calls.length,1);
+  const precise={...p,...stationLocationFields(lon,lat)};
+  view.show(precise,extra); await view.settle();
+  assert.equal(feed.current.calls.length,3);
+  assert.match(view.panel.textContent,/Nearby departures/);
+  const links=[...view.panel.querySelectorAll('.departure-links a')];
+  assert.equal(links.length,2);
+  for(const [i,key] of ['fromPlace','toPlace'].entries())
+    assert.equal(new URL(links[i].href).searchParams.get(key),lat+','+lon);
+  view.show(precise,{...extra,geometry:{coordinates:[.0001,.0049]}}); await view.settle();
+  assert.equal(feed.current.calls.length,3,'the same restored point survives a zoom');
+});
+
 test('DOM uses only name-compatible board IDs for both journey links and keeps the result cached', async () => {
   const permutations = items => items.length < 2 ? [items] : items.flatMap((item, i) =>
     permutations(items.filter((_, j) => j !== i)).map(rest => [item, ...rest]));
@@ -412,7 +455,9 @@ for (const times of [[], [observation]]) test(`late partial ${times.length ? 'ro
     const currentPromise = [...view.departureBoards.values()][1].promise;
     await currentPromise; await new Promise(resolve => setImmediate(resolve));
     const currentSection = view.panel.firstChild, currentText = view.panel.textContent;
-    assert.match(currentText, /No rail departures in the published timetable soon/);
+    assert.equal(currentSection.querySelector('h3').textContent, 'Nearby departures');
+    assert.match(currentText, /No stop name matched/);
+    assert.match(currentText, /No upcoming rail departures in the timetables checked/);
     assert.equal(detached.isConnected, false);
     release(); await previousPromise; await view.settle();
     assert.equal(view.panel.firstChild, currentSection);
@@ -528,6 +573,72 @@ const unmatchedLookups = [
   ]],
 ];
 const unmatchedMessage = 'No matching rail timetable stop was found within 400 m.';
+for (const times of [[], [observation]]) test('a distance-only board discloses its stops and keeps journey links on the map point, rows=' + times.length, async () => {
+  const candidates = [{...stop('a'),name:'Bishop Auckland',lat:54.6572212,lon:-1.6779534}];
+  const feed = {current:fixture({candidates, times})}, view = boardDom(feed);
+  const props = {id:'node-1001411887',name:'Bishop Auckland West','name:ja':'別の駅'};
+  const location = {geometry:{coordinates:[-1.6816425,54.6571184]}};
+  try {
+    for (const language of ['en','ja']) {
+      view.language(language); view.show(props,location); await view.settle();
+      assert.equal(view.panel.querySelector('h3').textContent, 'Nearby departures');
+      assert.match(view.panel.textContent,/No stop name matched/);
+      assert.equal(view.panel.querySelector('.departure-stops').textContent, 'Bishop Auckland (238 m)');
+      assert.equal(view.panel.querySelectorAll('.departure-list > li').length,times.length);
+      if (!times.length) assert.match(view.panel.textContent,/No upcoming rail departures in the timetables checked/);
+      assert.doesNotMatch(view.panel.textContent,/No rail departures in the published timetable soon/);
+      for (const [i,direction] of ['from','to'].entries()) {
+        const anchor=view.panel.querySelectorAll('.departure-links a')[i];
+        assert.equal(new URL(anchor.href).searchParams.get(direction+'Place'),'54.6571184,-1.6816425');
+      }
+      assert.equal(view.departureStopMatches.size,0);
+      assert.equal(feed.current.calls.length,2);
+    }
+    view.advance(61_000);
+    view.show(props,location); await view.settle();
+    assert.equal(feed.current.calls.length,4,'look up proximity-only choices again');
+  } finally {view.dom.window.close();}
+});
+
+test('the cap is counted after ID and name selection, survives a warm match and distinguishes an empty subset', async () => {
+  const candidates = [stop('a'),stop('a'),{...stop('other'),name:'Central Park'},
+    {...stop('b'),lat:.001},{...stop('c'),lat:.002}, {...stop('far'),lat:.005}];
+  const feed={current:fixture({candidates})}, view=boardDom(feed);
+  try {
+    for (let i=0;i<2;i++) {
+      view.show(); await view.settle();
+      assert.equal(view.panel.querySelector('h3').textContent, 'Departures');
+      assert.match(view.panel.textContent, /2 of 3 name-matched timetable stops/);
+      assert.match(view.panel.textContent, /No upcoming rail departures in the timetables checked/);
+      assert.doesNotMatch(view.panel.textContent,/No stop name matched|No rail departures in the published timetable soon/);
+      assert.equal(new URL(view.panel.querySelector('.departure-links a').href).searchParams.get('fromPlace'),'a');
+      view.advance(61_000);
+    }
+    assert.equal(feed.current.calls.length,5);
+    assert.deepEqual(feed.current.calls.slice(1).map(({url})=>url.searchParams.get('stopId')),['a','b','a','b']);
+  } finally {view.dom.window.close();}
+});
+
+test('the distance-only notice stays with provisional and partially failed boards, including unnamed stations', async () => {
+  const candidates=[{...stop('a'),name:'<img src=x>'},{...stop('b'),name:''}, stop('c')];
+  const feed=fixture({candidates,failed:['b'],times:[observation]});
+  const events=[];
+  const result = await stationDepartures({...station,names:[]},{fetch:feed.fetch,onProgress:p=>events.push(p),
+    onNamedStops:()=>assert.fail('no named match')});
+  assert.ok(events.length);
+  for (const value of [...events,result])
+    assert.deepEqual(value.selection,{nearby:true,eligible:3,distances:[0,0]});
+  const view=boardDom({current:feed});
+  try {
+    view.show({id:'node-1'}); await view.settle();
+    assert.match(view.panel.textContent,/2 of 3 nearby timetable stops/);
+    assert.match(view.panel.textContent,/Unnamed stop/);
+    assert.match(view.panel.textContent,/<img src=x>/);
+    assert.equal(view.panel.querySelector('img'),null);
+    assert.equal(view.panel.querySelector('.departure-warning').textContent,partialMessage);
+    assert.equal(view.panel.querySelectorAll('.departure-list > li').length,1);
+  } finally {view.dom.window.close();}
+});
 for (const [label, candidates] of unmatchedLookups) test(`successful ${label} lookup returns no matched stops with one request`, async () => {
   const feed = fixture({candidates}), before = structuredClone(candidates), signal = new AbortController().signal;
   assert.deepEqual(await stationDepartures(station, {fetch: feed.fetch, signal}), {stops: [], rows: [], stopResults: []});
@@ -719,5 +830,21 @@ test('DOM bounds successful stop matches to 128 per tab', async ()=>{
     view.advance(60_001);feed.current=fixture({order:['a']});
     view.show({id:'station-0',name:'Central'});await view.settle();
     assert.deepEqual(feed.current.calls.map(x=>x.url.pathname),['/api/v6/map/stops','/api/v1/stoptimes']);
+  } finally {view.dom.window.close();}
+});
+
+test('a mode-backed full station suffix selects the station before the cap and routes by stop ID', async () => {
+  const candidates = [{...stop('tram'),name:'Adelaide Railway Station Tram Stop',modes:['TRAM']},
+    {...stop('other'),name:'North Terrace'}, {...stop('rail'),name:'Adelaide Railway Station',lat:.002,modes:['TRAM','REGIONAL_RAIL']}];
+  const feed={current:fixture({candidates})}, view=boardDom(feed);
+  try {
+    for (let i=0;i<2;i++) {
+      view.show({name:'Adelaide',station:'train',feature:'station'}); await view.settle();
+      assert.doesNotMatch(view.panel.textContent,/No stop name matched|Nearby departures/);
+      assert.equal(new URL(view.panel.querySelector('.departure-links a').href).searchParams.get('fromPlace'),'rail');
+      view.advance(61_000);
+    }
+    assert.equal(view.departureStopMatches.size,1);
+    assert.deepEqual(feed.current.calls.slice(1).map(({url})=>url.searchParams.get('stopId')),['rail','rail']);
   } finally {view.dom.window.close();}
 });

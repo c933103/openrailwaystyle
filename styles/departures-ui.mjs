@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261226-density-certificate';
-import {withAssetDeadline} from './asset-request.mjs?v=20261226-density-certificate';
+import {clock, trainSchedule} from './departures.mjs?v=20261231-density-certificate';
+import {withAssetDeadline} from './asset-request.mjs?v=20261231-density-certificate';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
@@ -81,9 +81,17 @@ export function departureItem(document, row, {load = loadSchedule, provisional =
   const summary = document.createElement('summary'); summary.className = 'departure-summary';
   const time = node(document, 'span', clock(row.cancelled ? row.scheduled : row.departure, row.tz), 'departure-time');
   if (row.cancelled) time.classList.add('cancelled');
-  const line = node(document, 'span', row.line || row.mode.toLowerCase().replace(/_/g, ' '), 'departure-line');
+  const trains = row.trainNames || [], routes = row.routeNames || [];
+  const trainLabel = trains.length === 1 ? `Train ${trains[0]}` : 'Train labels differ';
+  const trainOnly = row.lineIsTrain && trains.length;
+  const line = node(document, 'span', trainOnly ? trainLabel : row.line || row.mode.toLowerCase().replace(/_/g, ' '), 'departure-line');
+  if (trainOnly) line.classList.add('departure-train');
   if (row.color) { line.style.background = row.color; line.style.color = row.textColor || '#fff'; }
-  summary.append(time, line, node(document, 'span', row.headsign, 'departure-headsign'));
+  summary.append(time, line);
+  if (!trainOnly && (trains.length > 1 || (trains.length === 1 && trains[0] !== row.line))) {
+    summary.append(node(document, 'span', trainLabel, 'departure-train'));
+  }
+  summary.append(node(document, 'span', row.headsign, 'departure-headsign'));
   if (row.track) summary.append(node(document, 'span', /^\w{1,4}$/.test(row.track) ? `Pl. ${row.track}` : row.track, 'departure-track'));
   const status = row.cancelled ? 'Cancelled' : row.live ? (row.delay > 0 ? `+${row.delay} min` : row.delay < 0 ? `${row.delay} min` : 'On time') : '';
   if (status) summary.append(node(document, 'span', status, `departure-status${row.cancelled || row.delay > 0 ? ' late' : ''}`));
@@ -120,6 +128,13 @@ export function departureItem(document, row, {load = loadSchedule, provisional =
     } finally { loading = false; content.removeAttribute('aria-busy'); }
   }
   details.addEventListener('toggle', open);
-  details.append(summary, content); item.append(details);
+  details.append(summary);
+  // Keep provider labels available even if there is no trip link or
+  // fetching the schedule fails. Only the schedule owns the live region.
+  if (routes.length && (routes.length > 1 || routes[0] !== row.line)) {
+    details.append(node(document, 'p', (routes.length === 1 ? 'Route ' : 'Route names ') + routes.join(' · '), 'departure-route'));
+  }
+  if (trains.length > 1) details.append(node(document, 'p', 'Reported train labels ' + trains.join(' · '), 'departure-route'));
+  details.append(content); item.append(details);
   return item;
 }

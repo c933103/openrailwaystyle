@@ -116,7 +116,7 @@ def line(data, start, end, version):
     return bytes(encoded), dropped_segments, dropped_paths, move_only
 
 
-def normalize(data, singleton_sample=None):
+def normalize(data, singleton_sample=None, *, zoom=None):
     """Return gzip plus counts of upgraded tiles, segments, paths and features."""
     compressed = data.startswith(b'\x1f\x8b')
     raw = gzip.decompress(data) if compressed else data
@@ -140,7 +140,10 @@ def normalize(data, singleton_sample=None):
     if set(schema) != {1, 5, 15}:
         raise ValueError('incomplete lifecycle layer')
     start, end, _ = schema[1]
-    if raw[start:end] != b'lifecycle' or schema[5][2] != 4096:
+    # Only the finest regional MVT v2 tiles may need the renderer's full
+    # extent. All historical tiles and other zooms use the original grid.
+    fine = zoom == 10 and schema[15][2] == 2 and schema[5][2] == 8192
+    if raw[start:end] != b'lifecycle' or (schema[5][2] != 4096 and not fine):
         raise ValueError('unexpected lifecycle layer name or extent')
     at, end, version = schema[15]
     if end != at + 1 or version not in (1, 2) or (version == 1 and not features):

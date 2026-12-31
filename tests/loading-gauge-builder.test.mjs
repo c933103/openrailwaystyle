@@ -36,6 +36,66 @@ async function run(t,rules,{cached='123\tGB\n',earlyWakeAt=-1}={}){
 }
 const good={status:200,body:'456\tGC\n'};
 
+const qualified = '13,"W6A, W7",,2438,2438,,,,way,\n14,,,,3500,,,,way,\n0,,,,,,,,count,2\n';
+test('the live query and cached multi-field answer preserve separate evidence and require an exact count',async t=>{
+ const {loadingQuery, loadingRows}=await import('../scripts/loading-gauge-evidence.mjs');
+ const r=await run(t,[{status:200,body:qualified}]);
+ assert.equal(r.result.status,0,r.result.stderr);
+ assert.equal(r.requests[0].query,loadingQuery);
+ assert.equal(r.cache,qualified);
+ assert.deepEqual([...decodeLoadingGauges(r.output)],[[13,'W6A, W7']]);
+ const qualifiers=decodeLoadingGauges(r.output.qualifiers,JSON.parse);
+ assert.deepEqual(qualifiers.get(13),{'loading_gauge:maxwidth':'2438','loading_gauge:maxheight':'2438'});
+ assert.deepEqual(qualifiers.get(14),{'loading_gauge:maxheight':'3500'});
+ for(const response of [qualified.replace('14,','13,'),qualified.replace('way,','node,'),qualified.replace('2438,',''),
+  qualified.replace('13,','1.5,'),qualified.replace('13,','0,'),qualified.replace('13,','9007199254740993,'),
+  qualified.replace('count,2','count,1'),qualified.replace('W7"','W7'),qualified+'x',qualified.split('0,,,,,,,,count')[0]])
+  assert.throws(()=>loadingRows(response),/loading-gauge/i);
+ const retry=await run(t,[{status:200,body:qualified.replace('count,2','count,3')}],{cached:qualified});
+ assert.equal(retry.requests.length,3);
+ assert.equal(retry.cache,qualified);
+ assert.deepEqual(retry.output,r.output);
+});
+
+test('loading-gauge inspection reports raw qualifications without inferring a profile or merging different vintages',async()=>{
+ const {loadingInspector}=await import('../styles/loading-gauge-list.mjs');
+ const {loadingRows,encodeEvidence}=await import('../scripts/loading-gauge-evidence.mjs');
+ const {gauges,qualifiers}=loadingRows(qualified), raw=encodeEvidence(gauges,qualifiers), profiles=decodeLoadingGauges(raw);
+ const inspect=loadingInspector(raw,profiles);
+ assert.deepEqual(inspect(13,'W6A, W7').slice(0,-1),[['Tagged max width','2438'],['Tagged max height','2438']]);
+ assert.deepEqual(inspect(13,'W10')[0],['Profile in way snapshot','W6A, W7']);
+ assert.deepEqual(inspect(14).slice(0,-1),[['Profile in way snapshot','No profile recorded'],['Tagged max height','3500']]);
+ assert.match(inspect(14).at(-1)[1],/Route clearance cannot be inferred/);
+ assert.equal(profiles.has(14),false);
+ assert.deepEqual(inspect(15),[]);
+ assert.equal(loadingInspector(encodeEvidence(gauges,[]),profiles)(13),null);
+ const extended = encodeEvidence([...gauges,[16,'GC']],qualifiers);
+ const compare = loadingInspector(extended,decodeLoadingGauges(extended));
+ assert.deepEqual(compare(16,'GC'),[]);
+ assert.deepEqual(compare(16)[0],['Profile in way snapshot','GC']);
+ assert.match(compare(16,'W10')[1][1], /different dates/);
+ const damaged = {...extended,qualifiers:{values:['{'],ids:'AA=='}};
+ const preserved = decodeLoadingGauges(damaged);
+ assert.throws(()=>loadingInspector(damaged,preserved)(13),SyntaxError);
+ assert.equal(preserved.get(16),'GC');
+});
+
+test('the loading inspector shares the list and retries a missing response without rebuilding the style',async()=>{
+ const {installLabelProtocols}=await import('../styles/tile-labels.mjs');
+ const {loadingRows,encodeEvidence}=await import('../scripts/loading-gauge-evidence.mjs');
+ const {gauges,qualifiers}=loadingRows(qualified);
+ let calls=0;
+ const p=installLabelProtocols({addProtocol(){}},{},async url=>{
+  assert.equal(String(url),'https://atlas.invalid/data/loading-gauge.json');
+  return ++calls===1?new Response('',{status:503}):Response.json(encodeEvidence(gauges,qualifiers));
+ },{dataRoot:'https://atlas.invalid/data/'});
+ try{
+  assert.equal(await p.loadingEvidence(14),null);
+  const [a,b]=await Promise.all([p.loadingEvidence(13),p.loadingEvidence(14)]);
+  assert.equal(a[0][1],'W6A, W7'); assert.equal(b[1][1],'3500'); assert.equal(calls,2);
+ }finally{p.dispose();}
+});
+
 test('loading-gauge retry honors a seconds Retry-After without changing its query',async t=>{
  const r=await run(t,[{headers:{'Retry-After':'600'}},good]);
  assert.equal(r.result.status,0,r.result.stderr);assert.equal(r.requests.length,2);

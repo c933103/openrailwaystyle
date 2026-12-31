@@ -190,3 +190,43 @@ test('cancelled board presentation keeps live platform and opens the coherent tr
     }
   }
 });
+
+test('a current unnamed record cannot join two different simultaneous services', () => {
+  for (const [first, second] of [['R1', 'R2'], ['12', '13']]) {
+    const a = delayed('a', {displayName:first}), b = delayed('b', {displayName:second});
+    const unnamed = delayed('c', {displayName:'', cancelled:true});
+    for (const lists of listOrders([[a], [b], [unnamed]])) {
+      const result = rows(lists);
+      assert.equal(result.length, 3);
+      assert.deepEqual(result.filter(row => row.cancelled).map(row => row.tripId), ['trip-c']);
+    }
+    assert.equal(rows([[a], [b], [unnamed], [delayed('d', {displayName:''})]]).length, 4);
+    assert.equal(rows([[a], [unnamed], [delayed('d', {displayName:first})]]).length, 1);
+  }
+});
+
+test('matching dated boarding events can still carry different names', () => {
+  const same = {tripId:'20261016_12:00_feed_train', routeId:'line'};
+  const lists = ['R1', 'R2', ''].map(displayName => [delayed('a', {...same, displayName})]);
+  for (const order of listOrders(lists)) assert.equal(rows(order).length, 1);
+});
+
+test('Ōji keeps the named service unless the same unnamed row could describe a second line', () => {
+  const at = '2026-10-05T13:31:00Z';
+  const train = fields => ({mode:'REGIONAL_RAIL', place:{scheduledDeparture:at, departure:at, tz:'Asia/Tokyo'}, ...fields});
+  const jk = train({displayName:'JK', routeShortName:'JK', routeLongName:'JR Keihin-Tohoku-Negishi Line',
+    tripShortName:'2223A', routeId:'jp_tokyo-rail_JR-East.KeihinTohokuNegishi', headsign:'(普通 Local) 桜木町 Sakuragichō'});
+  const other = train({displayName:'JR', routeShortName:'JR', routeId:'other_JR', headsign:'桜木町'});
+  const upcoming = lists => departureRows(lists, {now:Date.parse(at) - 60000});
+  for (const id of ['8913771', '20022891']) {
+    const raw = train({displayName:id, routeShortName:id, routeLongName:'', routeId:'jp_japan-rail_' + id, headsign:'桜木町'});
+    assert.equal(upcoming([[raw]])[0].line, '');
+    for (const pair of listOrders([[jk], [raw]])) {
+      assert.deepEqual(upcoming(pair).map(r => [r.line, r.headsign]), [['JK', jk.headsign]]);
+    }
+    for (const lists of listOrders([[jk], [other], [raw]])) assert.equal(upcoming(lists).length, 3);
+    // With the app's two-board request limit the two competing trains can
+    // already share one board. Do not choose between them by list order.
+    for (const lists of listOrders([[jk, other], [raw]])) assert.equal(upcoming(lists).length, 3);
+  }
+});

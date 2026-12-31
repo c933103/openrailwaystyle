@@ -173,8 +173,53 @@ test('the change log is saved before each region advances', () => {
   assert.ok(log > 0 && region > log);
 });
 
+test('full regions add alignment evidence without reinterpreting older nine-mode updates',async t=>{
+  const name='0_90_45_135.json', box='0,90,45,135';
+  const first=await run(t,{}, {[box]:full([way(23,{'was:railway':'tram'})])}, '0');
+  assert.equal(first.result.status,0,first.result.stderr);
+  const saved=await first.read(name);
+  const modes='rail|narrow_gauge|light_rail|subway|tram|monorail|funicular|miniature|preserved';
+  const extra='way[railway~"^(dismantled|destroyed|historic|planned)$"]('+box+');'+
+    ['dismantled','destroyed','historic','was','planned'].map(key=>
+      'way["'+key+':railway"~"^('+modes+')$"]('+box+');').join('');
+  assert.ok(saved.query.includes(extra));
+  assert.doesNotMatch(saved.query,/\[historic=yes\]/);
+  const status=['proposed','construction','disused','abandoned','razed','demolished','removed'];
+  const aliases=status.map(key=>'way["'+key+':railway"~"^(yes|railway|'+status.join('|')+')$"]('+box+');').join('');
+  assert.ok(saved.query.includes(aliases));
+  const prior=saved.query.replace(aliases,'');
+  const old=prior.replace(extra,'');
+  assert.match(old,/\|miniature\|preserved/);
+  for(const query of [saved.query,prior,old]) {
+    const updated=await run(t,{[name]:JSON.stringify({...saved,query})},
+      {[box]:{text:`<osm><meta osm_base="${BASE}"/></osm>`}});
+    assert.equal(updated.result.status,0,updated.result.stderr);
+    assert.ok(updated.requests.some(q=>q.includes('[adiff:') &&
+      q.includes('was:railway')===(query!==old) && q.includes('yes|railway|')===(query===saved.query)));
+    assert.equal((await updated.read(name)).query,query);
+  }
+});
+
 // The region step (SNAPSHOT_REGION=0 is 0,90,45,135) after a full download.
 const full = (elements, time = BASE) => ({text:JSON.stringify({osm3s:{timestamp_osm_base:time}, elements})});
+test('only new full regions expand the lifecycle selection, then keep that exact query for changes', async t => {
+  const name='0_90_45_135.json', box='0,90,45,135';
+  const data=[way(19,{railway:'subway',construction:'yes'})];
+  const first=await run(t, {}, {[box]:full(data)}, '0');
+  assert.equal(first.result.status,0,first.result.stderr);
+  const saved=await first.read(name);
+  assert.match(saved.query,/\[construction=yes\]/);
+  assert.match(saved.query,/\[demolished=yes\]/);
+  const modes='rail|narrow_gauge|light_rail|subway|tram|monorail|funicular|miniature|preserved';
+  for(const stage of ['proposed','construction','disused','abandoned','razed','demolished','removed']){
+    assert.ok(saved.query.includes('way["'+stage+':railway"~"^('+modes+')$"]('+box+')'));
+    assert.ok(saved.query.includes('way[railway~"^('+modes+')$"]['+stage+'=yes]('+box+')'));
+  }
+  const updated=await run(t,{[name]:JSON.stringify(saved)}, {[box]:{text:`<osm><meta osm_base="${BASE}"/></osm>`}});
+  assert.equal(updated.result.status,0,updated.result.stderr);
+  assert.ok(updated.requests.some(q=>q.includes('[adiff:') && q.includes('[construction=yes]')));
+  assert.equal((await updated.read(name)).query,saved.query);
+});
 const logged = log => Object.fromEntries(Object.entries(log.changes).map(([id, c]) => [id, [c.time, c.feature && c.feature.properties.name]]));
 
 for (const [name, reply] of Object.entries({connection:{fail:true}, body:{cut:true}, busy:{status:503, text:'busy'}, limited:{status:429, text:'busy'}})) {
@@ -589,4 +634,16 @@ test('a delta response cannot move a valid region backward or use noncanonical d
     }
     assert.equal(await checked.read('delta.json'), null);
   }
+});
+
+test('a previously flagged seven-mode region keeps its historical selectors for changes', async t=>{
+  const name='0_90_45_135.json', box='0,90,45,135';
+  const first=await run(t, {}, {[box]:full([way(19,{railway:'rail',construction:'yes'})])}, '0');
+  const saved=await first.read(name);
+  saved.query=saved.query.replaceAll('|miniature|preserved','');
+  assert.match(saved.query,/funicular\)\$"/);
+  const updated=await run(t,{[name]:JSON.stringify(saved)}, {[box]:{text:`<osm><meta osm_base="${BASE}"/></osm>`}});
+  assert.equal(updated.result.status,0,updated.result.stderr);
+  assert.ok(updated.requests.some(q=>q.includes('[adiff:')&&q.includes('[construction=yes]')&&!q.includes('miniature')));
+  assert.equal((await updated.read(name)).query,saved.query);
 });

@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import Pbf from 'pbf';
 import {VectorTile} from '@mapbox/vector-tile';
 import {featureFilter} from '@maplibre/maplibre-gl-style-spec';
-import {DETAIL_ZOOM, OVERVIEW_ZOOM, SEP, TAG_KEYS, applyChanges, buildTiles, parseCsv, quarters, readTable, regionQuery, replaceRegion, startRegions, writeTable} from '../scripts/crossing-data.mjs';
+import {DETAIL_ZOOM, OVERVIEW_ZOOM, SEP, TAG_KEYS, applyChanges, buildTiles, crossingRowsQuery, parseCsv, quarters, readTable, regionQuery, replaceRegion, startRegions, writeTable} from '../scripts/crossing-data.mjs';
 
 const csv = (rows, minor = []) => [...rows, [1, '', '', 'minor'], ...minor, [2, '', '', 'end']].map(r => r.join(SEP)).join('\n') + '\n';
 const layer = bytes => new VectorTile(new Pbf(bytes)).layers.level_crossings;
@@ -18,9 +18,17 @@ test('crossing responses: rows parse, minor after the marker; a response without
   assert.throws(() => parseCsv(`5${SEP}22.3${SEP}113.9${SEP}level_crossing\n1${SEP}${SEP}${SEP}end\n`), /no minor marker/);
   assert.throws(() => parseCsv('<?xml version="1.0"?><html><p>runtime error: Query timed out</p></html>'), /error page.*timed out/);
   assert.throws(() => parseCsv(csv([[5, 'x', 113.9, 'level_crossing']])), /Unexpected/);
-  assert.match(regionQuery([0, 90, 45, 135]), /node\[railway=level_crossing\]\(0,90,45,135\);node\[railway=crossing\]\(0,90,45,135\);\)->\.c;way\(bn\.c\)\[railway\]->\.w;/);
-  assert.ok(regionQuery([0, 90, 45, 135]).includes('way.w[railway!~"^(rail|narrow_gauge|light_rail|subway|tram|monorail|funicular|miniature)$"][~"^(proposed|construction|disused|abandoned|razed|demolished|removed)(:railway)?$"~"^(tram|light_rail|funicular|miniature)$"];'), 'planned and former trams count as minor tracks');
-  assert.match(regionQuery([0, 90, 45, 135]), /\.major out qt;make split railway="minor";out;\.minor out qt;make complete railway="end";out;$/);
+  assert.match(regionQuery([0, 90, 45, 135]), /node\[railway=level_crossing\]\(0,90,45,135\);node\[railway=crossing\]\(0,90,45,135\);node\[railway=tram_level_crossing\]\(0,90,45,135\);node\[railway=tram_crossing\]\(0,90,45,135\);\)->\.c;way\(bn\.c\)\[railway\]->\.w;/);
+  assert.ok(regionQuery([0, 90, 45, 135]).includes('way.w[railway!~"^(rail|narrow_gauge|light_rail|subway|tram|monorail|funicular|miniature|preserved)$"][~"^(proposed|construction|disused|abandoned|razed|demolished|removed)(:railway)?$"~"^(tram|light_rail|funicular|miniature)$"];'), 'planned and former trams count as minor tracks');
+  const query = regionQuery([0, 90, 45, 135]);
+  for (const rows of [query, crossingRowsQuery([1, 2])]) {
+    const track = '"^(rail|narrow_gauge|light_rail|subway|tram|monorail|funicular|miniature|preserved)$"';
+    assert.ok(rows.includes(`way.w[railway~${track}]; - way.w[~`));
+    assert.ok(rows.includes(`way.w[railway!~${track}][~`));
+  }
+  assert.deepEqual([...query.matchAll(/make (?:split|complete) railway="(\w+)";out;/g)].map(m => m[1]),
+    ['track', 'track_minor', 'mixed', 'mixed_minor', 'other', 'other_minor', 'unlinked', 'end']);
+  assert.match(query, /\.standard out qt;make complete railway="end";out;$/);
   assert.doesNotMatch(regionQuery([0, 90, 45, 135]), /newer|\.cw/);
 });
 
@@ -149,4 +157,42 @@ test('crossing tags: final description line breaks stay distinct from row and ma
     for (let i = 0; i < tile.length; i++) byId[tile.feature(i).id] = tile.feature(i).properties;
   }
   for (let i = 0; i < descriptions.length; i++) assert.deepEqual(byId[100 + i], {kind: 'foot', ...(descriptions[i] ? {description: descriptions[i]} : {})});
+});
+
+test('crossing link groups are exhaustive, ordered, and independent of zoom and legacy equipment tags', () => {
+  const groups = ['track', 'track_minor', 'mixed', 'mixed_minor', 'other', 'other_minor', 'unlinked'];
+  const marker = name => [1, '', '', name].join(SEP);
+  const answer = groups.flatMap((name, i) => [marker(name), [i + 1, 52, 13, 'level_crossing', 'test'].join(SEP)]);
+  answer.push(marker('end'));
+  const rows = parseCsv(answer.join('\n'));
+  assert.deepEqual(rows.map(r => [r.link, r.minor]), [
+    ['track', false], ['track', true], ['mixed', false], ['mixed', true],
+    ['other', false], ['other', true], ['unlinked', false]]);
+  for (let i = 0; i < answer.length; i += 2) {
+    const missing = answer.toSpliced(i, 1);
+    assert.throws(() => parseCsv(missing.join('\n')), /marker|missing crossing group/);
+    const duplicate = answer.toSpliced(i, 0, answer[i]);
+    assert.throws(() => parseCsv(duplicate.join('\n')), /marker|missing crossing group/);
+  }
+  assert.throws(() => parseCsv([marker('track'), marker('other'), marker('end')].join('\n')), /group marker/);
+  assert.throws(() => readTable('7\t52\t13\troad\tminor\t\tunlinked\n'), /Invalid crossing track link/);
+  assert.throws(() => readTable('7\t52\t13\troad\t\t\ttrack_minor\n'), /Invalid crossing track link/);
+  const table = new Map();
+  applyChanges(table, rows);
+  applyChanges(table, parseCsv(csv([[8, 52, 13, 'crossing']])));
+  const restored = readTable(writeTable(table));
+  assert.deepEqual(restored, table);
+  const features = new Map();
+  for (const bytes of buildTiles(restored, DETAIL_ZOOM, {detail: true}).values()) {
+    const tile = layer(bytes);
+    for (let i = 0; i < tile.length; i++) features.set(tile.feature(i).id, tile.feature(i).properties);
+  }
+  assert.equal(features.size, 8);
+  for (const {id, minor, link, tags} of rows)
+    assert.deepEqual(features.get(id), {...tags, kind: 'road', ...(minor ? {minor: true} : {}), track_link: link});
+  assert.deepEqual(features.get(8), {kind: 'foot'}, 'a legacy row has unknown evidence');
+  for (const bytes of buildTiles(restored, OVERVIEW_ZOOM).values()) {
+    const tile = layer(bytes);
+    for (let i = 0; i < tile.length; i++) assert.ok(!('track_link' in tile.feature(i).properties));
+  }
 });

@@ -23,7 +23,7 @@ export async function readServiceTable(bytes) {
   let tail = '';
   for await (const chunk of stream) {
     const text = tail + chunk, end = text.lastIndexOf('\n') + 1;
-    if (end) readTable(text.slice(0, end), table);
+    if (end) readTable(text.slice(0, end), table, false);
     tail = text.slice(end);
   }
   return readTable(tail, table);

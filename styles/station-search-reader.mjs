@@ -1,5 +1,5 @@
-import {readAssetBytes as bytes} from './asset-request.mjs?v=20261226-density-certificate';
-import {SEARCH_CAP, SEARCH_SCHEMA, stationKeyPack, stationQueryKey, stationExactKey} from './station-search-keys.mjs?v=20261226-density-certificate';
+import {readAssetBytes as bytes} from './asset-request.mjs?v=20261231-density-certificate';
+import {SEARCH_CAP, SEARCH_SCHEMA, stationKeyPack, stationQueryKey, stationExactKey, stationAliasField} from './station-search-keys.mjs?v=20261231-density-certificate';
 
 const MANIFEST_MAX = 4096, DIRECTORY_MAX = 192 * 1024, RAW_MAX = 768 * 1024, ROW_MAX = 4096;
 const HEX = /^[0-9a-f]{64}$/;
@@ -22,7 +22,7 @@ function asFeature(row) {
       !(name===null||text(name))||!object(labels)||!object(context)) throw new Error('Invalid station row');
   const properties={id,feature,station,name,state:'present'};
   for(const [k,v] of Object.entries(context))if(CONTEXT.has(k)&&text(v))properties[k]=v;
-  for(const [k,v] of Object.entries(labels))if(LABEL.test(k)&&text(v)&&(k!=='name'||!name))properties[k]=v;
+  for(const [k,v] of Object.entries(labels))if((LABEL.test(k)||stationAliasField(k))&&text(v)&&(k!=='name'||!name))properties[k]=v;
   // Preserve an independent alternative canonical label as a matching name.
   if(name&&text(labels.name)&&labels.name!==name)properties.atlas_name=labels.name;
   return {type:'Feature',geometry:{type:'Point',coordinates:[lng,lat]},properties};
@@ -66,9 +66,11 @@ export function createStationSearchReader({root,fetcher=fetch,limitMs=2200,boots
       if(directories.size>8)directories.delete(directories.keys().next().value);
       if(!Object.hasOwn(d.entries,key))return {result:empty('complete'),refresh:true};
       const broad=d.entries[key]===null;
-      const exact=broad?stationExactKey(q):null;
-      if(broad && (exact===null || !Object.hasOwn(d.entries,exact)))return {result:empty('broad'),refresh:true};
-      const entry=d.entries[broad?exact:key];
+      const limited=d.limited?.[key]===true;
+      const exact=broad||limited?stationExactKey(q):null;
+      const specific=exact!==null && Object.hasOwn(d.entries,exact);
+      if(broad && !specific)return {result:empty('broad'),refresh:true};
+      const selected=specific?exact:key, entry=d.entries[selected];
       if(!Array.isArray(entry)||entry.length!==3)return {result:unavailable()};
       const [start,length,count]=entry;
       if(!bounded(start,0,64*1024*1024)||!bounded(length,1,m.cap)||!bounded(count,1,ROW_MAX))return {result:unavailable()};
@@ -84,7 +86,8 @@ export function createStationSearchReader({root,fetcher=fetch,limitMs=2200,boots
       if(packed[0]!==0x1f||packed[1]!==0x8b)return {result:unavailable()};
       const data=await jsonBody(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip')),RAW_MAX);
       if(data?.schema!==SEARCH_SCHEMA||data.generation!==m.generation||!Array.isArray(data.rows)||data.rows.length!==count)return {result:unavailable()};
-      return {result:{status:broad?'broad':'complete',features:data.rows.map(asFeature)}};
+      const status=limited||d.limited?.[selected]===true?'limited':broad?'broad':'complete';
+      return {result:{status,features:data.rows.map(asFeature)}};
     }
     try{
       const seed=pinned;

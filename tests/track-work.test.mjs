@@ -135,7 +135,7 @@ test('shared inputs are privately copied per job; independently owned equal byte
  assert.deepEqual([...new Uint8Array(secondMessage.stations[0].data)],[1,2,3]);
  w.respond(w.messages[1]); await second;
 });
-test('atlastracks reports actionable coverage without changing the best-effort render payload',async()=>{
+test('atlastracks preserves complete bytes and adds only the partial flag for both kinds of missing input',async()=>{
  const protocols={},calls=new Map(),previous=globalThis.Worker;let adapters,seen=0;
  globalThis.Worker=class{
   terminate(){}
@@ -152,10 +152,15 @@ test('atlastracks reports actionable coverage without changing the best-effort r
   const get=(x,y)=>protocols.atlastracks({url:`atlastracks://14/${x}/${y}`},new AbortController());
   const partial=await get(8192,8192);assert.equal(partial.atlasCoverage,'retryable-partial');
   const fixed=await get(8192,8192);assert.equal(fixed.atlasCoverage,'complete');
-  assert.deepEqual(fixed.data,partial.data,'coverage does not alter byte encoding');
+  const expected=tags=>{
+   const b=encode.fromGeojsonVt({atlas_track_counts:{features:[{type:1,geometry:[[25,35]],tags}]}},{version:2,extent:4096});
+   return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
+  };
+  assert.deepEqual(fixed.data,expected({tracks:2}));
+  assert.deepEqual(partial.data,expected({tracks:2,partial:true}));
   const cached=await get(8192,8192);assert.deepEqual(cached,fixed);assert.equal(seen,2);
   const permanent=await get(8200,8200);assert.equal(permanent.atlasCoverage,'partial');
-  assert.deepEqual(permanent.data,fixed.data);
+  assert.deepEqual(permanent.data,partial.data);
   const checked=[...calls].filter(([path,n])=>n>1);
   assert.equal(checked.length,1,'only the transiently failed input was fetched a second time');
   assert.ok(checked[0][0].endsWith('/8192/8192'));
