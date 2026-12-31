@@ -372,7 +372,19 @@ stage's unconnected type, a name, owner or operator alone is insufficient.
 Two distinct former states give a `former` observation. A conflicting
 plan, construction or current use cannot supply that stage. The literal
 chain stays in `lifecycle_source`. The classifier never uses gauge to
-infer the mode. Only new full regional responses gain these selectors.
+infer the mode.
+
+A literal asterisk in `<state>:railway` leaves the mode unspecified.
+Apply the same independent track evidence and facility checks to these
+ways, even when they have no primary railway value. A track reference
+of `*` cannot supply that evidence. For example, a siding can qualify
+while an unlabelled outline that touches it remains unclassified. When
+the way itself gives a former stage and a different former prefix has a
+placeholder, keep the explicit stage and show both tags. A conflicting
+plan or positive flag cannot establish a single state. A historical
+prefix alone has no effect on a reopened track.
+
+Only new full regional responses gain the literal equality selectors.
 An incremental update keeps the cached full response's exact query.
 The extract selection already retains lifecycle prefixes.
 

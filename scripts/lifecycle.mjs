@@ -44,6 +44,9 @@ function alignment(tags) {
 // mode. An inactive facility can use the same prefix. Require separate
 // line evidence and retain the exact stage expression for the inspector.
 export const UNTYPED_VALUES = ['yes', 'railway', ...STATES];
+// The regional builder uses UNTYPED_VALUES as regular expression alternatives.
+// Match this literal separately, including on ways without a primary railway tag.
+export const MODE_PLACEHOLDER = '*';
 const formerStages = new Set(['disused','abandoned','razed','demolished','removed']);
 const railServices = new Set(['siding','spur','crossover','yard']);
 function lineEvidence(tags, key) {
@@ -52,7 +55,7 @@ function lineEvidence(tags, key) {
     if (gauge && String(gauge).split(';').every(v => /^[1-9]\d*$/.test(v.trim()))) return true;
     if (/^[1-9]\d*$/.test(tags[prefix + 'tracks'])) return true;
     const ref = tags[prefix + 'railway:track_ref']?.trim();
-    if (ref && !/^(?:unknown|no|none|yes|\?)$/i.test(ref)) return true;
+    if (ref && !/^(?:unknown|no|none|yes|\?|\*)$/i.test(ref)) return true;
     if ((!tags.highway || prefix) && railServices.has(tags[prefix + 'service'])) return true;
   }
   return false;
@@ -60,11 +63,19 @@ function lineEvidence(tags, key) {
 
 function untypedStage(tags) {
   if (tags.railway && !STATES.includes(tags.railway)) return;
-  const keys = STATES.filter(key => tags[key + ':railway'] || key === tags.railway);
-  if (keys.length !== 1 || ALIGNMENT_PREFIXES.some(key => tags[key + ':railway'])) return;
-  const [key] = keys, scoped = tags[key + ':railway'];
-  const type = tags[key];
-  if (scoped && !UNTYPED_VALUES.includes(scoped)) return;
+  const prefixes = STATES.filter(key => tags[key + ':railway']);
+  const key = tags.railway || prefixes[0];
+  if (!key || prefixes.length > 1 || ALIGNMENT_PREFIXES.some(key => tags[key + ':railway'])) return;
+  const [prefix = key] = prefixes, scoped = tags[prefix + ':railway'];
+  const type = tags[key], placeholder = scoped === MODE_PLACEHOLDER;
+  // An explicit former state can also carry an older, untyped prefix.
+  // Keep the primary stage and both literals without guessing a mode from
+  // the prefix. A plan, construction or another positive flag can conflict.
+  if (prefix !== key && !(placeholder && formerStages.has(key) && formerStages.has(prefix))) return;
+  if (placeholder && STATES.some(s =>
+    positive(tags[s + ':station']) || positive(tags[s + ':platform']) ||
+    (s !== key && (tags[s] === 'yes' || TRACKS.includes(tags[s]))))) return;
+  if (scoped && !placeholder && !UNTYPED_VALUES.includes(scoped)) return;
   if (type && !TRACKS.includes(type) && !['yes','railway'].includes(type)) return;
   if (!scoped && type !== 'railway') return;
   // Follow only a literal chain, such as demolished:railway=disused
@@ -82,7 +93,7 @@ function untypedStage(tags) {
   if (mixed && (!formerStages.has(key) || !formerStages.has(scoped))) return;
   const evidence = [];
   if (tags.railway) evidence.push('railway=' + key);
-  if (scoped) evidence.push(key + ':railway=' + scoped);
+  if (scoped) evidence.push(prefix + ':railway=' + scoped);
   if (type) evidence.push(key + '=' + type);
   if (inner) evidence.push(scoped + '=' + inner);
   return {state:mixed ? 'former' : key, source:key, kind, evidence:evidence.join(' · ')};
@@ -227,7 +238,9 @@ export function toGeoJSON(json) {
     const standard = track ? flaggedTrackState(tags) :
       STATES.includes(tags.railway) ? tags.railway : STATES.find(s => TRACKS.includes(tags[`${s}:railway`]));
     const kind = track ? tags.railway : standard && (tags[standard + ':railway'] || tags[standard]);
-    const known = standard && (!kind || TRACKS.includes(kind) || kind === 'yes');
+    // A placeholder on another prefix must also bypass the bare-stage rail default.
+    const known = standard && (TRACKS.includes(kind) || kind === 'yes' ||
+      (!kind && !STATES.some(s => tags[s + ':railway'] === MODE_PLACEHOLDER)));
     const extra = !track && !known ? (!standard && alignment(tags)) || untypedStage(tags) : undefined;
     const state = known ? standard : extra?.state;
     if (!state) continue;

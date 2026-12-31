@@ -24,7 +24,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {checkAssembly, coversWorld} from './build-extract-branch-lines.mjs';
 import {readElements} from './extract-elements.mjs';
-import {STATES, TRACKS, UNTYPED_VALUES, flaggedTrackState, hasAlignmentTag, toGeoJSON} from './lifecycle.mjs';
+import {STATES, TRACKS, UNTYPED_VALUES, MODE_PLACEHOLDER, flaggedTrackState, hasAlignmentTag, toGeoJSON} from './lifecycle.mjs';
 import {lifecycleDetail} from './lifecycle-tile.mjs';
 import {lifecycleRegression, stateCounts, writeLifecycleSnapshot} from './lifecycle-files.mjs';
 import {checkPolarFiles} from './polar-publication.mjs';
@@ -41,7 +41,7 @@ export const LIFECYCLE_TRACKS = TRACKS;
 export const isLifecycleWay = ({type, tags = {}}) => type === 'way'
   && (STATES.includes(tags.railway) || STATES.some(state => {
     const value = tags[state + ':railway'];
-    return value && (TRACKS.includes(value) || UNTYPED_VALUES.includes(value));
+    return value && (TRACKS.includes(value) || UNTYPED_VALUES.includes(value) || value === MODE_PLACEHOLDER);
   }) ||
     flaggedTrackState(tags) !== undefined || hasAlignmentTag(tags));
 
