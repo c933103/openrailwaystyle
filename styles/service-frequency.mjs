@@ -166,19 +166,26 @@ export function nearestServiceFeature(services, point, project, z, settings, now
 export function nearestLineFeature(features, point, project, offsetFor=()=>0) {
   let best = features[0], bestDistance = Infinity;
   for (const f of features) {
-    const offset = offsetFor(f);
-    const lines = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
-    for (const line of lines) for (let k = 1; k < line.length; k++) {
-      const a = project(line[k - 1]), b = project(line[k]), dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
-      if (!len) continue;
-      // The segment shifted to the right of its direction (screen y points down).
-      const nx = -dy / len * offset, ny = dx / len * offset;
-      const t = Math.max(0, Math.min(1, ((point.x - a.x - nx) * dx + (point.y - a.y - ny) * dy) / (len * len)));
-      const d = Math.hypot(a.x + nx + t * dx - point.x, a.y + ny + t * dy - point.y);
-      if (d < bestDistance) { bestDistance = d; best = f; }
-    }
+    const d = lineFeatureDistance(f,point,project,offsetFor(f));
+    if (d < bestDistance) { bestDistance = d; best = f; }
   }
   return best;
+}
+
+export function lineFeatureDistance(f, point, project, offset=0) {
+  if (!f.geometry?.coordinates || !['LineString','MultiLineString'].includes(f.geometry.type)) return Infinity;
+  let bestDistance = Infinity;
+  const lines = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
+  for (const line of lines) for (let k = 1; k < line.length; k++) {
+    const a = project(line[k - 1]), b = project(line[k]), dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+    if (!len) continue;
+    // The segment shifted to the right of its direction (screen y points down).
+    const nx = -dy / len * offset, ny = dx / len * offset;
+    const t = Math.max(0, Math.min(1, ((point.x - a.x - nx) * dx + (point.y - a.y - ny) * dy) / (len * len)));
+    const d = Math.hypot(a.x + nx + t * dx - point.x, a.y + ny + t * dy - point.y);
+    if (d < bestDistance) bestDistance = d;
+  }
+  return bestDistance;
 }
 
 // No polling or requests. Reevaluate at the earliest loaded profile expiry,

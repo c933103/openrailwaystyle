@@ -1,16 +1,16 @@
-export {stageGaugeLookup, stageWay} from './stage-gauges.mjs?v=20261231-density-certificate';
-export {ownerLookup, ownerWay} from './owner-tags.mjs?v=20261231-density-certificate';
-export {controlLookup, controlWay} from './control-tags.mjs?v=20261231-density-certificate';
-export {speedLookup, speedWay} from './speed-tags.mjs?v=20261231-density-certificate';
-import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261231-density-certificate';
+export {stageGaugeLookup, stageWay} from './stage-gauges.mjs?v=20261231-inspection-choices';
+export {ownerLookup, ownerWay} from './owner-tags.mjs?v=20261231-inspection-choices';
+export {controlLookup, controlWay} from './control-tags.mjs?v=20261231-inspection-choices';
+export {speedLookup, speedWay} from './speed-tags.mjs?v=20261231-inspection-choices';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261231-inspection-choices';
 export {groupedRailwayLine};
-import {protectionDeclaration, resolveProtectionCodes, operatingMethods, protectionDetails, protectionStageEntries, protectionStages} from './control-evidence.mjs?v=20261231-density-certificate';
-import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261231-density-certificate';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261231-density-certificate';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261231-density-certificate';
+import {protectionDeclaration, resolveProtectionCodes, operatingMethods, protectionDetails, protectionStageEntries, protectionStages} from './control-evidence.mjs?v=20261231-inspection-choices';
+import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261231-inspection-choices';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261231-inspection-choices';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261231-inspection-choices';
 
-export {providerAxleProperties,axleClassConflict,axleFieldRows,axleLoad,formatAxleLoad,axlePaint,axleLabel,sharedAxleHighway} from './axle-load.mjs?v=20261231-density-certificate';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261231-density-certificate';
+export {providerAxleProperties,axleClassConflict,axleFieldRows,axleLoad,formatAxleLoad,axlePaint,axleLabel,sharedAxleHighway} from './axle-load.mjs?v=20261231-inspection-choices';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261231-inspection-choices';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -825,7 +825,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // can share a colour, so keep the original strings in the legend.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261231-density-certificate';
+export {ownerColor} from './owner-color.mjs?v=20261231-inspection-choices';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the

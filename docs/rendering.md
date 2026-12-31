@@ -334,11 +334,9 @@ over neighbouring station labels.
 For parallel lines in the same WebGL layer at equal priority, direct
 hits take precedence over padding. Among these candidates the closest
 projected segment wins. Multipart lines are measured part by part,
-including clipped endpoints. This selects the nearest drawn geometry
-at the current zoom. It cannot resolve coincident or missing geometry.
-Layer priority and the list of alternative tracks are preserved. Offset
-and translated strokes retain their render order, with side-by-side
-services measured using their own offsets.
+including clipped endpoints. Offset and translated strokes retain their
+render order, with side-by-side services measured using their own offsets.
+Identified tracks also compete across layers as described below.
 
 The pinned MapLibre 5.24 renderer separates these requirements through
 identical-layout place-label twins. A zero-opacity placement representative
@@ -633,14 +631,28 @@ Below zoom 7 the provider's tiles hold main lines only. From zoom 4 the atlas ad
 
 ## Selecting overlapping track segments
 
-When a click or tap selects an identified track and also reaches other
-identified tracks, **Track segments here** lists the ways in hit order.
-Select a different way to read its attributes and follow its OpenStreetMap
-link. Both map renderers keep the first result selected initially.
-Repeated tile fragments and system strokes share an entry for the same
-way and lifecycle state. Stations and services keep their own selection
-rules. This list describes rendered hits in the current view. It cannot
-measure the number of physical tracks or include hidden geometry.
+A click or tap can hit a crossing above a track or a signal beside a
+platform. Use **Objects here** to switch between the visible records.
+A list of tracks alone uses **Track segments here**. Services alone use
+**Service segments here**. Each list is a native select that also works
+with the keyboard. The chosen record supplies its own details and links.
+A symbol reached only by the WebGL search margin cannot hide a direct
+track hit. Canvas tests symbols against their painted bounds.
+
+Both renderers rank track hits within their slots, keeping point and
+service priorities. Direct hits come first, then the nearest projected
+segment in the clicked world copy. Distances rounded to 1/64 of a CSS
+pixel break ties by current state, stable identity and source. Repeated
+tile fragments and system strokes share one entry per way and state.
+Grouped lines remain separate from individual ways. A repeated service
+group can still have different segment or frequency evidence.
+
+Changing language or units keeps the chosen record. On a renderer change
+the map looks for the same identity at the saved location and reads fresh
+details from visible features. A neighbouring way or a different state of
+the same way cannot take its place. The available choices describe the
+current map and zoom. They cannot measure the number of physical tracks
+or reveal geometry missing from that view.
 
 ## Train control levels in Atlas tiles
 

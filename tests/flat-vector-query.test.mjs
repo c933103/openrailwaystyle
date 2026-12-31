@@ -82,6 +82,22 @@ test('an adjacent buffered copy cannot count as paint or hide an actual marker h
   assert.equal(hits()[0].properties.copy,'west');
 });
 
+test('Canvas ranks clipped parts of the same way by painted distance and retains each state',()=>{
+  const segment=(y,state)=>({type:2,id:47,tags:{id:'way-47',state},geometry:[[[1024,y],[3072,y]]]});
+  for(const pieces of [[2160,2048],[2048,2160]]){
+    const vector=flatVectorTile(vtPbf.fromGeojsonVt({rail:{features:[
+      ...pieces.map(y=>segment(y,'present')),segment(2144,'disused'),
+    ]}},{version:2,extent:4096}));
+    const source=new Map([['v',[{tile,vector},{tile,vector}]]]);
+    const hits=compileFlatVectorQuery([line])(camera,[128,128],source);
+    assert.equal(hits.length,2);
+    const present=hits.find(h=>h.properties.state==='present');
+    assert.equal(present.direct,true);
+    assert.ok(present.distance<0.1);
+    assert.equal(hits.find(h=>h.properties.state==='disused').direct,false);
+  }
+});
+
 test('Canvas vector query returns original line and station identities without duplicate copies',()=>{
   const query=compileFlatVectorQuery([line,station]);
   const [rail]=query(camera,[128,56],frame);

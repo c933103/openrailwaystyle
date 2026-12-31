@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {createInspectorRows, createFeatureInspector, trackChoices, trackSelector, serviceChoices, serviceRelations, serviceSelector} from '../styles/feature-inspector.mjs';
+import {createInspectorRows, createFeatureInspector, inspectionChoices, objectSelector, orderTrackHits, trackChoices, trackSelector, serviceChoices, serviceRelations, serviceSelector} from '../styles/feature-inspector.mjs';
 import {renderLegendUI} from '../styles/legend-ui.mjs';
 
 function ui() {
@@ -50,6 +50,55 @@ test('service choices keep conflicting observations but never mix layer hits or 
     select.selectedIndex=3;select.dispatchEvent(new f.dom.window.Event('change'));
     assert.equal(selected,long);
   } finally {f.dom.window.close();}
+});
+
+test('mixed inspection keeps one choice per object, role, lifecycle state and service observation', () => {
+  const f = ui();
+  try {
+    const crossing = {source:'crossingsDetail', sourceLayer:'level_crossings', id:47,
+      layer:{id:'infrastructure-crossing-marks'}, properties:{kind:'road'}};
+    const track = {source:'railway', layer:{id:'infrastructure-tracks'}, properties:{osm_id:47, name:'<Track>'}};
+    const former = {...track, properties:{...track.properties, state:'disused'}};
+    const signal = {source:'railwaySignals', layer:{id:'infrastructure-signal-points'}, properties:{id:47}};
+    const entrance = {source:'stationEntrances', layer:{id:'infrastructure-entrance-points'}, properties:{id:47}};
+    const power = {source:'electricCatenary', layer:{id:'energy-masts'}, properties:{id:'47-mast'}};
+    const route = {source:'serviceRoutes', layer:{id:'service-routes'}, properties:{id:47, ref:'Local', frequency_am:2}};
+    const other = {...route, properties:{...route.properties, frequency_am:3}};
+    const copy = {...route, properties:{...route.properties, atlas_zh:'cn'}};
+    const marker = {...crossing, layer:{id:'infrastructure-crossing-dots'}};
+    const list = inspectionChoices([crossing, marker, signal, entrance, power, track, {...track}, former, route, copy, other]);
+    assert.deepEqual(list, {kind:'Object', choices:[crossing, signal, entrance, power, track, former, route, other]});
+    assert.equal(inspectionChoices([marker, crossing]), null);
+    assert.equal(inspectionChoices([track, former]).kind, 'Track');
+    assert.equal(inspectionChoices([route, copy, other]).kind, 'Service');
+    let selected;
+    const label = objectSelector(f.document, list.choices, signal, 'en', next => { selected = next; });
+    const select = label.querySelector('select');
+    assert.equal(label.control, select);
+    assert.match(label.textContent, /^Objects here \(8\)/);
+    assert.equal(select.selectedIndex, 1);
+    assert.match(select.options[0].text, /Crossing · node 47/);
+    assert.match(select.options[4].text, /Track · <Track> · Way 47/);
+    assert.equal(select.querySelector('track'), null);
+    select.selectedIndex = 4;
+    select.dispatchEvent(new f.dom.window.Event('change'));
+    assert.equal(selected, track);
+  } finally {f.dom.window.close();}
+});
+
+test('track ranking is stable across tile and layer order without displacing other objects', () => {
+  const hit = (osm_id, distance, direct = true, state = 'present') => ({
+    source:'railway', layer:{id:'infrastructure-tracks'}, properties:{osm_id, state}, direct, distance,
+  });
+  const a = hit(20, 1), b = hit(12, 1.001), far = hit(20, 3), inactive = hit(12, 1, true, 'disused');
+  const tolerance = hit(55, 0.7, false), signal = {source:'railwaySignals', layer:{id:'infrastructure-signal-points'}, properties:{id:1}};
+  for (const hits of [[far, a, b, inactive, tolerance], [tolerance, inactive, b, a, far]]) {
+    hits.splice(1, 0, signal);
+    const list = inspectionChoices(orderTrackHits(hits, f => f));
+    assert.deepEqual(list.choices, [b, signal, a, inactive, tolerance]);
+  }
+  const overview = {...a, source:'control', layer:{id:'control-overview'}};
+  assert.equal(inspectionChoices([a, overview]).choices.length, 2);
 });
 
 test('overlapping tracks preserve hit order, way identity, state and keyboard selection', () => {

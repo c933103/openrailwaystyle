@@ -1,47 +1,47 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261231-density-certificate';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261231-density-certificate';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261231-density-certificate';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261231-density-certificate';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261231-density-certificate';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261231-density-certificate';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261231-density-certificate';
-import {renderLegendUI} from './legend-ui.mjs?v=20261231-density-certificate';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, serviceChoices, serviceSelector, serviceRelations, orderFlatHits} from './feature-inspector.mjs?v=20261231-density-certificate';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261231-inspection-choices';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261231-inspection-choices';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261231-inspection-choices';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261231-inspection-choices';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261231-inspection-choices';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261231-inspection-choices';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261231-inspection-choices';
+import {renderLegendUI} from './legend-ui.mjs?v=20261231-inspection-choices';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackKey, orderTrackHits, inspectionKey, inspectionChoices, objectSelector, trackSelector, serviceChoices, serviceSelector, serviceRelations, orderFlatHits} from './feature-inspector.mjs?v=20261231-inspection-choices';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261231-density-certificate';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261231-density-certificate';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261231-density-certificate';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261231-density-certificate';
-import {createWorldFonts} from './world-font.mjs?v=20261231-density-certificate';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261231-density-certificate';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261231-inspection-choices';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261231-inspection-choices';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261231-inspection-choices';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261231-inspection-choices';
+import {createWorldFonts} from './world-font.mjs?v=20261231-inspection-choices';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261231-inspection-choices';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261231-density-certificate';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, ownerLookup, ownerWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261231-density-certificate';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261231-inspection-choices';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, ownerLookup, ownerWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261231-inspection-choices';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261231-density-certificate';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261231-density-certificate';
-import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261231-density-certificate';
-import {departureItem} from './departures-ui.mjs?v=20261231-density-certificate';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261231-density-certificate';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261231-density-certificate';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261231-density-certificate';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261231-density-certificate';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261231-density-certificate';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261231-density-certificate';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261231-density-certificate';
-import {installWatchGesture} from './watch-map.mjs?v=20261231-density-certificate';
-import {createRailRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261231-density-certificate';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261231-density-certificate';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261231-density-certificate';
-import {createBundleReader} from './tile-bundles.mjs?v=20261231-density-certificate';
-import {withAssetDeadline} from './asset-request.mjs?v=20261231-density-certificate';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261231-density-certificate';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261231-density-certificate';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261231-density-certificate';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261231-density-certificate';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261231-density-certificate';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261231-density-certificate';
-import {stationLocation} from './station-location.mjs?v=20261231-density-certificate';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261231-inspection-choices';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261231-inspection-choices';
+import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261231-inspection-choices';
+import {departureItem} from './departures-ui.mjs?v=20261231-inspection-choices';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261231-inspection-choices';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261231-inspection-choices';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261231-inspection-choices';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261231-inspection-choices';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261231-inspection-choices';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261231-inspection-choices';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, lineFeatureDistance, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261231-inspection-choices';
+import {installWatchGesture} from './watch-map.mjs?v=20261231-inspection-choices';
+import {createRailRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261231-inspection-choices';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261231-inspection-choices';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261231-inspection-choices';
+import {createBundleReader} from './tile-bundles.mjs?v=20261231-inspection-choices';
+import {withAssetDeadline} from './asset-request.mjs?v=20261231-inspection-choices';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261231-inspection-choices';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261231-inspection-choices';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261231-inspection-choices';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261231-inspection-choices';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261231-inspection-choices';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261231-inspection-choices';
+import {stationLocation} from './station-location.mjs?v=20261231-inspection-choices';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -109,7 +109,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261231-density-certificate';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261231-inspection-choices';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1065,16 +1065,86 @@ function stationObject(osmId) {
 }
 // Keep the hit list for language and unit redraws without serializing it
 // into a restored selection or retaining a closed panel's tile features.
-const segmentHits = new WeakMap();
-function inspectHits(hits, lngLat) {
-  const choices = hits[0].layer?.id === 'service-routes' ? serviceChoices(hits) : trackChoices(hits);
-  for (const feature of choices.length ? choices : [hits[0]]) {
-    if (!feature.properties.atlas_han) feature.properties = {...feature.properties, ...locate(lngLat.lng,lngLat.lat)};
+const inspectionLists = new WeakMap();
+function bindInspection(selected, list, lngLat) {
+  for (const feature of list?.choices ?? [selected]) {
+    if (!feature.properties?.atlas_han) feature.properties = {...feature.properties, ...locate(lngLat.lng,lngLat.lat)};
     feature.clickLngLat = lngLat;
-    if (choices.length) segmentHits.set(feature, choices);
-    else segmentHits.delete(feature);
+    if (list) inspectionLists.set(feature, list);
+    else inspectionLists.delete(feature);
   }
+}
+
+function inspectHits(hits, lngLat) {
+  bindInspection(hits[0], inspectionChoices(hits), lngLat);
   showDetails(hits[0]);
+}
+
+// A renderer can paint the chosen way before a crossing or a neighbouring
+// line arrives. Rebuild the menu from the frame at the original click. Do
+// not disturb focus, reopen a closed panel or choose a new record.
+let queryInspectionAt;
+function refreshInspection() {
+  const feature = currentFeature, at = feature?.clickLngLat;
+  if (!at || !queryInspectionAt || $('details').hidden || settings.ui === 'watch') return;
+  const hits = queryInspectionAt([at.lng,at.lat]);
+  const key = inspectionKey(feature);
+  const index = hits.findIndex(f => inspectionKey(f) === key);
+  if (index < 0) return;
+  const previous = inspectionLists.get(feature);
+  hits[index] = feature;
+  const list = inspectionChoices(hits);
+  const old = previous?.choices ?? [feature], next = list?.choices ?? [feature];
+  if (old.length === next.length) {
+    const keys = new Set(old.map(inspectionKey));
+    if (next.every(f => keys.has(inspectionKey(f)))) return;
+  }
+  const panel = $('detail-content');
+  const selector = panel.querySelector('.object-choices, .track-choices, .service-choices');
+  const focused = selector?.contains(document.activeElement);
+  selector?.remove();
+  bindInspection(feature, list, at);
+  showInspectionChoices(feature);
+  if (focused) panel.querySelector('label select')?.focus({preventScroll:true});
+}
+
+function showInspectionChoices(feature) {
+  const list = inspectionLists.get(feature);
+  if (!list) return;
+  const panel = $('detail-content');
+  const draw = list.kind === 'Track' ? trackSelector : list.kind === 'Service' ? serviceSelector : objectSelector;
+  const label = draw(document, list.choices, feature, settings.language, next => {
+    showDetails(next);
+    panel.scrollTop = 0;
+    panel.querySelector('.' + label.className + ' select')?.focus({preventScroll:true});
+    if (useFlat) void renameFlatSelection?.();
+    else renameOpenMajorStation();
+  });
+  const title = panel.querySelector('h2');
+  if (title) title.after(label);
+  else panel.prepend(label);
+}
+
+function orderWebTracks(hits, point, project) {
+  if (!hits.some(trackKey)) return hits;
+  const symbol = f => f.geometry?.type === 'Point' && (f.layer?.type ?? map.getLayer(f.layer.id)?.type) === 'symbol';
+  const candidates = hits.filter(f => trackKey(f) || symbol(f));
+  if (candidates.length < 2) return hits;
+  const layers = [...new Set(candidates.map(f => f.layer.id))];
+  const exact = map.queryRenderedFeatures([point.x,point.y], {layers});
+  const direct = new Set(exact.map(inspectionKey));
+  // Canvas tests labels and icons against the bounds it painted. When
+  // the pointer is on a track, a nearby symbol in the seven-pixel search
+  // margin alone should not capture it. Keep all actual symbol hits.
+  if (exact.some(trackKey)) hits = hits.filter(f => !symbol(f) || direct.has(inspectionKey(f)));
+  return orderTrackHits(hits, feature => ({
+    direct:direct.has(trackKey(feature)), distance:lineFeatureDistance(feature, point, project),
+  }));
+}
+
+function projectNearLongitude(lng, [x,y]) {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(y) > 90) return {x:Infinity,y:Infinity};
+  return map.project([x + 360 * Math.round((lng - x)/360), y]);
 }
 const inspectStages = stageGaugeLookup((url, options) => fetch(url, options));
 async function addStageGauges(dl, feature) {
@@ -1167,12 +1237,32 @@ async function addLoadingEvidence(dl, feature) {
   if (!rows) row(dl, 'Loading-gauge evidence', 'Supplementary way tags unavailable in this snapshot');
   else for (const [label, value] of rows) row(dl, label, value);
 }
+// A platform or overview crossing can resolve to a more precise record
+// without losing the user's other choices at that point.
+function replaceInspection(previous, next) {
+  const list = inspectionLists.get(previous);
+  if (list && previous !== next) {
+    list.choices[list.choices.indexOf(previous)] = next;
+    inspectionLists.set(next, list);
+    inspectionLists.delete(previous);
+  }
+  return next;
+}
+
 function showDetails(feature) {
   cancelSelectionRestore?.();
   cancelProfile();
   platformLengths?.prioritizeEdge(['platformEdges','platformLengths'].includes(feature.source)?feature:null);
-  if(['platformEdges','platformLengths','platforms','platformNumbers'].includes(feature.source))feature=platformLengths?.enrich(feature)||feature;
+  if (['platformEdges','platformLengths','platforms','platformNumbers'].includes(feature.source)) {
+    const enriched = platformLengths?.enrich(feature);
+    if (enriched) feature = replaceInspection(feature, enriched);
+  }
   currentFeature = feature;
+  renderDetails(feature);
+  if (feature.layer?.id !== 'service-routes') showInspectionChoices(feature);
+}
+
+function renderDetails(feature) {
   // Track power methods; chargers in the same source (any mapped shape) carry power_kind.
   if (feature.source==='electricMethods' && !feature.properties?.power_kind) {
     const p=feature.properties,panel=$('detail-content');
@@ -1192,7 +1282,10 @@ function showDetails(feature) {
   }
   if (['electricFacilities','electricMethods','electricCatenary','electricSubstations','energyNetworkOverview','energyNetworkContext','energyNetworkDetail','energyNetworkEquipment'].includes(feature.source)) { showPowerFacilityDetails(feature); return; }
   if([...SIGNAL_SOURCES,'stationEntrances'].includes(feature.source)){showRailwayPointDetails(feature);return;}
-  if (INFRASTRUCTURE_POINTS.includes(feature.layer?.id)) { showInfrastructureContext(feature); return; }
+  if (INFRASTRUCTURE_POINTS.includes(feature.layer?.id)) {
+    showInfrastructureContext(feature, next => showDetails(replaceInspection(feature, next)));
+    return;
+  }
   if (feature.layer?.id.startsWith('context-')) { showContextDetails(feature); return; }
   if (feature.layer?.id.startsWith('aerialway-')) { showAerialwayDetails(feature); return; }
   if (feature.layer?.id === 'service-routes') { showServiceDetails(feature); frequencyExpiry?.update(); return; }
@@ -1203,11 +1296,6 @@ function showDetails(feature) {
   const panel = $('detail-content'); panel.replaceChildren();
   panel.append(textNode('div', isPlatform?'RAILWAY PLATFORM':isStation ? 'RAILWAY STATION' : 'RAILWAY INFRASTRUCTURE', 'eyebrow'));
   panel.append(textNode('h2', (feature.layer?.id === 'owner-mainline' ? 'Railway ownership' : displayName(p, settings.language)) || (isPlatform ? (p.ref ? `Platform ${p.ref}` : 'Platform') : isStation ? 'Unnamed station' : 'Unnamed railway')));
-  const choices = segmentHits.get(feature);
-  if (choices) panel.append(trackSelector(document, choices, feature, settings.language, next => {
-    showDetails(next);
-    panel.querySelector('.track-choices select')?.focus({preventScroll:true});
-  }));
   const dl = document.createElement('dl');
   if (feature.layer?.id === 'owner-mainline') {
     row(dl,'Owner',p.owner);
@@ -1441,11 +1529,7 @@ function showServiceDetails(feature) {
   const p = feature.properties, panel = $('detail-content'); panel.replaceChildren();
   panel.append(textNode('div', 'RAIL SERVICE', 'eyebrow'), textNode('h2', displayName(p, settings.language) || p.ref || 'Unnamed service'));
   const dl = document.createElement('dl');
-  const choices = segmentHits.get(feature);
-  if (choices) panel.append(serviceSelector(document, choices, feature, settings.language, next => {
-    showDetails(next);
-    panel.querySelector('.service-choices select')?.focus({preventScroll:true});
-  }));
+  showInspectionChoices(feature);
   row(dl, 'Type', SERVICE_KINDS[p.kind]);
   row(dl, 'Reference', p.ref);
   const relations = document.createDocumentFragment();
@@ -2136,7 +2220,7 @@ function inspectionIdentity(feature) {
     return {source,sourceLayer,id:'relation:'+ids.representative,geometry:'LineString',
       service:JSON.stringify([ids.group,ids.segment])};
   }
-  const raw=feature.id;
+  const raw=trackKey(feature) ?? feature.id;
   const hasID=typeof raw==='number'&&Number.isSafeInteger(raw)||typeof raw==='string'&&raw.length;
   const osm=hasID ? null : osmObject(feature);
   const id=hasID ? String(raw) : osm ? `${osm.type}:${osm.id}` : '';
@@ -2148,9 +2232,9 @@ function inspectionIdentity(feature) {
 }
 function rendererSelection(feature) {
   const key=inspectionIdentity(feature);
-  if(key?.service && segmentHits.get(feature)?.some(other=>
+  if(key?.service && inspectionLists.get(feature)?.choices.some(other=>
     other!==feature && inspectionIdentity(other)?.service===key.service))return null;
-  const location=feature?.geometry?.type==='Point'?feature.geometry.coordinates:
+  const location=feature?.geometry?.type==='Point' && !inspectionLists.has(feature)?feature.geometry.coordinates:
     [feature?.clickLngLat?.lng,feature?.clickLngLat?.lat];
   const at=Array.isArray(location) ? location.slice(0,2) : null;
   return key&&at?.length===2&&at.every(Number.isFinite)&&Math.abs(at[0])<=540&&Math.abs(at[1])<=90 ? {key,at} : null;
@@ -2188,9 +2272,7 @@ function restoreRendererSelection(selection, query) {
     const feature=hits.find(matches);
     if (!feature) return;
     cancel();
-    feature.properties=feature.properties?.atlas_han ? feature.properties : {...feature.properties,...locate(lng,lat)};
-    feature.clickLngLat={lng,lat};
-    showDetails(feature);
+    inspectHits([feature,...hits],{lng,lat});
     if(useFlat)void renameFlatSelection?.();
     else renameOpenMajorStation();
   },125);
@@ -2199,6 +2281,7 @@ function restoreRendererSelection(selection, query) {
   mount.addEventListener('pointerdown',cancel,{capture:true,once:true});
 }
 function restoreRendererWork(querySelection) {
+  queryInspectionAt = querySelection;
   if (!stagedFlatEntry) return;
   let pending,state;
   const consume = () => {
@@ -2838,12 +2921,13 @@ async function initialize() {
       },
       onReadout(position,zoom) {flatReadout=[position,zoom];updateReadout();},
       onDrawingProfile:line=>{if(settings.ui!=='watch')void showProfile(line);},
+      onInspectionFrame:refreshInspection,
       onInspect(hits,[lng,lat]) {
         if (settings.ui==='watch') return;
         const ordered=orderFlatHits(hits,(a,b)=>featurePickRank(a)-featurePickRank(b)||
           stationRank(a.properties)-stationRank(b.properties));
         if (!ordered.length) return;
-        inspectHits(ordered,{lng,lat});
+        inspectHits(orderTrackHits(ordered, f => f),{lng,lat});
         void renameFlatSelection();
       },
       onNavigate(view,reason) {
@@ -2961,7 +3045,7 @@ async function initialize() {
     for(const buttons of [[compass],[zoomIn,zoomOut],[locateButton],[detailButton,drawButton,measureButton]])
       toolButtons.append(new ButtonControl(buttons).onAdd());
     toolButtons.append(locationStatus);
-    restoreRendererWork(flat.inspectionAt);
+    restoreRendererWork(at => orderTrackHits(flat.inspectionAt(at), f => f));
     const action=pendingDraw;pendingDraw=undefined;action?.();
     updateDrawing();
     flatRefreshStyle=(force=false)=>{
@@ -3235,7 +3319,8 @@ async function initialize() {
     if(!ready||!clickable.length)return [];
     const p=map.project(at), canvas=map.getCanvas();
     if(p.x<0||p.x>canvas.clientWidth||p.y<0||p.y>canvas.clientHeight)return [];
-    return map.queryRenderedFeatures([[p.x-7,p.y-7],[p.x+7,p.y+7]],{layers:clickable});
+    const hits=map.queryRenderedFeatures([[p.x-7,p.y-7],[p.x+7,p.y+7]],{layers:clickable});
+    return orderWebTracks(hits, p, coord => projectNearLongitude(at[0], coord));
   });
   const action = pendingDraw; pendingDraw = undefined; action?.();
   let recoveryRemoved = false, recoveryStatusPending = false;
@@ -3259,6 +3344,7 @@ async function initialize() {
   window.addEventListener('online',retainedTrackRecovery.wake);
   map.on('moveend',retainedTrackRecovery.wake);
   map.on('idle',retainedTrackRecovery.wake);
+  map.on('idle',refreshInspection);
   map.on('remove',()=>{
     document.removeEventListener('visibilitychange',retainedTrackRecovery.wake);
     window.removeEventListener('online',retainedTrackRecovery.wake);
@@ -3402,11 +3488,7 @@ async function initialize() {
     const features = map.queryRenderedFeatures([[p.x - 7, p.y - 7], [p.x + 7, p.y + 7]], {layers: clickable})
       .sort(priority);
     if (!features[0]) return;
-    const projectNear=([lng,lat])=>{
-      if(!Number.isFinite(lng)||!Number.isFinite(lat)||Math.abs(lat)>90)return {x:Infinity,y:Infinity};
-      const near=lng+360*Math.round((event.lngLat.lng-lng)/360);
-      return map.project([near,lat]);
-    };
+    const projectNear=coord=>projectNearLongitude(event.lngLat.lng,coord);
     const distance=f=>{
       const point=projectNear(f.geometry.coordinates??[]);
       return (p.x-point.x)**2+(p.y-point.y)**2;
@@ -3432,7 +3514,7 @@ async function initialize() {
         const [nearest]=(exact.length?exact:points).sort((a,b)=>distance(a)-distance(b));
         if(nearest!==features[0])features.unshift(nearest);
       }
-    } else if(features[0].layer.id!=='service-routes'&&map.getLayer(features[0].layer.id)?.type==='line'){
+    } else if(!trackKey(features[0])&&features[0].layer.id!=='service-routes'&&map.getLayer(features[0].layer.id)?.type==='line'){
       // Compare tracks within the winning layer. Its casing may overlap a
       // nearby track. Offset strokes do not follow their source centreline.
       const id=features[0].layer.id;
@@ -3449,7 +3531,7 @@ async function initialize() {
     // the one whose drawn line is nearest the click.
     if (features[0].layer.id === 'service-routes') features.unshift(nearestService(features.filter(f => f.layer.id === 'service-routes'), p));
     // Operating-line tiles are not relabelled; locate them by the click.
-    inspectHits(features,event.lngLat);
+    inspectHits(orderWebTracks(features,p,projectNear),event.lngLat);
     renameOpenMajorStation();
   });
   // A full feature query on every mouse move is slow in dense areas and made

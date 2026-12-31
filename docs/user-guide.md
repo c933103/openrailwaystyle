@@ -320,7 +320,7 @@ operating status can leave the rail speed unknown. When the check is
 unavailable or there is no match, the map can still show a general
 speed. A line without a number can still have conditions or restrictions.
 
-At regional scales, an **Overview line** can combine several ways. Zoom in to find the track you need. Where several lines overlap, use the track selector to choose an individual way for its source link and detailed tags.
+At regional scales, an **Overview line** can combine several ways. Zoom in to find the track you need. Where several lines overlap, use **Track segments here** to choose an individual way for its source link and detailed tags. If the click also reaches a crossing, signal or another object, use **Objects here** to switch between them. The selector works with touch or a keyboard too.
 
 In track views other than Max speed, the line colour represents the selected theme. **Mapped speed** or **Overview speed** gives the speed as context when available. A source label may still give a direction or a nonnumeric value such as `signals`. A missing speed says nothing about the gauge, electrification, ownership or load.
 
