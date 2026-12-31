@@ -6,7 +6,7 @@ import {gunzipSync} from 'node:zlib';
 import {energySources,energyManifest,energyBundleLookup} from './energy-network-schema.mjs';
 import {ENERGY_BUNDLE_LIMIT,energyBundlePaths} from './energy-partitions.mjs';
 import {decodeBundle} from '../styles/tile-bundles.mjs';
-export async function validateEnergyNetwork(root) {
+export async function validateEnergyNetwork(root,{onTile}={}) {
  const manifest=JSON.parse(await readFile(join(root,'manifest.json')));
  if(!energyManifest(manifest)||!manifest.selectionFilters?.region||!manifest.selectionFilters?.gap)throw new Error('Incomplete energy network manifest');
  const sources=energySources(manifest.schema);
@@ -24,6 +24,7 @@ export async function validateEnergyNetwork(root) {
    for(const coordinate of tiles.keys()){
     const [z,x,y]=coordinate.split('/').map(Number);
     if(z<minzoom||z>maxzoom||x>=2**z||y>=2**z||locate(z,x,y)!==key)throw new Error('Energy tile outside bundle');
+    onTile?.(z,x,y,tiles.get(coordinate));
    }
    count++;bytes+=size;tileCount+=tiles.size;largest=Math.max(largest,size);
   }

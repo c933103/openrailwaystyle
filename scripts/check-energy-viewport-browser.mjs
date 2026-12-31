@@ -10,7 +10,9 @@ import {validateEnergyNetwork} from './validate-energy-network.mjs';
 import {ENERGY_VIEWPORTS,ENERGY_CAMERAS,energyCandidateCameras,energyAcceptanceStyle,energyFixtureFiles,energyResponseRecord,assertEnergyDemand,assertEnergyFixturePixels} from './energy-viewport-acceptance.mjs';
 const base=(process.env.MAP_BASE_URL||'http://127.0.0.1:4173/').replace(/\/?$/,'/');
 const candidate=process.env.ENERGY_NETWORK_CANDIDATE?resolve(process.env.ENERGY_NETWORK_CANDIDATE):null;
-if(candidate)await validateEnergyNetwork(candidate);
+const staging=process.env.ENERGY_VIEW_PACK?await import('./energy-views/acceptance.mjs'):null;
+const views=staging?await staging.openViewFixture(resolve(process.env.ENERGY_VIEW_PACK),candidate):null;
+if(candidate&&!views)await validateEnergyNetwork(candidate);
 const files=candidate?null:energyFixtureFiles(),world=JSON.parse(await readFile('styles/world.style.json','utf8'));
 const cameras=candidate?[...ENERGY_CAMERAS,...await energyCandidateCameras(candidate)]:ENERGY_CAMERAS;
 const expectedSamples=ENERGY_VIEWPORTS.length*(cameras.length+1);
@@ -24,9 +26,15 @@ try{
   const requests=[],errors=[];let page,observed;
   try{
    await installEmptyMapProviders(context,base);
+   if(views)await context.route(base+'energy-view-reader.mjs',route=>route.fulfill({contentType:'text/javascript',body:views.module}));
    await context.route('**/data/energy-network/**',async route=>{
     const path=new URL(route.request().url()).pathname.split('/data/energy-network/')[1];
     try{
+     if(views){
+      const body=await views.respond(path,requests);
+      await route.fulfill({status:200,contentType:'application/octet-stream',body});
+      return;
+     }
      // Validate path before any filesystem read; bytes remain local.
      energyResponseRecord(path,Buffer.alloc(0));
      const body=candidate?await readFile(join(candidate,path)):files.get(path);
@@ -38,11 +46,11 @@ try{
    const active=index!==cameras.length;
    const style={...energyAcceptanceStyle(world,active),projection:{type:camera.projection}};
    await context.route(`${base}energy-viewport.html`,route=>route.fulfill({contentType:'text/html',body:`<!doctype html><style>html,body,#map{margin:0;width:100%;height:100%}</style><div id="map"></div><script src="${new URL(renderer.target,base).href}"></script><script type="module">
-    import {createEnergyNetworkProtocol} from './energy-network.mjs';
+    import {createEnergyNetworkProtocol} from './${views?'energy-view-reader':'energy-network'}.mjs';
     import {HIGH_PITCH_TILE_CACHE_LIMIT,HIGH_PITCH_THRESHOLD,HIGH_PITCH_LOD,TERRAIN_3D_MAX_PITCH} from './terrain-3d.mjs';
-    window.energyCalls=[];window.energyPending=0;window.energyErrors=[];window.energyIdle=false;
+    window.energyCalls=[];window.energyPopulated=[];window.energyPending=0;window.energyErrors=[];window.energyIdle=false;
     const protocol=createEnergyNetworkProtocol({root:new URL('./data/energy-network/',location.href),active:()=>${active}});
-    maplibregl.addProtocol('energynetwork',async(p,c)=>{energyCalls.push(p.url);energyPending++;try{return await protocol(p,c);}finally{energyPending--;}});
+    maplibregl.addProtocol('energynetwork',async(p,c)=>{energyCalls.push(p.url);energyPending++;try{const tile=await protocol(p,c);if(tile.data.byteLength)energyPopulated.push(p.url);return tile;}finally{energyPending--;}});
     const map=window.energyMap=new maplibregl.Map({container:'map',style:${JSON.stringify(style)},center:${JSON.stringify(camera.center)},zoom:${camera.zoom},bearing:${camera.bearing},pitch:${camera.pitch},maxPitch:TERRAIN_3D_MAX_PITCH,maxTileCacheSize:HIGH_PITCH_TILE_CACHE_LIMIT,fadeDuration:0,attributionControl:false});
     map.on('style.load',()=>map.setSourceTileLodParams(...(${camera.pitch}>HIGH_PITCH_THRESHOLD?HIGH_PITCH_LOD.general:HIGH_PITCH_LOD.normal)));
     map.on('error',e=>energyErrors.push(e.error?.message||String(e)));map.on('idle',()=>energyIdle=true);
@@ -78,8 +86,10 @@ try{
    assert.equal(requests.length,requestsBeforeCapture,'pixel capture fetched another fixture response');
    observed.protocolRequests=await page.evaluate(()=>energyCalls);observed.errors=await page.evaluate(()=>energyErrors);
    if(!candidate)assertEnergyFixturePixels(observed.energyPixels,active);
-   if(camera.expectedBundle&&active)assert.ok(requests.some(r=>r.path===camera.expectedBundle),'candidate hotspot bundle was not fetched');
-   const summary=assertEnergyDemand({requests,protocolRequests:observed.protocolRequests,active,errors:[...errors,...observed.errors]});
+   if(!views&&camera.expectedBundle&&active)assert.ok(requests.some(r=>r.path===camera.expectedBundle),'candidate hotspot bundle was not fetched');
+   const demand={requests,protocolRequests:observed.protocolRequests,active,errors:[...errors,...observed.errors]};
+   if(views)observed.populated=await page.evaluate(()=>energyPopulated);
+   const summary=views?staging.assertViewDemand({...demand,camera,populated:observed.populated}):assertEnergyDemand(demand);
    samples.push({viewport,camera,active,observed,...summary,responses:requests});
    console.log(`energy viewport ${viewport.width} case ${index}: ${summary.bytes} bytes / ${summary.requests} responses`);
   }catch(error){samples.push({viewport,camera,requests,errors,observed,failure:error.message});await mkdir('browser-review',{recursive:true});if(page)await page.screenshot({path:`browser-review/energy-viewport-failure-${viewport.width}-${index}.png`}).catch(()=>{});throw error;}
@@ -89,7 +99,8 @@ try{
  clearTimeout(watchdog);
  let browserClosed=false;
  try{await browser.close();browserClosed=true;}finally{
+ await views?.close();
  await mkdir('browser-review',{recursive:true});
- await writeFile('browser-review/energy-viewport-budget.json',JSON.stringify({schema:1,passed:browserClosed&&samples.length===expectedSamples&&samples.every(sample=>!sample.failure),kind:candidate?'local candidate camera samples':'synthetic camera acceptance',worldwideBudgetVerified:false,expectedSamples:expectedSamples,scope:'cold production energy sources/layers and protocol; isolated renderer, no terrain or other overlays; response body bytes include metadata and repeated compressed bundles, exclude HTTP headers',samples},null,2));
+ await writeFile(views?'browser-review/energy-views-budget.json':'browser-review/energy-viewport-budget.json',JSON.stringify({schema:1,passed:browserClosed&&samples.length===expectedSamples&&samples.every(sample=>!sample.failure),viewManifest:views?.manifestSha256,kind:views?'local view pack camera samples':candidate?'local candidate camera samples':'synthetic camera acceptance',worldwideBudgetVerified:false,expectedSamples:expectedSamples,scope:'cold production energy sources/layers and protocol; isolated renderer, no terrain or other overlays; response body bytes include metadata and repeated compressed bundles or ranges, exclude HTTP headers',samples},null,2));
  }
 }
