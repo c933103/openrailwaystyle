@@ -27,6 +27,7 @@ import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {FILTER_HASH} from './acquire-region-extract.mjs';
 import {GAP_FILTER_HASH} from './extract-filter.mjs';
+import {recordGapRefresh, refreshRecord} from './gap-refresh.mjs';
 import {RETRY_MS, gh, ghRetrying, pause, releaseAssets} from './railway-ways-release.mjs';
 import {regionKey} from './extract-run.mjs';
 
@@ -73,7 +74,8 @@ export const withGaps = (plan, gaps) => !gaps?.tiles?.length ? plan
 // Without this run's gap tiles, the stored ones stay planned, so they are
 // kept, never dropped as no longer planned.
 export const planWithGaps = (plan, gaps, previous) => withGaps(plan, gaps
-  ?? {tiles: Object.keys(previous?.regions || {}).filter(id => id.startsWith('gap/')).map(id => ({key: id.slice(4), polygon: null}))});
+  ?? {tiles: [...new Set([...Object.keys(previous?.regions || {}), ...previous?.missing || []])]
+    .filter(id => id.startsWith('gap/')).map(id => ({key: id.slice(4), polygon: null}))});
 
 export function nextIndex(plan, previous, outputs, generation, {hashFile = sha256File} = {}) {
   if (!GENERATION.test(generation)) throw new Error(`Invalid generation ${generation}`);
@@ -173,7 +175,7 @@ export function load(file) {
     console.log('No working copies yet: the first run');
     return null;
   }
-  writeFileSync(file, JSON.stringify(found.index));
+  if (file) writeFileSync(file, JSON.stringify(found.index));
   console.log(`Loaded ${found.name}: ${Object.keys(found.index.regions).length} regions`);
   return found;
 }
@@ -191,6 +193,23 @@ const deleteAsset = name => {
   }
 };
 
+// A regional-only refresh may still have produced a gap *plan*. Do not
+// attribute any new gap observations to it or reset a pending retry.
+export function publicationIndex(plan, previous, outputs, generation, gaps, {head, retry, gapsOnly, scheduled, now}) {
+  if ((retry && !gapsOnly) || (gapsOnly && (!gaps || scheduled))) throw Error('Invalid gap request');
+  const result = nextIndex(planWithGaps(plan, gaps, previous), previous, outputs, generation);
+  const accepted = result.outcomes.some(o => o.region.startsWith('gap/') && o.outcome === 'updated');
+  if (gapsOnly && gaps.tiles.length && !accepted && !retry)
+    throw Error('No gap outputs accepted for publication');
+  if (!scheduled && gaps && (accepted || !gaps.tiles.length || retry)) {
+    const progress = recordGapRefresh(result, previous, gaps.tiles, outputs, {head, retry, now});
+    if (retry && !accepted && progress.pending.length) throw Error('No gap retry outputs accepted for publication');
+  } else if (refreshRecord(previous)) {
+    result.index.gapRefresh = previous.gapRefresh;
+  }
+  return result;
+}
+
 export function publish(plan, outputsDir, generation, gaps = null) {
   let names = releaseAssets(RELEASE);
   if (!names) {
@@ -202,7 +221,10 @@ export function publish(plan, outputsDir, generation, gaps = null) {
   const read = downloader(work);
   const previous = usableIndex(names, read);
   if (!previous && names.some(name => INDEX.test(name))) throw new Error('No stored index has all its region files; not starting from an empty store');
-  const {index, uploads, outcomes} = nextIndex(planWithGaps(plan, gaps, previous?.index), previous?.index, readOutputs(outputsDir), generation);
+  const {index, uploads, outcomes} = publicationIndex(plan, previous?.index, readOutputs(outputsDir), generation, gaps, {
+    head: process.env.GITHUB_SHA, retry: process.env.GAP_RETRY, gapsOnly: process.env.EXTRACT_GAPS_ONLY === 'true',
+    scheduled: process.env.GITHUB_EVENT_NAME === 'schedule', now: Date.now(),
+  });
   // The region files go up before the index that names them.
   const present = new Set(names);
   for (const {file, asset} of uploads) {
@@ -225,9 +247,19 @@ export function publish(plan, outputsDir, generation, gaps = null) {
 
 export function publishReport({indexName, index, outcomes}) {
   const count = outcome => outcomes.filter(o => o.outcome === outcome).length;
+  const refresh = refreshRecord(index);
+  const progress = [];
+  if (refresh) {
+    const byStatus = Object.values(refresh.statuses);
+    const n = status => byStatus.filter(s => s === status).length;
+    progress.push(`- Last gap pass ${refresh.generation} · ${n('fetched')} with data, ${n('empty')} empty, ${n('previously-fetched')} already fetched in this cycle`,
+      `- Unfinished · ${n('failed')} failed, ${n('skipped')} skipped, ${n('not-accepted')} not accepted`);
+    for (const id of refresh.pending) progress.push(`  - ${id} (${refresh.statuses[id]}) · ${index.regions[id] ? 'retained ' + index.regions[id].sourceTimestamp : 'no working copy'}`);
+  }
   const lines = ['# Extract working copies', '',
     `- Index: ${indexName}; ${Object.keys(index.regions).length} regions with a file; OSM data from ${index.oldestTimestamp || '—'} to ${index.newestTimestamp || '—'}`,
     `- Updated ${count('updated')}, unchanged ${count('unchanged')}, kept from before ${count('kept')}, without any file ${count('missing')}, dropped ${count('dropped')}`,
+    ...progress,
     ...(index.olderFilter.length ? [`- Made with an older filter (refreshed when next downloaded): ${index.olderFilter.join(', ')}`] : []),
     '', '| Region | Outcome | Reason |', '| --- | --- | --- |',
     ...outcomes.filter(o => o.outcome !== 'updated' && o.outcome !== 'unchanged').map(o => `| ${o.region} | ${o.outcome} | ${String(o.reason || '').replaceAll('|', '\\|')} |`)];
