@@ -1,3 +1,4 @@
+import {dataDigest} from "../scripts/ci-plan.mjs";
 import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -85,4 +86,25 @@ test('site.yml checks the size of the assembled site before uploading it', () =>
   const check = workflow.indexOf('node scripts/check-site-size.mjs styles');
   const upload = workflow.indexOf('name: railway-world-site\n          path: styles');
   assert.ok(check > 0 && upload > check, 'the check runs before the site artifact is saved');
+});
+
+test('separating a browser-only table preserves the key and both size boundaries', async t => {
+  const rel = 'service-routes/service-routes.ndjson.gz';
+  const input = await site(t, {[rel]: 7});
+  const external = join(input, rel);
+  const root = await site(t, {['data/' + rel]: 7});
+  const data = join(root, 'data'), original = await dataDigest(data);
+  await assert.rejects(dataDigest(data, external), /Duplicate/);
+  await rm(join(data, rel));
+  assert.equal(await dataDigest(data, external), original);
+  await writeFile(external, 'changed');
+  assert.notEqual(await dataDigest(data, external), original);
+  await rm(external);
+  await assert.rejects(dataDigest(data, external), {code: 'ENOENT'});
+  const page = join(root, 'page');
+  await writeFile(page, '');
+  await truncate(page, LIMIT_BYTES);
+  assert.equal(siteSizeVerdict((await measureSite(root)).total), 'warn');
+  await writeFile(join(data, rel), 'x');
+  assert.equal(siteSizeVerdict((await measureSite(root)).total), 'fail');
 });

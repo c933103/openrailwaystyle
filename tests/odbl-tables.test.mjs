@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
-import {TABLES, RELEASE, releaseUrl, readTable, stage, changed, describe, publish, currentGeneration, latestManifest, pinSite, githubClient, validateManifest, publishSite, selectedTables} from '../scripts/odbl-tables.mjs';
+import {TABLES, RELEASE, releaseUrl, readTable, stage, changed, describe, publish, currentGeneration, latestManifest, pinSite, githubClient, validateManifest, publishSite, selectedTables, restoreFrequency} from '../scripts/odbl-tables.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 async function dir(t) { const d = await mkdtemp(join(tmpdir(), 'odbl-')); t.after(() => rm(d, {recursive: true, force: true})); return d; }
@@ -21,7 +21,7 @@ function fakeGit(branches) {
     if (command === 'ls-remote') { const branch = rest.at(-1); if (!branches[branch]) throw Object.assign(new Error('no branch'), {status: 2}); return ''; }
     if (command === 'fetch') { head = branches[rest.at(-1)]; return ''; }
     if (command === 'rev-parse') return `${head.commit}\n`;
-    if (command === 'ls-tree') return Object.keys(head.files).join('\n') + '\n';
+    if (command === 'ls-tree') return Object.keys(head.files).join(rest.includes('-z') ? '\0' : '\n') + (rest.includes('-z') ? '\0' : '\n');
     if (command === 'show') return head.files[rest[0].replace('FETCH_HEAD:', '')];
     throw new Error(`unexpected git ${command}`);
   };
@@ -475,4 +475,36 @@ test('only isolated trusted main code publishes downloads and read-only pinning 
   assert.ok(site.indexOf('service-table-parts.mjs restore') < bind && bind < site.indexOf('rm -f styles/data/level-crossings/'));
   for (const key of ['LIFECYCLE', 'CROSSINGS', 'BRANCH_LINES', 'SERVICE_ROUTES'])
     assert.ok(site.slice(0, bind).includes('ODBL_DATA_BRANCH_' + key + '=$(git '));
+});
+
+test('frequency job restores only the selected service bytes and rejects drift', async t => {
+  const {tables, commits} = await siteInputs(t);
+  const out = await dir(t), entry = tables[3], file = join(out, entry.file);
+  const selected = commits[entry.commit], original = selected.files[entry.file];
+  const git = fakeGit(commits);
+  await assert.rejects(restoreFrequency(out, tables.slice(1), git), /Incomplete/);
+  selected.commit = 'f'.repeat(40);
+  await assert.rejects(restoreFrequency(out, tables, git), /Wrong source commit/);
+  selected.commit = entry.commit;
+  for (const damaged of [original.subarray(1), Buffer.alloc(original.length)]) {
+    selected.files[entry.file] = damaged;
+    await assert.rejects(restoreFrequency(out, tables, git), /table changed/);
+  }
+  await assert.rejects(access(file), {code: 'ENOENT'});
+  selected.files[entry.file] = original;
+  await restoreFrequency(out, tables, git);
+  assert.deepEqual(await readFile(file), original);
+  await assert.rejects(restoreFrequency(out, tables, git), {code: 'EEXIST'});
+});
+
+test('site assembly separates the service table before qualification and restores only for frequency', () => {
+  const src = readFileSync(new URL('../.github/workflows/site.yml', import.meta.url), 'utf8');
+  const move = src.indexOf('mv styles/data/service-routes/service-routes.ndjson.gz "$RUNNER_TEMP/service-routes.ndjson.gz"');
+  assert.ok(src.indexOf('node scripts/rebuild-service-frequency.mjs') > 0);
+  assert.ok(move > src.indexOf('node scripts/rebuild-service-frequency.mjs'));
+  assert.ok(move < src.indexOf('station-pages-runner.mjs qualify styles'));
+  assert.ok(src.indexOf('ci-plan.mjs key "$RUNNER_TEMP/service-routes.ndjson.gz"') > move);
+  const browser = src.slice(src.indexOf('\n  browser:'), src.indexOf('\n  browser-checks:'));
+  assert.match(browser, /if: matrix.group == 'frequency'\s+env:\s+EXPECTED_SITE_TABLES: \$\{\{ needs.validate.outputs.odbl_tables \}\}\s+run: node scripts\/odbl-tables.mjs restore-frequency styles\/data\/service-routes/);
+  assert.ok(browser.indexOf('restore-frequency') < browser.indexOf('Prepare check data'));
 });
