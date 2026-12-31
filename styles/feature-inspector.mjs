@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261231-refresh-inspection';
-import {supplyList} from './supply-list.mjs?v=20261231-refresh-inspection';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261231-refresh-inspection';
-import {contextDescription} from './context.mjs?v=20261231-refresh-inspection';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261231-refresh-inspection';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261231-refresh-inspection';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261231-refresh-inspection';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261231-link-indicators';
+import {supplyList} from './supply-list.mjs?v=20261231-link-indicators';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261231-link-indicators';
+import {contextDescription} from './context.mjs?v=20261231-link-indicators';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261231-link-indicators';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261231-link-indicators';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261231-link-indicators';
 
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and

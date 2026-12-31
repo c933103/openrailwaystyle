@@ -1,47 +1,47 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261231-refresh-inspection';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261231-refresh-inspection';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261231-refresh-inspection';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261231-refresh-inspection';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261231-refresh-inspection';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261231-refresh-inspection';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261231-refresh-inspection';
-import {renderLegendUI} from './legend-ui.mjs?v=20261231-refresh-inspection';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackKey, orderTrackHits, inspectionKey, inspectionChoices, objectSelector, trackSelector, serviceChoices, serviceSelector, serviceRelations, orderFlatHits} from './feature-inspector.mjs?v=20261231-refresh-inspection';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261231-link-indicators';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261231-link-indicators';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261231-link-indicators';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261231-link-indicators';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261231-link-indicators';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261231-link-indicators';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261231-link-indicators';
+import {renderLegendUI} from './legend-ui.mjs?v=20261231-link-indicators';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackKey, orderTrackHits, inspectionKey, inspectionChoices, objectSelector, trackSelector, serviceChoices, serviceSelector, serviceRelations, orderFlatHits} from './feature-inspector.mjs?v=20261231-link-indicators';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261231-refresh-inspection';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261231-refresh-inspection';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261231-refresh-inspection';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261231-refresh-inspection';
-import {createWorldFonts} from './world-font.mjs?v=20261231-refresh-inspection';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261231-refresh-inspection';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261231-link-indicators';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261231-link-indicators';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261231-link-indicators';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261231-link-indicators';
+import {createWorldFonts} from './world-font.mjs?v=20261231-link-indicators';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261231-link-indicators';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261231-refresh-inspection';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, ownerLookup, ownerWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261231-refresh-inspection';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261231-link-indicators';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, ownerLookup, ownerWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261231-link-indicators';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261231-refresh-inspection';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261231-refresh-inspection';
-import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261231-refresh-inspection';
-import {departureItem} from './departures-ui.mjs?v=20261231-refresh-inspection';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261231-refresh-inspection';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261231-refresh-inspection';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261231-refresh-inspection';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261231-refresh-inspection';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261231-refresh-inspection';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261231-refresh-inspection';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, lineFeatureDistance, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261231-refresh-inspection';
-import {installWatchGesture} from './watch-map.mjs?v=20261231-refresh-inspection';
-import {createRailRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261231-refresh-inspection';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261231-refresh-inspection';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261231-refresh-inspection';
-import {createBundleReader} from './tile-bundles.mjs?v=20261231-refresh-inspection';
-import {withAssetDeadline} from './asset-request.mjs?v=20261231-refresh-inspection';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261231-refresh-inspection';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261231-refresh-inspection';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261231-refresh-inspection';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261231-refresh-inspection';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261231-refresh-inspection';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261231-refresh-inspection';
-import {stationLocation} from './station-location.mjs?v=20261231-refresh-inspection';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261231-link-indicators';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261231-link-indicators';
+import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261231-link-indicators';
+import {departureItem} from './departures-ui.mjs?v=20261231-link-indicators';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261231-link-indicators';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261231-link-indicators';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261231-link-indicators';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261231-link-indicators';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261231-link-indicators';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261231-link-indicators';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, lineFeatureDistance, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261231-link-indicators';
+import {installWatchGesture} from './watch-map.mjs?v=20261231-link-indicators';
+import {createRailRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261231-link-indicators';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261231-link-indicators';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261231-link-indicators';
+import {createBundleReader} from './tile-bundles.mjs?v=20261231-link-indicators';
+import {withAssetDeadline} from './asset-request.mjs?v=20261231-link-indicators';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261231-link-indicators';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261231-link-indicators';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261231-link-indicators';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261231-link-indicators';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261231-link-indicators';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261231-link-indicators';
+import {stationLocation} from './station-location.mjs?v=20261231-link-indicators';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -109,7 +109,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261231-refresh-inspection';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261231-link-indicators';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1022,11 +1022,11 @@ const isClickable = id => id === 'owner-mainline' || /^energy-(?:overview|contex
 // the tiles do not identify one.
 function osmLink(panel, feature) {
   const object = osmObject(feature), link = document.createElement('a');
-  const toObject = ({type, id}) => { link.textContent = `Open this ${type} on OpenStreetMap ↗`; link.href = `https://www.openstreetmap.org/${type}/${id}`; };
+  const toObject = ({type, id}) => { link.textContent = `Open this ${type} on OpenStreetMap`; link.href = `https://www.openstreetmap.org/${type}/${id}`; };
   if (object) toObject(object);
   else if (feature.geometry?.type === 'Point') {
     const [lng, lat] = feature.geometry.coordinates;
-    link.textContent = 'View location on OpenStreetMap ↗';
+    link.textContent = 'View location on OpenStreetMap';
     link.href = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
     // A search result gives a bare OSM id without its type: the station tiles
     // name it (node-…, way-…) once the map has drawn the place. The first
@@ -1046,7 +1046,7 @@ function osmLink(panel, feature) {
       if (ready) lookUp(); else { const queued = pendingView; pendingView = () => { queued?.(); lookUp(); }; }
     }
   } else return;
-  link.target = '_blank'; link.rel = 'noopener'; link.className = 'osm-link';
+  link.target = '_blank'; link.rel = 'noopener'; link.className = 'osm-link external-link';
   panel.append(link);
 }
 const STATION_SOURCES = ['stations', 'stationMed', 'stationLow'];
@@ -1617,7 +1617,7 @@ function serviceSourceRelations(panel, feature, dl) {
     section.append(textNode('h4', label));
     const list = document.createElement('ul'); list.dataset.relationScope = scope;
     for (const id of values) {
-      const item = document.createElement('li'), link = textNode('a', `Relation ${id}${scope === 'group' && id === representative ? ' (display identity)' : ''} ↗`);
+      const item = document.createElement('li'), link = textNode('a', `Relation ${id}${scope === 'group' && id === representative ? ' (display identity)' : ''}`, 'external-link');
       link.href = `https://www.openstreetmap.org/relation/${id}`; link.target = '_blank'; link.rel = 'noopener';
       item.append(link);
       if (names) {
@@ -1749,8 +1749,8 @@ function showDepartures(panel, feature) {
     const mappedLon = lon < -180 || lon > 180 ? ((lon % 360) + 540) % 360 - 180 : lon;
     const place = (!nearby && stops[0]?.id) || `${lat},${mappedLon}`, name = names[0];
     const links = textNode('p', '', 'departure-links');
-    for (const [direction, label] of [['from', 'Journey from here ↗'], ['to', 'Journey to here ↗']]) {
-      const a = textNode('a', label); a.href = plannerLink(direction, place, name); a.target = '_blank'; a.rel = 'noopener'; links.append(a, ' ');
+    for (const [direction, label] of [['from', 'Journey from here'], ['to', 'Journey to here']]) {
+      const a = textNode('a', label, 'external-link'); a.href = plannerLink(direction, place, name); a.target = '_blank'; a.rel = 'noopener'; links.append(a, ' ');
     }
     const source = textNode('a', 'Transitous'); source.href = TRANSITOUS_SOURCES; source.target = '_blank'; source.rel = 'noopener';
     const credit = textNode('p', 'Timetables and live data: ', 'small'); credit.append(source, ' (see its sources and licences).');

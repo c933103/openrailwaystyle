@@ -34,8 +34,8 @@
   <meta name="apple-mobile-web-app-title" content="Railway Atlas">
   <!-- Start first-party map inputs with HTML discovery, before the app's module graph.
        Keep fetch mode and URLs identical to the requests in app.mjs. -->
-  <link rel="modulepreload" href="app.mjs?v=20261231-refresh-inspection">
-  <script id="startup-style" data-style-url="world.style.json?v=20261231-refresh-inspection">
+  <link rel="modulepreload" href="app.mjs?v=20261231-link-indicators">
+  <script id="startup-style" data-style-url="world.style.json?v=20261231-link-indicators">
     // WebKit can fetch a preload again when the entry calls fetch. Give
     // the entry this exact response, including a failure it may need to retry.
     (() => {
@@ -60,7 +60,7 @@
     })();
   </script>
   <link rel="preload" as="script" href="vendor/pmtiles-4.2.1.js">
-  <script id="startup-terrain-preload" data-href="vendor/maplibre-contour.js?v=20261231-refresh-inspection">
+  <script id="startup-terrain-preload" data-href="vendor/maplibre-contour.js?v=20261231-link-indicators">
     // Preserve the default relief-on critical-path hint, but don't download
     // an optional script merely to open a relief-disabled map. The entry
     // uses the same URL override and remembered boolean via readSettings().
@@ -87,7 +87,7 @@
       }));
     }
   </script>
-  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261231-refresh-inspection">
+  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261231-link-indicators">
   <!-- Warm the tile-metadata and glyph hosts (issue #447, stage 4) so their
        TLS/connection setup overlaps the library and style downloads instead
        of starting only when MapLibre first requests TileJSON or glyphs.
@@ -95,9 +95,9 @@
   <link rel="preconnect" href="https://openrailwaymap.app" crossorigin="anonymous">
   <link rel="preconnect" href="https://tuiles.enliberte.fr" crossorigin="anonymous">
   <link rel="preconnect" href="https://papers.reearth.land" crossorigin="anonymous">
-  <link href="vendor/flat-controls.css?v=20261231-refresh-inspection" rel="stylesheet">
+  <link href="vendor/flat-controls.css?v=20261231-link-indicators" rel="stylesheet">
   <link id="maplibre-css" data-href="vendor/maplibre-gl-5.24.0.css" rel="stylesheet">
-  <link href="app.css?v=20261231-refresh-inspection" rel="stylesheet">
+  <link href="app.css?v=20261231-link-indicators" rel="stylesheet">
 </head>
 <body>
   <div id="gmp-quota-banner" class="gmp-quota-banner" role="alert" hidden>
@@ -202,7 +202,7 @@
                 <input id="admin-github-token" type="password" placeholder="ghp_… or github_pat_…" autocomplete="off">
                 <button id="admin-github-token-verify" type="button">Verify</button>
               </div>
-              <p class="small"><a href="https://github.com/settings/tokens/new?description=Railway+Atlas+Admin+(10671435.xyz)&amp;scopes=public_repo" target="_blank" rel="noopener noreferrer">Create read token on GitHub ↗</a></p>
+              <p class="small"><a class="external-link" href="https://github.com/settings/tokens/new?description=Railway+Atlas+Admin+(10671435.xyz)&amp;scopes=public_repo" target="_blank" rel="noopener noreferrer">Create read token on GitHub</a></p>
             </div>
             <div id="admin-controls" class="admin-controls" hidden>
               <div class="admin-field">
@@ -346,7 +346,7 @@
       <p>6. <strong>Relationship with other instruments.</strong> These Terms are to be read together with, and subject to, any instrument under which any material made available through or in connection with this website is furnished, whether to the operator or to any other person. Nothing in these Terms shall be read as derogating from, qualifying or otherwise affecting any such instrument, any right, permission or obligation arising under it, or its application according to its own terms; and in the event of any inconsistency, the relevant instrument shall prevail to the extent of that inconsistency, and these Terms shall be construed accordingly.</p>
       <p>7. <strong>General.</strong> These Terms may be amended at any time by publication on this page; continued use constitutes acceptance of the amended Terms. Should any provision be held invalid or unenforceable, the remaining provisions shall continue in full force and effect, and the invalid provision shall be given effect to the greatest extent permitted.</p>
     </div>
-    <p><a href="https://github.com/c933103/openrailwaystyle">Source code & report a problem ↗</a></p>
+    <p><a class="external-link" href="https://github.com/c933103/openrailwaystyle">Source code & report a problem</a></p>
   </dialog>
   <noscript><div class="no-script">Enable JavaScript to use the interactive railway map.</div></noscript>
   <script id="startup-load-status">
@@ -377,6 +377,6 @@
     }
   </script>
   <section id="watch-menu" role="dialog" aria-modal="true" aria-label="Watch map controls" hidden><div id="watch-content"></div></section>
-  <script type="module" src="app.mjs?v=20261231-refresh-inspection"></script>
+  <script type="module" src="app.mjs?v=20261231-link-indicators"></script>
 </body>
 </html>

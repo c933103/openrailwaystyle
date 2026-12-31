@@ -617,6 +617,9 @@ test('service details expose exact grouped and segment OSM sources, retain them 
   const south=features.find(f=>f.properties.id==='relation-10'&&f.properties.segment_relation_ids==='[20]').properties;
   show(south);
   assert.deepEqual(links('group'),urls([10,20,30]));assert.deepEqual(links('segment'),urls([20]));
+  const relationNames=scope=>[...doc.querySelectorAll(`[data-relation-scope="${scope}"] a.external-link`)].map(a=>a.textContent);
+  assert.deepEqual(relationNames('group'),['Relation 10 (display identity)','Relation 20','Relation 30']);
+  assert.deepEqual(relationNames('segment'),['Relation 20']);
   assert.match(doc.getElementById('detail-content').textContent,/Relation 10 \(display identity\)/);
   assert.match(doc.getElementById('detail-content').textContent,/does not establish identical stops, timetable matches or frequency/);
   const language=doc.getElementById('language');language.value='en';language.dispatchEvent(new window.Event('change'));
