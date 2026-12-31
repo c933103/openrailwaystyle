@@ -219,7 +219,7 @@ export function tileTextBlocks(data, found = new Set()) {
   } catch {}
   return found;
 }
-export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fetch, {dataRoot, timeout = 12000, basemapRetries = [500, 2000], basemapArchive, tileRetries = [1000], rareGlyphs, glyphFallback, onRequestChange, isMoving} = {}) {
+export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fetch, {dataRoot, timeout = 12000, basemapRetries = [500, 2000], basemapArchive, tileRetries = [1000], rareGlyphs, glyphFallback, onRequestChange, onSharedSnapshot, isMoving} = {}) {
   // Rare-Han glyph slices for a tile's labels load before the tile is drawn.
   const withGlyphs = async (data, found, signal) => {
     signal.throwIfAborted();
@@ -343,6 +343,25 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
         (feature.sourceLayer ?? feature.layer?.['source-layer']) !== 'railway_line_high') return;
     return detailSpeedWay(p);
   }
+  function acceptSharedSnapshot(snapshot) {
+    if (sharedSnapshot === snapshot) return;
+    sharedSnapshot = snapshot;
+    // A successful read can resolve the warning even when none of a
+    // retained tile's ways needs a correction or another render.
+    if (onSharedSnapshot) queueMicrotask(onSharedSnapshot);
+  }
+  function matchesRecoveredSpeed(previous, candidate) {
+    const id = detailWay(previous);
+    if (!sharedSnapshot || !id || id !== detailWay(candidate) || previous.source !== candidate.source) return false;
+    // Validate the observation using the same rule as the tile writer.
+    // A lookup completed for another visible tile is insufficient. Wait
+    // for the actual rendered feature, including removal of a road limit.
+    const expected = {...previous.properties};
+    correctSharedSpeed(expected, sharedSnapshot, id);
+    return ['osm_version','feature','railway','maxspeed','speed_unit','speed_label','preferred_direction',
+      'speed_scoped','speed_unscoped','speed_conflict','speed_highway','speed_snapshot']
+      .every(k => expected[k] === candidate.properties[k]);
+  }
   function trackStage(feature) {
     const id = detailWay(feature);
     if (!id) return;
@@ -367,7 +386,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       if (!pool.cachedBytes(key)) return false;
       const snapshot = await sharedSpeeds();
       if (!snapshot) return false;
-      sharedSnapshot = snapshot;
+      acceptSharedSnapshot(snapshot);
       const bytes = pool.cachedBytes(key);
       if (!bytes) return false;
       const layer = readTile(bytes, ['railway_line_high']).layers.railway_line_high;
@@ -392,7 +411,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       if (!snapshot) {
         snapshot = await waitForSignal(sharedSpeeds(), signal);
         if (snapshot) {
-          sharedSnapshot = snapshot;
+          acceptSharedSnapshot(snapshot);
           if (evidence) evidence.atlasCoverage = 'complete';
         } else if (evidence) evidence.speedRecheck = speedRecheck(url);
       }
@@ -735,5 +754,5 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     if (!url || !tileCoordinates(url)) return;
     return pool.retainActive(railProviderTileURL(url, ORM));
   }
-  return {axleTile, stationTile, loadingEvidence, sharedSpeedCheck, trackStage, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose:pool.dispose};
+  return {axleTile, stationTile, loadingEvidence, sharedSpeedCheck, matchesRecoveredSpeed, trackStage, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose:pool.dispose};
 }

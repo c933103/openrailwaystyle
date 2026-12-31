@@ -526,10 +526,15 @@ geometry can recheck the shared list once. Canvas and WebGL keep drawing
 the tile during the read. The railway, owner and axle protocols share the
 same request. Only a tile with an applicable correction needs repainting.
 The recovery check consults the bounded provider cache. It skips evicted
-geometry, unrelated tiles and a second failed read. A panel already open
-can still show its original observation. Select the line again to inspect
-a replacement. An absent way cannot establish whether it shares a road at
-another date.
+geometry, unrelated tiles and a second failed read. If a panel is still
+open, check the rendered line at the original click. Update it only when
+the source, way, lifecycle state, version and speed evidence agree with
+the recovered observation. This includes a limit or label removed from
+the map. When the list calls for no change, it can resolve the warning
+without a tile repaint. If a replacement is still missing, keep the
+qualification. Closing or changing the selection prevents a late update
+to that panel. An absent way cannot establish whether it shares a road
+at another date.
 
 Colour uses the numeric limit for `railway:preferred_direction` when available, otherwise the highest numeric limit. Compare converted values before rounding and preserve the selected unit. With no usable number the line stays grey. The `highspeed` classification cannot supply a speed. Directional labels keep the original OSM way orientation through chain assembly. The detailed railway provider supplies its own `maxspeed` and `speed_label` fields.
 
