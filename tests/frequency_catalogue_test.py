@@ -630,5 +630,140 @@ class ReferenceResolution(unittest.TestCase):
             self.assertEqual(rows[0]['source_resolution']['state'], expected)
 
 
+class RegionalRecovery(unittest.TestCase):
+    old, current, later = 'a'*40, 'b'*40, 'c'*40
+    source = b'{"sources":[{"name":"rail","url":"https://example.test/rail.zip"}]}'
+    fixed = b'{"sources":[{"name":"new"}]}'
+
+    def setUp(self):
+        from unittest.mock import patch
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.files = {'is.json':self.source, 'za.json':self.source}
+        for name in self.files:
+            (self.root/name).write_bytes(self.fixed)
+        self.snapshots = {self.old:(100, self.files)}
+        self.manifest = self.published(self.old, self.files)
+        self.checked = 300
+        regional = catalogue.regional
+        def stub(target, key, fn):
+            pending = patch.object(target, key, side_effect=fn)
+            self.addCleanup(pending.stop)
+            return pending.start()
+        self.release = stub(regional, 'release_manifest', lambda _: json.dumps(self.manifest).encode())
+        self.checkout = stub(regional, 'snapshot', lambda ref,_: self.snapshots[ref])
+        stub(regional.time, 'time', lambda: self.checked)
+
+    def published(self, ref, files, proof=None):
+        origin = {'schema':2,'kind':'reconciled','transitous_ref':ref,
+            'publication_context':{'state':'verified','index_sha256':'3'*64},
+            'sources':catalogue.catalogue_sources(ref),
+            'input_sha256':{'transitous_feeds':catalogue.regional.feeds_digest(
+                {key:catalogue.regional.sha(value) for key,value in files.items()}),
+                'transitous_licences':'9'*64}}
+        if proof:
+            origin['regional_recovery'] = proof
+        return {'schema':3,'catalogue_provenance':origin,'catalogue_entries':2,'catalogue_sha256':'4'*64}
+
+    def read(self, ref=None):
+        hashes, files, receipt = {}, {}, {}
+        sources = list(catalogue.read_transitous(self.root, ref or self.current, hashes, files, receipt))
+        return sources, hashes, files, receipt
+
+    def test_only_invalid_regions_can_take_verified_previous_bytes(self):
+        for bad in (b'{"sources": [', b'\xff', b'{}', b'{"sources":[null]}',
+                    b'{"sources":[],"sources":[]}', b'{"sources":[{"bad":NaN}]}', b'{"sources":[{"bad":1e999}]}'):
+            with self.subTest(rejected=bad):
+                (self.root/'za.json').write_bytes(bad)
+                sources, hashes, files, receipt = self.read()
+                self.assertEqual([s[1]['name'] for s in sources], ['new','rail'])
+                self.assertIn(self.current, sources[0][2])
+                self.assertIn(self.old, sources[1][2])
+                self.assertEqual(len(files), 2)
+                self.assertEqual(files[sources[1][2]]['file_sha256'], hashes['za.json'])
+                self.assertEqual(receipt['regions'], [{'file':'za.json',
+                    'rejected_sha256':catalogue.regional.sha(bad), 'retained_ref':self.old,
+                    'retained_sha256':catalogue.regional.sha(self.source), 'retained_at':100, 'age_seconds':200}])
+                rows, _ = catalogue.build_catalogue([], sources, [], self.current, definition_metadata=files)
+                self.assertEqual(rows[1]['catalogue_url'], catalogue.catalogue_sources(self.old)[1])
+                self.assertEqual(rows[1]['lineage'][0]['url'], sources[1][2])
+        self.release.reset_mock()
+        (self.root/'za.json').write_bytes(self.fixed)
+        self.assertFalse(self.read()[3])
+        (self.root/'za.json').write_bytes(b'{"sources":[]}')
+        self.assertEqual(len(self.read()[0]), 1)
+        self.release.assert_not_called()
+
+    def test_consecutive_different_breakages_keep_original_date_and_mixed_digest(self):
+        (self.root/'za.json').write_bytes(b'not json')
+        receipt = self.read()[3]
+        self.snapshots[self.current] = (280, {'is.json':self.fixed, 'za.json':b'not json'})
+        self.manifest = self.published(self.current, {'is.json':self.fixed,'za.json':self.source}, receipt)
+        self.checked = 500
+        (self.root/'za.json').write_bytes(b'{"sources":1}')
+        (self.root/'is.json').write_bytes(b'{"sources":2}')
+        sources, _, _, second = self.read(self.later)
+        self.assertEqual([row['age_seconds'] for row in second['regions']], [220,400])
+        self.assertEqual([row['retained_ref'] for row in second['regions']], [self.current,self.old])
+        self.assertEqual([row[1]['name'] for row in sources], ['new','rail'])
+        self.snapshots[self.old] = (100, {'za.json':self.fixed})
+        with self.assertRaisesRegex(ValueError, 'No verified'):
+            self.read(self.later)
+
+    def test_missing_or_unverifiable_sources_block_the_entire_publication(self):
+        (self.root/'za.json').write_bytes(b'{"private":2}')
+        for what in ('publication', 'missing', 'changed', 'invalid', 'time', 'unknown'):
+            with self.subTest(what=what):
+                self.manifest = self.published(self.old, self.files)
+                self.snapshots[self.old] = (100,self.files)
+                if what == 'publication':
+                    self.manifest['catalogue_provenance']['publication_context']['state'] = 'unverified'
+                if what == 'missing':
+                    self.manifest = self.published(self.old, {'is.json':self.source})
+                    self.snapshots[self.old] = (100,{'is.json':self.source})
+                if what == 'changed':
+                    self.snapshots[self.old] = (100,{**self.files, 'is.json':self.fixed})
+                if what == 'invalid':
+                    corrupted = {**self.files,'za.json':b'{"private":3}'}
+                    self.snapshots[self.old] = (100,corrupted)
+                    self.manifest = self.published(self.old,corrupted)
+                if what == 'time':
+                    self.snapshots[self.old] = (501,self.files)
+                if what == 'unknown':
+                    self.manifest = {}
+                with self.assertRaises(ValueError) as error:
+                    self.read()
+                self.assertNotIn('private',str(error.exception))
+        (self.root/'za.json').rename(self.root/'bad\nname.json')
+        self.release.reset_mock()
+        with self.assertRaises(ValueError):
+            self.read()
+        self.release.assert_not_called()
+
+
+class PublishedRegionalEvidence(unittest.TestCase):
+    def test_prior_asset_requires_main_and_exact_stored_bytes(self):
+        import os
+        from unittest.mock import patch
+        regional = catalogue.regional
+        contents = b'{"schema":3}'
+        asset = {'id':123,'state':'uploaded','name':'manifest.json','size':len(contents),
+                 'digest':'sha256:'+regional.sha(contents)}
+        def fetch(*items):
+            with patch.object(regional.subprocess, 'check_output', side_effect=items):
+                return regional.release_manifest(catalogue.publication.parsed)
+        release = json.dumps({'assets':[asset],'draft':False,'tag_name':'service-frequency-data'}).encode()
+        with patch.dict(os.environ, GITHUB_REF='refs/heads/main', GITHUB_REPOSITORY='test/atlas'):
+            self.assertEqual(fetch(release,contents), contents)
+            with self.assertRaises(ValueError):
+                fetch(release,b'{"schema":2}')
+            with self.assertRaises(ValueError):
+                fetch(release,contents[:-1])
+        with patch.dict(os.environ, GITHUB_REF='refs/heads/other', GITHUB_REPOSITORY='test/atlas'):
+            with self.assertRaises(ValueError):
+                fetch()
+
+
 if __name__ == '__main__':
     unittest.main()

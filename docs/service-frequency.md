@@ -498,13 +498,42 @@ grace. Mobility CSV retrieval has a 300-second per-transfer timeout, three
 retries and a 900-second retry window. Failure stops dependent compilation,
 assembly and publication; it leaves the last valid published release intact.
 
-If a regional Transitous file cannot be decoded or has no source list,
-the catalogue error identifies the pinned revision, ordinary region filename
-and SHA-256 of the rejected bytes. JSON syntax errors include the line and
-column. An unusual filename is suppressed. To investigate, compare the
-digest with the file in that revision under `feeds/`. Retry the complete
-catalogue when a valid revision is available. Skipping a region or editing
-its bytes would break the link to the pinned snapshot.
+The catalogue checks each Transitous regional file before merging entries.
+A rejected document is identified by pinned revision, ordinary filename and
+SHA-256. JSON errors include the line and column. Unusual names and source
+text stay out of the diagnostic. Invalid encoding or syntax, duplicate
+fields, non-finite numbers and a missing or malformed list of objects are
+document failures. Resource limits and filesystem failures stop the build.
+
+The main catalogue job enables `--recover-published-regions`. The local
+reader still raises on rejected files by default. A valid checkout needs
+no release lookup. For a malformed region the main job takes these steps.
+
+1. Read the published `service-frequency-data` manifest by release asset ID
+   and check its size and SHA-256 against GitHub. Require a reconciled
+   catalogue and verified licence-index binding in that publication.
+2. Check out the previous pinned Transitous revision from the fixed
+   repository. Reproduce the digest of the full set of filenames and content
+   hashes, including previously retained files. A repeated retention must
+   still match the original commit date and exact file bytes.
+3. Use only the last verified definition for each rejected file. Keep
+   healthy files on the current revision and apply all current discovery,
+   licence membership, terms, reference and access checks. The older source
+   list supplies discovery metadata. It cannot release a hold. A valid
+   replacement, including an explicitly empty list, supersedes the older
+   definition automatically.
+4. Preserve each selected file's actual URL, blob and digest. The report,
+   shards and public inventory and manifest carry `regional_recovery` in
+   addition to the current licence and registry revision. It records the
+   earlier release, rejected and selected hashes, commit time and age in
+   seconds at recovery. Credits identify the retained regions and source
+   revision dates. These dates describe source definitions separately from
+   the timetable service date.
+
+Each history lookup has a 90-second timeout. Each Git command has a
+120-second timeout within the catalogue job's existing ceiling. Missing,
+unreadable or inconsistent evidence stops publication and leaves the prior
+release intact. No regional file is omitted or edited.
 
 There is one reviewed, byte-specific interpretation of a regional source
 list. [Transitous change 09e3a426](https://github.com/public-transport/transitous/commit/09e3a426098c6a39a5c635a8ccd972400b161601)

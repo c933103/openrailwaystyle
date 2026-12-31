@@ -8,6 +8,7 @@ on:
       - scripts/timetable-timezones.mjs
       - scripts/frequency_catalogue.py
       - scripts/frequency_references.py
+      - scripts/frequency_regional.py
       - scripts/frequency_publication.py
       - scripts/frequency_publication_metadata.py
       - scripts/frequency-publication-metadata.mjs
@@ -67,6 +68,7 @@ on:
       - scripts/timetable-timezones.mjs
       - scripts/frequency_catalogue.py
       - scripts/frequency_references.py
+      - scripts/frequency_regional.py
       - scripts/frequency_publication.py
       - scripts/frequency_publication_metadata.py
       - scripts/frequency-publication-metadata.mjs
@@ -192,6 +194,7 @@ jobs:
           raise SystemExit(not result.wasSuccessful())
           PY
       - name: Pin actual Transitous feed registry and authoritative Mobility Database export
+        id: registries
         run: |
           mkdir -p catalogue
           timeout --signal=TERM --kill-after=30s 600 git clone --quiet --depth=1 --filter=blob:none --sparse https://github.com/public-transport/transitous.git catalogue/transitous
@@ -222,7 +225,16 @@ jobs:
             rm -f catalogue/gtfs-jp.json
             echo 'GTFS Japan terms registry unavailable. Existing source evidence retained.'
           fi
+          printf 'transitous=%s\ntransitland=%s\nfeeds=%s\n' "$transitous_ref" "$transitland_ref" "$transitland_feeds" >> "$GITHUB_OUTPUT"
+      - name: Reconcile pinned discovery and verify any retained regional definitions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          transitous_ref: ${{ steps.registries.outputs.transitous }}
+          transitland_ref: ${{ steps.registries.outputs.transitland }}
+          transitland_feeds: ${{ steps.registries.outputs.feeds }}
+        run: |
           python3 scripts/frequency_catalogue.py \
+            --recover-published-regions \
             --licences catalogue/transitous/website/data/license.json \
             --feeds-directory catalogue/transitous/feeds \
             --transitous-ref "$transitous_ref" \

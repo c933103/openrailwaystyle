@@ -1597,6 +1597,11 @@ def catalogue_provenance(report_path, catalogue_hash, catalogue_entries, local, 
                 or (not unavailable and (not isinstance(digest, str) or not re.fullmatch('[a-f0-9]{64}', digest)))):
             raise ValueError('Catalogue report has invalid gtfs-data.jp input identity')
         keys.append('gtfs_jp_feeds')
+    if 'regional_recovery' in report:
+        if report['schema'] != 4:
+            raise ValueError('Invalid regional recovery schema')
+        reference_provenance['regional_recovery'] = registry.regional.validate(
+            report['regional_recovery'], report['transitous_ref'])
     # Copy only the public provenance schema, not arbitrary report metadata.
     return {'schema': 2 if report['schema'] >= 3 else 1, 'kind': 'reconciled', 'transitous_ref': report['transitous_ref'],
             'sources': sources, 'input_sha256': {key: hashes[key] for key in keys}, **reference_provenance}
