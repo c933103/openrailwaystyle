@@ -116,6 +116,8 @@ test('every aggregate binding field is required before suppressing production re
   const changes = [
     m => delete m.applied_profiles.osm_sha256,
     m => m.applied_profiles.osm_sha256 = 'not-a-digest',
+    m => m.applied_profiles.osm_sha256 = ['b'.repeat(64)],
+    m => m.applied_profiles.sha256 = ['a'.repeat(64)],
     m => delete m.applied_profiles.sections,
     ...[-1, 0.5, '0', Number.MAX_SAFE_INTEGER + 1].map(value => m => m.applied_profiles.sections = value),
     m => m.applied_profiles = null,

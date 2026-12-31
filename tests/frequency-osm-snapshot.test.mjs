@@ -6,7 +6,7 @@ import {readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync} from 'node:
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {gunzipSync, gzipSync} from 'node:zlib';
-import {table} from './fixtures/service-frequency/matching-fixture.mjs';
+import {table,feed,now} from './fixtures/service-frequency/matching-fixture.mjs';
 import {writeTable,readTable} from '../scripts/service-routes.mjs';
 import {createTimetableMatcher,bindTimetableSections} from '../scripts/timetable-frequency.mjs';
 import {frequencySnapshot,serviceMatcherDigest} from '../scripts/frequency-osm-snapshot.mjs';
@@ -164,4 +164,57 @@ test('both main maintenance paths isolate the table read from dispatch privilege
     assert.ok(dispatch.includes('SERVICE_MATCHER_DIGEST: ${{ steps.service.outputs.matcher_digest }}'));
     assert.match(dispatch,/node scripts\/maintain-data-workflows\.mjs/);
   }
+});
+
+test('site rebuild identifies the selected and matched inputs separately from matching results', t => {
+  const root = mkdtempSync(join(tmpdir(), 'atlas-aggregate-alignment-'));
+  t.after(() => rmSync(root, {recursive:true, force:true}));
+  const frequency = join(root, 'styles/data/service-frequency');
+  const service = join(root, 'service');
+  const credits = join(root, 'credits.html');
+  mkdirSync(frequency, {recursive:true});
+  mkdirSync(service);
+  const routes = gzipSync(writeTable(table()));
+  writeFileSync(join(service, file('service-routes')), routes);
+  // Ensure the aggregate holds a real negative result. Empty input alone
+  // supplies no match explanations, even when the table is unchanged.
+  function aggregate(input) {
+    const other = feed();
+    other.agencies[0].agency_name = 'Unrelated operator';
+    const matcher = createTimetableMatcher(input, {now});
+    matcher.addFeed(other);
+    return matcher.finish();
+  }
+  const selected = aggregate(readTable(gunzipSync(routes).toString()));
+  const changed = table();
+  changed.ways.values().next().value.version = 321;
+  const earlier = aggregate(readTable(writeTable(changed)));
+  assert.notEqual(earlier.osm_sha256, selected.osm_sha256);
+  function rebuild(artifact) {
+    const release = {schema:3, catalogue_entries:1, counts:{compiled:1}};
+    if (artifact) {
+      const profiles = gzipSync(JSON.stringify(artifact));
+      writeFileSync(join(frequency, 'profiles.json.gz'), profiles);
+      release.applied_profiles = {file:'profiles.json.gz', sha256:hash(profiles), osm_sha256:artifact.osm_sha256};
+    }
+    writeFileSync(join(frequency, 'manifest.json'), JSON.stringify(release));
+    execFileSync(process.execPath, [join(process.cwd(), 'scripts/rebuild-service-frequency.mjs'), service, credits], {cwd:root});
+    const result = JSON.parse(readFileSync(join(service, 'frequency-manifest.json')));
+    assert.equal(result.osmSnapshotSha256, hash(routes));
+    assert.ok(!Object.hasOwn(result.matching, 'alignment'));
+    assert.equal(result.matching.staleSections, 0);
+    return result;
+  }
+  assert.equal(rebuild().matcherAlignment, null);
+  assert.match(readFileSync(credits,'utf8'), /No snapshot-bound route match explanations/);
+  const mismatched = rebuild(earlier);
+  assert.deepEqual(mismatched.matcherAlignment, {selected:selected.osm_sha256, aggregate:earlier.osm_sha256, matches:false});
+  assert.equal(mismatched.matching.serviceReasons, undefined);
+  assert.match(readFileSync(credits,'utf8'), /different OSM route table/);
+  const aligned = rebuild(selected);
+  assert.deepEqual(aligned.matcherAlignment, {selected:selected.osm_sha256, aggregate:selected.osm_sha256, matches:true});
+  assert.deepEqual(aligned.matching.serviceReasons, {no_identity:1});
+  assert.doesNotMatch(readFileSync(credits,'utf8'), /different OSM route table/);
+  assert.deepEqual(aligned.geometry, mismatched.geometry);
+  assert.deepEqual(readFileSync(join(service, file('service-routes'))), routes);
 });

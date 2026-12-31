@@ -9,6 +9,7 @@ import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {TIMETABLE_MATCHER_REVISION} from './timetable-frequency-version.mjs';
 const execute = promisify(execFile);
+const isDigest = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 const obsolete = /^\.github\/workflows\/(?:pr(?:71|73)-[\w-]+|repair-pr73|audit-country-label)\.ya?ml$/;
 
 export function removedDiagnosticWorkflows(workflows, trackedPaths) {
@@ -43,12 +44,12 @@ export async function maintainDataWorkflows({repo, ref, trackedPaths, api, readM
   // rather than suppressing the refresh or flooding the production queue.
   if (hasAggregate && (!manifest.applied_profiles || manifest.applied_profiles.schema !== 1 ||
     manifest.applied_profiles.file !== 'profiles.json.gz' ||
-    !/^[a-f0-9]{64}$/.test(manifest.applied_profiles.sha256 || '') ||
-    !/^[a-f0-9]{64}$/.test(manifest.applied_profiles.osm_sha256 || '') ||
+    !isDigest(manifest.applied_profiles.sha256) ||
+    !isDigest(manifest.applied_profiles.osm_sha256) ||
     !Number.isSafeInteger(manifest.applied_profiles.sections) || manifest.applied_profiles.sections < 0)) throw new Error('Invalid aggregate publication metadata');
   const revision=manifest.applied_profiles?.matcher_revision;
   if(revision!==undefined&&(!Number.isSafeInteger(revision)||revision<1||revision>TIMETABLE_MATCHER_REVISION))throw new Error('Invalid aggregate matcher revision');
-  if (typeof serviceDigest !== 'string' || !/^[a-f0-9]{64}$/.test(serviceDigest))
+  if (!isDigest(serviceDigest))
     throw new Error('Invalid Service matcher digest');
   const reason = !hasAggregate ? 'missing' : revision !== TIMETABLE_MATCHER_REVISION ? 'matcher-revision' :
     manifest.applied_profiles.osm_sha256 !== serviceDigest ? 'route-table-changed' : null;

@@ -387,11 +387,13 @@ revision fails before dispatch.
 
 During a mismatch, each section still requires its original binding.
 Table-wide match explanations are withheld. The coverage manifest reports
-both normalized digests and their agreement in `matching.alignment` alongside
-the number of changed bindings. The separate `osmSnapshotSha256` identifies
-the compressed table. The credits explain any mismatch, including when no
-individual section changed. The revision is bound to the compressed profile aggregate at
-artifact staging; legacy aggregates remain readable during the refresh.
+both normalized digests and their agreement in the top-level `matcherAlignment`
+field. It is null without a bound timetable snapshot. `osmSnapshotSha256`
+identifies the compressed table. These input identities are separate from the
+`matching` results, which include the number of changed bindings. The credits
+explain any mismatch, including when no individual section changed. Staging
+binds the revision to the compressed profile aggregate. Older aggregates remain
+readable during the refresh.
 Processing keeps raw GTFS ZIPs in runner caches. Assembled snapshots publish OSM-bound section-count aggregates, manifest and
 inventory rather than per-feed derived archives. Further source/station
 reconciliation and coverage remain tracked in #111. Site maps draw only OSM
