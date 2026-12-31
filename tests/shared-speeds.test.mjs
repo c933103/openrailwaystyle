@@ -283,6 +283,7 @@ test('a failed shared-track check qualifies the raw speed in all three protocols
       const feature = {source,sourceLayer:'railway_line_high',properties};
       assert.equal(properties.maxspeed,80);
       assert.equal(protocol.sharedSpeedCheck(feature),'unavailable');
+      assert.equal(protocol.matchesRecoveredSpeed(feature, feature),false);
       assert.deepEqual(protocol.trackStage(feature),{unavailable:'missing'});
       assert.equal(protocol.sharedSpeedCheck({...feature,sourceLayer:undefined,layer:{'source-layer':feature.sourceLayer}}),'unavailable');
       for (const change of [{id:'ambiguous'}, {osm_id:66}, {state:'proposed'}, {osm_way_count:2}, {speed_highway:'service'}])
@@ -316,6 +317,16 @@ test('retrying a failed check never relabels uncorrected tile speeds as rail lim
   assert.equal(refreshed.properties.maxspeed,48.28);
   assert.equal(protocol.sharedSpeedCheck(refreshed),undefined);
   assert.equal(protocol.sharedSpeedCheck(first),'unapplied');
+  assert.equal(protocol.matchesRecoveredSpeed(first, first),false);
+  assert.equal(protocol.matchesRecoveredSpeed(first, refreshed),true);
+  assert.equal(protocol.matchesRecoveredSpeed(first, {...refreshed,source:'ownerRail'}),false);
+  assert.equal(protocol.matchesRecoveredSpeed(first, {...refreshed,sourceLayer:'railway_line_low'}),false);
+  for (const update of [{id:'66-0'}, {osm_id:66}, {state:'construction'}, {osm_way_count:2},
+    {osm_version:6}, {feature:'rail'}, {maxspeed:80}, {speed_label:'80'}, {speed_unit:'km/h'},
+    {speed_highway:undefined}, {speed_snapshot:'an earlier observation'}]) {
+    const wrong = {...refreshed, properties:{...refreshed.properties,...update}};
+    assert.equal(protocol.matchesRecoveredSpeed(first, wrong),false,JSON.stringify(update));
+  }
   assert.deepEqual(protocol.trackStage(first),{unavailable:'older'});
   assert.equal(first.properties.maxspeed,80);
 });
