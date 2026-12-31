@@ -794,3 +794,22 @@ test('a tile is rejected by its vertex count before any geometry is built',async
   assert.equal(platformTilePieces(data,'platforms',{bytes:1<<20,features:10,vertices:count})[0].geometry[0].length,count);
  }finally{proto.loadGeometry=load;}
 });
+
+test('Atlas edge lengths and platform numbers render and inspect with no per-object provider requests',async t=>{
+ const boarding=edge(42);
+ boarding.source='platformEdges';
+ Object.assign(boarding.properties,{length:321.5,atlas_platform:true});
+ const platform={source:'platforms',properties:{id:'node-11',ref:'4',atlas_platform:true},geometry:{type:'Point',coordinates:[.1,.1]}};
+ const drawn={},reads=[];
+ const map={getZoom:()=>19,queryRenderedFeatures:({layers})=>layers.includes('platform-edges')?[boarding]:[platform],
+  getSource:name=>({setData:data=>drawn[name]=data.features})};
+ const lengths=createPlatformLengths(map,{delay:0,fetcher:async url=>{reads.push(url);throw Error('offline');}});
+ t.after(()=>lengths.destroy());
+ lengths.update();
+ await new Promise(resolve=>setTimeout(resolve,20));
+ assert.deepEqual(reads,[]);
+ assert.equal(drawn.platformLengths[0].properties.platform_length,321.5);
+ assert.equal(drawn.platformNumbers[0].properties.ref,'4');
+ assert.equal(lengths.enrich(boarding).properties.platform_length,321.5);
+ assert.equal(lengths.enrich(platform).properties.ref,'4');
+});

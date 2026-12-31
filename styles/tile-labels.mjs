@@ -23,6 +23,7 @@ import {emptyGlyphRangePbf} from './glyph-fallback.mjs';
 import {rareHanBlocks,waitForTileGlyphs} from './rare-han.mjs';
 import {decodeLoadingGauges, loadingInspector} from './loading-gauge-list.mjs';
 import {validProviderVectorTile} from './vector-tile-validation.mjs';
+import {createRailSnapshot,createRailTileReader} from './rail-snapshot.mjs';
 export {hanRegion, chineseArea};
 export const buildInfo=typeof __ATLAS_BUILD_INFO__ === 'undefined' ? {version:'development',commit:''} : __ATLAS_BUILD_INFO__;
 
@@ -232,6 +233,10 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     return url && !railTileNeedsGlyphs(url) ? data : withGlyphs(data, tileTextBlocks(data), signal);
   };
   const pool = createRequestPool({fetcher, timeout, retries: tileRetries, onChange:onRequestChange});
+  // Both renderers, z14 halos, multilingual station lookups and platform
+  // measurements share the Atlas source before any public provider fallback.
+  const snapshot = dataRoot && createRailSnapshot({fetcher,timeout});
+  const railRead = snapshot && createRailTileReader({pool,snapshot});
   function get(url, signal, json = false, priority = 0) {
     if (signal?.aborted) return Promise.reject(signal.reason);
     const metadata = json && railTileMetadata(url, ORM);
@@ -240,7 +245,9 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     // so stations, platform geometry and track counts share the same bytes.
     const requestURL = json ? url : railProviderTileURL(url, ORM);
     const validate = !json ? (data => validProviderVectorTile(requestURL, 200, data, ORM)) : undefined;
-    return metadata ? Promise.resolve(metadata) : pool.get(requestURL, signal, {json, priority, validate});
+    if (metadata) return Promise.resolve(metadata);
+    const read = !json && railRead ? railRead : pool.get;
+    return read(requestURL, signal, {json, priority, validate});
   }
   // Glyph ranges pass through the packaged-font fallback (glyph-fallback.mjs):
   // code points the remote range lacks are generated from the world font
@@ -361,14 +368,15 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
   // needs another render only if the shared list recovered and applying
   // a row would change that very tile. Repeated failures use the same
   // shared read and cooldown as new viewport demand.
+  const cachedRailBytes = key => snapshot?.cachedBytes(key) ?? pool.cachedBytes(key);
   function speedRecheck(url) {
     const key = railProviderTileURL(url, ORM);
     return {delay:SHARED_SPEED_RETRY, async ready() {
-      if (!pool.cachedBytes(key)) return false;
+      if (!cachedRailBytes(key)) return false;
       const snapshot = await sharedSpeeds();
       if (!snapshot) return false;
       sharedSnapshot = snapshot;
-      const bytes = pool.cachedBytes(key);
+      const bytes = cachedRailBytes(key);
       if (!bytes) return false;
       const layer = readTile(bytes, ['railway_line_high']).layers.railway_line_high;
       for (let i = 0; i < layer?.length; i++) {
@@ -735,5 +743,5 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     if (!url || !tileCoordinates(url)) return;
     return pool.retainActive(railProviderTileURL(url, ORM));
   }
-  return {axleTile, stationTile, loadingEvidence, sharedSpeedCheck, trackStage, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose:pool.dispose};
+  return {axleTile, stationTile, loadingEvidence, sharedSpeedCheck, trackStage, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose(){snapshot?.dispose();pool.dispose();}};
 }

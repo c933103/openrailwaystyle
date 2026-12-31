@@ -19,6 +19,21 @@ runtime measurements, and no re-verification of published service terms.
 The ORM audit applies to the **public service at `openrailwaymap.app`**;
 it is not a legal interpretation of every data source used by Railway Atlas.
 
+## Atlas railway files
+
+The app reads [Atlas railway data](rail-snapshot.md) first. The browser
+loads `https://raw.githubusercontent.com/c933103/openrailwaystyle/rail-snapshot-data/current.json`
+and requests only the immutable directories and packs it needs from that
+repository. GitHub receives the client IP and file identifiers, which can
+indicate the area viewed. Requests omit credentials and referrers. The
+data branch provides the ODbL database and source dates. Nothing in this
+selection infers freshness from network availability.
+
+The public vector service is used only for failed Atlas reads. The facility
+search API remains a separate, optional input to searches submitted by the
+user. A failure of the API does not prevent Atlas index results from appearing.
+Browser CI supplies synthetic responses for both hosts and the Atlas archive.
+
 ## Upstream data register (#330, B6)
 
 These are the services the data workflows download from, with their published terms. Terms were read on 2026-11-02 and are quoted from the linked pages. Re-read them every 6 months and note the date on #330. **Our budget** says what the code enforces today, and what the planned extract pipeline must enforce before its first real run.
@@ -213,9 +228,9 @@ separate terms for that host have **not been verified**.
 
 | Atlas request path | Endpoint / transport | Automation risk and disposition |
 | --- | --- | --- |
-| MapLibre railway layers: infrastructure, speed, control, gauge, loading gauge, owner, electrification, stations, signals, entrances, platforms, crossings | Logical `https://openrailwaymap.app/<dataset>` metadata in `rail-source-catalog.mjs`; recognized XYZ tile requests use the upstream **comma-separated composite** endpoints via `railProviderTileURL`. The actual outgoing URL may differ from the logical style URL. | Public *interactive* browser use is governed by public-app conditions. CI requests to live map tiles are prohibited; isolated with synthetic responses. |
-| Language-dependent station tiles and label adapters | `atlasstation://`, `atlasrail://`, `atlastext://` and other protocols wrap `openrailwaymap.app` TileJSON/tile requests (`styles/app.mjs`, `styles/tile-labels.mjs` and generated browser bundle) | A custom URL scheme does not change the classification of its underlying HTTP requests. Browser CI blocks requests to the public hostname at the network boundary. |
-| Track-count expansion when users view z14+ (default option enabled) | The z14 counter uses 3x3 halos of track geometry, station areas and station points; logical requests share the *physical composite endpoint URL* in the bounded pool. | The numbers in the historical measurement below predate composite-endpoint routing. In the current model, station areas and station points can share one composite tile fetch instead of two. A no-track halo still skips station dependencies. No numerical operator threshold is published, so fixture measurements are not a compliance verdict. |
+| MapLibre railway layers: infrastructure, speed, control, gauge, loading gauge, owner, electrification, stations, signals, entrances, platforms, crossings | Logical `https://openrailwaymap.app/<dataset>` metadata in `rail-source-catalog.mjs`; recognized XYZ addresses select Atlas data first. On read failure, `railProviderTileURL` maps the logical source to the public composite endpoint. The actual outgoing URL may differ from the logical style URL. | Public *interactive* browser use is governed by public-app conditions. CI requests to live map tiles are prohibited; isolated with synthetic responses. |
+| Language-dependent station tiles and label adapters | `atlasstation://`, `atlasrail://`, `atlastext://` and other protocols use local metadata and the Atlas-first tile reader (`styles/app.mjs`, `styles/tile-labels.mjs` and generated browser bundle) | A custom URL scheme does not change the classification of its underlying HTTP requests. Browser CI blocks requests to the public hostname at the network boundary. |
+| Track-count expansion when users view z14+ (default option enabled) | The z14 counter uses 3x3 halos of track geometry, station areas and station points; requests share Atlas packs or, if unavailable, the alternate composite tile in the bounded pool. | The numbers in the historical measurement below predate composite-endpoint routing. In the current model, station areas and station points can share one composite tile fetch instead of two. A no-track halo still skips station dependencies. No numerical operator threshold is published, so fixture measurements are not a compliance verdict. |
 | Major-stations placement/baseline audit | `scripts/check-major-stations-browser.mjs` used Playwright `route.fetch()` to fetch live `standard_railway_text_stations_low/med` responses for baseline comparison | **Confirmed risk**: direct automated tile downloads, even if deduplicated for comparison. Now explicitly requires `ATLAS_TEST_ORM_URL`; its `route.fetch` points to loopback data only. |
 | Legacy browser response cache | `cacheOtherOrigins` in `scripts/browser.mjs` is retained for cache-format regression tests, but the harness and CI no longer install it | Historical caching did not authorize initial automated retrieval. The current guard blocks every unmocked third-party request, including a legacy cache miss through `route.continue()`; this is not an ORM-only exclusion. |
 | Browser smoke and geographic tests | `check-map-browser.mjs`, `check-context-browser.mjs`, `check-planning-browser.mjs` requested many global regions; deployment also ran these after publishing | **Confirmed risk**: automated map-tile requests. Not part of public CI or post-deploy steps anymore. Early guard requires local provider if manually invoked. |
@@ -457,7 +472,7 @@ can request that metadata; loading/panning at zooms 4–6 automatically requests
 view's transport tiles. Direct browser requests expose the requested tile areas,
 the client's IP address and ordinary request headers to the hosting service.
 The in-app Sources and Licences sections disclose this separately from the
-detailed/thematic OpenRailwayMap data. No retention policy or service-level
+detailed Atlas and optional OpenRailwayMap data. No retention policy or service-level
 guarantee is inferred here.
 
 The [official Re:Earth Papers README](https://github.com/reearth/reearth-papers)

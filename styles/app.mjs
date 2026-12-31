@@ -2613,7 +2613,7 @@ async function initialize() {
   const applyInitialVisibility=(style,canvas=false)=>{
     for (const layer of style.layers) {
       const visible=isNeutralRailReference(layer)&&!canvas ? false : layerVisibility(layer, settings);
-      // Station fallback names are used only after the ORM station source fails.
+      // Station fallback names follow failure of both detailed railway sources.
       // Avoid flashing fallback names during the first frame of a healthy load.
       const independent=STATION_FALLBACK_IDS.includes(layer.id);
       if (independent && !canvas) layer.filter = stationFallbackFilter(layer.id, null);
@@ -3440,7 +3440,7 @@ async function initialize() {
   // Cached tiles can re-enter the inventory after moveend without a source
   // event. Recheck retry demand once that render has settled, as well as status.
   map.on('idle', wakeRailRecovery);
-  platformLengths=createPlatformLengths(map,{edgeGeometry:edgeGeometryFor(()=>map.getSource('platformEdges')?.tiles?.[0]),geometry:createPlatformTileGeometry({tileURL:()=>{const url=map.getSource('platforms')?.tiles?.[0];return url&&unwrap(url);},decode:async data=>(await labels).platformTilePieces(data,'standard_railway_platforms')}),active:()=>ready&&settings.mode==='infrastructure'&&settings.labels&&settings.background!=='satellite',onLength:id=>{if(['platformEdges','platformLengths'].includes(currentFeature?.source)&&String(osmObject(currentFeature)?.id)===id)showDetails(currentFeature);},onPlatform:(id)=>{if(['platforms','platformNumbers'].includes(currentFeature?.source)&&String(currentFeature.properties.id)===id)showDetails(currentFeature);}});
+  platformLengths=createPlatformLengths(map,{edgeGeometry:edgeGeometryFor(()=>map.getSource('platformEdges')?.tiles?.[0]),geometry:platformGeometryFor(()=>{const url=map.getSource('platforms')?.tiles?.[0];return url&&unwrap(url);},'standard_railway_platforms'),active:()=>ready&&settings.mode==='infrastructure'&&settings.labels&&settings.background!=='satellite',onLength:id=>{if(['platformEdges','platformLengths'].includes(currentFeature?.source)&&String(osmObject(currentFeature)?.id)===id)showDetails(currentFeature);},onPlatform:(id)=>{if(['platforms','platformNumbers'].includes(currentFeature?.source)&&String(currentFeature.properties.id)===id)showDetails(currentFeature);}});
   map.on('moveend',()=>platformLengths.update());
   map.on('remove',()=>platformLengths.destroy());
   let platformFramePending=false;
