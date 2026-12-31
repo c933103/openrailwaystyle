@@ -25,31 +25,39 @@ export function reconcileRailReference(map, settings, failed) {
 // Source-event reconciliation and the visible availability diagnostics.
 export function mapErrorMessage({railRecovery, stationFailures, errors, settings, terrain3DSelected}) {
   const railFailed=railRecovery?.hasFailures();
+  const firstPartyFailed=railRecovery?.hasFirstPartyFailures?.();
   const failed=[...new Set([...errors.keys(),...(railRecovery?.failedSourceIds()||[]),
     ...['stations','stationMed'].filter(id=>stationFailures?.hasSourceFailure(id))])];
   const stationFailed=failed.some(id=>['stations','stationLow','stationMed'].includes(id));
   const trackFailed=failed.some(id=>['railway','network','speed','electric','control','gaugeLow','ownerLow','ownerRail','axleLow','axleRail','loadingLow'].includes(id));
+  const referenceIds=new Set(['railReference',...(railRecovery?.firstPartyFailedSourceIds?.()||[])]);
+  const otherFailures=failed.filter(id=>!referenceIds.has(id));
+  const referenceWarning=firstPartyFailed
+    ? 'Atlas railway reference tiles unavailable. Retrying failed tiles.'
+    : failed.includes('railReference') ? 'Atlas railway reference unavailable. Check your connection or reload.' : '';
   if(settings.mode==='owner' && failed.includes('railReference')) {
     return 'Atlas ownership data unavailable. ' +
       (trackFailed||railFailed||stationFailed?'OpenRailwayMap data is also incomplete. ':'') +
-      'A grey line here cannot confirm that ownership is missing.';
+      'A grey line here cannot confirm that ownership is missing.'+(firstPartyFailed?' '+referenceWarning:'');
   }
   if(railFailed||stationFailed||trackFailed){
     const kind=stationFailed&&trackFailed?'station and track data':stationFailed?'station data':'railway data';
     return 'OpenRailwayMap '+kind+' unavailable. '+(railFailed?'Retrying failed tiles. ':'')+
-      'Independent map references remain where available; detail may be missing.';
+      'Independent map references remain where available; detail may be missing.'+(referenceWarning?' '+referenceWarning:'');
   }
   if (failed.includes('terrain3d') && terrain3DEnabled(settings.relief, terrain3DSelected)) {
-    return '3D elevation tiles could not load. Terrain geometry is incomplete; check your connection or reload.';
+    return '3D elevation tiles could not load. Terrain geometry is incomplete; check your connection or reload.'+(referenceWarning?' '+referenceWarning:'');
   }
-  if (failed.length === 1 && failed[0] === 'bathymetry') {
-    return 'Bathymetry tiles could not load. Seabed shading may be incomplete.';
+  if (otherFailures.length === 1 && otherFailures.includes('bathymetry')) {
+    return 'Bathymetry tiles could not load. Seabed shading may be incomplete.'+(referenceWarning?' '+referenceWarning:'');
   }
+  if (referenceWarning) return referenceWarning+(otherFailures.length?' Other map data is unavailable.':'');
   return 'Some map data could not load. Check your connection or reload to retry.';
 }
 export function updateMapStatus(context) {
   const {railRecovery, stationFailures, errors, sourceFailureStates, applyRailReferenceState, applyStationFallbackState, status, map, ready, settings} = context;
   const railFailed = railRecovery?.hasFailures(); // prune before reconciling ownership
+  const firstPartyFailed = railRecovery?.hasFirstPartyFailures?.();
   for (const [id, failures] of sourceFailureStates) {
     if (!failures.current()) sourceFailureStates.delete(id);
     else if (failures.hasFailures() && !errors.has(id)) errors.set(id, {source:failures.source, failures});
@@ -63,7 +71,7 @@ export function updateMapStatus(context) {
   }
   applyRailReferenceState();
   applyStationFallbackState();
-  if (errors.size || railFailed || ['stations','stationMed'].some(id=>stationFailures?.hasSourceFailure(id))) {
+  if (errors.size || railFailed || firstPartyFailed || ['stations','stationMed'].some(id=>stationFailures?.hasSourceFailure(id))) {
     status.classList.add('error'); status.textContent = mapErrorMessage(context); return;
   }
   // Keep the last complete non-error status until the camera's frame is ready.

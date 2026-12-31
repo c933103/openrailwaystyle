@@ -30,7 +30,7 @@ import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailC
 import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261231-density-certificate';
 import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261231-density-certificate';
 import {installWatchGesture} from './watch-map.mjs?v=20261231-density-certificate';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261231-density-certificate';
+import {createRailRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261231-density-certificate';
 import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261231-density-certificate';
 import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261231-density-certificate';
 import {createBundleReader} from './tile-bundles.mjs?v=20261231-density-certificate';
@@ -991,8 +991,9 @@ function applySettings() {
 let attribution, flatCredits, attributionStateCleanup, controlLayout, servedBuild;
 function codeAttributionNode() {
   const span=document.createElement('span');span.className='atlas-build';
-  span.append(`Build ${assetVersion} · `);
-  if (servedBuild?.version && servedBuild.version !== assetVersion) span.append(`Label build ${servedBuild.version} · `);
+  const sourceVersion=assetVersion.replace(/--g[a-f0-9]{64}$/, '');
+  span.append(`Build ${sourceVersion} · `);
+  if (servedBuild?.version && servedBuild.version !== sourceVersion) span.append(`Label build ${servedBuild.version} · `);
   if (/^[a-f0-9]{40}$/i.test(servedBuild?.commit || '')) {
     const link=document.createElement(servedBuild.sourceUrl ? 'a' : 'span');
     if(servedBuild.sourceUrl)link.href=servedBuild.sourceUrl;
@@ -3240,7 +3241,7 @@ async function initialize() {
   let recoveryRemoved = false, recoveryStatusPending = false;
   stationFailures = createStationFallbackState(map,{sourceAtZoom:zoom=>zoom>=7?'stations':null,sourceIds:['stations']});
   railReferenceFailures = createRailReferenceState(map,settings,{sourcePaused:source=>Boolean(source.url && labelProtocols.originPaused(unwrap(source.url)))});
-  railRecovery = createRailProviderRecovery(map, {provider: ORM, onChange: () => {
+  railRecovery = createRailRecovery(map, {provider: ORM, firstPartyProtocols: ['mainlinetiles'], onChange: () => {
     // Timer-driven retirement also changes status. Defer/coalesce notifications
     // so source handlers finish their error bookkeeping before reconciliation.
     if (recoveryRemoved || recoveryStatusPending) return;
@@ -3249,7 +3250,7 @@ async function initialize() {
   }});
   wakeRailRecovery = () => { if (!recoveryRemoved) { railRecovery.wake(); updateStatus(); } };
   // Keep the pre-existing finite retry for non-rail metadata providers; only
-  // OpenRailwayMap uses demand-driven failed-tile retries with prolonged backoff.
+  // configured rail providers use demand-driven failed-tile retries with prolonged backoff.
   const otherMetadataRetries = labelCode.createMetadataRetries(map, {provider: ORM});
   document.addEventListener('visibilitychange', wakeRailRecovery);
   window.addEventListener('online', wakeRailRecovery);
