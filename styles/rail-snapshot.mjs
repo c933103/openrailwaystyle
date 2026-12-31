@@ -22,23 +22,33 @@ export function createRailSnapshot({fetcher=fetch,timeout=12000,now=Date.now}) {
   const root = SNAPSHOT_MANIFEST;
   const parents = new ByteCache({maxBytes:12*MiB,maxEntries:6});
   const slices = new ByteCache({maxBytes:8*MiB,maxEntries:128});
-  const pool = createRequestPool({timeout,now,retries:[],cache:new ByteCache({maxBytes:16*MiB,maxEntries:64}),
-    fetcher:async (url,{signal})=>{
+  async function download(url,{signal},retry = url !== root) {
+    let bytes;
+    try {
       const response = await fetcher(url,{signal,redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'});
       if (!response.ok) return response;
       if (response.status !== 200 || !response.body) {
         void response.body?.cancel().catch(()=>{});
         throw invalid();
       }
-      return {ok:true,async arrayBuffer(){
-        const bytes = await readAssetBytes(response.body,url === root ? 128*1024 : 4*MiB);
-        if (url === root) return bytes.buffer;
-        if (await sha256(bytes) !== url.split('/').at(-1)) throw invalid();
-        signal.throwIfAborted();
-        const decoded = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-        return (await readAssetBytes(decoded,16*MiB)).buffer;
-      }};
-    }});
+      bytes = await readAssetBytes(response.body,url === root ? 128*1024 : 4*MiB);
+    } catch (error) {
+      // A single immutable object can serve many visible tiles. Retry one
+      // interrupted transfer for all its readers inside the original timeout.
+      // HTTP failures, bad data and cancelled requests do not get this retry.
+      if (!retry || !(error instanceof TypeError) || signal.aborted || pool.originPaused(root)) throw error;
+      return download(url,{signal},false);
+    }
+    return {ok:true,async arrayBuffer(){
+      if (url === root) return bytes.buffer;
+      if (await sha256(bytes) !== url.split('/').at(-1)) throw invalid();
+      signal.throwIfAborted();
+      const decoded = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return (await readAssetBytes(decoded,16*MiB)).buffer;
+    }};
+  }
+  const pool = createRequestPool({timeout,now,retries:[],cache:new ByteCache({maxBytes:16*MiB,maxEntries:64}),
+    fetcher:download});
   let release, retryManifestAt = 0;
   // Derived tiles keep the original bytes until the bounded cache evicts
   // them. An unrelated provider cooldown must not hide already cached data.

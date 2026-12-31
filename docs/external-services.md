@@ -29,6 +29,9 @@ indicate the area viewed. Requests omit credentials and referrers. The
 data branch provides the ODbL database and source dates. Nothing in this
 selection infers freshness from network availability.
 
+When an immutable file transfer is interrupted, the browser retries it
+once within the same timeout, sharing the result across visible tiles.
+That retry excludes HTTP errors, invalid data and cancelled requests.
 The public vector service is used only for failed Atlas reads. The facility
 search API remains a separate, optional input to searches submitted by the
 user. A failure of the API does not prevent Atlas index results from appearing.

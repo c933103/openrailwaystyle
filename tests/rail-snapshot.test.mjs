@@ -155,6 +155,63 @@ test('a hung ORM transport and a saturated provider queue are irrelevant to an A
   } finally { controller.abort(); await assert.rejects(blocked,{name:'AbortError'}); }
 });
 
+for (const failure of ['before headers','during the body']) {
+  test('one interrupted Atlas pack '+failure+' retries once for all layers without reaching ORM',async t=>{
+    const {fixture,fetcher,calls}=harness(t);
+    const attempts=[];
+    const snapshot=createRailSnapshot({fetcher:async (url,options)=>{
+      if(url.endsWith('/'+fixture.pack)){
+        attempts.push(options.signal);
+        if(attempts.length===1){
+          const error=new TypeError('connection reset');
+          if(failure==='before headers')throw error;
+          return new Response(new ReadableStream({start(controller){controller.error(error);}}));
+        }
+      }
+      return fetcher(url,options);
+    }});
+    t.after(()=>snapshot.dispose());
+    const read=createRailTileReader({snapshot,pool:{get:()=>assert.fail('unexpected ORM request')}});
+    const {signal}=new AbortController();
+    const data=await Promise.all([line,stations].map(layer=>read(physical(layer),signal,{})));
+    assert.ok(readTile(data[0]).layers[line].length);
+    assert.ok(readTile(data[1]).layers[stations].length);
+    assert.equal(attempts.length,2);
+    assert.equal(attempts[0],attempts[1],'the retry shares the original deadline');
+    assert.equal(calls.length,3);
+  });
+}
+
+test('a persistent Atlas pack interruption reaches the optional provider after exactly one retry',async t=>{
+  const {fixture,fetcher}=harness(t);
+  const attempts=[];
+  const snapshot=createRailSnapshot({fetcher:async (url,options)=>{
+    if(url.endsWith('/'+fixture.pack)){
+      attempts.push('atlas');
+      throw new TypeError('connection reset');
+    }
+    return fetcher(url,options);
+  }});
+  t.after(()=>snapshot.dispose());
+  const read=createRailTileReader({snapshot,pool:{get:()=>{attempts.push('orm');return fixture.parent;}}});
+  assert.equal(await read(physical(),new AbortController().signal,{}),fixture.parent);
+  assert.deepEqual(attempts,['atlas','atlas','orm']);
+});
+
+test('an HTTP cooldown on an Atlas pack never turns into a transport retry',async t=>{
+  const {fixture,fetcher}=harness(t);
+  let attempts=0;
+  const snapshot=createRailSnapshot({fetcher:async (url,options)=>{
+    if(!url.endsWith('/'+fixture.pack))return fetcher(url,options);
+    attempts++;
+    return new Response('',{status:429,headers:{'retry-after':'3600'}});
+  }});
+  t.after(()=>snapshot.dispose());
+  const read=createRailTileReader({snapshot,pool:{get:()=>fixture.parent}});
+  for(let i=0;i<2;i++)assert.equal(await read(physical(),new AbortController().signal,{}),fixture.parent);
+  assert.equal(attempts,1);
+});
+
 test('a corrupt pack and provider failure preserve a real failure and never poison the successful cache',async t=>{
   const {fixture,tile}=harness(t,()=>new Response('',{status:403}));
   const bytes=fixture.objects.get(fixture.pack);
