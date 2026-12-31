@@ -45,6 +45,7 @@ on:
       - scripts/download-stages.mjs
       - scripts/electricity-signal-data.mjs
       - scripts/frequency_catalogue.py
+      - scripts/gap-refresh.mjs
       - scripts/gap-tiles.mjs
       - scripts/heritage-data.mjs
       - scripts/heritage-files.mjs

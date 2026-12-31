@@ -31,6 +31,7 @@ import {pathToFileURL} from 'node:url';
 import {GAP_FILTER_HASH, overpassFilters} from './extract-filter.mjs';
 export {GAP_FILTER_HASH} from './extract-filter.mjs';
 import {polyFilter} from './gap-tiles.mjs';
+import {retryTiles} from './gap-refresh.mjs';
 import {quarters} from './world-regions.mjs';
 import {stationQueryExceededLimits} from './station-acquisition.mjs';
 import {overpassBusy, overpassRetryDelayMs} from './overpass-errors.mjs';
@@ -113,7 +114,9 @@ const fetchReason = error => [error.message, error.cause?.code, error.cause?.mes
 // an interrupted body or a final failed attempt cannot discard the pause.
 function rememberProviderPause(response, budget, now, clock) {
   const receivedAt = clock();
-  const delay = retryAfterMs(response.headers.get('retry-after'), now());
+  const wall = now();
+  const delay = retryAfterMs(response.headers.get('retry-after'), wall);
+  if (delay > 0) budget.retryAfter = Math.max(budget.retryAfter || 0, Math.min(Number.MAX_SAFE_INTEGER, wall + delay));
   if (delay > MAX_PROVIDER_WAIT_MS) budget.providerWaitExceeded = true;
   if (delay > 0) budget.retryNotBefore = Math.max(budget.retryNotBefore || 0, receivedAt + delay);
 }
@@ -205,7 +208,7 @@ export async function fetchTile(tile, {fetcher = fetch, dispatcher = requestDisp
 const fileSha256 = async path => createHash('sha256').update(await readFile(path)).digest('hex');
 
 // A tile's answer as a sorted PBF and its record, in the shape publish takes.
-export async function writeTile(tile, parts, out, {run = promisify(execFile), previous = null} = {}) {
+export async function writeTile(tile, parts, out, {run = promisify(execFile), previous = null, retryAfter} = {}) {
   await mkdir(out, {recursive: true});
   const inputs = [];
   for (const [i, part] of parts.entries()) { const file = join(out, `part-${i}.osm`); await writeFile(file, part.text); inputs.push(file); }
@@ -234,7 +237,7 @@ export async function writeTile(tile, parts, out, {run = promisify(execFile), pr
   const nodes = count('n'), ways = count('w'), relations = count('r');
   const manifest = {schema: 1, region: `gap/${tile.key}`, kind: 'gap', sourceDate: sourceTimestamp.slice(0, 10), url: parts[0].url || API, sourceTimestamp,
     pbfBytes: 0, sourceMd5: null, filteredBytes: (await stat(filtered)).size, filteredSha256: await fileSha256(filtered),
-    counts: {nodes, ways, relations}, filter: GAP_FILTER_HASH, parts: parts.length, source: 'OpenStreetMap via Overpass API', license: 'ODbL-1.0'};
+    counts: {nodes, ways, relations}, filter: GAP_FILTER_HASH, parts: parts.length, ...(retryAfter ? {retryAfter} : {}), source: 'OpenStreetMap via Overpass API', license: 'ODbL-1.0'};
   await writeFile(join(out, 'extract.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   return manifest;
 }
@@ -259,13 +262,15 @@ export async function acquireGapTiles(tiles, out, {index = null, instances = ove
     const seconds = () => Math.round((clock() - started) / 1000);
     try {
       const parts = await fetchTile(tile, {fetcher, dispatcher, wait, now, clock, budget, log});
-      const manifest = await writeTile(tile, parts, dir, {run, previous: index?.regions?.[`gap/${tile.key}`]});
+      const manifest = await writeTile(tile, parts, dir, {run, retryAfter: budget.retryAfter, previous: index?.regions?.[`gap/${tile.key}`]});
       results.push(manifest);
       const {nodes, ways, relations} = manifest.counts;
       log(`gap/${tile.key}: ${nodes} nodes, ${ways} ways, ${relations} relations, ${manifest.filteredBytes} bytes; ${budget.requests - requests} requests, ${seconds()} s`);
     } catch (error) {
       await mkdir(dir, {recursive: true});
-      await writeFile(join(dir, 'failed.json'), `${JSON.stringify({region: `gap/${tile.key}`, error: String(error.message || error)})}\n`);
+      const failed = {region: `gap/${tile.key}`, error: String(error.message || error),
+        skipped: requests === budget.requests, retryAfter: budget.retryAfter};
+      await writeFile(join(dir, 'failed.json'), `${JSON.stringify(failed)}\n`);
       results.push({region: `gap/${tile.key}`, failed: String(error.message || error)});
       log(`gap/${tile.key}: kept its copy: ${String(error.message || error)}; ${budget.requests - requests} requests, ${seconds()} s`);
     }
@@ -287,16 +292,17 @@ export async function acquireGapTiles(tiles, out, {index = null, instances = ove
 // A run that fetched no tile at all (every instance silent, or every tile
 // refused) fails, so the weekly scheduler entry does not count it as a
 // refresh and tries again on its next run (osm-update-plan.mjs, `gap-tiles`).
-// Tiles that failed beside fetched ones only keep their copies: retrying
-// every 6 hours for one tile that always fails would ask for all of them.
+// A partial run can publish its fresh tiles and keep the other copies.
+// The publisher records the unfinished selection for a bounded retry.
 export const nothingFetched = (tiles, results) => tiles.length > 0 && results.every(result => result.failed);
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const [gapsFile, out, indexFile] = process.argv.slice(2);
   if (!gapsFile || !out) throw new Error('Usage: acquire-gap-tiles.mjs <gaps.json> <output directory> [index.json]');
-  const {tiles} = JSON.parse(await readFile(gapsFile, 'utf8'));
+  const {tiles: planned} = JSON.parse(await readFile(gapsFile, 'utf8'));
   let index = null;
   try { if (indexFile) index = JSON.parse(await readFile(indexFile, 'utf8')); } catch {}
+  const tiles = retryTiles(planned, index, process.env.GAP_RETRY);
   const minutes = Number(process.env.GAP_TIME_BUDGET_MINUTES || '');
   if (process.env.GAP_TIME_BUDGET_MINUTES && !(minutes > 0)) throw new Error(`Invalid GAP_TIME_BUDGET_MINUTES ${process.env.GAP_TIME_BUDGET_MINUTES}`);
   const {results, requests, bytes} = await acquireGapTiles(tiles, out, {index, timeBudgetMs: minutes > 0 ? minutes * 60_000 : null,

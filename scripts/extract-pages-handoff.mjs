@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process';
 import {appendFile, readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {gapObservations} from './gap-refresh.mjs';
 import {checkMarker, extractBranch, parseConfig, parseFile, settings, SOURCES_FILE} from './data-source.mjs';
 
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -121,6 +122,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
     const root = tree(['write-tree']);
     const polar = tree(['ls-tree', root, 'polar']).split(/\s+/)[2] ?? null;
     marker.inputSha256 = inputIdentity(index, builder, polar);
+    marker.gapRefresh = gapObservations(index);
     await writeFile('source.json', JSON.stringify(marker, null, 2) + '\n');
   } else if (phase === 'staged') {
     if (!/^[a-z-]+$/.test(indexPath ?? '') || !gitOid.test(commit ?? '')) throw Error('Invalid staged dataset commit');
