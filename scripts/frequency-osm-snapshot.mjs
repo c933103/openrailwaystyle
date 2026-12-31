@@ -48,14 +48,33 @@ export async function frequencySnapshot(id, chosen, run = git) {
   return {choice, file, commit, sha256: createHash('sha256').update(bytes).digest('hex'), bytes};
 }
 
+// The matcher hashes decoded, normalized rows, not their gzip representation.
+// Keep parsing dependencies out of the graph-only reader and the privileged
+// maintenance step. A missing or empty selection cannot authorize a rebuild.
+export async function serviceMatcherDigest(snapshot) {
+  if (snapshot.file !== SERVICE_FILE || !snapshot.commit) throw Error('Missing Service snapshot');
+  const {readServiceTable} = await import('./service-routes-files.mjs');
+  const {tableDigest} = await import('./timetable-frequency.mjs');
+  const table = await readServiceTable(snapshot.bytes);
+  if (!table.routes.size || !table.ways.size) throw Error('Empty Service snapshot');
+  return tableDigest(table);
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const [id, directory] = process.argv.slice(2);
   if (!directory) throw Error('Usage: frequency-osm-snapshot.mjs <dataset> <directory>');
   const chosen = settings(parseFile(await readFile(SOURCES_FILE, 'utf8')), parseConfig(process.env.DATA_SOURCES));
-  const {choice, file, commit, sha256, bytes} = await frequencySnapshot(id, chosen);
-  await mkdir(directory, {recursive: true});
-  if (bytes) await writeFile(join(directory, file), bytes, {flag: 'wx'});
-  if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, 'digest=' + sha256 + '\n');
+  const snapshot = await frequencySnapshot(id, chosen);
+  const {choice, file, commit, sha256, bytes} = snapshot;
+  if (directory === '--matcher-digest') {
+    const digest = await serviceMatcherDigest(snapshot);
+    console.log('Selected Service matcher SHA-256 ' + digest);
+    if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, 'matcher_digest=' + digest + '\n');
+  } else {
+    await mkdir(directory, {recursive: true});
+    if (bytes) await writeFile(join(directory, file), bytes, {flag: 'wx'});
+    if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, 'digest=' + sha256 + '\n');
+  }
   const fallback = choice.source !== choice.configured ? ' (extract unavailable, using fallback)' : '';
   const line = `${id} from ${choice.branch}${fallback} at ${commit ?? 'absent'}, SHA-256 ${sha256}`;
   console.log(line);

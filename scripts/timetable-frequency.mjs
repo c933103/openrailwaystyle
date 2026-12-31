@@ -12,7 +12,7 @@ import {feedBindingIndex,feedBindingForSource} from './timetable-feed-bindings.m
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 // Preserve JSON.stringify([...routes, ...ways]) in insertion order without
 // materialising the entire worldwide table as one array and string.
-function tableDigest(table) {
+export function tableDigest(table) {
   const digest = createHash('sha256').update('[');
   let first = true;
   for (const rows of [table.routes, table.ways]) for (const row of rows.values()) {
@@ -386,16 +386,19 @@ function validateDiagnostics(artifact,seen){
 // Candidate competition can change if a *different* OSM service changes.
 // Suppress explanations on a changed snapshot, even when individual applied
 // sections can still bind safely. Older artifacts cannot certify a cause.
-function boundReasons(table,artifact){
+function boundReasons(artifact,alignment){
   const d=artifact.diagnostics;
-  if(!d?.services.length||artifact.osm_sha256!==tableDigest(table))return undefined;
+  if(!d?.services.length||!alignment?.matches)return undefined;
   return {services:new Map(d.services.map(r=>[r.relation,r.reason])),withheld:Map.groupBy(d.withheld,r=>r.way)};
 }
 
 export function bindTimetableSections(table,artifact){
-  const index=indexTimetableSections(artifact),bound=new Map(),reasons=boundReasons(table,artifact);
+  const index=indexTimetableSections(artifact),bound=new Map();
+  const selected = artifact.osm_sha256 ? tableDigest(table) : null;
+  const alignment = selected ? {selected, aggregate:artifact.osm_sha256, matches:selected===artifact.osm_sha256} : null;
+  const reasons=boundReasons(artifact,alignment);
   let staleSections=0;
-  if (!index.size) return {sections:bound,staleSections,reasons};
+  if (!index.size) return {sections:bound,staleSections,reasons,alignment};
   const service=serviceRoutes(table),groups=new Map();
   for(const [id,sections] of index){
     const way=table.ways.get(id);if(!way){staleSections+=sections.length;continue;}
@@ -414,7 +417,7 @@ export function bindTimetableSections(table,artifact){
     }
     if(valid.length)bound.set(id,valid);
   }
-  return {sections:bound,staleSections,reasons};
+  return {sections:bound,staleSections,reasons,alignment};
 }
 
 /**

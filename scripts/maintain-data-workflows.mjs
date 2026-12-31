@@ -1,6 +1,6 @@
 // Main-only maintenance in the existing service workflow. Retain historical
-// runs, but disable removed diagnostic workflows. Rebuild missing or older
-// matcher aggregates; deploying code alone cannot apply new matching semantics.
+// runs, but disable removed diagnostic workflows. Rebuild missing, outdated
+// or map-mismatched aggregates; deploying code alone cannot apply new matching semantics.
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {mkdtemp, readFile, readdir, rm} from 'node:fs/promises';
@@ -17,7 +17,20 @@ export function removedDiagnosticWorkflows(workflows, trackedPaths) {
     obsolete.test(w.path) && !tracked.has(w.path));
 }
 
-export async function maintainDataWorkflows({repo, ref, trackedPaths, api, readManifest}) {
+// Limit map-driven dispatches across successive commits and failed releases.
+// Manual and scheduled rebuilds remain independent of maintenance.
+async function recentDispatch(api, repo, now) {
+  const page = await api('GET', `repos/${repo}/actions/workflows/service-frequency.yml/runs?branch=main&event=workflow_dispatch&status=completed&per_page=1`);
+  if (!Array.isArray(page?.workflow_runs)) throw new Error('Invalid recent frequency runs');
+  if (!page.workflow_runs.length) return false;
+  const last = page.workflow_runs[0];
+  const started = Date.parse(last?.created_at);
+  if (last?.head_branch !== 'main' || last.event !== 'workflow_dispatch' || last.status !== 'completed' ||
+      !Number.isFinite(started) || !Number.isFinite(now)) throw new Error('Invalid recent frequency run');
+  return now - started < (last.conclusion === 'success' ? 6 : 24) * 3600_000;
+}
+
+export async function maintainDataWorkflows({repo, ref, trackedPaths, api, readManifest, serviceDigest, now = Date.now()}) {
   if (ref !== 'refs/heads/main') throw new Error('Data maintenance requires main');
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) throw new Error('Invalid repository');
   const pages = await api('GET', `repos/${repo}/actions/workflows?per_page=100`, true);
@@ -35,7 +48,11 @@ export async function maintainDataWorkflows({repo, ref, trackedPaths, api, readM
     !Number.isSafeInteger(manifest.applied_profiles.sections) || manifest.applied_profiles.sections < 0)) throw new Error('Invalid aggregate publication metadata');
   const revision=manifest.applied_profiles?.matcher_revision;
   if(revision!==undefined&&(!Number.isSafeInteger(revision)||revision<1||revision>TIMETABLE_MATCHER_REVISION))throw new Error('Invalid aggregate matcher revision');
-  const current=hasAggregate&&revision===TIMETABLE_MATCHER_REVISION;
+  if (typeof serviceDigest !== 'string' || !/^[a-f0-9]{64}$/.test(serviceDigest))
+    throw new Error('Invalid Service matcher digest');
+  const reason = !hasAggregate ? 'missing' : revision !== TIMETABLE_MATCHER_REVISION ? 'matcher-revision' :
+    manifest.applied_profiles.osm_sha256 !== serviceDigest ? 'route-table-changed' : null;
+  const current = reason === null;
   let active = [];
   if (!current) {
     const statuses = ['queued', 'in_progress', 'requested', 'waiting', 'pending'];
@@ -45,10 +62,12 @@ export async function maintainDataWorkflows({repo, ref, trackedPaths, api, readM
     active = runs.flatMap(pages => pages.flatMap(p => p.workflow_runs)).filter(r => r.head_branch === 'main' &&
       ['schedule', 'workflow_dispatch'].includes(r.event) && r.status !== 'completed');
   }
+  const wait = reason === 'route-table-changed' && !active.length && await recentDispatch(api, repo, now);
   for (const w of removed) await api('PUT', `repos/${repo}/actions/workflows/${w.id}/disable`);
-  if (!current && !active.length) await api('POST',
+  if (!current && !active.length && !wait) await api('POST',
     `repos/${repo}/actions/workflows/service-frequency.yml/dispatches`, false, {ref:'main'});
-  return {disabled: removed.map(w => w.path), frequency: current ? 'aggregate-present' : active.length ? 'already-running' : 'refresh-dispatched'};
+  return {disabled: removed.map(w => w.path), reason, serviceDigest, aggregateDigest: manifest.applied_profiles?.osm_sha256 ?? null,
+    frequency: current ? 'aggregate-present' : active.length ? 'already-running' : wait ? 'retry-later' : 'refresh-dispatched'};
 }
 
 async function run() {
@@ -63,7 +82,7 @@ async function run() {
   const directory = await mkdtemp(join(tmpdir(),'atlas-frequency-maintenance-'));
   try {
     const trackedPaths = (await readdir('.github/workflows')).map(n => '.github/workflows/'+n);
-    const result = await maintainDataWorkflows({repo, ref, trackedPaths, api, readManifest: async () => {
+    const result = await maintainDataWorkflows({repo, ref, trackedPaths, api, serviceDigest: process.env.SERVICE_MATCHER_DIGEST, readManifest: async () => {
       await execute('gh', ['release','download','service-frequency-data','--repo',repo,'--pattern','manifest.json','--dir',directory], {timeout:120_000});
       return JSON.parse(await readFile(join(directory,'manifest.json'),'utf8'));
     }});

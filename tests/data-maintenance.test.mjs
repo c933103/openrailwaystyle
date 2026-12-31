@@ -50,15 +50,19 @@ test('cleanup only disables allowlisted diagnostics removed from main', () => {
   assert.deepEqual(removedDiagnosticWorkflows(workflows,trackedPaths).map(w => w.id),[1,2,3,4]);
 });
 const upgraded = {schema:3,applied_profiles:{schema:1,matcher_revision:TIMETABLE_MATCHER_REVISION,file:'profiles.json.gz',sha256:'a'.repeat(64),osm_sha256:'b'.repeat(64),sections:0}};
-const run = async (manifest, active = [], ref = 'refs/heads/main') => {
+const run = async (manifest, active = [], ref = 'refs/heads/main', {serviceDigest = 'b'.repeat(64), recent = [], now} = {}) => {
   const calls = [];
   const api = async (method,path,paginate,body) => {
     calls.push({method,path,body});
     if (path.includes('/actions/workflows?')) return [{workflows}];
+    if (path.includes('status=completed')) {
+      assert.match(path,/branch=main&event=workflow_dispatch&status=completed&per_page=1$/);
+      return {workflow_runs:recent};
+    }
     if (path.includes('/runs?')) return [{workflow_runs:active}];
     return null;
   };
-  const result = await maintainDataWorkflows({repo:'example/atlas',ref,trackedPaths,api,readManifest:async () => manifest});
+  const result = await maintainDataWorkflows({repo:'example/atlas',ref,trackedPaths,api,serviceDigest,now,readManifest:async () => manifest});
   return {calls,result};
 };
 test('old release dispatches one production refresh; upgraded release does not scan or dispatch',async () => {
@@ -119,5 +123,44 @@ test('every aggregate binding field is required before suppressing production re
   for (const change of changes) {
     const manifest = structuredClone(upgraded);change(manifest);
     await assert.rejects(run(manifest),/Invalid aggregate publication metadata/);
+  }
+});
+
+test('a changed OSM table alone requests a refresh, then stops on alignment or an active production job', async () => {
+  const serviceDigest = 'c'.repeat(64);
+  const drift = await run(upgraded, [], undefined, {serviceDigest});
+  assert.equal(drift.result.reason, 'route-table-changed');
+  assert.equal(drift.result.aggregateDigest, upgraded.applied_profiles.osm_sha256);
+  assert.equal(drift.result.serviceDigest, serviceDigest);
+  assert.deepEqual(drift.calls.filter(c => c.method === 'POST').map(c => c.body), [{ref:'main'}]);
+  const busy = await run(upgraded, [{event:'schedule', head_branch:'main', status:'pending'}], undefined, {serviceDigest});
+  assert.equal(busy.result.frequency, 'already-running');
+  assert.ok(busy.calls.every(c => c.method !== 'POST' && !c.path.includes('status=completed')));
+  const aligned = structuredClone(upgraded);
+  aligned.applied_profiles.osm_sha256 = serviceDigest;
+  const after = await run(aligned, [], undefined, {serviceDigest});
+  assert.equal(after.result.reason, null);
+  assert.ok(after.calls.every(c => !c.path.includes('/runs?') && c.method !== 'POST'));
+});
+
+test('successive table changes and a failed rebuild are bounded without suppressing later repair', async () => {
+  const serviceDigest = 'c'.repeat(64);
+  for (const [conclusion, hours] of [['success', 6], ['failure', 24], ['cancelled', 24]]) {
+    const recent = [{event:'workflow_dispatch', head_branch:'main', status:'completed', conclusion, created_at:at}];
+    const due = Date.parse(at) + hours * 3600_000;
+    const early = await run(upgraded, [], undefined, {serviceDigest,recent,now:due-1});
+    assert.equal(early.result.frequency,'retry-later');
+    assert.ok(early.calls.every(c => c.method !== 'POST'));
+    const retry = await run(upgraded, [], undefined, {serviceDigest,recent,now:due});
+    assert.equal(retry.result.frequency,'refresh-dispatched');
+  }
+  await assert.rejects(run(upgraded, [], undefined, {serviceDigest,recent:[{}]}), /Invalid recent/);
+});
+
+test('unusable Service digests cannot request an expensive production refresh or mutate workflows', async () => {
+  for (const serviceDigest of [undefined,null,12,['b'.repeat(64)],'','unknown','B'.repeat(64),'1'.repeat(63)]) {
+    const api = async method => { assert.equal(method,'GET'); return [{workflows}] };
+    await assert.rejects(maintainDataWorkflows({repo:'example/atlas',ref:'refs/heads/main',trackedPaths,
+      api,serviceDigest,readManifest:async()=>upgraded}), /Invalid Service matcher digest/);
   }
 });

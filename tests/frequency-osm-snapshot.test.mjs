@@ -6,7 +6,10 @@ import {readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync} from 'node:
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {gunzipSync, gzipSync} from 'node:zlib';
-import {frequencySnapshot} from '../scripts/frequency-osm-snapshot.mjs';
+import {table} from './fixtures/service-frequency/matching-fixture.mjs';
+import {writeTable,readTable} from '../scripts/service-routes.mjs';
+import {createTimetableMatcher,bindTimetableSections} from '../scripts/timetable-frequency.mjs';
+import {frequencySnapshot,serviceMatcherDigest} from '../scripts/frequency-osm-snapshot.mjs';
 import {settings} from '../scripts/data-source.mjs';
 
 const file = id => id === 'branch-lines' ? 'branch-lines.ndjson.gz' : 'service-routes.ndjson.gz';
@@ -111,4 +114,54 @@ test('all shards use the same verified graph and assembly uses the selected Serv
   assert.match(run(digest), /args: --rail-graph railway-graph\/branch-lines.ndjson.gz/);
   assert.equal(run('unavailable').trim(), 'args:');
   for (const invalid of ['', 'a'.repeat(64), digest + '\n']) assert.throws(() => run(invalid));
+});
+
+test('maintenance compares the actual matching table across extract, fallback and rollback, ignoring gzip headers', async () => {
+  const id = 'service-routes', branch = id+'-extract-data';
+  const first = writeTable(table());
+  const changed = table();
+  // No timetable bindings are necessary to detect loss of matching diagnostics.
+  changed.ways.values().next().value.version = 321;
+  const second = writeTable(changed);
+  const prefer = settings({[id]:'extract'}), rollback = settings({[id]:'extract'}, {[id]:'overpass'});
+  const artifact = createTimetableMatcher(readTable(first)).finish();
+  const bytes = gzipSync(first);
+  const repacked = Buffer.from(bytes);
+  repacked[4] ^= 1;
+  const original = {[file(id)]:bytes, 'source.json':JSON.stringify(marker(id))};
+  const other = {[file(id)]:gzipSync(second)};
+  const select = (chosen, source) => frequencySnapshot(id, chosen, repository({[branch]:source, 'service-data':other}).run);
+  const selected = await select(prefer,original);
+  const reordered = await select(prefer,{...original,[file(id)]:repacked});
+  assert.notEqual(selected.sha256, reordered.sha256);
+  for (const snapshot of [selected, reordered]) {
+    assert.equal(await serviceMatcherDigest(snapshot), artifact.osm_sha256);
+  }
+  for (const snapshot of [await select(rollback,original),await select(prefer,{...original,'source.json':'{}'})]) {
+    const selected = await serviceMatcherDigest(snapshot);
+    assert.notEqual(selected, artifact.osm_sha256);
+    const bound = bindTimetableSections(readTable(second),artifact);
+    assert.equal(bound.staleSections,0);
+    assert.deepEqual(bound.alignment,{selected,aggregate:artifact.osm_sha256,matches:false});
+    assert.equal(bound.reasons,undefined);
+  }
+  assert.equal(bindTimetableSections(readTable(first),artifact).alignment.matches,true);
+  await assert.rejects(serviceMatcherDigest({...selected,commit:null}), /Missing Service/);
+  await assert.rejects(serviceMatcherDigest({...selected,bytes:gzipSync('')}), /Empty Service/);
+  await assert.rejects(serviceMatcherDigest({...selected,bytes:gzipSync('invalid')}), SyntaxError);
+});
+
+test('both main maintenance paths isolate the table read from dispatch privileges and serialize checks', () => {
+  for(const workflow of ['service-routes','osm-updates']) {
+    const source = readFileSync(new URL('../.github/workflows/'+workflow+'.yml',import.meta.url),'utf8');
+    const job = source.split(workflow==='osm-updates'?'\n  service-maintenance:\n':'\n  maintenance:\n')[1].split(/\n  \w+:/)[0];
+    const [read, dispatch] = job.split('      - name: Retire removed diagnostics');
+    assert.match(read,/group: service-timetable-maintenance/);
+    assert.match(read,/npm ci --ignore-scripts/);
+    assert.ok(read.includes('DATA_SOURCES: ${{ vars.DATA_SOURCES }}'));
+    assert.match(read,/node scripts\/frequency-osm-snapshot\.mjs service-routes --matcher-digest/);
+    assert.doesNotMatch(read,/GH_TOKEN|github\.token/);
+    assert.ok(dispatch.includes('SERVICE_MATCHER_DIGEST: ${{ steps.service.outputs.matcher_digest }}'));
+    assert.match(dispatch,/node scripts\/maintain-data-workflows\.mjs/);
+  }
 });
