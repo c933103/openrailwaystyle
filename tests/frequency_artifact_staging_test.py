@@ -91,6 +91,23 @@ class ArtifactStaging(unittest.TestCase):
         self.assertEqual((self.args.output/'publication-index.json').read_bytes(),self.args.publication_index.read_bytes())
         self.assertEqual({f.name for f in (self.args.output/'feeds').iterdir()},{'fixture.json.gz'})
         self.assertFalse(self.args.diagnostics.exists())
+    def test_recovery_evidence_must_match_the_shard_and_is_staged_intact(self):
+        report=stage.read_json(self.args.catalogue_report)
+        proof={'schema':1,'manifest_sha256':'f'*64,'previous_ref':'d'*40,'checked_at':100,
+            'regions':[{'file':'aa.json','retained_ref':'d'*40,'retained_sha256':'c'*64,
+                        'retained_at':40,'age_seconds':60,'rejected_sha256':'4'*64}]}
+        report['regional_recovery']=proof
+        stage.write_json(self.args.catalogue_report,report)
+        self.inventory['catalogue_provenance']['regional_recovery']=proof
+        self.save_inventory()
+        self.assertEqual(stage.run(self.args),0)
+        self.assertEqual(stage.read_json(self.args.output/'inventory-0.json')['catalogue_provenance']['regional_recovery'],proof)
+        self.assertEqual((self.args.output/'catalogue-report.json').read_bytes(),self.args.catalogue_report.read_bytes())
+    def test_unknown_recovery_fields_cannot_be_uploaded(self):
+        report=stage.read_json(self.args.catalogue_report)
+        report['regional_recovery']={'raw':MARKER}
+        stage.write_json(self.args.catalogue_report,report)
+        self.failure()
     def test_multi_chunk_national_fixture_fits_default_bounds(self):
         self.feed['segments']=[copy.deepcopy(self.feed['segments'][0]) for _ in range(12000)]
         self.save_feed()

@@ -200,7 +200,8 @@ def context(args):
     report = read_json(args.catalogue_report, pipeline.registry.publication.MAX_REPORT_BYTES)
     fields = {'schema','publication_index','catalogue_sha256','transitous_ref','sources','transitland_ref',
               'transitland_state','transitland_reason','input_sha256','counts','note'}
-    require(isinstance(report, dict) and set(report) == fields and report.get('schema') == 4, 'invalid_catalogue_report')
+    require(isinstance(report, dict) and set(report) in (fields, fields | {'regional_recovery'})
+            and report.get('schema') == 4, 'invalid_catalogue_report')
     require(report.get('catalogue_sha256') == catalogue_hash, 'catalogue_report_binding_mismatch')
     read_json(args.publication_index, pipeline.registry.publication.MAX_INDEX_BYTES)
     publication, state = pipeline.registry.publication.read_context(args.publication_index, report)

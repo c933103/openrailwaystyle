@@ -58,7 +58,7 @@ export const OSM_UPDATES = Object.freeze([
   {id:'service-routes', workflow:'service-routes.yml', due:{every:true},
     paths:[...STAGED_FALLBACK, ...STAGES, 'scripts/maintain-data-workflows.mjs', 'scripts/timetable-frequency.mjs', 'scripts/timetable-frequency-version.mjs',
       'scripts/timetable-operator-bindings.mjs', 'scripts/timetable-operator-bindings.json', 'scripts/timetable-feed-bindings.mjs', 'scripts/timetable-feed-bindings.json', 'scripts/service-acquisition-trigger.mjs',
-      '.github/workflows/service-frequency.yml', 'scripts/frequency_catalogue.py', 'scripts/build-service-routes.mjs', 'scripts/service-routes.mjs', 'scripts/service-selection.mjs', 'scripts/service-line-index.json', 'scripts/service-line-pairs.mjs',
+      '.github/workflows/service-frequency.yml', 'scripts/frequency_catalogue.py', 'scripts/frequency_regional.py', 'scripts/build-service-routes.mjs', 'scripts/service-routes.mjs', 'scripts/service-selection.mjs', 'scripts/service-line-index.json', 'scripts/service-line-pairs.mjs',
       'scripts/service-geometry.mjs', 'scripts/service-geometry-health.mjs', 'scripts/branch-lines.mjs', 'styles/pbf-utf8.mjs', ...RAILWAY_WAYS]},
   // Energy supplies, means of power delivery and signals. Its builders keep
   // completed region responses and bring each up to date with its changes

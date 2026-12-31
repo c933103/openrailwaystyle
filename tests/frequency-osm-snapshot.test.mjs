@@ -190,8 +190,9 @@ test('site rebuild identifies the selected and matched inputs separately from ma
   changed.ways.values().next().value.version = 321;
   const earlier = aggregate(readTable(writeTable(changed)));
   assert.notEqual(earlier.osm_sha256, selected.osm_sha256);
-  function rebuild(artifact) {
+  function rebuild(artifact, recovery) {
     const release = {schema:3, catalogue_entries:1, counts:{compiled:1}};
+    if (recovery) release.catalogue_provenance = {regional_recovery:recovery};
     if (artifact) {
       const profiles = gzipSync(JSON.stringify(artifact));
       writeFileSync(join(frequency, 'profiles.json.gz'), profiles);
@@ -216,5 +217,10 @@ test('site rebuild identifies the selected and matched inputs separately from ma
   assert.deepEqual(aligned.matching.serviceReasons, {no_identity:1});
   assert.doesNotMatch(readFileSync(credits,'utf8'), /different OSM route table/);
   assert.deepEqual(aligned.geometry, mismatched.geometry);
+  assert.doesNotMatch(readFileSync(credits,'utf8'), /last verified definitions/);
+  const recovery = {regions:[{file:'example.json',retained_at:Date.parse('2026-09-01T00:00:00Z')/1000}]};
+  const recovered = rebuild(selected, recovery);
+  assert.match(readFileSync(credits,'utf8'), /last verified definitions were used for example.json .source revision 2026-09-01/);
+  assert.deepEqual(recovered.matching, aligned.matching);
   assert.deepEqual(readFileSync(join(service, file('service-routes'))), routes);
 });

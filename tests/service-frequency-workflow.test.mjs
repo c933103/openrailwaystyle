@@ -38,7 +38,7 @@ test('reconciled catalogue fixtures run inside the isolated PR test process',()=
   const pr=workflow.split('  pull_request:\n')[1].split('permissions:')[0];
   for(const trigger of [push,pr]){
     for(const source of ['scripts/timetable-feed-bindings.mjs','scripts/timetable-feed-bindings.json'])assert.ok(trigger.includes(source));
-    for(const source of ['scripts/frequency_catalogue.py','scripts/frequency_retry.py','scripts/frequency_feed.py','scripts/frequency_references.py','scripts/frequency_publication.py','scripts/frequency-reference-schema.json','scripts/frequency-reference-metadata.mjs','scripts/timetable-operator-bindings.mjs','scripts/timetable-operator-bindings.json'])assert.ok(trigger.includes(source));
+    for(const source of ['scripts/frequency_catalogue.py','scripts/frequency_retry.py','scripts/frequency_feed.py','scripts/frequency_references.py','scripts/frequency_regional.py','scripts/frequency_publication.py','scripts/frequency-reference-schema.json','scripts/frequency-reference-metadata.mjs','scripts/timetable-operator-bindings.mjs','scripts/timetable-operator-bindings.json'])assert.ok(trigger.includes(source));
   }
   assert.ok(pr.includes("'tests/*frequency*'"));
   assert.ok(pr.includes('docs/service-frequency.md'));
@@ -47,6 +47,8 @@ test('reconciled catalogue fixtures run inside the isolated PR test process',()=
 
 test('production consumes the same normalized catalogue and publishes no per-feed copies',()=>{
   assert.match(job('catalogue'),/--output catalogue\/catalogue\.json/);
+  assert.match(job('catalogue'), /python3 scripts\/frequency_catalogue\.py [\\]\s+--recover-published-regions/);
+  assert.doesNotMatch(job('validate-pr'), /--recover-published-regions|GH_TOKEN:/);
   for(const name of ['catalogue','compile']){
     assert.match(job(name),/--catalogue catalogue\/catalogue\.json/);
     assert.match(job(name),/--catalogue-report catalogue\/catalogue-report\.json/);

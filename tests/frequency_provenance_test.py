@@ -93,6 +93,39 @@ class CatalogueProvenance(unittest.TestCase):
                 pipeline.catalogue_provenance(self.report,report['catalogue_sha256'],3,True,report)
 
     def test_report_to_shards_to_manifest_preserves_all_sources_and_accounting(self):
+        self.check_published_inventory(PIN)
+
+    def test_retained_region_survives_publication_but_grants_no_new_access(self):
+        regional = pipeline.registry.regional
+        prior = '7'*40
+        previous = {'schema':3, 'catalogue_sha256':'5'*64, 'catalogue_entries':3, 'catalogue_provenance':{
+            'schema':2, 'kind':'reconciled', 'transitous_ref':prior, 'input_sha256':self.input_hashes,
+            'publication_context':{'state':'verified','index_sha256':self.data['publication_index']['sha256']},
+            'sources':pipeline.registry.catalogue_sources(prior)}}
+        source = self.root/'feeds'/'be.json'
+        accepted = source.read_bytes()
+        source.write_bytes(b'{"sources": ["fixture-private-report-value"]}')
+        with patch.object(regional, 'release_manifest', return_value=json.dumps(previous).encode()), \
+                patch.object(regional, 'snapshot', return_value=(120,{'be.json':accepted})), \
+                patch.object(regional.time, 'time', return_value=320), \
+                patch.object(sys,'argv',['frequency_catalogue.py', '--recover-published-regions',
+                    '--licences',str(self.root/'license.json'), '--feeds-directory',str(source.parent),
+                    '--mobility-csv',str(self.root/'mobility.csv'), '--transitous-ref',PIN,
+                    '--output',str(self.catalogue), '--report',str(self.report)]), patch('sys.stdout', new_callable=io.StringIO):
+            pipeline.registry.main()
+        self.data = json.loads(self.report.read_text())
+        self.hash = hashlib.sha256(self.catalogue.read_bytes()).hexdigest()
+        proof = self.data['regional_recovery']
+        self.assertEqual(proof['regions'],[{'file':'be.json','rejected_sha256':hashlib.sha256(source.read_bytes()).hexdigest(),
+            'retained_ref':prior,'retained_sha256':hashlib.sha256(accepted).hexdigest(),'retained_at':120,'age_seconds':200}])
+        for change in ({'age_seconds':0},{'raw':'private'},{'file':'../be.json'},{'retained_ref':PIN}):
+            invalid = copy.deepcopy(self.data)
+            invalid['regional_recovery']['regions'][0].update(change)
+            with self.assertRaises(ValueError):
+                pipeline.catalogue_provenance(self.report,self.hash,3,True,invalid)
+        self.check_published_inventory(prior, proof)
+
+    def check_published_inventory(self, definition_pin, recovery=None):
         self.assertEqual(self.data['schema'], 4)
         self.assertEqual(self.data['catalogue_sha256'], self.hash)
         self.assertEqual(self.data['input_sha256'], self.input_hashes)
@@ -103,7 +136,7 @@ class CatalogueProvenance(unittest.TestCase):
         rail = next(row for row in rows if row['filename'] == 'be_rail.gtfs.zip')
         self.assertEqual(rail['catalogue_url'], sources[0])
         self.assertEqual(rail['lineage'][0]['url'], sources[0])
-        self.assertIn('/'+PIN+'/feeds/be.json', rail['lineage'][1]['url'])
+        self.assertIn('/'+definition_pin+'/feeds/be.json', rail['lineage'][1]['url'])
         self.assertNotIn('fixture-password', self.catalogue.read_text())
         # Unrecognized report fields are not publication authority.
         self.data['private_extra'] = 'fixture-private-report-value'
@@ -138,6 +171,10 @@ class CatalogueProvenance(unittest.TestCase):
             'transitland_ref': None, 'transitland_state': 'unavailable', 'transitland_reason': 'not_supplied',
             'transitous_ref': PIN, 'sources': sources, 'input_sha256': self.input_hashes,
             'publication_context': {'state': 'verified', 'index_sha256': self.data['publication_index']['sha256']}})
+        if recovery:
+            expected['regional_recovery'] = recovery
+        else:
+            self.assertNotIn('regional_recovery', self.data)
         for shard in shards:
             self.assertIsNone(shard['catalogue_url'])
             self.assertEqual(shard['catalogue_sha256'], self.hash)
