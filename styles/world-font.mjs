@@ -1,4 +1,4 @@
-import {createFontSlices} from './font-slices.mjs?v=20261230-power-detail';
+import {createFontSlices} from './font-slices.mjs?v=20261231-density-certificate';
 
 // Packaged fonts for the local scripts of common languages
 // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the

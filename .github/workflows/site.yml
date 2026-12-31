@@ -565,11 +565,12 @@ jobs:
           # archives and standalone timetable tiles are not website assets.
           rm -rf styles/data/service-frequency/feeds styles/data/service-frequency/tiles
       # The ODbL download tables are offered from the odbl-tables release
-      # for this selection. The service-route
-      # table stays in the reviewed site until the deploy job, because the
-      # frequency browser checks rebuild the service tiles from it.
+      # for this selection. Preserve the service table for the validation key
+      # outside the site. Only the frequency job needs to restore those bytes.
       - name: Keep the ODbL download tables out of the site
-        run: rm -f styles/data/level-crossings/crossings.tsv.gz styles/data/branch-lines/branch-lines.ndjson.gz
+        run: |
+          rm -f styles/data/level-crossings/crossings.tsv.gz styles/data/branch-lines/branch-lines.ndjson.gz
+          mv styles/data/service-routes/service-routes.ndjson.gz "$RUNNER_TEMP/service-routes.ndjson.gz"
       - name: Load optional civil energy network
         run: |
           set -e
@@ -638,7 +639,7 @@ jobs:
       # only for the same key (snapshots move on their own).
       - name: Identify code and data
         id: key
-        run: node scripts/ci-plan.mjs key
+        run: node scripts/ci-plan.mjs key "$RUNNER_TEMP/service-routes.ndjson.gz"
       - name: Look for a passed result for this code and data
         id: reuse
         env:
@@ -715,6 +716,11 @@ jobs:
       - name: Install Firefox for the no-WebGL browser check
         if: contains(matrix.checks, 'check-published-no-webgl-browser.mjs') || contains(matrix.checks, 'check-flat-basemaps-firefox-browser.mjs') || contains(matrix.checks, 'check-station-search-index-browser.mjs') || contains(matrix.checks, 'check-station-viewport-growth-browser.mjs')
         run: npx playwright install --with-deps firefox
+      - name: Restore the selected service table for frequency fixtures
+        if: matrix.group == 'frequency'
+        env:
+          EXPECTED_SITE_TABLES: ${{ needs.validate.outputs.odbl_tables }}
+        run: node scripts/odbl-tables.mjs restore-frequency styles/data/service-routes
       - name: Start test server
         run: node scripts/serve.mjs &
       # Real dated feeds are test fixtures, never a production city list;

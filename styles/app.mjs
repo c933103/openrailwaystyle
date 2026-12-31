@@ -1,47 +1,47 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261230-power-detail';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261230-power-detail';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261230-power-detail';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261230-power-detail';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261230-power-detail';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261230-power-detail';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261230-power-detail';
-import {renderLegendUI} from './legend-ui.mjs?v=20261230-power-detail';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, serviceChoices, serviceSelector, serviceRelations, orderFlatHits} from './feature-inspector.mjs?v=20261230-power-detail';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261231-density-certificate';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261231-density-certificate';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261231-density-certificate';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261231-density-certificate';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261231-density-certificate';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261231-density-certificate';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261231-density-certificate';
+import {renderLegendUI} from './legend-ui.mjs?v=20261231-density-certificate';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, serviceChoices, serviceSelector, serviceRelations, orderFlatHits} from './feature-inspector.mjs?v=20261231-density-certificate';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261230-power-detail';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261230-power-detail';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261230-power-detail';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261230-power-detail';
-import {createWorldFonts} from './world-font.mjs?v=20261230-power-detail';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261230-power-detail';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261231-density-certificate';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261231-density-certificate';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261231-density-certificate';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261231-density-certificate';
+import {createWorldFonts} from './world-font.mjs?v=20261231-density-certificate';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261231-density-certificate';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261230-power-detail';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, ownerLookup, ownerWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261230-power-detail';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261231-density-certificate';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, ownerLookup, ownerWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261231-density-certificate';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261230-power-detail';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261230-power-detail';
-import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261230-power-detail';
-import {departureItem} from './departures-ui.mjs?v=20261230-power-detail';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261230-power-detail';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261230-power-detail';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261230-power-detail';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261230-power-detail';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261230-power-detail';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261230-power-detail';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261230-power-detail';
-import {installWatchGesture} from './watch-map.mjs?v=20261230-power-detail';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261230-power-detail';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261230-power-detail';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261230-power-detail';
-import {createBundleReader} from './tile-bundles.mjs?v=20261230-power-detail';
-import {withAssetDeadline} from './asset-request.mjs?v=20261230-power-detail';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261230-power-detail';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261230-power-detail';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261230-power-detail';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261230-power-detail';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261230-power-detail';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261230-power-detail';
-import {stationLocation} from './station-location.mjs?v=20261230-power-detail';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261231-density-certificate';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261231-density-certificate';
+import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261231-density-certificate';
+import {departureItem} from './departures-ui.mjs?v=20261231-density-certificate';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261231-density-certificate';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261231-density-certificate';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261231-density-certificate';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261231-density-certificate';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261231-density-certificate';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261231-density-certificate';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261231-density-certificate';
+import {installWatchGesture} from './watch-map.mjs?v=20261231-density-certificate';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261231-density-certificate';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261231-density-certificate';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261231-density-certificate';
+import {createBundleReader} from './tile-bundles.mjs?v=20261231-density-certificate';
+import {withAssetDeadline} from './asset-request.mjs?v=20261231-density-certificate';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261231-density-certificate';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261231-density-certificate';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261231-density-certificate';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261231-density-certificate';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261231-density-certificate';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261231-density-certificate';
+import {stationLocation} from './station-location.mjs?v=20261231-density-certificate';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -109,7 +109,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261230-power-detail';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261231-density-certificate';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -3015,14 +3015,31 @@ async function initialize() {
     else lastStationFrame=undefined;
   };
   const refreshStationGrowth=()=>{
-    if(!ready||map.isMoving?.())return;
+    if(!ready)return;
     stationTarget=settings.stations?measureWebglStationGrowth(map,
       liveLayersMatching(map, id=>id.startsWith('station-')),map.getZoom()):1;
-    if(!stationGrowthFrame&&webglStationFactor!==stationTarget)
-      stationGrowthFrame=requestAnimationFrame(animateStationGrowth);
+    // A reduced density bound must be applied before the next paint, not
+    // after an extra animation frame. Growth can still ease asynchronously.
+    if(webglStationFactor>stationTarget){
+      webglStationFactor=nextStationGrowth(webglStationFactor,stationTarget,0);
+      updateStationMarkerSize();
+    }
+    if(webglStationFactor===stationTarget){
+      if(stationGrowthFrame)cancelAnimationFrame(stationGrowthFrame);
+      stationGrowthFrame=0;
+      lastStationFrame=undefined;
+    }else if(!stationGrowthFrame)stationGrowthFrame=requestAnimationFrame(animateStationGrowth);
   };
   let stationRenderPending=false;
   const refreshAfterStationRender=()=>{
+    // At the shared floor there can be no over-sized marker. Do not repeat
+    // an expensive pre-paint density query. Invalidate pending growth until
+    // the post-render query certifies the current view, not the previous one.
+    if(webglStationFactor===1&&stationGrowthFrame){
+      cancelAnimationFrame(stationGrowthFrame);
+      stationGrowthFrame=0;
+      lastStationFrame=undefined;
+    }
     if(stationRenderPending)return;
     stationRenderPending=true;
     map.once('render',()=>{stationRenderPending=false;refreshStationGrowth();});
@@ -3036,10 +3053,17 @@ async function initialize() {
     refreshAfterStationRender();
   };
   updateWatchedStationSources();
+  // The current camera's buffered cap can shrink before the renderer paints.
+  map.on('move',()=>webglStationFactor>1?refreshStationGrowth():refreshAfterStationRender());
   map.on('moveend',refreshAfterStationRender);
   map.on('style.load',updateWatchedStationSources);
   const refreshChangedStationTiles=e=>{
-    if(watchedStationSources.has(e.sourceId))refreshAfterStationRender();
+    if(watchedStationSources.has(e.sourceId)){
+      // Loading and replacement invalidate the density assertion immediately.
+      // Refresh again after the tile manager's rendered inventory settles.
+      if(webglStationFactor>1)refreshStationGrowth();
+      refreshAfterStationRender();
+    }
   };
   map.on('sourcedata',refreshChangedStationTiles);
   map.on('sourcedataloading',refreshChangedStationTiles);
