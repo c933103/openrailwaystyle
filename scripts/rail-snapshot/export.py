@@ -48,16 +48,22 @@ LAYERS = {
 }
 
 
+# The child renderer retains 64 units on a 4096-unit tile. Give each
+# parent the same margin, including features entirely on the other side.
+MARGIN = 64 / 4096
+
+
 def high(layer, z=10):
     table, geom, fields, order = LAYERS[layer]
     extent = 4096 * (1 << (20 - z))
     predicate = " AND type='level_crossing'" if layer == 'points_of_interest' else ''
     tile = f'ST_TileEnvelope({z}, t.x, t.y)'
+    envelope = f'ST_TileEnvelope({z}, t.x, t.y, margin => {MARGIN})'
     box = 'buffered' if table == 'railway_text_stations' else 'way'
     return f"""(SELECT ST_AsMVT(feature_row,'{layer}',{extent},'geom')
-    FROM (SELECT ST_AsMVTGeom({geom},{tile},{extent},{extent//64},true) AS geom, {fields}
+    FROM (SELECT ST_AsMVTGeom({geom},{tile},{extent},{int(extent*MARGIN)},true) AS geom, {fields}
           FROM {table}
-          WHERE {box} && {tile} {predicate}
+          WHERE {box} && {envelope} {predicate}
           ORDER BY {order}) AS feature_row
     WHERE geom IS NOT NULL)"""
 
@@ -83,15 +89,15 @@ def station(z):
           ORDER BY importance DESC NULLS LAST,id) f WHERE geom IS NOT NULL)"""
 
 
-def cells(table, geom, z, where=''):
+def cells(table, geom, z, where='', margin=0):
     # Enumerate every tile touching every feature's bounding box, including
     # both ends of a track that crosses a tile without a vertex in it.
     n = 1 << z
-    def index(extreme):
-        return f'greatest(0,least({n-1},floor((0.5+({extreme})/40075016.68557849)*{n})::integer))'
+    def index(extreme, offset):
+        return f'greatest(0,least({n-1},floor((0.5+({extreme})/40075016.68557849)*{n}+({offset}))::integer))'
     return f"""SELECT DISTINCT x,y FROM {table}
-    CROSS JOIN LATERAL generate_series({index(f'ST_XMin({geom})')},{index(f'ST_XMax({geom})')}) x
-    CROSS JOIN LATERAL generate_series({index(f'-ST_YMax({geom})')},{index(f'-ST_YMin({geom})')}) y
+    CROSS JOIN LATERAL generate_series({index(f'ST_XMin({geom})',-margin)},{index(f'ST_XMax({geom})',margin)}) x
+    CROSS JOIN LATERAL generate_series({index(f'-ST_YMax({geom})',-margin)},{index(f'-ST_YMin({geom})',margin)}) y
     WHERE {geom} IS NOT NULL {where}"""
 
 
@@ -108,7 +114,8 @@ def queries():
             table,geom = 'grouped_stations_with_importance','buffered'
         if table == 'railway_line_view':
             table = 'railway_line'
-        yield 10,layer,high(layer),cells(table,geom,10, "AND type='level_crossing'" if table=='pois' else '')
+        predicate = "AND type='level_crossing'" if table == 'pois' else ''
+        yield 10,layer,high(layer),cells(table,geom,10,predicate,margin=MARGIN)
 
 
 # A mapped operator can contain a literal backslash. PostgreSQL's text

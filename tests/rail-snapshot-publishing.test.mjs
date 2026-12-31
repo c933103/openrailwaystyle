@@ -121,3 +121,21 @@ test('publish atomically, skip duplicates and keep the previous pointer after da
   assert.equal(remote('rev-parse',pointer()+'^^'),first);
   assert.equal(JSON.parse(remote('show',manifest.revision+':manifest.json')).source,generation);
 });
+
+test('all detail queries enumerate and clip the same 64-unit parent margin as the renderer',()=>{
+  const directory=fileURLToPath(new URL('../scripts/rail-snapshot/',import.meta.url));
+  const queries=JSON.parse(execFileSync('python3',['-B','-c',[
+    'import json',
+    'from export import queries',
+    'print(json.dumps([q for q in queries() if q[0] == 10]))'
+  ].join('\n')],{cwd:directory,encoding:'utf8'}));
+  assert.ok(queries.some(([,layer])=>layer==='railway_line_high'));
+  assert.ok(queries.some(([,layer])=>layer==='standard_station_entrances'));
+  const margin=64/4096,extent=4096*1024;
+  for(const [,layer,tile,cells] of queries){
+    assert.ok(tile.includes('margin => '+margin+')'),layer);
+    assert.ok(tile.includes(','+extent+','+(extent*margin)+',true)'),layer);
+    for(const offset of [-margin,margin])
+      assert.equal(cells.split('+('+offset+')').length-1,2,layer+' must expand both axes');
+  }
+});
