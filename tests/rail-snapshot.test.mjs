@@ -118,8 +118,8 @@ test('a verified empty Atlas cell is authoritative',async t=>{
   assert.deepEqual(calls,[SNAPSHOT_MANIFEST]);
 });
 
-for (const [name,response] of [
-  ['unreachable',()=>{throw new TypeError('unavailable');}],
+for (const [name,response,attempts=1] of [
+  ['unreachable',()=>{throw new TypeError('unavailable');},2],
   ['malformed',()=>new Response('<html>Bad gateway</html>')],
   ['HTTP 403',()=>new Response('',{status:403})],
   ['HTTP 503',()=>new Response('',{status:503})],
@@ -136,7 +136,7 @@ for (const [name,response] of [
     t.after(()=>adapters.dispose());
     const {data}=await handlers.atlasrail({url:'atlasrail://'+address()},new AbortController());
     assert.equal(readTile(data).layers[line].feature(0).properties.id,'10-0');
-    assert.deepEqual(calls,[SNAPSHOT_MANIFEST,physical()]);
+    assert.deepEqual(calls,[...Array(attempts).fill(SNAPSHOT_MANIFEST),physical()]);
   });
 }
 
@@ -155,12 +155,12 @@ test('a hung ORM transport and a saturated provider queue are irrelevant to an A
   } finally { controller.abort(); await assert.rejects(blocked,{name:'AbortError'}); }
 });
 
-for (const failure of ['before headers','during the body']) {
-  test('one interrupted Atlas pack '+failure+' retries once for all layers without reaching ORM',async t=>{
+for (const source of ['manifest','pack']) for (const failure of ['before headers','during the body']) {
+  test('one interrupted Atlas '+source+' '+failure+' retries once for all layers without reaching ORM',async t=>{
     const {fixture,fetcher,calls}=harness(t);
     const attempts=[];
     const snapshot=createRailSnapshot({fetcher:async (url,options)=>{
-      if(url.endsWith('/'+fixture.pack)){
+      if(source==='manifest' ? url===SNAPSHOT_MANIFEST : url.endsWith('/'+fixture.pack)){
         attempts.push(options.signal);
         if(attempts.length===1){
           const error=new TypeError('connection reset');

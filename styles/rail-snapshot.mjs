@@ -22,7 +22,7 @@ export function createRailSnapshot({fetcher=fetch,timeout=12000,now=Date.now}) {
   const root = SNAPSHOT_MANIFEST;
   const parents = new ByteCache({maxBytes:12*MiB,maxEntries:6});
   const slices = new ByteCache({maxBytes:8*MiB,maxEntries:128});
-  async function download(url,{signal},retry = url !== root) {
+  async function download(url,{signal},retry = true) {
     let bytes;
     try {
       const response = await fetcher(url,{signal,redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'});
@@ -33,7 +33,7 @@ export function createRailSnapshot({fetcher=fetch,timeout=12000,now=Date.now}) {
       }
       bytes = await readAssetBytes(response.body,url === root ? 128*1024 : 4*MiB);
     } catch (error) {
-      // A single immutable object can serve many visible tiles. Retry one
+      // A single manifest or pack can serve many visible tiles. Retry one
       // interrupted transfer for all its readers inside the original timeout.
       // HTTP failures, bad data and cancelled requests do not get this retry.
       if (!retry || !(error instanceof TypeError) || signal.aborted || pool.originPaused(root)) throw error;
