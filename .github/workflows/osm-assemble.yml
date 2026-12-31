@@ -15,6 +15,12 @@
 # Invoked by hand or by the trusted extract rollout.
 name: Assemble Geofabrik region extracts
 on:
+  # Build the first Atlas railway publication from existing verified assets.
+  # Subsequent refreshes follow the same inputs as the regular assembly.
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/rail-snapshot/**'
   workflow_dispatch:
     inputs:
       pages_only:
@@ -28,11 +34,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: osm-assemble
+  group: ${{ github.event_name == 'push' && 'rail-snapshot-bootstrap' || 'osm-assemble' }}
   cancel-in-progress: false
 jobs:
   assemble:
-    if: '!inputs.pages_only'
+    if: github.event_name == 'workflow_dispatch' && !inputs.pages_only
     runs-on: ubuntu-latest
     timeout-minutes: 120
     outputs:
@@ -445,6 +451,51 @@ jobs:
             lifecycle-extract/source.json
           if-no-files-found: ignore
           retention-days: 30
+
+  rail-snapshot:
+    concurrency:
+      group: rail-snapshot-publication
+      cancel-in-progress: false
+    needs: assemble
+    if: >-
+      always() && !cancelled() && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || needs.assemble.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Verify Node 26 security baseline
+        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install osmium
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq osmium-tool
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: assemble-report
+          path: source
+      - name: Verify the complete Atlas input from the osm-extract release
+        env:
+          INDEX_SHA: ${{ needs.assemble.outputs.index_sha }}
+          FILE_SHA: ${{ needs.assemble.outputs.file_sha }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: node scripts/rail-snapshot/input.mjs
+      - name: Build detailed and overview rail tiles from OSM
+        run: bash scripts/rail-snapshot/build.sh
+      - name: Verify all rail packs and publish one complete generation
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          bash scripts/rail-snapshot/publish.sh rail-snapshot
 
   refresh-pages:
     if: always() && !cancelled() && github.ref == 'refs/heads/main' && (needs.assemble.result == 'success' || inputs.pages_only)
