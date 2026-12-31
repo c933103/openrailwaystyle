@@ -25,6 +25,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {currentFilter} from './extract-release.mjs';
+import {gapObservations} from './gap-refresh.mjs';
 
 // Runs a command; `lines` receives each line of its output. Exit codes in
 // `accept` are not failures (osmium getid exits 1 when some ids are absent;
@@ -154,6 +155,7 @@ export async function assemble(index, dir, output, {work} = {}) {
   const missing = /Nodes in ways missing: (\d+)/.exec(refs.stderr + refs.stdout);
   const {stdout: info} = await run('osmium', ['fileinfo', '-e', '-j', output]);
   const report = {schema: 1, index: index.generation, regions: Object.keys(index.regions).length,
+    gapRefresh: gapObservations(index),
     oldestTimestamp: index.oldestTimestamp, newestTimestamp: index.newestTimestamp,
     selectionFilters: {region: currentFilter('region'), gap: currentFilter('gap/0')},
     counts: (({nodes, ways, relations}) => ({nodes, ways, relations}))(JSON.parse(info).data.count), bytes: (await stat(output)).size,
