@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {JSDOM} from 'jsdom';
-import {stationDepartures, departureRows, plannerLink, TRANSITOUS_SOURCES} from '../styles/departures.mjs';
+import {stationLocation, stationLocationFields} from '../styles/station-location.mjs';
+import {WORLD_STATION_SOURCE} from '../styles/station-world.mjs';
+import {stationStopLabels, stationDepartures, departureRows, plannerLink, TRANSITOUS_SOURCES} from '../styles/departures.mjs';
 import {departureItem} from '../styles/departures-ui.mjs';
 import {displayName, osmObject} from '../styles/map-model.mjs';
 
@@ -177,7 +179,7 @@ function boardDom(feed) {
   let now = 1000;
   const settings = {language: 'en'};
   const context = vm.createContext({document, AbortSignal, AbortController, DOMException, setTimeout, clearTimeout,
-    departureItem, plannerLink, TRANSITOUS_SOURCES,
+    departureItem, plannerLink, TRANSITOUS_SOURCES, WORLD_STATION_SOURCE, stationStopLabels, stationLocation,
     Date: {now: () => now}, settings, displayName, osmObject,
     stationDepartures: (station, options) => stationDepartures(station, {...options, fetch: (...args) => feed.current.fetch(...args)}),
     textNode: (tag, text, className = '') => {
@@ -272,6 +274,47 @@ test('DOM retains same-script composite operators only when both aliases are sup
     } finally {view.dom.window.close();}
   }
 });
+test('a new world-station spelling bypasses the old nearby result and keeps the exact stop for both links', async t => {
+  const candidates = [{...stop('a'), name:'West Park (DE)', lat:.001}, {...stop('b'), name:'West', lat:.0001}];
+  const feed = {current:fixture({candidates, times:[observation]})};
+  const view = boardDom(feed);
+  t.after(()=>view.dom.window.close());
+  const station = {name:'Park West',id:'node-123',station:'train'}, source = WORLD_STATION_SOURCE;
+  const newer = {...station,uic_name:'West Park','addr:country':'DE'};
+  view.show(station,{source}); await view.settle();
+  assert.equal(feed.current.calls.length,3);
+  assert.match(view.panel.textContent,/Nearby departures/);
+  view.show(newer,{source}); await view.settle();
+  assert.equal(feed.current.calls.length,5);
+  assert.doesNotMatch(view.panel.textContent,/Nearby departures/);
+  const links = [...view.panel.querySelectorAll('.departure-links a')];
+  assert.equal(links.length,2);
+  for(const [i,key] of ['fromPlace','toPlace'].entries())
+    assert.equal(new URL(links[i].href).searchParams.get(key),'a');
+  view.show(newer,{source}); await view.settle();
+  assert.equal(feed.current.calls.length,5);
+});
+
+test('the mapped centre replaces a rounded station query and supplies both coordinate links',async t=>{
+  const lon=.00015, lat=.00485;
+  const candidates=[{...stop('a'),name:'Riverside',lat,lon}];
+  const feed={current:fixture({candidates,times:[observation]})}, view=boardDom(feed);
+  t.after(()=>view.dom.window.close());
+  const p={name:'North Depot',id:'node-42',station:'train'}, extra={source:WORLD_STATION_SOURCE};
+  view.show(p,extra); await view.settle();
+  assert.equal(feed.current.calls.length,1);
+  const precise={...p,...stationLocationFields(lon,lat)};
+  view.show(precise,extra); await view.settle();
+  assert.equal(feed.current.calls.length,3);
+  assert.match(view.panel.textContent,/Nearby departures/);
+  const links=[...view.panel.querySelectorAll('.departure-links a')];
+  assert.equal(links.length,2);
+  for(const [i,key] of ['fromPlace','toPlace'].entries())
+    assert.equal(new URL(links[i].href).searchParams.get(key),lat+','+lon);
+  view.show(precise,{...extra,geometry:{coordinates:[.0001,.0049]}}); await view.settle();
+  assert.equal(feed.current.calls.length,3,'the same restored point survives a zoom');
+});
+
 test('DOM uses only name-compatible board IDs for both journey links and keeps the result cached', async () => {
   const permutations = items => items.length < 2 ? [items] : items.flatMap((item, i) =>
     permutations(items.filter((_, j) => j !== i)).map(rest => [item, ...rest]));

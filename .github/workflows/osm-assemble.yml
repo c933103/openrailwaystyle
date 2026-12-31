@@ -408,6 +408,8 @@ jobs:
           git add stage-gauges
           cp -r "$GITHUB_WORKSPACE/lifecycle-extract/snapshot/control-tags" control-tags
           git add control-tags
+          cp -r "$GITHUB_WORKSPACE/lifecycle-extract/snapshot/owner-tags" owner-tags
+          git add owner-tags
           if [ -d "$GITHUB_WORKSPACE/lifecycle-extract/snapshot/polar" ]; then
             cp -r "$GITHUB_WORKSPACE/lifecycle-extract/snapshot/polar" polar
             git add polar

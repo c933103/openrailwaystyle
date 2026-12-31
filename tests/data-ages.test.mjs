@@ -141,12 +141,20 @@ test('deferred crossing updates retain older observations and the exact regional
   const current = await crossing({deferredRegions: deferredRegions.slice(0, 1), checkedThrough: '2026-11-05T20:15:00Z'});
   assert.equal(current.date, '2026-11-05T20:15:00.000Z');
   assert.match(current.label, /oldest update watermark, 1 regional update deferred/);
-  const full = await crossing({deferredRegions: []});
+  assert.match(legacy.label, /tram-specific coverage unverified/);
+  const totals = {road: 50, pedestrian: 30, deferredRegions: []};
+  for (const tramCrossings of [{road: 15}, {road: -1, pedestrian: 0}, {road: 40, pedestrian: 31}]) {
+    assert.match((await crossing({...totals, tramCrossings})).label, /tram-specific coverage unverified/);
+  }
+  const full = await crossing({...totals, tramCrossings: {road: 10, pedestrian: 0}});
   assert.equal(full.label, 'Level crossings');
   assert.equal(full.field, 'generated');
   const extract = await crossing({oldestSource: changesSince});
   assert.equal(extract.field, 'oldestSource');
-  assert.equal(extract.label, 'Level crossings');
+  assert.equal(extract.label, 'Level crossings (tram-specific coverage unverified)');
+  const refreshed = await crossing({...totals, oldestSource: changesSince, tramCrossings: {road: 1, pedestrian: 1}});
+  assert.equal(refreshed.label, 'Level crossings');
+  assert.equal(refreshed.field, 'oldestSource');
 });
 
 test('Help dates the axle lookup and independent Power layers from their own publications', async () => {

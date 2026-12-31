@@ -1,46 +1,47 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-timetable-reasons';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-timetable-reasons';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-timetable-reasons';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-timetable-reasons';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-timetable-reasons';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-timetable-reasons';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-timetable-reasons';
-import {renderLegendUI} from './legend-ui.mjs?v=20261229-timetable-reasons';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, orderFlatHits} from './feature-inspector.mjs?v=20261229-timetable-reasons';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261230-power-detail';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261230-power-detail';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261230-power-detail';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261230-power-detail';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261230-power-detail';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261230-power-detail';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261230-power-detail';
+import {renderLegendUI} from './legend-ui.mjs?v=20261230-power-detail';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, serviceChoices, serviceSelector, serviceRelations, orderFlatHits} from './feature-inspector.mjs?v=20261230-power-detail';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-timetable-reasons';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-timetable-reasons';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-timetable-reasons';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-timetable-reasons';
-import {createWorldFonts} from './world-font.mjs?v=20261229-timetable-reasons';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-timetable-reasons';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261230-power-detail';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261230-power-detail';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261230-power-detail';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261230-power-detail';
+import {createWorldFonts} from './world-font.mjs?v=20261230-power-detail';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261230-power-detail';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-timetable-reasons';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-timetable-reasons';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261230-power-detail';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, ownerLookup, ownerWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261230-power-detail';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-timetable-reasons';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-timetable-reasons';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-timetable-reasons';
-import {departureItem} from './departures-ui.mjs?v=20261229-timetable-reasons';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-timetable-reasons';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-timetable-reasons';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-timetable-reasons';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-timetable-reasons';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-timetable-reasons';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-timetable-reasons';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-timetable-reasons';
-import {installWatchGesture} from './watch-map.mjs?v=20261229-timetable-reasons';
-import {createRailRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-timetable-reasons';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-timetable-reasons';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-timetable-reasons';
-import {createBundleReader} from './tile-bundles.mjs?v=20261229-timetable-reasons';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-timetable-reasons';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261229-timetable-reasons';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-timetable-reasons';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-timetable-reasons';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-timetable-reasons';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-timetable-reasons';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-timetable-reasons';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261230-power-detail';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261230-power-detail';
+import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261230-power-detail';
+import {departureItem} from './departures-ui.mjs?v=20261230-power-detail';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261230-power-detail';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261230-power-detail';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261230-power-detail';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261230-power-detail';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261230-power-detail';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261230-power-detail';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261230-power-detail';
+import {installWatchGesture} from './watch-map.mjs?v=20261230-power-detail';
+import {createRailRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261230-power-detail';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261230-power-detail';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261230-power-detail';
+import {createBundleReader} from './tile-bundles.mjs?v=20261230-power-detail';
+import {withAssetDeadline} from './asset-request.mjs?v=20261230-power-detail';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261230-power-detail';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261230-power-detail';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261230-power-detail';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261230-power-detail';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261230-power-detail';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261230-power-detail';
+import {stationLocation} from './station-location.mjs?v=20261230-power-detail';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -108,7 +109,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-timetable-reasons';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261230-power-detail';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1012,11 +1013,11 @@ function updateAttribution() {
 }
 const SIGNAL_SOURCES = ['railwaySignals','railwaySignalSupplement','railwaySignalSupplementOverview'];
 const featurePickRank = f => [...SIGNAL_SOURCES,'stationEntrances','electricSignals','electricFacilities','electricMethods','electricCatenary','electricSubstations'].includes(f.source) ? -1 : (f.source?.startsWith('station') || f.layer?.id.startsWith('station-basemap-fallback-')) ? 0 : f.layer?.id.startsWith('context-') ? (f.geometry?.type === 'Point' ? 1 : 3) : 2;
-const INFRASTRUCTURE_POINTS = ['infrastructure-level-crossings','infrastructure-crossing-overview','infrastructure-crossing-dots','infrastructure-crossing-marks','infrastructure-street-running','infrastructure-signal-points','infrastructure-signal-references','infrastructure-signal-supplement-overview','infrastructure-signal-supplement-points','infrastructure-signal-supplement-references','infrastructure-entrance-points','infrastructure-entrance-references'];
+const INFRASTRUCTURE_POINTS = ['infrastructure-level-crossings','infrastructure-crossing-overview','infrastructure-crossing-dots','infrastructure-crossing-marks','infrastructure-tram-crossings','infrastructure-street-running','infrastructure-signal-points','infrastructure-signal-references','infrastructure-signal-supplement-overview','infrastructure-signal-supplement-points','infrastructure-signal-supplement-references','infrastructure-entrance-points','infrastructure-entrance-references'];
 // Clickable: stations, tracks, level crossings, inactive lines, and transport
 // and destination points; land-use areas, protected, heritage and other
 // planning areas, jurisdictions and buildings are drawn for context only.
-const isClickable = id => id === 'owner-mainline' || /^energy-(?:overview|context|detail)(?:-former)?-(?:areas|civil-outlines|rail-outlines|points|badges|(?:grid|cable|traction|fuel|hydrogen|water|coal|other)-lines)$/.test(id) || /^aerialway-(?:cableway|lift)-cable$/.test(id) || /^electrification-(?:(?:former-)?(?:conductor-rails|fourth-rails|ground-supply|inductive-supply|linear-motors|rack-traction|cable-traction|provider-rack|provider-cable|trolley-contact|rigid-contact|(?:steam|maglev|battery|hydrogen)-propulsion|dual-voltage-(?:primary|secondary)|charging-(?:areas|outlines|points)|(?:former-)?signal-points)|catenary-(?:masts|portals|references))$/.test(id) || id.startsWith('platform-') || INFRASTRUCTURE_POINTS.includes(id) || /^electrification-(substation-(areas|edges)|(?:former-)?supply-(areas|outlines|points))$/.test(id) || contextLayerInteractive(id) || id.startsWith('station-') || (id.startsWith('inactive-') && !id.includes('bridge')) || /^(speed|infrastructure|electrification|control|gauge|loading|axle|owner|service)-(tracks|overview|branch-overview|metro-overview)$/.test(id) || /^control-(tracks|overview|branch-overview|metro-overview)-system-[23]$/.test(id) || id === 'service-routes';
+const isClickable = id => id === 'owner-mainline' || /^energy-(?:overview|context|detail|equipment)(?:-former)?-(?:areas|civil-outlines|rail-outlines|points|badges|(?:grid|cable|traction|fuel|hydrogen|water|coal|other)-lines)$/.test(id) || /^aerialway-(?:cableway|lift)-cable$/.test(id) || /^electrification-(?:(?:former-)?(?:conductor-rails|fourth-rails|ground-supply|inductive-supply|linear-motors|rack-traction|cable-traction|provider-rack|provider-cable|trolley-contact|rigid-contact|(?:steam|maglev|battery|hydrogen)-propulsion|dual-voltage-(?:primary|secondary)|charging-(?:areas|outlines|points)|(?:former-)?signal-points)|catenary-(?:masts|portals|references))$/.test(id) || id.startsWith('platform-') || INFRASTRUCTURE_POINTS.includes(id) || /^electrification-(substation-(areas|edges)|(?:former-)?supply-(areas|outlines|points))$/.test(id) || contextLayerInteractive(id) || id.startsWith('station-') || (id.startsWith('inactive-') && !id.includes('bridge')) || /^(speed|infrastructure|electrification|control|gauge|loading|axle|owner|service)-(tracks|overview|branch-overview|metro-overview)$/.test(id) || /^control-(tracks|overview|branch-overview|metro-overview)-system-[23]$/.test(id) || id === 'service-routes';
 // A link to the feature's own OpenStreetMap object, or to its location when
 // the tiles do not identify one.
 function osmLink(panel, feature) {
@@ -1064,14 +1065,14 @@ function stationObject(osmId) {
 }
 // Keep the hit list for language and unit redraws without serializing it
 // into a restored selection or retaining a closed panel's tile features.
-const trackHits = new WeakMap();
+const segmentHits = new WeakMap();
 function inspectHits(hits, lngLat) {
-  const choices = trackChoices(hits);
+  const choices = hits[0].layer?.id === 'service-routes' ? serviceChoices(hits) : trackChoices(hits);
   for (const feature of choices.length ? choices : [hits[0]]) {
     if (!feature.properties.atlas_han) feature.properties = {...feature.properties, ...locate(lngLat.lng,lngLat.lat)};
     feature.clickLngLat = lngLat;
-    if (choices.length) trackHits.set(feature, choices);
-    else trackHits.delete(feature);
+    if (choices.length) segmentHits.set(feature, choices);
+    else segmentHits.delete(feature);
   }
   showDetails(hits[0]);
 }
@@ -1079,13 +1080,33 @@ const inspectStages = stageGaugeLookup((url, options) => fetch(url, options));
 async function addStageGauges(dl, feature) {
   const id = stageWay(feature);
   if (!id) return;
-  const label = textNode('dt', 'Gauge tags'), status = textNode('dd', 'Checking way ' + id + '…');
+  const label = textNode('dt', 'Gauge and axle tags'), status = textNode('dd', 'Checking way ' + id + '…');
   dl.append(label, status);
   let rows;
   try { rows = await inspectStages(id, feature.properties); }
   catch { /* The selection and other fields remain usable without this list. */ }
   if (currentFeature !== feature || !status.isConnected) return;
-  if (!rows) { status.textContent = 'Stage gauge tags unavailable for this snapshot'; return; }
+  if (!rows) { status.textContent = 'Stage gauge tags unavailable for this snapshot. Stage axle observations unavailable.'; return; }
+  const content = document.createDocumentFragment();
+  for (const [key, value] of rows) row(content, key, value);
+  label.remove();
+  status.replaceWith(content);
+}
+const inspectOwner = ownerLookup((url, options) => fetch(url, options));
+async function addOwnerEvidence(dl, feature) {
+  if (settings.mode !== 'owner') return;
+  const id = ownerWay(feature);
+  if (!id) {
+    row(dl, 'Owner evidence', 'No single way identified here. Select an individual track at higher zoom.');
+    return;
+  }
+  const label = textNode('dt', 'Owner evidence'), status = textNode('dd', 'Checking way ' + id + '…');
+  dl.append(label, status);
+  let rows;
+  try { rows = await inspectOwner(id, feature.properties); }
+  catch { /* An older or unavailable snapshot still leaves the line visible. */ }
+  if (currentFeature !== feature || !status.isConnected || settings.mode !== 'owner') return;
+  if (!rows) { status.textContent = 'Owner evidence unavailable. The layer can include a track relation or use a different date.'; return; }
   const content = document.createDocumentFragment();
   for (const [key, value] of rows) row(content, key, value);
   label.remove();
@@ -1112,7 +1133,7 @@ async function addControlEvidence(dl, feature) {
   status.replaceWith(content);
 }
 const inspectSpeeds = speedLookup((url, options) => fetch(url, options));
-async function addSpeedEvidence(dl, feature) {
+async function addSpeedEvidence(dl, feature, onFlag) {
   if (settings.mode !== 'speed') return;
   const id = speedWay(feature);
   if (!id) {
@@ -1122,17 +1143,18 @@ async function addSpeedEvidence(dl, feature) {
   }
   const label = textNode('dt', 'Speed tags'), status = textNode('dd', 'Checking way ' + id + '…');
   dl.append(label, status);
-  let rows;
-  try { rows = await inspectSpeeds(id, feature.properties.osm_version); }
+  let evidence;
+  try { evidence = await inspectSpeeds(id, feature.properties.osm_version); }
   catch { /* A missing or older snapshot cannot remove the map value. */ }
   if (currentFeature !== feature || !status.isConnected || settings.mode !== 'speed') return;
-  if (!rows) { status.textContent = 'Way tags unavailable for this snapshot'; return; }
+  if (!evidence) { status.textContent = 'Way tags unavailable for this snapshot'; return; }
+  if (evidence.flagged) onFlag();
   const content = document.createDocumentFragment();
-  for (const [key, value] of rows) row(content, key, value);
+  for (const [key, value] of evidence.rows) row(content, key, value);
   label.remove();
   status.replaceWith(content);
 }
-let loadingEvidence, sharedSpeedCheck;
+let loadingEvidence, sharedSpeedCheck, trackStage;
 async function addLoadingEvidence(dl, feature) {
   const way = osmObject(feature);
   if (settings.mode !== 'loading' || way?.type !== 'way' ||
@@ -1168,7 +1190,7 @@ function showDetails(feature) {
     const dl=document.createElement('dl');for(const [label,value] of electricitySignalRows(p))row(dl,label,value);
     panel.append(dl,textNode('p','A mapped signal location and its recorded electricity function. The marker does not show a live signal aspect.','small'));osmLink(panel,feature);$('details').hidden=false;return;
   }
-  if (['electricFacilities','electricMethods','electricCatenary','electricSubstations','energyNetworkOverview','energyNetworkContext','energyNetworkDetail'].includes(feature.source)) { showPowerFacilityDetails(feature); return; }
+  if (['electricFacilities','electricMethods','electricCatenary','electricSubstations','energyNetworkOverview','energyNetworkContext','energyNetworkDetail','energyNetworkEquipment'].includes(feature.source)) { showPowerFacilityDetails(feature); return; }
   if([...SIGNAL_SOURCES,'stationEntrances'].includes(feature.source)){showRailwayPointDetails(feature);return;}
   if (INFRASTRUCTURE_POINTS.includes(feature.layer?.id)) { showInfrastructureContext(feature); return; }
   if (feature.layer?.id.startsWith('context-')) { showContextDetails(feature); return; }
@@ -1181,7 +1203,7 @@ function showDetails(feature) {
   const panel = $('detail-content'); panel.replaceChildren();
   panel.append(textNode('div', isPlatform?'RAILWAY PLATFORM':isStation ? 'RAILWAY STATION' : 'RAILWAY INFRASTRUCTURE', 'eyebrow'));
   panel.append(textNode('h2', (feature.layer?.id === 'owner-mainline' ? 'Railway ownership' : displayName(p, settings.language)) || (isPlatform ? (p.ref ? `Platform ${p.ref}` : 'Platform') : isStation ? 'Unnamed station' : 'Unnamed railway')));
-  const choices = trackHits.get(feature);
+  const choices = segmentHits.get(feature);
   if (choices) panel.append(trackSelector(document, choices, feature, settings.language, next => {
     showDetails(next);
     panel.querySelector('.track-choices select')?.focus({preventScroll:true});
@@ -1199,7 +1221,26 @@ function showDetails(feature) {
     return;
   }
   row(dl, 'Type', p.feature || (isBasemapStation ? p.subclass : p.railway) || (isStation ? 'station' : undefined));
-  row(dl, 'Status', p.state || (isPlatform ? 'Not recorded in this layer' : isBasemapStation ? 'Not verified by this source' : 'present'));
+  const stage = trackStage?.(feature);
+  const status = p.state || (isPlatform ? 'Not recorded in this layer' : isBasemapStation ? 'Not verified by this source' : 'present');
+  const statusCell = row(dl, 'Status', stage?.flagged ? 'Operating status uncertain' : status);
+  if (feature.source === 'inactiveRegional' && p.lifecycle_source)
+    row(dl, 'Lifecycle tags', p.lifecycle_source);
+  if (stage?.unavailable) {
+    row(dl, 'Lifecycle comparison', stage.unavailable === 'older'
+      ? 'This snapshot lacks the independent lifecycle list. The status comes from the map.'
+      : 'Independent way status unavailable. The map may describe a different date.');
+  } else if (stage) {
+    if (stage.flagged) row(dl, 'Map status', status);
+    row(dl, 'Lifecycle snapshot', stage.source);
+    row(dl, 'Lifecycle tags', stage.evidence);
+    if (stage.conflict === 'version') row(dl, 'Source comparison', 'The map and snapshot refer to different versions of this way.');
+    else if (stage.conflict === 'mode') row(dl, 'Source comparison', 'The map and snapshot show different railway modes.');
+    else if (!stage.versionKnown) row(dl, 'Source comparison', 'The tile supplies no version for this way. Dates may differ.');
+    row(dl, 'Status interpretation', stage.flagged
+      ? 'A lifecycle flag conflicts with the present track on the map. Current service and speed are unconfirmed.'
+      : 'A prefixed tag may describe an earlier alignment or a different stage. It does not establish a closure.');
+  }
   row(dl, 'Reference', (isPlatform && p.ref) || p.label || p.ref || p.railway_ref || p['railway:ref']);
   if(isPlatform){
     const zoom=useFlat?flatSourceContext?.getZoom():map?.getZoom();
@@ -1221,18 +1262,34 @@ function showDetails(feature) {
     const present = !p.state || p.state === 'present';
     const hasSpeed = numericSpeed(p.maxspeed) !== null;
     const check = present && (hasSpeed || String(p.speed_label ?? '').trim()) && sharedSpeedCheck?.(feature);
+    // A retained tile, older shared file or failed check can precede a
+    // positive flag in the on-demand way tags. Keep that number as tile
+    // evidence only. The async reader checks this is still the selection.
+    let speedNote;
+    const onFlag = () => {
+      if (stage?.flagged) return;
+      statusCell.textContent = 'Operating status uncertain';
+      row(dl, 'Map status', status);
+      if (hasSpeed && !check) row(dl, 'Tile speed', speed.mapped);
+      row(dl, 'Status interpretation', 'The way tags include a lifecycle flag. A tile speed cannot establish a current limit.');
+      panel.querySelector('.speed-value').textContent = 'Current rail speed unknown';
+      speedNote?.remove();
+    };
     if (check) {
       if (settings.mode === 'speed') panel.append(textNode('p', 'Rail speed unverified', 'speed-value'));
       if (hasSpeed) row(dl, 'Tile speed', speed.mapped);
       if (String(p.speed_label ?? '').trim()) row(dl, 'Tile label', speed.tagged);
-      row(dl, 'Speed interpretation', check === 'unapplied'
+      row(dl, 'Speed interpretation', check === 'status'
+        ? 'The tile still has a speed for a track with uncertain operating status.'
+        : check === 'unapplied'
         ? 'The shared track observation was not applied to this tile. Its speed may be a road limit.'
         : 'Shared track check unavailable. The tile speed may be a road limit.');
-      if (settings.mode === 'speed') void addSpeedEvidence(dl, feature);
+      if (settings.mode === 'speed') void addSpeedEvidence(dl, feature, onFlag);
     } else if (present && settings.mode === 'speed') {
-      panel.append(textNode('p', hasSpeed ? speed.mapped : 'No numeric speed in this layer', 'speed-value'));
-      row(dl, 'Speed label', speed.tagged);
-      void addSpeedEvidence(dl, feature);
+      panel.append(textNode('p', stage?.flagged ? 'Current rail speed unknown'
+        : hasSpeed ? speed.mapped : 'No numeric speed in this layer', 'speed-value'));
+      if (!stage?.flagged) row(dl, 'Speed label', speed.tagged);
+      void addSpeedEvidence(dl, feature, onFlag);
     } else if (present) {
       if (hasSpeed) row(dl, groupedRailwayLine(feature) ? 'Overview speed' : 'Mapped speed', speed.mapped);
       if (String(p.speed_label ?? '').trim()) row(dl, 'Speed label', speed.tagged);
@@ -1332,10 +1389,14 @@ function showDetails(feature) {
     void addControlEvidence(dl, feature);
     row(dl, 'Tunnel', p.tunnel === true ? 'Yes' : undefined);
     row(dl, 'Bridge', p.bridge === true ? 'Yes' : undefined);
-    if (present && settings.mode === 'speed') panel.append(textNode('p', 'Colour uses the numeric speed supplied for this line. A preferred direction can affect that value. In a forward / backward pair, directions follow the OSM way. Bare numbers are km/h.', 'small'));
+    if (present && !stage?.flagged && settings.mode === 'speed') {
+      speedNote = textNode('p', 'Colour uses the numeric speed supplied for this line. A preferred direction can affect that value. In a forward / backward pair, directions follow the OSM way. Bare numbers are km/h.', 'small');
+      panel.append(speedNote);
+    }
   }
   row(dl, 'Operator', Array.isArray(p.operator) ? p.operator.join(', ') : p.primary_operator || p.operator);
   row(dl, 'Owner', settings.mode === 'owner' && !isStation && !String(p.owner ?? '').trim() ? 'Not recorded in this layer' : p.owner);
+  if (!isStation && !isPlatform) void addOwnerEvidence(dl, feature);
   panel.append(dl);
   if (groupedRailwayLine(feature)) panel.append(textNode('p', 'This overview line can combine several ways. Zoom in to select one track and see its OpenStreetMap record.', 'small'));
   else if (!isStation && map?.getZoom() < 7) panel.append(textNode('p', 'This is a generalized overview. Zoom in for individual tracks and full details.', 'small'));
@@ -1380,6 +1441,11 @@ function showServiceDetails(feature) {
   const p = feature.properties, panel = $('detail-content'); panel.replaceChildren();
   panel.append(textNode('div', 'RAIL SERVICE', 'eyebrow'), textNode('h2', displayName(p, settings.language) || p.ref || 'Unnamed service'));
   const dl = document.createElement('dl');
+  const choices = segmentHits.get(feature);
+  if (choices) panel.append(serviceSelector(document, choices, feature, settings.language, next => {
+    showDetails(next);
+    panel.querySelector('.service-choices select')?.focus({preventScroll:true});
+  }));
   row(dl, 'Type', SERVICE_KINDS[p.kind]);
   row(dl, 'Reference', p.ref);
   const relations = document.createDocumentFragment();
@@ -1412,20 +1478,13 @@ function showServiceDetails(feature) {
 // has the same stops or has a matched timetable. Old tiles disclose their limit.
 function serviceSourceRelations(panel, feature, dl) {
   const p = feature.properties;
-  const ids = value => {
-    try {
-      const parsed = JSON.parse(value);
-      return Array.isArray(parsed) && parsed.length && parsed.every(id => Number.isSafeInteger(id) && id > 0)
-        ? [...new Set(parsed)].sort((a, b) => a - b) : null;
-    } catch { return null; }
-  };
-  const group = ids(p.group_relation_ids), segment = ids(p.segment_relation_ids);
-  const representative = /^relation-([1-9]\d*)$/.exec(p.id || '')?.[1];
-  if (!group || !segment || Number(representative) !== group[0] || !segment.every(id => group.includes(id))) {
+  const sources = serviceRelations(p);
+  if (!sources) {
     osmLink(panel, feature);
     panel.append(textNode('p', 'Constituent source relations are unavailable in this tile. The linked representative does not establish which relations contribute to this segment.', 'small'));
     return;
   }
+  const {group, segment, representative} = sources;
   const section = textNode('section', '', 'service-source-relations');
   const names = serviceMemberLabels(p.service_member_labels, group);
   if (names) {
@@ -1442,7 +1501,7 @@ function serviceSourceRelations(panel, feature, dl) {
     section.append(textNode('h4', label));
     const list = document.createElement('ul'); list.dataset.relationScope = scope;
     for (const id of values) {
-      const item = document.createElement('li'), link = textNode('a', `Relation ${id}${scope === 'group' && id === Number(representative) ? ' (display identity)' : ''} ↗`);
+      const item = document.createElement('li'), link = textNode('a', `Relation ${id}${scope === 'group' && id === representative ? ' (display identity)' : ''} ↗`);
       link.href = `https://www.openstreetmap.org/relation/${id}`; link.target = '_blank'; link.rel = 'noopener';
       item.append(link);
       if (names) {
@@ -1465,7 +1524,7 @@ const departureBoards = new Map();
 // lived, successful name matches in this tab, not timetable rows or guesses.
 const departureStopMatches = new Map();
 const STOP_MATCH_TTL = 15 * 60_000, STOP_MATCH_MAX = 128;
-function departureBoardKey(feature, names) {
+function departureBoardKey(feature, names, exactNames, station, lookupPoint) {
   const p = feature.properties, object = osmObject(feature);
   const id = [p.id, p.osm_id, feature.id].find(value =>
     (typeof value === 'string' && value !== '') || (typeof value === 'number' && Number.isFinite(value)));
@@ -1479,17 +1538,26 @@ function departureBoardKey(feature, names) {
   // unnamed lookup so resolving a deferred hub can still improve stop matching.
   // A known OSM object survives coordinate quantization across map sources.
   // Scoped or missing IDs still need the exact point to avoid local-ID aliases.
-  return JSON.stringify([identity, object ? null : feature.geometry.coordinates, names.length > 0]);
+  // New station evidence can turn a proximity lookup into a match.
+  // Use the same restored point across zooms, separate from rounded ones.
+  const position = lookupPoint !== feature.geometry.coordinates ? lookupPoint :
+    object ? null : feature.geometry.coordinates;
+  return JSON.stringify([identity, position, names.length > 0,
+    exactNames.length ? [station,exactNames] : null]);
 }
 function showDepartures(panel, feature) {
-  const p = feature.properties, [lon, lat] = feature.geometry.coordinates;
+  const p = feature.properties, point = feature.geometry.coordinates;
+  const lookupPoint = feature.source === WORLD_STATION_SOURCE ? stationLocation(point,p) : point;
+  const [lon, lat] = lookupPoint;
   const names = [displayName(p, settings.language), p.name, p.localized_name, p['name:en'], p.full_name].filter(Boolean);
   const section = document.createElement('section'); section.className = 'departures';
   section.append(textNode('h3', 'Departures'), textNode('p', 'Loading departures…', 'small'));
   panel.append(section);
   // Matching names stay local to the request; translated redraws reuse its
   // outcome until expiry rather than bypassing the per-station cache.
-  const key = departureBoardKey(feature, names);
+  const station = p.feature === 'tram_stop' ? 'tram' : p.station;
+  const exactNames = feature.source === WORLD_STATION_SOURCE ? stationStopLabels(p) : [];
+  const key = departureBoardKey(feature, names, exactNames, station, lookupPoint);
   let board = departureBoards.get(key);
   if (!board || Date.now() - board.at > 60_000) {
     const entry = {at: Date.now(), progress: null, listeners: new Set()};
@@ -1501,8 +1569,7 @@ function showDepartures(panel, feature) {
     // board can still display rows from stops that finished in time.
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(new DOMException('Departures timed out', 'TimeoutError')), 15000);
-    const station = p.feature === 'tram_stop' ? 'tram' : p.station;
-    entry.promise = stationDepartures({lat, lon, names, station}, {
+    entry.promise = stationDepartures({lat, lon, names, station, exactNames}, {
       identifiedStops, identifiedSelection: identifiedStops && match.selection,
       onNamedStops: (stops, selection) => {namedMatch = {at:entry.at, stops, selection};},
       signal: controller.signal, onProgress: progress => {
@@ -2059,6 +2126,16 @@ function drawStyle(style) {
 function inspectionIdentity(feature) {
   const source=feature?.source, sourceLayer=feature?.sourceLayer??feature?.layer?.['source-layer'];
   if(!feature) return null;
+  // Buffered service tiles can repeat one group ID for different workings.
+  // Carry only source membership. Labels and rates come from the new map.
+  if(source==='serviceRoutes') {
+    if(feature.layer?.id!=='service-routes'||sourceLayer!=='service_routes'||
+        !['LineString','MultiLineString'].includes(feature.geometry?.type))return null;
+    const ids=serviceRelations(feature.properties||{});
+    if(!ids)return null;
+    return {source,sourceLayer,id:'relation:'+ids.representative,geometry:'LineString',
+      service:JSON.stringify([ids.group,ids.segment])};
+  }
   const raw=feature.id;
   const hasID=typeof raw==='number'&&Number.isSafeInteger(raw)||typeof raw==='string'&&raw.length;
   const osm=hasID ? null : osmObject(feature);
@@ -2071,6 +2148,8 @@ function inspectionIdentity(feature) {
 }
 function rendererSelection(feature) {
   const key=inspectionIdentity(feature);
+  if(key?.service && segmentHits.get(feature)?.some(other=>
+    other!==feature && inspectionIdentity(other)?.service===key.service))return null;
   const location=feature?.geometry?.type==='Point'?feature.geometry.coordinates:
     [feature?.clickLngLat?.lng,feature?.clickLngLat?.lat];
   const at=Array.isArray(location) ? location.slice(0,2) : null;
@@ -2090,14 +2169,25 @@ function restoreRendererSelection(selection, query) {
   // exists. Re-resolve from painted, selectable features, not saved details.
   const retry=setInterval(()=>{
     if(settings.ui==='watch'){cancel();return;}
-    const feature=query(at)?.find(candidate=>{
+    const hits=query(at)||[];
+    const matches=candidate=>{
       const other=inspectionIdentity(candidate);
       return other&&other.source===key.source&&other.sourceLayer===key.sourceLayer&&
-        other.id===key.id&&other.geometry===key.geometry;
-    });
+        other.id===key.id&&other.geometry===key.geometry&&other.service===key.service;
+    };
+    const [lng,lat]=at;
+    if(key.source==='serviceRoutes') {
+      const candidates=hits.filter(matches);
+      // Equal contributors can still have conflicting timetable evidence.
+      // Wait for a unique observation, then offer all local alternatives.
+      if(!candidates.length||serviceChoices(candidates).length)return;
+      cancel();
+      inspectHits([candidates[0],...hits],{lng,lat});
+      return;
+    }
+    const feature=hits.find(matches);
     if (!feature) return;
     cancel();
-    const [lng,lat]=at;
     feature.properties=feature.properties?.atlas_han ? feature.properties : {...feature.properties,...locate(lng,lat)};
     feature.clickLngLat={lng,lat};
     showDetails(feature);
@@ -2283,7 +2373,7 @@ async function initialize() {
   // MapLibre 5 has no top-level supported() export. The Map constructor checks
   // WebGL itself; initialization errors are caught by the handler below.
   // Register providers once; MapLibre receives the same handlers the flat renderer can read.
-  const retainedTrackRecovery=useFlat?null:createTrackCoverageRecovery(()=>map);
+  const retainedTrackRecovery=useFlat?null:createTrackCoverageRecovery(()=>map,{railEvidence:true});
   const tileProtocols = createSharedTileProtocols(useFlat ? {} : {
     forward:retainedTrackRecovery.forward(maplibregl.addProtocol.bind(maplibregl)),
   });
@@ -2312,6 +2402,7 @@ async function initialize() {
     onRequestChange:requestRefresh.notify, isMoving:() => useFlat?isFlatMoving():Boolean(map?.isMoving() || map?.isZooming())});
   loadingEvidence = labelProtocols.loadingEvidence;
   sharedSpeedCheck = labelProtocols.sharedSpeedCheck;
+  trackStage = labelProtocols.trackStage;
   const reference=createReferenceReader({root:new URL('./data/mainline-reference/',import.meta.url)});
   tileProtocols.addProtocol('mainlinetiles',async(params,controller)=>{
     const data=await reference.tile(params.url.slice('mainlinetiles://'.length),controller.signal);

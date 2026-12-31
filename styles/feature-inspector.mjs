@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-timetable-reasons';
-import {supplyList} from './supply-list.mjs?v=20261229-timetable-reasons';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-timetable-reasons';
-import {contextDescription} from './context.mjs?v=20261229-timetable-reasons';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-timetable-reasons';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-timetable-reasons';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-timetable-reasons';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261230-power-detail';
+import {supplyList} from './supply-list.mjs?v=20261230-power-detail';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261230-power-detail';
+import {contextDescription} from './context.mjs?v=20261230-power-detail';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261230-power-detail';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261230-power-detail';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261230-power-detail';
 
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and
@@ -44,16 +44,69 @@ export function trackChoices(hits) {
   return choices.length > 1 ? choices : [];
 }
 
-export function trackSelector(document, choices, current, language, onSelect) {
-  const label = document.createElement('label'), select = document.createElement('select');
-  label.className = 'track-choices';
-  label.textContent = `Track segments here (${choices.length})`;
-  for (const feature of choices) {
+// Clipped copies can come from neighbouring tiles. Group identity alone
+// would also collapse distinct contributors or timetable evidence, even
+// within a single route. Keep the renderer’s first choice and compare all
+// scalar service attributes, independent of MVT dictionary order.
+export function serviceChoices(hits) {
+  const choices = [], seen = new Set();
+  if (hits[0]?.layer?.id !== 'service-routes') return choices;
+  for (const feature of hits) {
+    if (feature.layer?.id !== 'service-routes' || !feature.properties) continue;
     const p = feature.properties;
-    const option = document.createElement('option');
+    // A previous selection or the label worker can add a location hint.
+    const keys = Object.keys(p).filter(k => k !== 'atlas_han' && k !== 'atlas_zh').sort();
+    const key = JSON.stringify(keys.map(k => [k, p[k]]));
+    if (!seen.has(key)) { choices.push(feature); seen.add(key); }
+  }
+  return choices.length > 1 ? choices : [];
+}
+
+export function serviceRelations(p) {
+  function ids(value) {
+    if (typeof value !== 'string') return null;
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) && parsed.length && parsed.every(id => Number.isSafeInteger(id) && id > 0)
+        ? [...new Set(parsed)].sort((a, b) => a - b) : null;
+    } catch { return null; }
+  }
+  const group = ids(p.group_relation_ids), segment = ids(p.segment_relation_ids);
+  const representative = /^relation-([1-9]\d*)$/.exec(p.id || '')?.[1];
+  if (!group || !segment || Number(representative) !== group[0]) return null;
+  const members = new Set(group);
+  if (!segment.every(id => members.has(id))) return null;
+  return {group, segment, representative:group[0]};
+}
+
+export function serviceSelector(document, choices, current, language, onSelect) {
+  return segmentSelector(document, choices, current, onSelect, 'Service', feature => {
+    const p = feature.properties;
+    const name = displayName(p, language) || p.ref || 'Unnamed service';
+    const ids = serviceRelations(p)?.segment;
+    const source = ids ? (ids.length > 1 ? 'Relations ' : 'Relation ') + ids.slice(0, 3).join(', ') +
+      (ids.length > 3 ? ' +' + (ids.length - 3) : '') : 'Segment sources unavailable';
+    return name + ' · ' + source;
+  });
+}
+
+export function trackSelector(document, choices, current, language, onSelect) {
+  return segmentSelector(document, choices, current, onSelect, 'Track', feature => {
+    const p = feature.properties;
     const name = displayName(p, language) || p.ref || p.feature || p.railway || 'Track';
     const identity = feature.layer?.id === 'owner-mainline' ? 'Atlas · ' + p.owner : groupedRailwayLine(feature) ? 'Overview line' : `Way ${osmObject(feature).id}`;
-    option.textContent = [name, p.state && p.state !== 'present' && p.state, identity].filter(Boolean).join(' · ');
+    return [name, p.state && p.state !== 'present' && p.state, identity].filter(Boolean).join(' · ');
+  });
+}
+
+function segmentSelector(document, choices, current, onSelect, kind, describe) {
+  const label = document.createElement('label'), select = document.createElement('select');
+  label.className = kind === 'Service' ? 'service-choices' : 'track-choices';
+  label.textContent = `${kind} segments here (${choices.length})`;
+  for (const [i, feature] of choices.entries()) {
+    const option = document.createElement('option');
+    // Distinguish alternatives even when their names and source IDs agree.
+    option.textContent = (kind === 'Service' ? (i + 1) + '. ' : '') + describe(feature);
     option.selected = feature === current;
     select.append(option);
   }
@@ -123,7 +176,9 @@ const crossingLinks = new Map([
 export function createInspectorRows(textNode) {
 function row(dl, label, value) {
   if (value === undefined || value === null || value === '') return;
-  dl.append(textNode('dt', label), textNode('dd', String(value)));
+  const cell = textNode('dd', String(value));
+  dl.append(textNode('dt', label), cell);
+  return cell;
 }
 function controlSystemLabel(code) {
   const system = trainProtection(code), family = system && CONTROL_FAMILIES[system[2]];
@@ -180,6 +235,16 @@ async function entranceDetails(feature, dl, message) {
     message.textContent=accessDescription(tags);
     row(dl,'Atlas record',`${kind === 'subway' ? 'Subway' : 'Train station'} · node ${object.id} v${version}`);
     for (const [key,label] of Object.entries(ACCESS_TAGS)) row(dl,label,tags[key]);
+    if (node.areas === undefined) {
+      row(dl,'Stop areas','Membership unavailable in this snapshot.');
+    } else if (!node.areas.length) {
+      row(dl,'Stop areas','No direct membership in this extract. Other stop areas may be missing.');
+    } else {
+      for (const {id,version,name,role} of node.areas) {
+        row(dl,'Stop area',[name, `relation ${id} v${version}`, role && `role ${role}`].filter(Boolean).join(' · '));
+      }
+      row(dl,'Coverage','Stop areas may be missing. Membership does not establish a walking route or access permission.');
+    }
   } catch {
     if (stillSelected()) message.textContent='Atlas access details unavailable. Check the linked OpenStreetMap node.';
   }
@@ -215,8 +280,12 @@ function showRailwayPointDetails(feature) {
   osmLink(panel,feature);$('details').hidden=false;
 }
 function showPowerFacilityDetails(feature) {
-  const p=feature.properties, panel=$('detail-content'), label=feature.source?.startsWith('energyNetwork')?String(p.energy_kind||'Energy supply').replaceAll('_',' '):feature.source==='electricSubstations'?'Traction substation':feature.source==='electricCatenary'?(p.feature==='portal'?'Catenary portal':'Catenary mast'):powerFacilityName(p);
-  const heading=powerFacilityHint(p)?'ELECTRICITY FACILITY':'RAILWAY ENERGY SUPPLY';
+  const p=feature.properties, panel=$('detail-content'), network=feature.source?.startsWith('energyNetwork');
+  const label=network?String(p.energy_kind||'Energy supply').replaceAll('_',' '):feature.source==='electricSubstations'?'Traction substation':feature.source==='electricCatenary'?(p.feature==='portal'?'Catenary portal':'Catenary mast'):powerFacilityName(p);
+  // A siding can serve a site without establishing who uses its output.
+  const heading=network&&p.supply_tier!=='trackside'
+    ? (p.supply_tier==='rail_served'?'RAIL-RELATED SITE':'ENERGY NETWORK')
+    : (powerFacilityHint(p)?'ELECTRICITY FACILITY':'RAILWAY ENERGY SUPPLY');
   panel.replaceChildren(textNode('div',heading,'eyebrow'),textNode('h2',displayName(p,settings.language)||p.ref||label));
   const dl=document.createElement('dl');
   row(dl,'Type',label); row(dl,'Status',p.power_state||(feature.source==='electricSubstations'?'Not recorded':'present')); row(dl,'Reference',p.ref);
@@ -240,14 +309,19 @@ function showInfrastructureContext(feature) {
   }
   // The detail tile can carry a track association without equipment tags.
   if(feature.sourceLayer==='level_crossings') {
-    panel.append(textNode('h2',p.kind==='foot'?'Pedestrian level crossing':'Road level crossing'));
+    const tram=p.railway==='tram_crossing'||p.railway==='tram_level_crossing';
+    const heading=tram?(p.kind==='foot'?'Pedestrian tram crossing':'Road tram crossing'):
+      (p.kind==='foot'?'Pedestrian level crossing':'Road level crossing');
+    panel.append(textNode('h2',heading));
     osmLink(panel,feature);
     if(Number.isInteger(feature.id)) {
       const link=crossingLinks.get(p.track_link);
       const association=document.createElement('dl');
+      if(tram)row(association,'Mapped as','railway='+p.railway);
       row(association,'Railway link',link||'Unavailable in this snapshot');
       panel.append(association);
       if(link)panel.append(textNode('p','Track here means a mapped track type without a flag for planned, unfinished or former use. A shared node cannot confirm train service or safe passage.','small'));
+      if(tram)panel.append(textNode('p','A mapped road and tram intersection may be part of a shared street. Check the actual crossing and local restrictions.','small'));
       // The crossing snapshot's detail tiles carry the tags themselves.
       const dl=document.createElement('dl');
       dl.className='crossing-tags';

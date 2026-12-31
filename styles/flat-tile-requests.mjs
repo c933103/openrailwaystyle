@@ -72,8 +72,10 @@ export function createFlatTileRequests({load, dispose = () => {}, changed = () =
           entry.value = value;
         }
         delete entry.failure;
-        if(!entry.partialRechecked&&value?.atlasCoverage==='retryable-partial')
-          entry.partialDue=now()+PARTIAL_RECHECK_DELAY;
+        if(!entry.partialRechecked){
+          if(value?.atlasCoverage==='retryable-partial')entry.partialDue=now()+PARTIAL_RECHECK_DELAY;
+          else if(value?.speedRecheck)entry.partialDue=now()+value.speedRecheck.delay;
+        }
         entry.status = 'ready';
         changed();
       }
@@ -154,6 +156,15 @@ export function createFlatTileRequests({load, dispose = () => {}, changed = () =
       if(entry.failure)return true;
     return false;
   };
+  async function recheckSpeed(entry){
+    // Let new viewport demand keep every lane while the single shared
+    // observation is pending. A retired tile must never rejoin the queue.
+    try{
+      if(!await entry.value.speedRecheck.ready()||closed||!entry.active)return;
+    }catch{return;}
+    entry.status='queued';
+    pump();changed();
+  }
   function retryFailed(reconnect=false) {
     if(closed)return;
     const time=now();
@@ -165,6 +176,7 @@ export function createFlatTileRequests({load, dispose = () => {}, changed = () =
         // One recheck per canonical tile residency. The real provider
         // cooldown still applies in the shared request pool.
         delete entry.partialDue;entry.partialRechecked=true;
+        if(entry.value?.speedRecheck){void recheckSpeed(entry);continue;}
         entry.status='queued';queued=true;
       }
     }

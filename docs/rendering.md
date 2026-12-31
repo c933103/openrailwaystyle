@@ -249,6 +249,37 @@ read the requested tile from a bundle. A missing expected tile, malformed
 response or transport error follows normal station recovery. Only confirmed
 absence in the snapshot returns an empty tile.
 
+Matching a marker to a departure board is separate from choosing the
+name to draw. The worldwide station build retains complete, single-valued
+`official_name` and `uic_name` tags up to 256 characters when distinct
+from the primary name. Punctuation alone, a seven-digit UIC number or
+an exact repeat of a UIC or railway reference, operator or network cannot
+provide a supplementary match. It also keeps an assigned two-letter `addr:country`
+when `is_in:country_code` is absent or agrees. For the additional evidence,
+require the complete timetable spelling and corresponding rail, tram,
+metro or funicular mode. A country suffix on the primary name or an alias
+can match only the recorded code in parentheses. No code comes from a
+station reference, language or neighbouring station. The usual primary
+matches rank first. The same 400 m radius, two-stop limit and nearby-only
+status apply. Changes to these labels invalidate both in-tab caches.
+
+The z3 station grid has 4,096 units across 45 degrees. Rounding can
+move the drawn centre more than the 400 m departure search radius.
+To centre stop lookups and coordinate-based journey links, station
+tiles include `location_e6`. The longitude and latitude in millionths
+of a degree are each reduced modulo 12,000. Multiply the first
+remainder by 12,000 and add the second. Read the copy nearest the
+selected point on each axis. The period exceeds the largest grid
+step at every station zoom and divides 360 degrees exactly. The result
+preserves a mapped point to within half a microdegree per axis. Older
+tiles and invalid values keep the old position.
+
+These tiles retain the numeric MVT feature ID, `osm_type` and the
+promoted `id` such as `node-123`. The redundant string copy `osm_id` is
+absent in new tiles. Use the typed identity, since a node and a way can
+share a number. The build rejects inconsistent IDs. The marker geometry
+and the independent full station records keep their original roles.
+
 Before that release exists, all original curated/provider/basemap station
 marker layers remain active. Once verified, `stationWorld` supplies independent
 circle markers for every station in that OSM source from zoom 3 through 11,
@@ -455,10 +486,26 @@ separate way has no effect.
 
 Site assembly also reads every partition of the same versioned way tags
 used for inspection. It checks the generation, dates and totals, then
-builds `data/shared-speeds.json.gz` only for shared tracks. Its digest
+builds `data/shared-speeds.json.gz` for shared tracks and tracks with
+independent lifecycle evidence. Its digest
 covers the concatenated gzip partitions in numeric order. This includes
 ways with no speed tag, since even on these a provider can supply a speed
 from another date. Legacy releases without partitions omit this file.
+
+The optional lifecycle list contains versioned positive stage flags and
+`stage:railway` values, including on ways without a highway or a speed
+tag. Show these separately from the present line's status. Prefixes alone
+can refer to an earlier alignment. They do not remove the speed. A positive
+flag withholds the present speed and label even if several flags disagree,
+versions differ or the mode conflicts. Leave the supplied geometry, state
+and other attributes intact. The lookup reports conflicting evidence without
+choosing a stage. A retained tile may have been drawn before this check
+succeeded. Its number remains labelled as a tile value in the inspector.
+If the raw Max speed lookup later finds a positive flag, qualify the number
+and operating status even when the compressed list was old or unavailable.
+That selection cannot repaint a retained tile.
+A missing match cannot establish operation. Earlier files can omit prefixes
+or the entire lifecycle list.
 
 On `railway_line_high`, use this observation for a current individual
 way in the standard, owner and axle protocols. Keep grouped lines, other
@@ -476,9 +523,15 @@ speed or speed label on an identifiable current detailed track as tile
 evidence in all themes. The Max speed headline marks the railway speed
 unverified. A successful retry can reveal that an older cached feature
 still lacks a shared track correction. Warn on that feature too.
-This check uses the existing loaded way index. It makes no new requests
-and cannot establish whether a way absent from that index shares a road
-at another date.
+After the 30-second cooldown, a still-visible detailed tile with cached
+geometry can recheck the shared list once. Canvas and WebGL keep drawing
+the tile during the read. The railway, owner and axle protocols share the
+same request. Only a tile with an applicable correction needs repainting.
+The recovery check consults the bounded provider cache. It skips evicted
+geometry, unrelated tiles and a second failed read. A panel already open
+can still show its original observation. Select the line again to inspect
+a replacement. An absent way cannot establish whether it shares a road at
+another date.
 
 Colour uses the numeric limit for `railway:preferred_direction` when available, otherwise the highest numeric limit. Compare converted values before rounding and preserve the selected unit. With no usable number the line stays grey. The `highspeed` classification cannot supply a speed. Directional labels keep the original OSM way orientation through chain assembly. The detailed railway provider supplies its own `maxspeed` and `speed_label` fields.
 
@@ -506,7 +559,7 @@ or labels. Coverage of the indexed ways cannot establish whether the line
 provider drew all of them or uses the same date.
 
 Include every `railway` way tagged rail, narrow_gauge, light_rail, subway,
-tram, monorail, funicular or preserved, even without a numeric limit or with
+tram, monorail, funicular, miniature or preserved, even without a numeric limit or with
 an explicit lifecycle flag. Keep every tag with a colon-delimited component
 equal to `maxspeed` and show the exact key, including notes, vehicle classes,
 directions, alternative namespaces, conditions and lifecycle prefixes.
@@ -739,7 +792,7 @@ Atlas also samples running tracks that cross the tile without a mapped vertex in
 
 A question mark after a count means a railway or station input to that tile was unavailable. The number can change as well as the distinction between running and station tracks. Both renderers use the same label expression. The partial flag applies to all counts on the affected tile because a missing input can alter joins and station areas across it. Complete inputs remove the flag on the next successful count. A complete tile can still omit tracks in the real world. A missing badge can result from placement, zoom, missing data or the counting rules.
 
-Stations get their own amber badge: every track across the station's area (or within 100 m of a station with no area), sidings included since platform and passing tracks are often mapped as such, yards, spurs and crossovers not; the number is the most tracks one cross-section meets, smoothed over three sections 20 m apart. Tracks on every level count, underground platforms included. One badge per station and kind of railway it serves (an area shared by a light rail stop and a main-line station, like Ho Tin and Tuen Mun, has one for each, counting only that kind's tracks; tram stops have none), written by the tile holding its point and placed inside that tile (on its edge if the widest place lies beyond); it is always drawn, even over a station name. The provider draws one area for a whole stop area group, so differently named stations can share it (Shinjuku and Seibu-Shinjuku, whose area takes in the JR tracks beside it; Nagoya, Kintetsu-Nagoya and Meitetsu-Nagoya). There each surface station of a kind has its own badge, counting its own lines:
+Stations get their own amber badge: every track across the station's area (or within 100 m of a station with no area), including sidings because platform and passing tracks are often mapped that way. A yard, spur or crossover designation excludes a track from station counts even if the same service list also says siding. The counter checks complete semicolon-separated roles, ignoring case and outer spaces. The number is the most tracks one cross-section meets, smoothed over three sections 20 m apart. Tracks on every level count, underground platforms included. One badge per station and kind of railway it serves (an area shared by a light rail stop and a main-line station, like Ho Tin and Tuen Mun, has one for each, counting only that kind's tracks; tram stops have none), written by the tile holding its point and placed inside that tile (on its edge if the widest place lies beyond); it is always drawn, even over a station name. The provider draws one area for a whole stop area group, so differently named stations can share it (Shinjuku and Seibu-Shinjuku, whose area takes in the JR tracks beside it; Nagoya, Kintetsu-Nagoya and Meitetsu-Nagoya). There each surface station of a kind has its own badge, counting its own lines:
 
 - A line goes by its operator, using the provider's operator colour, or by its name where it has no operator. A way with neither (a siding, mostly) takes the operator of the track it leaves.
 - An operator's tracks go to the station of that operator in the area. Without one, they go to the station nearest most of their length there.
@@ -753,6 +806,29 @@ Checked against known track counts in Tokyo, Ōmiya, Takasaki, Nagoya, Hong Kong
 
 ## Railway lifecycle
 
+The [OpenStreetMap rail mapping guide](https://wiki.openstreetmap.org/wiki/Open_Rail_Map#Tag_life-cycle)
+documents a former alignment as `historic:railway=narrow_gauge` on a path.
+[Demolished railways](https://wiki.openstreetmap.org/wiki/Demolished_railways)
+also describes overlapping usage of `railway=dismantled` and `railway=historic`.
+The regional layer groups these observations as **former**. That category
+does not say when a line closed or how much of it survives. A mapped plan
+uses the proposal pattern without implying authorization. Select a line to
+see the source spelling. A plain **railway** type means that this observation
+did not identify a more specific mode. A road limit on the same way cannot
+establish the railway's speed. Coverage depends on source date, and the
+detail provider can make a different selection at zoom 12.
+
+A lifecycle field can itself contain a status. For example, a mapped
+siding with `abandoned:railway=disused` is evidence of a former alignment.
+Those words alone do not identify how much track remains. The inspector
+retains both words and shows a more specific mode only if that chain
+identifies one, such as a linked `disused=narrow_gauge`.
+
+The lifecycle colours describe alignments. Station footprints, platform
+edges, turntable rings, building and bridge outlines and mapped land areas
+are not inferred to be running lines. A closed rail loop or a line across
+a bridge can still be an alignment.
+
 The general name on a way can be the name of a road, trail or bridge sharing
 the railway alignment. For an inactive track with a distinct `name:railway`
 or `name:railroad`, Atlas labels the railway with that recorded name in every
@@ -762,7 +838,7 @@ selection still applies. If they disagree with each other, the panel shows
 both and the ordinary name or reference remains the label. This depends on
 which fields a source supplies at each zoom.
 
-The upstream railway tiles exclude planned/construction lines at zoom 7 and former infrastructure until still higher zooms. A **published worldwide lifecycle snapshot** fills that gap without sending viewer requests to Overpass. Railways under construction appear at every zoom, proposed railways from zoom 5, and former (disused, abandoned, razed) lines from zoom 7; metro lines in any state from zoom 7, and light rail, monorail, tram and funicular lines from zoom 10, like operating ones (the snapshot holds no miniature railways). The snapshot tiles start at zoom 5; `scripts/build-overview-tiles.mjs` derives zoom 0–4 tiles holding only construction from them during the site build. The snapshot continues unchanged through zoom 11, and the ordinary detail tiles take over at zoom 12. Full way geometries cross viewport and extraction boundaries without clipping gaps.
+The upstream railway tiles exclude planned/construction lines at zoom 7 and former infrastructure until still higher zooms. A **published worldwide lifecycle snapshot** fills that gap without sending viewer requests to Overpass. Railways under construction appear at every zoom, proposed railways from zoom 5, and former lines from zoom 7. Metro lines in any state start at zoom 7. Light rail, monorail, tram, funicular and miniature lines start at zoom 10. A preserved railway without its own lifecycle evidence does not indicate a closure. Earlier snapshots can lack miniature and preserved ways. The snapshot tiles start at zoom 5; `scripts/build-overview-tiles.mjs` derives zoom 0–4 tiles holding only construction from them during the site build. The snapshot continues unchanged through zoom 11, and the ordinary detail tiles take over at zoom 12. Full way geometries cross viewport and extraction boundaries without clipping gaps.
 
 Very short portions of an inactive railway can be smaller than a pixel.
 At zooms 10 and 11 newer snapshots use [finer coordinates](data-maintenance.md#railway-lifecycle-snapshot)
@@ -978,7 +1054,11 @@ Ordinary building footprints appear faintly from zoom 13, with outlines from zoo
 
 Protected areas, military grounds, religious institutions and heritage sites have a separate display control. Indigenous territories tagged `boundary=aboriginal_lands` are purple, separate from administrative borders and conservation boundaries. These are mapped planning context, not a determination of legal boundaries or permission to build. Coverage depends on the source tiles.
 
-A closed wall or ditch marked `area=no` has no historic fill of its own.
+Historic fills include mapped archaeological sites, battlefields, historic
+districts, cultural protected areas and registered heritage at local,
+national and international levels. Only level 1 indicates World Heritage.
+A closed railway, wall or path carrying a registration needs an independent
+area use or `area=yes` to get a fill. An explicit `area=no` rules out a fill.
 Its path can still form part of a separately mapped site's boundary.
 The Atlas historic areas layer uses its ordinary polygons through zoom 12
 and keeps them visible at larger scales. Some sites are too small to
@@ -990,7 +1070,7 @@ fill, outline and placement rules match the ordinary polygons.
 
 Infrastructure view adds level crossings and ochre roadbeds for explicitly mapped street-running tracks (zoom 13+). A railway needs `embedded=yes` or the road needs an explicit rail mode in `embedded_rails`. The current-roadway highlight excludes former, proposed or construction states on the same way. This filter also applies to cached tiles. A historical prefix alone can refer to an earlier alignment and does not suppress a current railway. The marking cannot establish train service or public road access. See [street-running snapshots](data-maintenance.md#street-running-snapshot) for publication and refresh behaviour.
 
-Level crossings are shown from zoom 5, so they can be seen across a region hundreds of kilometres wide: dark brown for road crossings (`railway=level_crossing`), light brown for pedestrian ones (`railway=crossing`). They come from the project's own [worldwide crossing tiles](data-maintenance.md#level-crossing-snapshot): an overview set (zoom-5 tiles, each crossing placed within about 150 m, crossings on the same spot drawn once) up to zoom 8, then one clickable point per crossing, linking to its OpenStreetMap node: dots to zoom 10 (a cross cannot be read at that size, and those of a busy network would run together), then a small × for every crossing to zoom 14 (all drawn, none hidden by label placement). Crossings only on tram, light rail, funicular, miniature, service or street-running (`embedded=yes`) tracks are left out of the dots and appear with the × symbols from zoom 11. From zoom 15 the provider's `points_of_interest` tiles draw × symbols whose details give the mapped equipment. Clicking a crossing below zoom 15 shows its tags (barriers, lights, bells, activation and so on) from the detail tiles themselves, without a request; an overview dot (zooms 5–8, where crossings are merged per tile) opens the nearest crossing in the zoom-9 detail tiles.
+Level crossings are shown from zoom 5, so they can be seen across a region hundreds of kilometres wide: dark brown for road crossings (`railway=level_crossing` or `railway=tram_level_crossing`), light brown for pedestrian ones (`railway=crossing` or `railway=tram_crossing`). They come from the project's own [worldwide crossing tiles](data-maintenance.md#level-crossing-snapshot): an overview set (zoom-5 tiles, each crossing placed within about 150 m, crossings on the same spot drawn once) up to zoom 8, then one clickable point per crossing, linking to its OpenStreetMap node: dots to zoom 10 (a cross cannot be read at that size, and those of a busy network would run together), then a small × for every crossing to zoom 14 (all drawn, none hidden by label placement). Crossings only on tram, light rail, funicular, miniature, service or street-running (`embedded=yes`) tracks are left out of the dots and appear with the × symbols from zoom 11. From zoom 15 the provider's `points_of_interest` tiles draw conventional crossing symbols. The [reference configuration](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/features/poi.yaml) only selects the conventional pair. The Atlas snapshot keeps separate zoom-15 points for [tram road crossings](https://wiki.openstreetmap.org/wiki/Tag:railway%3Dtram_level_crossing) and [tram pedestrian crossings](https://wiki.openstreetmap.org/wiki/Tag:railway%3Dtram_crossing). The same two colours, individual node IDs and equipment tags continue there. Mapping tools may suggest a crossing at a junction on a shared street. That does not prove that a separate passage exists. Clicking a crossing below zoom 15 shows its tags (barriers, lights, bells, activation and so on) from the detail tiles themselves, without a request; an overview dot (zooms 5–8, where crossings are merged per tile) opens the nearest crossing in the zoom-9 detail tiles.
 
 The crossing inspector decodes the CSV quoting retained by both snapshot
 builders. Names, references and descriptions keep their original punctuation,
@@ -1040,7 +1120,7 @@ converts the grouped points back to geographic coordinates for measurement.
 
 Platforms mapped as lines show their complete path length. Platform areas show an approximate longitudinal extent: the long side of the minimum-area oriented bounding rectangle of the complete outer ring, prefixed **≈**. Multipolygon parts are measured separately, taking the largest extent; inner holes do not enlarge the result. The provider's tiles and feature API do not carry a platform's `length` tag, so it is not used. Points have no measurement. These dimensions describe mapped geometry, not guaranteed usable boarding length; curves and irregular areas can differ from their rectangular extent. Platform inspection distinguishes this estimate from a separately mapped boarding-edge length.
 
-Boarding edges use `standard_railway_platform_edges`. Their references remain visible independently of the full-length lookup, including before a response and when it supplies no valid length. From zoom 19 the edge label also shows its complete length from `api/feature/openrailwaymap_platforms/standard_railway_platform_edges/<way id>`, following metric/imperial units. Lengths are never measured from a single clipped tile piece or inferred from a platform polygon's perimeter. Platform and edge lookups share one bounded queue of about one request per second, deduplicate objects, cancel when hidden or panned away, cache results, and pause after a 429. Hiding value labels or leaving Infrastructure view stops these lookups. Measured lengths and the tiles read for them are cached; unit changes, font changes and later zooms reuse them.
+Boarding edges use `standard_railway_platform_edges`. Their references remain visible independently of the full-length lookup, including before a response and when it supplies no valid length. From zoom 19 the edge label also shows its complete length from `api/feature/openrailwaymap_platforms/standard_railway_platform_edges/<way id>`, following metric/imperial units. Lengths are never measured from a single clipped tile piece or inferred from a platform polygon's perimeter. Platform and edge lookups share one bounded queue of about one request per second, deduplicate objects, cancel when hidden or panned away, cache results, and pause for ten minutes after a 429. The five-second feature API deadline covers both response and body. Timeout and transient failures use a 30-second retry delay. Cancelling an obsolete read frees the queue even if the provider never settles it. A late answer cannot replace a newer observation. The independent tile measurement queue uses elapsed time for failed platform retries. Hiding value labels or leaving Infrastructure view stops these lookups. Measured lengths and the tiles read for them are cached; unit changes, font changes and later zooms reuse them.
 
 Mapped railway signals appear from zoom 13 in Infrastructure and Train control, using the dedicated `railway_signals` source plus a worldwide static supplement for signals without a direction tag. References/captions appear from zoom 16. Station entrances remain in Infrastructure from zoom 16, with labels from zoom 17, using `standard_station_entrances`. Purple signal and teal entrance markers use neutral location symbols. Signal inspection shows recorded functions, inactive components and facing direction where supplied; it does not report a live signal aspect. Each point links to its exact OSM node. The value-label setting hides their text while keeping the location markers.
 
@@ -1067,6 +1147,21 @@ can lead out of a station, and its name can refer to the exit itself.
 Atlas does not choose a station by name or nearest point. The node version
 and date range refer to the Atlas snapshot. The detailed provider may
 use another version.
+
+The same partition can record direct membership in
+[`public_transport=stop_area`](https://wiki.openstreetmap.org/wiki/Tag:public_transport%3Dstop_area)
+relations. The signal pass joins only the exact node member. It retains
+the relation ID, version, mapped name when present, and each distinct
+member role. A parent group, nearby station or way with the same numeric
+ID supplies no association. An area name describes the area, and a role
+such as `exit_only` describes one membership. Neither overrides the
+entrance node's own tags. At [Govan](https://www.openstreetmap.org/relation/9582827/history/4)
+different access nodes have different roles.
+
+The rail extract can include a stop area because it has rail tags or
+is a referenced member. It does not independently collect every stop
+area. Empty membership therefore means no direct link found in this
+input. Older partitions can lack membership data altogether.
 
 Keep [exit](https://wiki.openstreetmap.org/wiki/Tag:entrance%3Dexit),
 [entry](https://wiki.openstreetmap.org/wiki/Tag:entrance%3Dentrance),
@@ -1184,9 +1279,49 @@ and geometry simplification limit comparisons between zooms. The live
 source and Atlas source can fail independently. Seeing one does not
 establish that the other loaded.
 
+### Ownership evidence on selection
+
+Owner view keeps the displayed line label and colour when the inspector
+requests another observation. The live detail layer can inherit a name
+from a track relation. The
+[provider's membership selector](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/osm2pgsql-openrailwaymap.lua#L1277-L1295)
+and [post-import fallback](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/sql/railway_line.sql#L1-L8)
+explain one possible difference. A matching parent name cannot identify
+the provider version or prove where its value came from.
+
+The Geofabrik and gap-tile lifecycle pass observes the primary track
+modes before geometry selection. It also keeps the non-primary ways
+that supplied lifecycle features. Each ID has a version and stage, even
+without an owner tag. The inspector preserves literal owner and operator
+values, road context and related keys, including historical and
+language-qualified fields. It never substitutes an identifier, operator,
+former name or relationship for the way owner.
+
+Separately, keep every distinct empty-role membership of an owner-bearing
+`type=route` relation with `route=railway` or `route=tracks` present
+in the input. Repeated references to the same way in one relation count
+once. A rail service relation or a named role cannot supply that claim.
+Both region and gap selectors ask for `route=tracks` independently of
+railway tags. Earlier inputs could miss that parent if it had no other
+selecting tag. Track routes are infrastructure, so this addition does
+not by itself select a passenger service. Relations can still be absent
+from an input or describe only part of a track.
+The geographic completeness flag describes the assembled inputs.
+Only an individual way ID from an Owner detail, branch, metro or
+lifecycle line can open a comparison. Group identities cannot.
+
+The lookup uses one of 64 `owner-tags` partitions per selection with
+the existing 4 MiB compressed and decoded bounds. The builder validates
+the versioned index and relation membership before publication. Older
+releases without the lookup, a failed read and an unmatched way leave
+the layer claim visible. An unavailable part is distinct from a matched
+way with no recorded owner. A later selection ignores an earlier
+response. Owner tags use the same attribution and dates as the lifecycle
+extract.
+
 ### Branch and metro ownership
 
-Owner view reads the infrastructure owner recorded on the railway way.
+Atlas branch and metro data read the owner recorded on the railway way.
 Branch lines at zooms 4–6 and metro lines at zooms 7–9 use the same
 owner colour as detailed tiles. An operator alone leaves ownership unknown.
 Colours are computed from trimmed, lowercased owner strings. This finite

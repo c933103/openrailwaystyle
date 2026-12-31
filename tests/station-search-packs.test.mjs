@@ -115,6 +115,91 @@ test('current station aliases respect typed versions, multilingual labels, escap
   assert.deepEqual((await dir(root,info,'Hoffen')).map(row=>row[0]),['node-1','node-3']);
   for (const q of [...Object.values(ignored),'Closed','Stale'])assert.equal(await dir(root,info,q),undefined,q);
 });
+test('station lookup accepts the current UIC label without turning identifiers into names',async t=>{
+  const {stationSearchSource}=await import('../scripts/station-search-source.mjs');
+  const {tileStations}=await import('../styles/map-model.mjs');
+  const root=await mkdtemp(join(tmpdir(),'station-uic-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const tags={uic_name:'Aachen Hbf',uic_ref:'8012345','ref:UIC':'Identifier','uic_name:source':'Citation',
+    'uic_name:de':'Localized','old_uic_name':'Retired','disused:uic_name':'Former','uic_name:pronunciation':'Spoken'};
+  const side=stationSearchSource([r1,r2,r3,r4],[
+    {type:'node',id:1,version:1,tags},
+    {type:'way',id:1,version:2,tags:{uic_name:'Stale'}},
+    {type:'node',id:2,version:1,tags:{uic_name:'Closed'}},
+    {type:'node',id:3,version:1,tags:{uic_name:'Łódź Fabryczna'}},
+  ]);
+  assert.deepEqual(side.stations.find(row=>row.id===r1.id)?.labels,{uic_name:tags.uic_name});
+  const info=await buildStationSearchPacks(input(root,{sourceBytes:gzipSync(JSON.stringify({...side,origin}))}));
+  for(const q of ['Aachen Hbf','Hbf']){
+    const rows=await dir(root,info,q);
+    assert.deepEqual(rows.map(row=>row[0]),[r1.id]);
+    const [[id,lng,lat,feature,station,name,labels]]=rows;
+    assert.equal(name,r1.name);
+    const results=tileStations([{properties:{id,feature,station,name,...labels},
+      geometry:{type:'Point',coordinates:[lng,lat]}}],q,[lng,lat]);
+    assert.deepEqual(results.map(f=>f.id),[r1.id]);
+  }
+  for(const q of ['Łódź','Łodz','Fabryczna'])assert.deepEqual((await dir(root,info,q)).map(row=>row[0]),[r4.id]);
+  for(const q of [...Object.values(tags).slice(1),'Closed','Stale'])assert.equal(await dir(root,info,q),undefined,q);
+});
+test('UIC spellings do not create search hits for railway codes, organisations or clipped fragments',async()=>{
+  const {stationSearchSource}=await import('../scripts/station-search-source.mjs');
+  const {stationAliases}=await import('../styles/station-search-keys.mjs');
+  const source=tags=>stationSearchSource([r1],[{type:'node',id:1,version:1,tags}]).stations[0]?.labels?.uic_name;
+  for(const tags of [
+    {uic_name:'5360452'},{uic_name:'ＲＸ',uic_ref:'ＲＸ'},{uic_name:'MBGU','railway:ref':'MBGU'},
+    {uic_name:'東日本旅客鉄道',operator:'東日本旅客鉄道'},{uic_name:'Trans',network:'Trans'},
+    {uic_name:' '},{uic_name:'.'},{uic_name:'Q'.repeat(257)},
+  ]){
+    assert.equal(source(tags),undefined);
+    assert.deepEqual(stationAliases(tags),[]);
+  }
+  const list={uic_name:'Temeswar Nord;5312819;Temeschburg Nord;Operator',operator:'Operator'};
+  assert.deepEqual(stationAliases(list),['Temeswar Nord','Temeschburg Nord']);
+  assert.deepEqual(stationAliases({uic_name:source(list)}),stationAliases(list));
+  const literal=String.raw`Station;;East;Halt\;West`;
+  assert.deepEqual(stationAliases({uic_name:source({uic_name:literal})}),['Station;East','Halt;West']);
+  assert.equal(source({uic_name:'Elm'.repeat(84)+';Second'}),undefined);
+});
+
+test('a specific UIC range never hides a longer alternative in the original prefix',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'station-uic-prefix-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const long='Port '+Array.from({length:45},(_,i)=>i).join('');
+  const stations=[
+    {id:'node-1',version:1,labels:{official_name:long}},
+    {id:'way-1',version:1,labels:{uic_name:'Port'}},
+    {id:'node-3',version:1,labels:{uic_name:'Port Works'}},
+  ];
+  const info=await buildStationSearchPacks(input(root,{cap:260,sourceBytes:gzipSync(JSON.stringify({schema:1,origin,stations}))}));
+  const key=stationQueryKey('Port');
+  const d=JSON.parse(await readFile(join(root,info.generation,stationKeyPack(key)+'.json')));
+  assert.equal(d.limited[key],true);
+  const original=await dir(root,info,'Port');
+  assert.deepEqual(original.map(row=>row[6].official_name),[long]);
+  const selected=await dir(root,info,'Port',true)??original;
+  assert.ok(selected.some(row=>row[6].official_name===long));
+});
+
+test('a long UIC name cannot evict an established alternative or its accent fallback',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'station-uic-limit-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const railway='Sao '+Array.from({length:90},(_,i)=>i).join('');
+  const stations=[
+    {id:'node-1',version:1,labels:{alt_name:'São Pedro',uic_name:railway}},
+    {id:'way-1',version:1,labels:{'name:en':'Sao Miguel'}},
+    {id:'node-3',version:1,labels:{official_name:'Sao Tomé'}},
+  ];
+  const info=await buildStationSearchPacks(input(root,{cap:300,sourceBytes:gzipSync(JSON.stringify({schema:1,origin,stations}))}));
+  const key=stationQueryKey('Sao');
+  const d=JSON.parse(await readFile(join(root,info.generation,stationKeyPack(key)+'.json')));
+  assert.equal(d.limited[key],true);
+  const rows=await dir(root,info,'Sao');
+  assert.deepEqual(rows.map(r=>r[0]),['way-1','node-1','node-3']);
+  assert.deepEqual(rows[1][6],{alt_name:'São Pedro'});
+  assert.deepEqual(rows[2][6],{official_name:'Sao Tomé'});
+  assert.equal((await dir(root,info,'Sao Pedro',true))[0][6].alt_name,'São Pedro');
+});
 test('additional station names cannot displace a primary or its accent fallback in a crowded range',async t=>{
   const root=await mkdtemp(join(tmpdir(),'station-current-limit-'));
   t.after(()=>rm(root,{recursive:true,force:true}));

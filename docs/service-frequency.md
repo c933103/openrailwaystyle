@@ -197,6 +197,15 @@ independently available departure board does not establish frequency coverage.
 A measured zero remains an available profile and is drawn as a thin, subdued
 line; unknown is not zero.
 
+Departure boards keep the supplied `tripShortName` distinct from the route
+name and the ID used to load the itinerary. A missing long route name cannot
+promote an unqualified numeric route label. A numeric trip label that repeats
+the short or display label is suppressed, as are apparent long numeric IDs
+matching the route ID suffix. A trip ID may contain the train number. Where
+trip labels differ, a shared destination and departure time are insufficient
+to transfer cancellations or live platform changes. Normalization preserves
+leading zeros and suffixes. Expired observations contribute no new labels.
+
 Each departure expands its complete trip using the opaque Transitous `tripId`
 retained through within-list and cross-feed reconciliation. Its selected stop
 uses that trip observation's own scheduled arrival or departure, including
@@ -660,6 +669,19 @@ They retain the local label and the requested translation beside each source.
 An invalid, repeated or missing row disables this breakdown, leaving valid
 source links intact. Matching and group membership use the original records.
 
+If more than one service segment is hit, **Service segments here** keeps
+the first picked line selected and lists the other hit records. Select a
+record to see its own timetable evidence and source links. Two segments
+with the same service name or group can have different contributors or
+different frequency evidence. Only identical service attributes collapse
+across tile copies. The list describes what was picked on the map, so its
+length cannot give a count of routes using a physical track.
+
+When switching renderers, Atlas tries to find the same service group and
+the same contributing relations at the saved point. It reads names and
+timetables again from the newly drawn map. If these IDs are unavailable,
+have changed or refer to conflicting observations, select the line again.
+
 Service details link both sets separately and label the display identity.
 Legacy or malformed provenance falls back to the representative link with an
 explicit unknown-constituents explanation. These identities provide provenance,
@@ -772,6 +794,18 @@ selected row counts before duplicate and coordinate checks. The index
 stores sequence, longitude, latitude and distance along the shape, then
 releases the source rows as it builds each path. Exceeding the retained
 point budget rejects the feed for retry. No partial path is published.
+
+The geometry matcher indexes the served edges of each route separately.
+It uses a conservative latitude and longitude envelope to reject distant
+points before checking the 15 cm tolerance. Short edges query just the
+cells intersecting that envelope. Long diagonals and date-line searches
+can still follow the edge through the grid. The longitude allowance
+increases towards the poles and uses the same world copy as the edge.
+Patterns that do not contribute to the selected window may supply extra
+interval boundaries. They cannot move a current working or create a
+competing-track ambiguity for it. After that decision the compiler keeps
+the split intervals for replay in either direction. It can release the
+temporary spatial indexes before processing the next group.
 
 If geometry compilation exceeds its time budget, a separately bounded
 timetable-only pass retains the source frequencies with an explicit geometry

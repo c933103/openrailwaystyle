@@ -389,9 +389,9 @@ test('a region with published elements takes only its changes, and the next run 
 });
 
 test('a region whose query changed takes only the difference, not a full download', async t => {
-  const older = parentQuery.replace(`way[heritage=1](${parent.join(',')});rel[heritage=1][type~"^(multipolygon|boundary)$"](${parent.join(',')});`, '');
+  const older = parentQuery.replaceAll('[heritage]', '[heritage=1]');
   assert.notEqual(older, parentQuery);
-  const added = {type:'way', id:43, tags:{heritage:'1'}, geometry:ring.map(([lon, lat]) => ({lat:lat + 1, lon}))};
+  const added = {type:'way', id:43, tags:{heritage:'2'}, geometry:ring.map(([lon, lat]) => ({lat:lat + 1, lon}))};
   const result = await run(t, query => query.includes('[adiff:') ? response(200, adiffXml(''))
     : query.endsWith('out ids;') ? response(200, {elements:[{type:'way', id:42}, {type:'way', id:43}]}) : response(200, {elements:[added]}), {env:previousEnv, files:storedParent(older)});
   assert.ifError(result.error);
@@ -458,7 +458,7 @@ test('heritage successful full response retains its pause before the next region
   assert.equal(result.times[1] - result.times[0], 600000);
 });
 test('heritage successful changes retain their pause before query-selection requests', async t => {
-  const older = parentQuery.replace(`way[heritage=1](${parent.join(',')});rel[heritage=1][type~"^(multipolygon|boundary)$"](${parent.join(',')});`, '');
+  const older = parentQuery.replaceAll('[heritage]', '[heritage=1]');
   const result = await run(t, query => query.includes('[adiff:') ? response(200, adiffXml(''), pauseHeaders('600'))
     : response(200, {elements:[{type:'way', id:42}]}), {env:previousEnv, files:storedParent(older)});
   assert.ifError(result.error);

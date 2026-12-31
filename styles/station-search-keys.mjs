@@ -1,4 +1,5 @@
 // Same-origin search packs: keys use code points, not UTF-16 offsets.
+import {stationSpelling} from './station-spelling.mjs?v=20261230-power-detail';
 const LATIN = /[A-Za-z\u00C0-\u024F]/;
 const WORD = /[\p{L}\p{N}]/u;
 // Normalise matching text only. Keep the supplied label and the typed OSM
@@ -13,16 +14,26 @@ export const SEARCH_CAP = 96 * 1024;
 export const SEARCH_PACKS = 64;
 // Current alternative spellings can locate an object. They are neither
 // identity evidence nor an instruction to replace a primary map label.
-export const stationAliasField = key => /^(?:alt|official|short|loc|reg|nat|int)_name(?::[a-z]{2,3}(?:[-_][A-Za-z0-9]+)*)?$/.test(key);
+// uic_name is the station's recorded railway name. UIC references
+// and metadata about the name are separate fields.
+export const stationAliasField = key => key==='uic_name' || /^(?:alt|official|short|loc|reg|nat|int)_name(?::[a-z]{2,3}(?:[-_][A-Za-z0-9]+)*)?$/.test(key);
+// Search may use several current names. Never clip a name into a new
+// alias or accept a partial entry from a list over the field limit.
+export function railwayNames(tags) {
+  const value=tags.uic_name;
+  if(typeof value!=='string' || [...value.trim()].length>256 || /\p{Cc}/u.test(value)) return [];
+  return splitNames(value).filter(name=>stationSpelling(name,tags));
+}
+function splitNames(value) {
+  // OSM lists use semicolons. Keep escaped literal semicolons in a name.
+  return (value.match(/(?:\\;|;;|[^;])+/g) || [])
+    .map(part=>part.replace(/\\;|;;/g, ';').trim()).filter(Boolean);
+}
 export function stationAliases(fields) {
   const names = new Set();
   for (const [key,value] of Object.entries(fields)) {
     if (!stationAliasField(key) || typeof value !== 'string') continue;
-    // OSM lists use semicolons. Keep escaped literal semicolons in a name.
-    for (const part of value.match(/(?:\\;|;;|[^;])+/g) || []) {
-      const name = part.replace(/\\;|;;/g, ';').trim();
-      if (name) names.add(name);
-    }
+    for (const name of key==='uic_name' ? railwayNames(fields) : splitNames(value)) names.add(name);
   }
   return [...names];
 }

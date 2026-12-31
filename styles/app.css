@@ -53,8 +53,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 /* Only the details content scrolls, so the close button stays in view. */
 .detail-panel{display:flex;flex-direction:column;overflow:hidden}
 #detail-content{overflow:auto;min-height:0;padding-right:4px}
-.track-choices{display:block;margin:10px 0 14px;font-size:12px;font-weight:600}
-.track-choices select{display:block;margin-top:4px;min-height:44px;width:100%;font-size:16px;text-overflow:ellipsis}
+.track-choices,.service-choices{display:block;margin:10px 0 14px;font-size:12px;font-weight:600}
+.track-choices select,.service-choices select{display:block;margin-top:4px;min-height:44px;width:100%;font-size:16px;text-overflow:ellipsis}
 .mode-picker{flex-wrap:wrap}.mode-picker button{flex:1 1 30%}
 .swatch.inactive-construction,.swatch.inactive-proposed,.swatch.inactive-former{height:3px;border-radius:0}
 .swatch.inactive-construction{background:repeating-linear-gradient(90deg,var(--swatch) 0 10px,transparent 10px 13px)}
@@ -122,6 +122,9 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .departure-time.cancelled { text-decoration: line-through; color: #8a948e; }
 .departure-line { background: #e3ebe6; border-radius: 4px; padding: 0 5px; font-weight: 650; font-size: 11px; }
 .departure-headsign { flex: 1; min-width: 90px; }
+.departure-train { font-size: 11px; font-variant-numeric: tabular-nums; }
+.departure-route { margin: 0 0 6px; font-size: 12px; }
+.departure-summary > span, .departure-route { max-width: 100%; overflow-wrap: anywhere; }
 .departure-track { color: #697970; font-size: 11px; }
 .departure-status { color: #247046; font-size: 11px; font-weight: 600; }
 .departure-status.late { color: #a02b22; }
