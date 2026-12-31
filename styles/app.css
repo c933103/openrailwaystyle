@@ -2,6 +2,32 @@
 @media(max-width:650px){.panel{top:10px;left:10px;width:calc(100% - 65px);max-width:310px;max-height:calc(100dvh - 65px)}.panel header{padding:13px 14px}.panel h1{font-size:16px}#controls{padding:0 14px 14px}.section-heading{margin-top:15px}.map-status{bottom:45px;font-size:10px;width:max-content;max-width:calc(100% - 35px)}.detail-panel{left:10px;right:10px;top:auto;bottom:42px;width:auto;max-height:45dvh;z-index:3;padding:18px}.detail-panel dl{grid-template-columns:100px 1fr}.detail-panel h2{font-size:18px}.toolbar button{padding:10px 3px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
+/* Decorative external link mark. Empty generated content leaves the
+   accessible name and copied text independent of installed symbol fonts. */
+@supports (clip-path: polygon(0 0, 0 100%, 100% 0)) {
+  /* Leave room on the final text line. An inline block can wrap to
+     a line of its own in the narrow details panel. */
+  a.external-link {
+    display: inline-block;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    position: relative;
+    padding-inline-end: 1.08em;
+  }
+  a.external-link::after {
+    content: "";
+    position: absolute;
+    margin-block-start: .23em;
+    width: .83em;
+    height: .83em;
+    margin-inline-start: .25em;
+    background-color: currentColor;
+    forced-color-adjust: none;
+    forced-color-adjust: preserve-parent-color;
+    clip-path: polygon(23% 5%, 95% 5%, 95% 77%, 80% 77%, 80% 31%, 15% 96%, 4% 85%, 69% 20%, 23% 20%);
+  }
+}
+
 .map-status button{font-size:11px;padding:5px 8px;margin-left:8px}
 
 .language-picker {display:grid;grid-template-columns:85px 1fr;gap:8px;align-items:center;margin-top:10px;}

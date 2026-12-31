@@ -95,6 +95,13 @@ try{for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]]){
   if(kind==='mobile')await page.locator('#map canvas').tap({position:point});
   else await page.locator('#map canvas').click({position:point});
   await page.waitForSelector('#details:not([hidden])');assert.equal(await page.locator(`#detail-content a[href="https://www.openstreetmap.org/${type}/${id}"]`).count(),1);
+  const osm=page.getByRole('link',{name:'Open this '+type+' on OpenStreetMap',exact:true});
+  assert.equal(await osm.getAttribute('href'),'https://www.openstreetmap.org/'+type+'/'+id);
+  assert.ok(await osm.evaluate(a=>{
+   const mark=getComputedStyle(a,'::after');
+   return mark.content==='""'&&mark.clipPath.startsWith('polygon(')&&parseFloat(mark.width)>0&&
+    mark.backgroundColor===getComputedStyle(a).color;
+  }),'the external indicator is drawn independently of text fonts');
   if(id==='9004'){
    const choice=page.locator('#detail-content .object-choices select');
    const options=await choice.locator('option').allTextContents();

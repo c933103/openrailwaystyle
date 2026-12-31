@@ -1,4 +1,4 @@
-import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261231-refresh-inspection';
+import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261231-link-indicators';
 
 // The detailed provider sends a node ID and an optional label. Access
 // observations come from a separate extract, never a nearby station.

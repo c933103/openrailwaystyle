@@ -552,6 +552,34 @@ test('the rollback entry still reports a renderer initialization failure', async
 });
 
 
+test('external link labels and destinations survive station identification without a symbol font', async () => {
+  const {dom,window,maps,errors}=await start();
+  try {
+    const map=maps[0],doc=window.document;
+    const links=[...doc.querySelectorAll('a.external-link')].map(a=>[a.textContent,a.href]);
+    assert.deepEqual(links,[
+      ['Create read token on GitHub','https://github.com/settings/tokens/new?description=Railway+Atlas+Admin+(10671435.xyz)&scopes=public_repo'],
+      ['Source code & report a problem','https://github.com/c933103/openrailwaystyle']
+    ]);
+    map.handlers['style.load']();map.zoom=14;
+    const station={kind:'station',source:'stations',sourceLayer:'standard_railway_text_stations',
+      layer:{id:'station-detail-large-names'},properties:{osm_id:991,name:'Test',station_size:'large',state:'present'},
+      geometry:{type:'Point',coordinates:[1,2]}};
+    map.rendered=[station];
+    map.handlers.click({point:{x:500,y:400},lngLat:{lng:1,lat:2}});
+    const link=doc.querySelector('#detail-content .osm-link.external-link');
+    assert.equal(link.textContent,'View location on OpenStreetMap');
+    assert.equal(link.href,'https://www.openstreetmap.org/?mlat=2&mlon=1#map=17/2/1');
+    link.focus();
+    map.sourceFeatures=[{...station,properties:{id:'way-991'}}];
+    map.fire('sourcedata',{sourceId:'stations',tile:{}});
+    assert.equal(link.textContent,'Open this way on OpenStreetMap');
+    assert.equal(link.href,'https://www.openstreetmap.org/way/991');
+    assert.equal(doc.activeElement,link);
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
 test('station inspection finds nearby interchanges and facility inspection avoids railway fields', async () => {
   const {dom,window,maps,errors}=await start();
   try {
@@ -569,6 +597,10 @@ test('station inspection finds nearby interchanges and facility inspection avoid
     const board = window.document.querySelector('#detail-content .departures');
     assert.match(board.textContent, /No matching rail timetable stop was found within 400 m/);
     assert.match(board.querySelector('.departure-links a').href, /^https:\/\/api\.transitous\.org\/\?fromPlace=/);
+    assert.deepEqual([...board.querySelectorAll('.departure-links a.external-link')].map(a=>[a.textContent,a.href]),[
+      ['Journey from here','https://api.transitous.org/?fromPlace=0%2C0&fromName=Central'],
+      ['Journey to here','https://api.transitous.org/?toPlace=0%2C0&toName=Central']
+    ]);
     assert.equal([...board.querySelectorAll('a')].at(-1).href, 'https://transitous.org/sources/');
     map.rendered=[bus];map.handlers.click({point:{x:500,y:400},lngLat:{lng:0.001,lat:0}});
     const detail=window.document.getElementById('detail-content');
@@ -940,7 +972,7 @@ test('Power facilities inspect their supply type and source object without train
       const detail=window.document.getElementById('detail-content');
       assert.match(detail.textContent,/RAILWAY ENERGY SUPPLY/);
       assert.ok(detail.textContent.includes(powerFacilities.POWER_FACILITY_KINDS[kind].label));
-      assert.equal(detail.querySelector(`a[href="https://www.openstreetmap.org/${type}/${id}"]`)?.textContent,`Open this ${type} on OpenStreetMap ↗`);
+      assert.equal(detail.querySelector(`a.external-link[href="https://www.openstreetmap.org/${type}/${id}"]`)?.textContent,`Open this ${type} on OpenStreetMap`);
       assert.doesNotMatch(detail.textContent,/Speed label|Train protection|Departures|RAILWAY INFRASTRUCTURE/);
       if(tags.fuel)assert.match(detail.textContent,/Recorded suppliesdiesel/);
       if(tags.capacity)assert.match(detail.textContent,/Capacity100 m³/);
@@ -1236,7 +1268,7 @@ test('signals and entrances inspect their mapped node and avoid track/timetable 
   ]){
    map.rendered=[feature];map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
    const detail=window.document.getElementById('detail-content');assert.match(detail.textContent,feature.source==='railwaySignals'?/Signal S12/:/Exit A8/);
-   assert.equal(detail.querySelector(`a[href="https://www.openstreetmap.org/node/${feature.properties.id}"]`)?.textContent,'Open this node on OpenStreetMap ↗');
+   assert.equal(detail.querySelector(`a.external-link[href="https://www.openstreetmap.org/node/${feature.properties.id}"]`)?.textContent,'Open this node on OpenStreetMap');
    assert.doesNotMatch(detail.textContent,/Speed label|Train protection|Departures|Track in shared roadway/);
    if(feature.source==='railwaySignals'){
     assert.match(detail.textContent,/main, distant/);

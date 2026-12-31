@@ -323,6 +323,14 @@ Station circles paint above crossing dots and × marks. Accepted city,
 settlement and state labels still paint above those circles, while crossings
 retain their former symbol-collision priority over place labels.
 
+Inspector links to OpenStreetMap objects, locations and service relations,
+the two journey links, and the GitHub links in the controls draw their
+external-link arrow as a CSS shape in the link colour. Its generated
+content is empty, so the accessible name and copied text use the label
+alone. Without polygon clipping support only the text appears. A station
+location link keeps its focus and indicator if the station tiles later
+identify its OpenStreetMap object.
+
 Map clicks use a seven-pixel search radius along each axis. When two
 non-station points share the highest inspection priority, a direct hit
 on a marker or its label wins over a hit in the surrounding padding.
