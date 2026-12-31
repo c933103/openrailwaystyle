@@ -3326,7 +3326,7 @@ async function initialize() {
   let recoveryRemoved = false, recoveryStatusPending = false;
   stationFailures = createStationFallbackState(map,{sourceAtZoom:zoom=>zoom>=7?'stations':null,sourceIds:['stations']});
   railReferenceFailures = createRailReferenceState(map,settings,{sourcePaused:source=>Boolean(source.url && labelProtocols.originPaused(unwrap(source.url)))});
-  railRecovery = createRailRecovery(map, {provider: ORM, firstPartyProtocols: ['mainlinetiles'], onChange: () => {
+  railRecovery = createRailRecovery(map, {provider: ORM, tileProtocols: ['atlastracks'], firstPartyProtocols: ['mainlinetiles'], onChange: () => {
     // Timer-driven retirement also changes status. Defer/coalesce notifications
     // so source handlers finish their error bookkeeping before reconciliation.
     if (recoveryRemoved || recoveryStatusPending) return;

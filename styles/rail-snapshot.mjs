@@ -68,7 +68,9 @@ export function createRailSnapshot({fetcher=fetch,timeout=12000,now=Date.now}) {
         const bytes = await pool.get(root,signal,{priority,validate:manifest});
         release ??= json(bytes);
       } catch (error) {
-        if (!signal?.aborted) retryManifestAt = now()+15000;
+        // Coalesce the initial outage, then allow the first visible-tile
+        // retry to reach Atlas. The pool still enforces server cooldowns.
+        if (!signal?.aborted) retryManifestAt = now()+5000;
         throw error;
       }
     }

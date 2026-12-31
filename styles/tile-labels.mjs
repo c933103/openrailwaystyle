@@ -293,14 +293,19 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
         const list = [];
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
           const n = 2 ** 14, tx = (x + dx + n) % n, ty = y + dy;
-          if (ty >= 0 && ty < n) list.push(optional(get(orm(`${source}/14/${tx}/${ty}`), signal, false, 2)).then(data => data && {dx, dy, data}));
+          if (ty < 0 || ty >= n) continue;
+          const read = get(orm(`${source}/14/${tx}/${ty}`), signal, false, 2);
+          // A missing center line tile prevents any count. Preserve its
+          // transport error so visible failed counts can recover with Atlas.
+          // Neighbors and station context can still give partial evidence.
+          const required = source === 'railway_line_high' && !dx && !dy;
+          list.push((required ? read : optional(read)).then(data => data && {dx, dy, data}));
         }
         return Promise.all(list);
       };
       // Stage track geometry before station dependencies instead of issuing all 27 candidates at once.
       const tiles = await around('railway_line_high');
       signal.throwIfAborted();
-      if (!tiles.some(t => t && !t.dx && !t.dy)) throw new Error('Railway tile unavailable');
       // Only when all returned railway bodies in the 3x3 halo are zero-length
       // can we prove there is no track input; station geometry then cannot
       // produce a track count on its own.

@@ -238,7 +238,7 @@ test('a stalled Atlas transport expires and a later view retries Atlas before th
   const signal=new AbortController().signal;
   assert.equal((await read(physical(),signal,{})).byteLength,0);
   assert.deepEqual(calls,[SNAPSHOT_MANIFEST,physical()]);
-  now+=16000;
+  now+=5000;
   online=true;
   assert.ok((await read(physical(),signal,{})).byteLength);
   assert.equal(calls[2],SNAPSHOT_MANIFEST);
@@ -262,4 +262,22 @@ test('child tile boundaries retain painted tracks and equipment inside the 64-un
   assert.deepEqual(tracks.feature(0).bbox(),[-32,500,-32,1600]);
   assert.equal(points.length,1);
   assert.deepEqual(points.feature(0).bbox(),[4128,1000,4128,1000]);
+});
+
+test('a missing center track tile keeps its transport failure, including terminal access errors',async t=>{
+  const previous=globalThis.Worker;
+  t.after(()=>{globalThis.Worker=previous;});
+  globalThis.Worker=class { constructor(){assert.fail('missing center must not reach the counter');} };
+  for(const status of [403,503]){
+    const handlers={};
+    const adapters=installLabelProtocols({addProtocol:(scheme,fn)=>{handlers[scheme]=fn;}},{},async url=>{
+      if(url===SNAPSHOT_MANIFEST)return new Response('',{status:503});
+      if(url===physical())return new Response('',{status});
+      return new Response(new Uint8Array());
+    },{dataRoot,tileRetries:[]});
+    try {
+      const url='atlastracks://'+xyz(center,14).join('/');
+      await assert.rejects(handlers.atlastracks({url},new AbortController()),{status});
+    } finally { adapters.dispose(); }
+  }
 });

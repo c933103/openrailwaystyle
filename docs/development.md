@@ -204,8 +204,10 @@ node scripts/check-terrain-deadlines-browser.mjs
 
 The rail snapshot check serves a synthetic Atlas release and blocks the
 public railway provider. Both mobile renderers must draw and inspect a
-station and track, with zero public tile requests. The ORM fixture separately
-checks the alternate path when Atlas data cannot be loaded.
+station and track, with zero public tile requests. A separate WebGL run
+starts with both sources unavailable and restores only Atlas. The localized
+station, tracks and complete count must return without panning or reloading.
+The ORM fixture checks the alternate path when Atlas data cannot be loaded.
 
 The signal and power fixture checks the startup selector, then waits for
 MapLibre to stop moving and report both the style and viewport tiles loaded.

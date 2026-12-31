@@ -11,7 +11,8 @@ const browser=await launchBrowser({headless:true});
 const viewport={width:390,height:844};
 const {manifest,objects,pack}=railwayFixture();
 
-async function check(flat) {
+async function check(flat, interruptAtlas=false) {
+  let atlasAvailable=!interruptAtlas;
   const context=await browser.newContext({viewport,deviceScaleFactor:1,isMobile:true,hasTouch:true,serviceWorkers:'block'});
   try {
     await installEmptyMapProviders(context,base);
@@ -24,8 +25,10 @@ async function check(flat) {
     await page.route('https://api.openrailwaymap.org/**',route=>route.abort('blockedbyclient'));
     await page.route('https://raw.githubusercontent.com/c933103/openrailwaystyle/**',route=>{
       const url=route.request().url(), digest=url.split('/').at(-1);
-      if (url==='https://raw.githubusercontent.com/c933103/openrailwaystyle/rail-snapshot-data/current.json')
+      if (url==='https://raw.githubusercontent.com/c933103/openrailwaystyle/rail-snapshot-data/current.json') {
+        if (!atlasAvailable) return route.fulfill({status:503,body:'offline',headers:{'access-control-allow-origin':'*'}});
         return route.fulfill({json:manifest,headers:{'access-control-allow-origin':'*'}});
+      }
       assert.ok(objects.has(digest),'only synthetic pack addresses may be used');
       assert.equal(url,'https://raw.githubusercontent.com/c933103/openrailwaystyle/'+
         manifest.revision+'/objects/'+digest.slice(0,2)+'/'+digest);
@@ -50,6 +53,13 @@ async function check(flat) {
     const canvas=page.locator(flat?'canvas.atlas-flat-preview':'canvas.maplibregl-canvas');
     await canvas.waitFor();
     if(await page.locator('#controls').isVisible())await page.locator('#collapse').click();
+    if(interruptAtlas){
+      // Start with both sources down. Restore only the Atlas manifest,
+      // with no pan, manual refresh or assistance from the public provider.
+      await page.waitForFunction(()=>document.querySelector('#map-status').classList.contains('error'));
+      assert.ok(blocked.length>0 && !reads.length);
+      atlasAvailable=true;
+    }
     if(flat){
       await page.waitForFunction(()=>window.railBadge&&[...window.railLabels].join(' ').includes('Atlas Test Station'));
     } else {
@@ -61,6 +71,7 @@ async function check(flat) {
           map.queryRenderedFeatures({layers:['infrastructure-tracks']}).some(f=>f.properties.id==='10-0'&&f.properties.maxspeed===120) &&
           map.queryRenderedFeatures({layers:['infrastructure-station-tracks']}).some(f=>f.properties.tracks===2&&!f.properties.partial);
       });
+      await page.waitForFunction(()=>!document.querySelector('#map-status').classList.contains('error'));
     }
     const box=await canvas.boundingBox();
     for (const [coordinate,object] of [[center,'node/1'],[linePoint,'way/10']]){
@@ -70,12 +81,13 @@ async function check(flat) {
       await page.locator(`#detail-content a[href$="openstreetmap.org/${object}"]`).first().waitFor({timeout:10000});
       await page.locator('#details-close').click();
     }
-    assert.deepEqual(blocked,[],'both rendering and inspection are served by Atlas without an ORM request');
+    if(!interruptAtlas)assert.deepEqual(blocked,[],'both rendering and inspection are served by Atlas without an ORM request');
     assert.equal(reads.filter(hash=>hash===pack).length,1,'visible map and worker share one independent pack');
     assert.deepEqual(errors,[]);
-    console.log('PASS',flat?'Canvas':'WebGL','Atlas first, ORM blocked at startup, localized station, two tracks, both inspectors');
+    console.log('PASS',flat?'Canvas':'WebGL',interruptAtlas?'Atlas restored with ORM still blocked':'Atlas first',
+      'localized station, two tracks, both inspectors');
   } finally { await context.close(); }
 }
 
-try { await check(false);await check(true); }
+try { await check(false);await check(true);await check(false,true); }
 finally { await browser.close(); }
