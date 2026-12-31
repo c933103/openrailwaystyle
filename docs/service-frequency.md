@@ -370,12 +370,30 @@ With regional Service selected, the existing OSM scheduler runs the main-only
 maintenance job directly and skips the Overpass Service workflow. Explicit
 Service or all-dataset refreshes still include the fallback workflow and its
 maintenance job. A repository override to Overpass restores normal scheduling.
-Maintenance requests one production refresh
-when the aggregate's matcher revision predates the deployed matching semantics.
-It retains active-run deduplication and stops requesting refreshes once the new
-revision is published. Invalid or unsupported future revision metadata fails
-before dispatch. The revision is bound to the compressed profile aggregate at
-artifact staging; legacy aggregates remain readable during the refresh.
+Both maintenance paths resolve the configured Service source and any repository
+override just as the worldwide matching job does. They read the selected, pinned
+table including all parts, with no Overpass requests. A read-only step computes
+the matcher digest over decoded rows. Recompression alone cannot change it.
+A missing, empty or unreadable selection fails the check.
+
+On main, maintenance requests a production refresh when the aggregate is
+missing, its matcher revision is old or its OSM digest differs from that table.
+The jobs share one queue and skip dispatch if a production run is active.
+For a changed table, allow six hours from the start of the last successful
+dispatch or a day after the start of an unsuccessful one before trying again.
+A later maintenance pass rechecks the then-current selection. Scheduled and
+manual refreshes remain independent. Invalid metadata or a future matcher
+revision fails before dispatch.
+
+During a mismatch, each section still requires its original binding.
+Table-wide match explanations are withheld. The coverage manifest reports
+both normalized digests and their agreement in the top-level `matcherAlignment`
+field. It is null without a bound timetable snapshot. `osmSnapshotSha256`
+identifies the compressed table. These input identities are separate from the
+`matching` results, which include the number of changed bindings. The credits
+explain any mismatch, including when no individual section changed. Staging
+binds the revision to the compressed profile aggregate. Older aggregates remain
+readable during the refresh.
 Processing keeps raw GTFS ZIPs in runner caches. Assembled snapshots publish OSM-bound section-count aggregates, manifest and
 inventory rather than per-feed derived archives. Further source/station
 reconciliation and coverage remain tracked in #111. Site maps draw only OSM
