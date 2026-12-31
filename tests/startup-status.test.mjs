@@ -467,6 +467,41 @@ test('changing service observations preserves independent expiry after the route
   } finally {dom.window.close();}
 });
 
+test('renderer recovery requires the same way and state and rebuilds the mixed menu from visible hits',async()=>{
+  const selection={key:{source:'railway',sourceLayer:'railway_line_high',id:'way/72/disused',geometry:'LineString'},at:[.5,0]};
+  const {dom,window,maps,errors}=await start({search:'?mode=infrastructure&inactive=1',rendererWork:{selection}});
+  try {
+    const map=maps[0],doc=window.document;map.handlers['style.load']();map.zoom=13;
+    map.project=([lng,lat])=>({x:500+lng*100,y:400+lat*100});
+    const track=(osm_id,state,name)=>({source:'railway',sourceLayer:'railway_line_high',layer:{id:'infrastructure-tracks'},
+      properties:{osm_id,state,name,feature:'rail'},geometry:{type:'MultiLineString',coordinates:[[[0,0],[1,0]]]}});
+    const crossing={source:'crossingsDetail',sourceLayer:'level_crossings',id:72,layer:{id:'infrastructure-crossing-marks'},
+      properties:{kind:'road'},geometry:{type:'Point',coordinates:[.5,0]}};
+    let queries=0;
+    const query=map.queryRenderedFeatures.bind(map);
+    map.queryRenderedFeatures=(...args)=>{
+      if(Array.isArray(args[0])&&args[1]?.layers?.includes('infrastructure-tracks'))queries++;
+      return query(...args);
+    };
+    const wait=async condition=>{
+      for(let n=0;n<150&&!condition();n++)await new Promise(resolve=>setTimeout(resolve,10));
+      assert.ok(condition());
+    };
+    map.rendered=[crossing,track(71,'disused','Neighbour'),track(72,'present','Same way, different state')];
+    const panel=doc.getElementById('detail-content');
+    await wait(()=>queries>0);
+    assert.equal(panel.querySelector('h2'),null);
+    map.rendered.push(track(72,'disused','New evidence'));
+    await wait(()=>panel.querySelector('h2'));
+    assert.equal(panel.querySelector('h2').textContent,'New evidence');
+    assert.equal(panel.querySelector('a').href,'https://www.openstreetmap.org/way/72');
+    const choices=panel.querySelector('.object-choices select');
+    assert.equal(choices.options.length,4);
+    assert.match(choices.selectedOptions[0].text,/disused · Way 72/);
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
 test('a renderer switch restores only the requested service segment and rebuilds its local choices', async () => {
   const selection={key:{source:'serviceRoutes',sourceLayer:'service_routes',id:'relation:10',geometry:'LineString',
     service:'[[10,20],[20]]'},at:[.5,0]};

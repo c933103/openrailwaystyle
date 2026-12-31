@@ -624,6 +624,77 @@ test('parallel tracks use actual line hits, then the nearest segment in the clic
   } finally {dom.window.close();}
 });
 
+test('a crossing and the tracks underneath stay individually selectable across redraws',async()=>{
+  const {dom,window,maps,errors}=await start({search:'?mode=infrastructure&language=en&stations=0'});
+  try {
+    const map=maps[0], doc=window.document;
+    map.handlers['style.load']();map.zoom=13;
+    map.project=([lng,lat])=>({x:500+(lng-180.0001)*10000,y:400+(lat-1)*10000});
+    const event={point:{x:500,y:400},lngLat:{lng:180.0001,lat:1}};
+    const crossing={source:'crossingsDetail',sourceLayer:'level_crossings',layer:{id:'infrastructure-crossing-marks'},
+      id:777,properties:{kind:'road',ref:'A7'},geometry:{type:'Point',coordinates:[-179.9999,1]}};
+    const way=(id,x)=>({source:'railway',sourceLayer:'railway_line_high',layer:{id:'infrastructure-tracks'},
+      properties:{id:'way-'+id,feature:'rail',state:'present',name:'Track '+id,'name:fr':'Voie '+id},
+      geometry:{type:'LineString',coordinates:[[x,0],[x,2]]}});
+    const near=way(125,-179.9999), far=way(123,179.9997);
+    const panel=doc.getElementById('detail-content');
+    const menu=()=>panel.querySelector('.object-choices select');
+    const link=()=>panel.querySelector('a[href*="openstreetmap.org/"]')?.href;
+    const choose=i=>{
+      const select=menu();
+      select.selectedIndex=i;
+      select.dispatchEvent(new window.Event('change'));
+      assert.equal(menu().selectedIndex,i);
+      assert.equal(doc.activeElement,menu());
+    };
+    for (const others of [[far,near],[near,far]]) {
+      map.rendered=[crossing,...others,{...near}];
+      map.handlers.click(event);
+      assert.equal(link(),'https://www.openstreetmap.org/node/777');
+      assert.equal(menu().options.length,3);
+      assert.match(menu().options[1].text,/Way 125/);
+      choose(1);
+      assert.equal(link(),'https://www.openstreetmap.org/way/125');
+      const language=doc.getElementById('language');
+      language.value='fr';language.dispatchEvent(new window.Event('change'));await tick();
+      assert.equal(menu().selectedIndex,1);
+      assert.match(menu().options[1].text,/Voie 125/);
+      choose(2);
+      assert.equal(link(),'https://www.openstreetmap.org/way/123');
+      choose(0);
+      assert.equal(link(),'https://www.openstreetmap.org/node/777');
+    }
+    // Only the search margin reaches the icon. Canvas would hit the
+    // line only. A padded point must not capture a direct track click.
+    const query=map.queryRenderedFeatures.bind(map);
+    map.queryRenderedFeatures=(p,opts)=>p?.[0]===500&&p[1]===400?[near]:query(p,opts);
+    map.rendered=[{...crossing,layer:{...crossing.layer,type:'symbol'}},near];
+    map.handlers.click(event);
+    assert.equal(menu(),null);
+    assert.equal(link(),'https://www.openstreetmap.org/way/125');
+    map.queryRenderedFeatures=query;
+    map.rendered=[near];map.handlers.click(event);
+    assert.equal(menu(),null);
+    assert.equal(link(),'https://www.openstreetmap.org/way/125');
+    // The crossing tile may arrive after the first track frame or a
+    // renderer handoff. Keep the evidence and update only the choices.
+    const heading=panel.querySelector('h2');
+    map.rendered=[crossing,near];map.handlers.idle();
+    assert.equal(menu().options.length,2);
+    assert.match(menu().selectedOptions[0].text,/Way 125/);
+    assert.equal(panel.querySelector('h2'),heading);
+    menu().focus();
+    map.rendered=[crossing,far,near];map.handlers.idle();
+    assert.equal(menu().options.length,3);
+    assert.equal(doc.activeElement,menu());
+    assert.equal(link(),'https://www.openstreetmap.org/way/125');
+    doc.getElementById('details-close').click();
+    map.handlers.idle();
+    assert.equal(doc.getElementById('details').hidden,true);
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
 test('overlapping crossing markers select the clicked node before padded neighbours in each world copy',async()=>{
   const {dom,window,maps,errors}=await start({search:'?mode=infrastructure&language=en&stations=0'});
   try {

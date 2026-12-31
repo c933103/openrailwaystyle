@@ -1,5 +1,5 @@
-import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261231-density-certificate';
-import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261231-density-certificate';
+import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261231-inspection-choices';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261231-inspection-choices';
 
 // An optional record of the original way, separate from the value used
 // for colour. A covered way without a tag still has an ID and a version.

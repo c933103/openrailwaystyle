@@ -21,6 +21,7 @@ const datasets={
  railway_signals:[feature({id:9004,railway:'signal',ref:'S12',caption:'Main signal',category0:'main',deactivated0:false,azimuth:90},'Point',[139.76650,35.68175]),feature({id:9999,railway:'buffer_stop',ref:'Buffer'},'Point',[139.766,35.68175])],
  standard_station_entrances:[feature({id:9005,label:'East entrance'},'Point',[139.76650,35.6812])],
  railway_line_high:[feature({id:9100,railway:'rail',usage:'main',service:'',feature:'rail'},'LineString',edge.feature.geometry.coordinates.map(([x,y])=>[x+.00005,y])),
+  feature({id:9102,railway:'rail',usage:'main',service:'',feature:'rail'},'LineString',[[139.7659,35.68175],[139.7669,35.68175]]),
   feature({id:9101,railway:'rail',usage:'main',service:'',feature:'rail'},'LineString',[[121.4354,25.033],[121.6954,25.033]]),
  ],
 };
@@ -91,8 +92,22 @@ try{for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]]){
  await page.screenshot({path:`browser-review/infrastructure-${kind}.png`});
  for(const [layer,type,id] of [['infrastructure-signal-points','node','9004'],['infrastructure-entrance-points','node','9005'],['platform-points','node','9003']]){
   const point=await page.evaluate(layer=>{const map=window.reviewMap,f=map.queryRenderedFeatures({layers:[layer]})[0];if(!f)throw new Error(`No rendered ${layer}`);const p=map.project(f.geometry.coordinates);return {x:p.x,y:p.y};},layer);
-  await page.locator('#map canvas').click({position:point});
+  if(kind==='mobile')await page.locator('#map canvas').tap({position:point});
+  else await page.locator('#map canvas').click({position:point});
   await page.waitForSelector('#details:not([hidden])');assert.equal(await page.locator(`#detail-content a[href="https://www.openstreetmap.org/${type}/${id}"]`).count(),1);
+  if(id==='9004'){
+   const choice=page.locator('#detail-content .object-choices select');
+   const options=await choice.locator('option').allTextContents();
+   assert.match(options[0],/Signal .*node 9004/);
+   const target=options.findIndex(label=>label.endsWith('Way 9102'));
+   assert.ok(target>0,'the track under the signal is selectable');
+   await choice.focus();
+   for(let i=0;i<target;i++)await page.keyboard.press('ArrowDown');
+   assert.equal(await choice.evaluate(el=>document.activeElement===el&&el.selectedIndex),target);
+   assert.equal(await page.locator('#detail-content a[href="https://www.openstreetmap.org/way/9102"]').count(),1);
+   await page.keyboard.press('Home');
+   assert.equal(await page.locator('#detail-content a[href="https://www.openstreetmap.org/node/9004"]').count(),1);
+  }
   await page.locator('#details-close').click();
  }
  await page.locator('#controls-open').click();

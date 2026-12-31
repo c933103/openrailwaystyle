@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261231-density-certificate';
-import {supplyList} from './supply-list.mjs?v=20261231-density-certificate';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261231-density-certificate';
-import {contextDescription} from './context.mjs?v=20261231-density-certificate';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261231-density-certificate';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261231-density-certificate';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261231-density-certificate';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261231-inspection-choices';
+import {supplyList} from './supply-list.mjs?v=20261231-inspection-choices';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261231-inspection-choices';
+import {contextDescription} from './context.mjs?v=20261231-inspection-choices';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261231-inspection-choices';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261231-inspection-choices';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261231-inspection-choices';
 
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and
@@ -26,19 +26,49 @@ export function orderFlatHits(hits, priority) {
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.
 const trackLayer = /^(?:owner-mainline|(?:speed|infrastructure|electrification|control|gauge|loading|axle|owner|service)-(?:tracks|overview|branch-overview|metro-overview)(?:-system-[23])?|inactive-(?:regional|railways)-.+)$/;
+export function trackKey(hit) {
+  if (!trackLayer.test(hit?.layer?.id)) return null;
+  const overview = groupedRailwayLine(hit);
+  const object = !overview && osmObject(hit);
+  const p = hit.properties || {};
+  const id = overview ? p.id ?? p.osm_id : object?.type === 'way' ? object.id : null;
+  if (id == null) return null;
+  return (overview ? 'overview/' + hit.source + '/' : 'way/') + id + '/' + (p.state || 'present');
+}
+
+// Only reorder the track positions. Preserve the priority of a station,
+// signal, crossing or service, and take the closest clipped copy per way.
+// The subpixel tie break is independent of tile order and interface language.
+export function orderTrackHits(hits, measure) {
+  const tracks = [];
+  for (const hit of hits) {
+    const key = trackKey(hit);
+    if (key) tracks.push({hit, key});
+  }
+  if (tracks.length < 2) return hits;
+  for (const item of tracks) {
+    const {direct, distance} = measure(item.hit);
+    item.direct = Boolean(direct);
+    item.distance = Math.round(distance * 64);
+    item.current = (item.hit.properties.state || 'present') === 'present';
+  }
+  const compare = (a,b) => a < b ? -1 : a > b ? 1 : 0;
+  tracks.sort((a,b) => b.direct-a.direct || a.distance-b.distance ||
+    (Number.isFinite(a.distance) && Number.isFinite(b.distance) ?
+      b.current-a.current || compare(a.key,b.key) || compare(a.hit.source,b.hit.source) : 0));
+  let i = 0;
+  return hits.map(hit => trackKey(hit) ? tracks[i++].hit : hit);
+}
+
 export function trackChoices(hits) {
   const choices = [], seen = new Set();
   for (const hit of hits) {
-    const track = trackLayer.test(hit.layer?.id);
-    const overview = track && groupedRailwayLine(hit);
-    const object = track && osmObject(hit);
-    const id = overview ? hit.properties.id ?? hit.properties.osm_id : object?.type === 'way' ? object.id : null;
-    if (id == null) {
+    const key = trackKey(hit);
+    if (!key) {
       if (!choices.length) return [];
       continue;
     }
     // Buffered tiles and parallel system strokes repeat the same way.
-    const key = (overview ? 'overview/' : 'way/') + id + '/' + (hit.properties.state || 'present');
     if (!seen.has(key)) { choices.push(hit); seen.add(key); }
   }
   return choices.length > 1 ? choices : [];
@@ -48,6 +78,11 @@ export function trackChoices(hits) {
 // would also collapse distinct contributors or timetable evidence, even
 // within a single route. Keep the renderer’s first choice and compare all
 // scalar service attributes, independent of MVT dictionary order.
+function evidenceKey(p) {
+  const keys = Object.keys(p).filter(k => k !== 'atlas_han' && k !== 'atlas_zh').sort();
+  return JSON.stringify(keys.map(k => [k, p[k]]));
+}
+
 export function serviceChoices(hits) {
   const choices = [], seen = new Set();
   if (hits[0]?.layer?.id !== 'service-routes') return choices;
@@ -55,11 +90,48 @@ export function serviceChoices(hits) {
     if (feature.layer?.id !== 'service-routes' || !feature.properties) continue;
     const p = feature.properties;
     // A previous selection or the label worker can add a location hint.
-    const keys = Object.keys(p).filter(k => k !== 'atlas_han' && k !== 'atlas_zh').sort();
-    const key = JSON.stringify(keys.map(k => [k, p[k]]));
+    const key = evidenceKey(p);
     if (!seen.has(key)) { choices.push(feature); seen.add(key); }
   }
   return choices.length > 1 ? choices : [];
+}
+
+// Text, circles and clipped geometry can describe the same source record.
+// Keep different roles of the same OSM object independent.
+function family(hit) {
+  if (trackKey(hit)) return 'Track';
+  if (hit.layer?.id === 'service-routes') return 'Service';
+  if (hit.source === 'stationEntrances') return 'Entrance';
+  if (hit.source?.startsWith('station') || hit.layer?.id?.startsWith('station-')) return 'Station';
+  if (hit.source?.startsWith('platform')) return /Edges|Lengths/.test(hit.source) ? 'Platform edge' : 'Platform';
+  if (/signal/i.test(hit.source)) return 'Signal';
+  if (/crossing/.test(hit.layer?.id)) return 'Crossing';
+  if (hit.layer?.id === 'infrastructure-street-running') return 'Street running';
+  if (hit.layer?.id?.startsWith('energy-') || hit.source?.startsWith('electric')) return 'Power';
+  if (hit.layer?.id?.startsWith('aerialway-')) return 'Aerialway';
+  return 'Map feature';
+}
+
+export function inspectionKey(hit) {
+  const track = trackKey(hit);
+  if (track) return track;
+  const p = hit.properties || {};
+  if (hit.layer?.id === 'service-routes') return 'service/' + evidenceKey(p);
+  const object = osmObject(hit);
+  const id = object ? object.type + '/' + object.id : p.id ?? hit.id ?? p.osm_id;
+  return JSON.stringify([family(hit), hit.source, hit.sourceLayer, id ?? evidenceKey(p), p.state]);
+}
+
+export function inspectionChoices(hits) {
+  const objects = [], seen = new Set();
+  for (const hit of hits) {
+    const key = inspectionKey(hit);
+    if (!seen.has(key)) { objects.push(hit); seen.add(key); }
+  }
+  if (objects.length < 2) return null;
+  if (objects.every(f => family(f) === 'Track')) return {kind:'Track', choices:trackChoices(hits)};
+  if (objects.every(f => family(f) === 'Service')) return {kind:'Service', choices:serviceChoices(hits)};
+  return {kind:'Object', choices:objects};
 }
 
 export function serviceRelations(p) {
@@ -79,34 +151,51 @@ export function serviceRelations(p) {
   return {group, segment, representative:group[0]};
 }
 
+function serviceLabel(feature, language) {
+  const p = feature.properties;
+  const name = displayName(p, language) || p.ref || 'Unnamed service';
+  const ids = serviceRelations(p)?.segment;
+  const source = ids ? (ids.length > 1 ? 'Relations ' : 'Relation ') + ids.slice(0, 3).join(', ') +
+    (ids.length > 3 ? ' +' + (ids.length - 3) : '') : 'Segment sources unavailable';
+  return name + ' · ' + source;
+}
+
 export function serviceSelector(document, choices, current, language, onSelect) {
-  return segmentSelector(document, choices, current, onSelect, 'Service', feature => {
-    const p = feature.properties;
-    const name = displayName(p, language) || p.ref || 'Unnamed service';
-    const ids = serviceRelations(p)?.segment;
-    const source = ids ? (ids.length > 1 ? 'Relations ' : 'Relation ') + ids.slice(0, 3).join(', ') +
-      (ids.length > 3 ? ' +' + (ids.length - 3) : '') : 'Segment sources unavailable';
-    return name + ' · ' + source;
-  });
+  return segmentSelector(document, choices, current, onSelect, 'Service', feature => serviceLabel(feature, language));
+}
+
+function trackLabel(feature, language) {
+  const p = feature.properties;
+  const name = displayName(p, language) || p.ref || p.feature || p.railway || 'Track';
+  const identity = feature.layer?.id === 'owner-mainline' ? 'Atlas · ' + p.owner : groupedRailwayLine(feature) ? 'Overview line' : `Way ${osmObject(feature).id}`;
+  return [name, p.state && p.state !== 'present' && p.state, identity].filter(Boolean).join(' · ');
 }
 
 export function trackSelector(document, choices, current, language, onSelect) {
-  return segmentSelector(document, choices, current, onSelect, 'Track', feature => {
-    const p = feature.properties;
-    const name = displayName(p, language) || p.ref || p.feature || p.railway || 'Track';
-    const identity = feature.layer?.id === 'owner-mainline' ? 'Atlas · ' + p.owner : groupedRailwayLine(feature) ? 'Overview line' : `Way ${osmObject(feature).id}`;
-    return [name, p.state && p.state !== 'present' && p.state, identity].filter(Boolean).join(' · ');
+  return segmentSelector(document, choices, current, onSelect, 'Track', feature => trackLabel(feature, language));
+}
+
+export function objectSelector(document, choices, current, language, onSelect) {
+  return segmentSelector(document, choices, current, onSelect, 'Object', feature => {
+    const kind = family(feature), p = feature.properties;
+    if (kind === 'Track') return kind + ' · ' + trackLabel(feature, language);
+    if (kind === 'Service') return kind + ' · ' + serviceLabel(feature, language);
+    const object = osmObject(feature);
+    const identity = object && object.type + ' ' + object.id;
+    const name = displayName(p, language) || p.ref || p.power_method_label || p.feature || p.railway;
+    return [kind, name, identity].filter(Boolean).join(' · ');
   });
 }
 
 function segmentSelector(document, choices, current, onSelect, kind, describe) {
   const label = document.createElement('label'), select = document.createElement('select');
-  label.className = kind === 'Service' ? 'service-choices' : 'track-choices';
-  label.textContent = `${kind} segments here (${choices.length})`;
+  label.className = kind.toLowerCase() + '-choices';
+  const title = kind === 'Object' ? 'Objects' : kind + ' segments';
+  label.textContent = `${title} here (${choices.length})`;
   for (const [i, feature] of choices.entries()) {
     const option = document.createElement('option');
     // Distinguish alternatives even when their names and source IDs agree.
-    option.textContent = (kind === 'Service' ? (i + 1) + '. ' : '') + describe(feature);
+    option.textContent = (kind !== 'Track' ? (i + 1) + '. ' : '') + describe(feature);
     option.selected = feature === current;
     select.append(option);
   }
@@ -297,14 +386,16 @@ function showPowerFacilityDetails(feature) {
   row(dl,'Mapped as',p.railway || p.power || p.man_made || p.amenity); panel.append(dl); osmLink(panel,feature);
   $('details').hidden=false;
 }
-function showInfrastructureContext(feature) {
+function showInfrastructureContext(feature, resolved = showInfrastructureContext) {
   const p=feature.properties,crossing=feature.sourceLayer==='points_of_interest';
   const panel=$('detail-content');panel.replaceChildren(textNode('div','RAILWAY INFRASTRUCTURE','eyebrow'));
   // An overview dot (crossings merged per tile, without ids): the nearest
   // crossing in the detailed crossing tiles.
   if(feature.sourceLayer==='level_crossings' && !Number.isInteger(feature.id) && feature.clickLngLat) {
     const pending=feature;
-    nearestCrossing(feature.clickLngLat).then(found=>{ if(getCurrentFeature()===pending) showInfrastructureContext(found ? {...pending, ...found} : {...pending, clickLngLat: null}); });
+    nearestCrossing(feature.clickLngLat).then(found => {
+      if (getCurrentFeature() === pending) resolved(found ? {...pending, ...found} : {...pending, clickLngLat:null});
+    });
     return;
   }
   // The detail tile can carry a track association without equipment tags.

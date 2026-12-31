@@ -55,7 +55,7 @@ export function compileFlatScene(layers, {include, includeFill, localData} = {})
   return {enabled,draw,query,platformLayers};
 }
 
-export function mountFlatMap({mount, style, styleURL, protocols, requestedView, initialDetail=0, onNavigate, onStatus, interactiveLayer, onInspect, onDrawingProfile, onReadout, onCamera, onCredits, imageryCredit, curatedStationData, onCuratedOverview, stationPaint, railTrackLayer, legendLayers, onLegendFrame, onPlatformFrame, getMongolianFont, getCjkFont, getOverviewLanguage, readDem, pointSources={}, shapeSources=[]}) {
+export function mountFlatMap({mount, style, styleURL, protocols, requestedView, initialDetail=0, onNavigate, onStatus, interactiveLayer, onInspect, onInspectionFrame, onDrawingProfile, onReadout, onCamera, onCredits, imageryCredit, curatedStationData, onCuratedOverview, stationPaint, railTrackLayer, legendLayers, onLegendFrame, onPlatformFrame, getMongolianFont, getCjkFont, getOverviewLanguage, readDem, pointSources={}, shapeSources=[]}) {
   const document = mount.ownerDocument, window = document.defaultView;
   const canvas = document.createElement('canvas');
   canvas.className = 'atlas-flat-preview';
@@ -136,6 +136,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     }
     return icons.get(id);
   };
+  let tilesChanged = false;
   const queue = createFlatTileRequests({
     isAuxiliary:isDeferredFlatTileSource,
     async load({source,revision,canonical,controller}) {
@@ -150,7 +151,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
       return {image};
     },
     dispose:tile=>{tile.image?.close?.();tile.vector?.release?.();},
-    changed:schedule,
+    changed() {tilesChanged=true;schedule();},
   });
 
   function schedule() {
@@ -225,6 +226,8 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
   }
   function render() {
     frame=0;
+    const checkSelection=tilesChanged;
+    tilesChanged=false;
     // Reconcile the current camera/settings before dispatching a recovery
     // wake, so a concurrent pan or disabled layer cannot retry an old tile.
     const retry=canRetry()?recoveryWake:null;
@@ -337,6 +340,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
         layer:{id,type:'symbol',source},geometry:{type:'Point',coordinates:[lng,lat]},
       }});
     }});
+    if(checkSelection)onInspectionFrame?.();
     onLegendFrame?.(legendFeatures);
     drawingOverlay.draw(context);
     measureOverlay.draw(context,camera);

@@ -1,4 +1,4 @@
-import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261231-density-certificate';
+import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261231-inspection-choices';
 
 // The detailed provider sends a node ID and an optional label. Access
 // observations come from a separate extract, never a nearby station.

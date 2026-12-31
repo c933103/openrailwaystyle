@@ -1,5 +1,5 @@
 // Same-origin search packs: keys use code points, not UTF-16 offsets.
-import {stationSpelling} from './station-spelling.mjs?v=20261231-density-certificate';
+import {stationSpelling} from './station-spelling.mjs?v=20261231-inspection-choices';
 const LATIN = /[A-Za-z\u00C0-\u024F]/;
 const WORD = /[\p{L}\p{N}]/u;
 // Normalise matching text only. Keep the supplied label and the typed OSM
