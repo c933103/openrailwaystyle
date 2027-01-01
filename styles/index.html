@@ -358,7 +358,7 @@
     {
       const status = document.getElementById('map-status'), loading = status.textContent;
       const message = 'The map could not load. Check your connection and reload the page.';
-      // A failed modulepreload can survive a normal reload in WebKit,
+      // A failed modulepreload can survive a normal reload,
       // even when the origin is now serving the matching release. On an
       // explicit retry refresh only the failed, pinned first-party module.
       let entry;
@@ -392,6 +392,10 @@
             button.textContent = 'Download failed. Try again';
           } finally { clearTimeout(deadline); }
         };
+        // Plain reload can reuse the same bad response. Show the action
+        // that refreshes this file, even before the app sets its layout.
+        status.parentElement.dataset.startupRetry = 'true';
+        status.textContent = 'Map download failed. ';
         status.append(button);
       };
       document.getElementById('startup-load-status').offerRetry = offerRetry;

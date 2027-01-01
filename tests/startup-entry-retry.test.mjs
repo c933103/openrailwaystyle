@@ -30,6 +30,8 @@ for (const scope of ['/','/maps/']) {
     window.dispatchEvent(new window.Event('DOMContentLoaded'));
     assert.equal(calls.length,0);
     assert.equal(status.querySelectorAll('button').length,1);
+    assert.equal(status.parentElement.dataset.startupRetry,'true');
+    assert.doesNotMatch(status.textContent,/reload/i);
     const button=status.querySelector('button');
     button.click();button.click();
     assert.equal(calls.length,1);
@@ -47,6 +49,7 @@ for (const scope of ['/','/maps/']) {
     const {script,status}=setup(t);
     for(const input of ['https://other.invalid/app.mjs?v='+version,base+'app.mjs?v=old',base+'style.json?v='+version,base+'missing.mjs?v='+version,url+'#other',url+'&extra=1'])script.offerRetry(input);
     assert.equal(status.querySelector('button'),null);
+    assert.equal(status.parentElement.dataset.startupRetry,undefined);
     script.offerRetry(url);
     assert.ok(status.querySelector('button'));
   });

@@ -200,6 +200,17 @@ button.brand-mark:focus-visible{outline:3px solid #d58d13;outline-offset:3px}
 /* Explicit watch mode: the entire idle viewport belongs to the map. */
 body[data-ui="watch"] .panel,body[data-ui="watch"] .maplibregl-control-container,body[data-ui="watch"] .detail-panel,body[data-ui="watch"] .map-status,body[data-ui="watch"] #draw-toolbar,body[data-ui="watch"] #measure-toolbar,body[data-ui="watch"] #about {display:none!important}
 body[data-ui="watch"] #map-frame {inset:0;border-radius:0}
+/* A failed start has no map to keep clear. Make recovery reachable even
+   before the app reads the layout preference or installs its controls. */
+body:not([data-map-ready="true"]) .map-status[data-startup-retry] {
+  display:block!important;position:fixed;z-index:25;left:50%;top:50%;bottom:auto;
+  transform:translate(-50%,-50%);width:max-content;max-width:min(70vmin,340px);
+  max-height:70vmin;overflow:auto;overflow-wrap:anywhere;font-size:12px;
+}
+.map-status[data-startup-retry] button {
+  display:block;max-width:100%;min-height:44px;margin:4px auto 0;
+  white-space:normal;font-size:12px;
+}
 #watch-menu {position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:var(--paper)}
 #watch-content {width:min(360px,70vmin);height:min(360px,70vmin);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:0;font-size:14px}
 #watch-content>button,#watch-content>select {min-height:44px;flex-shrink:0;width:100%;padding:7px 5px;border-radius:4px}
