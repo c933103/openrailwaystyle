@@ -182,6 +182,7 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
     getFilter(id) { return this.options.style.layers.find(layer=>layer.id===id)?.filter; }
     setFilter(id, filter) { this.options.style.layers.find(layer=>layer.id===id).filter=filter; }
     setPaintProperty(id, property, value) { (this.paint ||= {})[id] = value; ((this.paintProperties ||= {})[id] ||= {})[property] = value; }
+    getPixelRatio() { return this.pixelRatio ?? this.options.pixelRatio; }
     setPixelRatio(ratio) { this.pixelRatio = ratio; }
     zoom = 20;
     getZoom() { return this.zoom; }

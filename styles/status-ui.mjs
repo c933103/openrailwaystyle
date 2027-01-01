@@ -1,7 +1,7 @@
-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20270101-canvas-range-snapshots';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20270101-canvas-range-snapshots';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20270101-webgl-display-density';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20270101-webgl-display-density';
 
-import {layerVisibility} from './layer-semantics.mjs?v=20270101-canvas-range-snapshots';
+import {layerVisibility} from './layer-semantics.mjs?v=20270101-webgl-display-density';
 
 // Snapshot only the ordered IDs, then read the actual live matching layers.
 // getStyle serializes every paint, filter and source; a timer or stale

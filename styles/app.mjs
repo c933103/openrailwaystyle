@@ -1,47 +1,47 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20270101-canvas-range-snapshots';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20270101-canvas-range-snapshots';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20270101-canvas-range-snapshots';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20270101-canvas-range-snapshots';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20270101-canvas-range-snapshots';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20270101-canvas-range-snapshots';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20270101-canvas-range-snapshots';
-import {renderLegendUI} from './legend-ui.mjs?v=20270101-canvas-range-snapshots';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackKey, orderTrackHits, inspectionKey, inspectionChoices, objectSelector, trackSelector, serviceChoices, serviceSelector, serviceRelations, orderFlatHits} from './feature-inspector.mjs?v=20270101-canvas-range-snapshots';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20270101-webgl-display-density';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20270101-webgl-display-density';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20270101-webgl-display-density';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20270101-webgl-display-density';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20270101-webgl-display-density';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20270101-webgl-display-density';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20270101-webgl-display-density';
+import {renderLegendUI} from './legend-ui.mjs?v=20270101-webgl-display-density';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackKey, orderTrackHits, inspectionKey, inspectionChoices, objectSelector, trackSelector, serviceChoices, serviceSelector, serviceRelations, orderFlatHits} from './feature-inspector.mjs?v=20270101-webgl-display-density';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20270101-canvas-range-snapshots';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20270101-canvas-range-snapshots';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20270101-canvas-range-snapshots';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20270101-canvas-range-snapshots';
-import {createWorldFonts} from './world-font.mjs?v=20270101-canvas-range-snapshots';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20270101-canvas-range-snapshots';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20270101-webgl-display-density';
+import {createAtlasScaleControl, trackWebglDisplayDensity, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20270101-webgl-display-density';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20270101-webgl-display-density';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20270101-webgl-display-density';
+import {createWorldFonts} from './world-font.mjs?v=20270101-webgl-display-density';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20270101-webgl-display-density';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20270101-canvas-range-snapshots';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, ownerLookup, ownerWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20270101-canvas-range-snapshots';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20270101-webgl-display-density';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, ownerLookup, ownerWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20270101-webgl-display-density';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20270101-canvas-range-snapshots';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20270101-canvas-range-snapshots';
-import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20270101-canvas-range-snapshots';
-import {departureItem} from './departures-ui.mjs?v=20270101-canvas-range-snapshots';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20270101-canvas-range-snapshots';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20270101-canvas-range-snapshots';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20270101-canvas-range-snapshots';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20270101-canvas-range-snapshots';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20270101-canvas-range-snapshots';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20270101-canvas-range-snapshots';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, lineFeatureDistance, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20270101-canvas-range-snapshots';
-import {installWatchGesture} from './watch-map.mjs?v=20270101-canvas-range-snapshots';
-import {createRailRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20270101-canvas-range-snapshots';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20270101-canvas-range-snapshots';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20270101-canvas-range-snapshots';
-import {createBundleReader} from './tile-bundles.mjs?v=20270101-canvas-range-snapshots';
-import {withAssetDeadline} from './asset-request.mjs?v=20270101-canvas-range-snapshots';
-import {createReferenceReader} from './mainline-reference.mjs?v=20270101-canvas-range-snapshots';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20270101-canvas-range-snapshots';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20270101-canvas-range-snapshots';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20270101-canvas-range-snapshots';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20270101-canvas-range-snapshots';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20270101-canvas-range-snapshots';
-import {stationLocation} from './station-location.mjs?v=20270101-canvas-range-snapshots';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20270101-webgl-display-density';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20270101-webgl-display-density';
+import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20270101-webgl-display-density';
+import {departureItem} from './departures-ui.mjs?v=20270101-webgl-display-density';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20270101-webgl-display-density';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20270101-webgl-display-density';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20270101-webgl-display-density';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20270101-webgl-display-density';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20270101-webgl-display-density';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20270101-webgl-display-density';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, lineFeatureDistance, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20270101-webgl-display-density';
+import {installWatchGesture} from './watch-map.mjs?v=20270101-webgl-display-density';
+import {createRailRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20270101-webgl-display-density';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20270101-webgl-display-density';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20270101-webgl-display-density';
+import {createBundleReader} from './tile-bundles.mjs?v=20270101-webgl-display-density';
+import {withAssetDeadline} from './asset-request.mjs?v=20270101-webgl-display-density';
+import {createReferenceReader} from './mainline-reference.mjs?v=20270101-webgl-display-density';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20270101-webgl-display-density';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20270101-webgl-display-density';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20270101-webgl-display-density';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20270101-webgl-display-density';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20270101-webgl-display-density';
+import {stationLocation} from './station-location.mjs?v=20270101-webgl-display-density';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -109,7 +109,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20270101-canvas-range-snapshots';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20270101-webgl-display-density';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -3113,6 +3113,7 @@ async function initialize() {
     ['satellite','hybrid'].includes(settings.background) && Boolean(polarLayer &&
       ['north','south'].some(cap=>polarLayer.visible()[cap] && polarLayer.caps[cap]?.satellite && !polarLayer.caps[cap]?.satelliteFailed))});
   dem.bindViewport(map);
+  trackWebglDisplayDensity(map, () => settings.detail, window);
   installHiddenTileMaskGuard(map);
   const updateStationMarkerSize=()=>{
     if(!ready)return;

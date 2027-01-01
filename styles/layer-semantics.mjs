@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20270101-canvas-range-snapshots';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20270101-webgl-display-density';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;
