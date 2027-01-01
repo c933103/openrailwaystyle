@@ -238,6 +238,8 @@ jobs:
           if [ -d lifecycle-data/speed-tags ]; then cp -r lifecycle-data/speed-tags styles/data/; fi
           node scripts/build-shared-speeds.mjs styles/data
           if [ -d lifecycle-data/stage-gauges ]; then cp -r lifecycle-data/stage-gauges styles/data/; fi
+          if [ -d lifecycle-data/control-tags ]; then cp -r lifecycle-data/control-tags styles/data/; fi
+          if [ -d lifecycle-data/owner-tags ]; then cp -r lifecycle-data/owner-tags styles/data/; fi
           # Resolve both caps from one immutable input; never merge generations.
           polar_args=()
           status=0
@@ -563,11 +565,12 @@ jobs:
           # archives and standalone timetable tiles are not website assets.
           rm -rf styles/data/service-frequency/feeds styles/data/service-frequency/tiles
       # The ODbL download tables are offered from the odbl-tables release
-      # for this selection. The service-route
-      # table stays in the reviewed site until the deploy job, because the
-      # frequency browser checks rebuild the service tiles from it.
+      # for this selection. Preserve the service table for the validation key
+      # outside the site. Only the frequency job needs to restore those bytes.
       - name: Keep the ODbL download tables out of the site
-        run: rm -f styles/data/level-crossings/crossings.tsv.gz styles/data/branch-lines/branch-lines.ndjson.gz
+        run: |
+          rm -f styles/data/level-crossings/crossings.tsv.gz styles/data/branch-lines/branch-lines.ndjson.gz
+          mv styles/data/service-routes/service-routes.ndjson.gz "$RUNNER_TEMP/service-routes.ndjson.gz"
       - name: Load optional civil energy network
         run: |
           set -e
@@ -636,7 +639,7 @@ jobs:
       # only for the same key (snapshots move on their own).
       - name: Identify code and data
         id: key
-        run: node scripts/ci-plan.mjs key
+        run: node scripts/ci-plan.mjs key "$RUNNER_TEMP/service-routes.ndjson.gz"
       - name: Look for a passed result for this code and data
         id: reuse
         env:
@@ -657,6 +660,7 @@ jobs:
         run: |
           node scripts/package-startup.mjs "$RUNNER_TEMP/atlas-startup"
           cp "$RUNNER_TEMP/atlas-startup/"{app.mjs,index.html,world.style.json} styles/
+          node scripts/bind-shell-generation.mjs styles
           node --check styles/app.mjs
       # GitHub Pages publishes at most 1 GB: fail before that, with a
       # breakdown by dataset in the step summary.
@@ -713,6 +717,11 @@ jobs:
       - name: Install Firefox for the no-WebGL browser check
         if: contains(matrix.checks, 'check-published-no-webgl-browser.mjs') || contains(matrix.checks, 'check-flat-basemaps-firefox-browser.mjs') || contains(matrix.checks, 'check-station-search-index-browser.mjs') || contains(matrix.checks, 'check-station-viewport-growth-browser.mjs')
         run: npx playwright install --with-deps firefox
+      - name: Restore the selected service table for frequency fixtures
+        if: matrix.group == 'frequency'
+        env:
+          EXPECTED_SITE_TABLES: ${{ needs.validate.outputs.odbl_tables }}
+        run: node scripts/odbl-tables.mjs restore-frequency styles/data/service-routes
       - name: Start test server
         run: node scripts/serve.mjs &
       # Real dated feeds are test fixtures, never a production city list;
@@ -885,6 +894,8 @@ jobs:
           compression-level: 0
           retention-days: 7
           if-no-files-found: error
+      - name: Verify final packaged shell generation before Pages upload
+        run: node scripts/bind-shell-generation.mjs --verify styles
       - uses: actions/configure-pages@v5
       # Deploy-only reruns retain earlier artifacts. Give each attempt its own
       # package so Pages selects it unambiguously without deleting evidence.

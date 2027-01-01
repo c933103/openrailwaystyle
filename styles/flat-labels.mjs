@@ -19,7 +19,7 @@ const contextPoint = layer => layer.layout?.['symbol-placement'] == null &&
   /^context-(transport|destinations|constraints)-.+-label$/.test(layer.id) &&
   typeof layer.layout?.['icon-image'] === 'string' && layer.layout['icon-image'].startsWith('context-');
 
-const crossingMark = layer => layer.id==='infrastructure-crossing-marks' &&
+const crossingMark = layer => (layer.id==='infrastructure-crossing-marks' || layer.id==='infrastructure-tram-crossings') &&
   (layer.layout?.['symbol-placement']??'point')==='point' && layer.layout?.['icon-image']==='crossing-x';
 
 const conveyingMark = layer => ['conveying-arrows','conveying-arrows-back'].includes(layer.id) &&

@@ -4,6 +4,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import geojsonvt from 'geojson-vt';
 import {launchBrowser} from './browser.mjs';
 import {createPreviewServer} from './serve.mjs';
+import {observeFlatFrames} from './checks/flat-frame-observer.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 import {ormVectorFixture} from './orm-vector-fixture.mjs';
 const server=createPreviewServer();
@@ -29,11 +30,12 @@ try {
    if(/\/\d+\/\d+\/\d+$/.test(path))reads.push({phase:phase.name,path,group:path.includes('standard_railway_grouped_station_areas')});
    return route.fulfill(ormVectorFixture(path,vector,undefined,{emptyLayers:true})??{status:404,body:''});
   });
+  await ctx.addInitScript(observeFlatFrames);
   await ctx.addInitScript(()=>{
    localStorage.setItem('atlas_disable_webgl','1');
-   const p=CanvasRenderingContext2D.prototype,f=p.fillText,clear=p.clearRect;
+   const p=CanvasRenderingContext2D.prototype,f=p.fillText;
    window.motionLabels=0;window.motionTextInFrame=0;window.motionFrames=[];
-   p.clearRect=function(...args){if(this.canvas.matches('canvas.atlas-flat-preview')){window.motionTextInFrame=0;if(window.markMotion)window.motionFrames.push(performance.now());}return clear.apply(this,args);};
+   window.onAtlasFixtureFrame=()=>{window.motionTextInFrame=0;if(window.markMotion)window.motionFrames.push(performance.now());};
    p.fillText=function(s,...args){if(this.canvas.matches('canvas.atlas-flat-preview')&&s==='2'){window.motionLabels++;window.motionTextInFrame++;}return f.call(this,s,...args);};
   });
   const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));

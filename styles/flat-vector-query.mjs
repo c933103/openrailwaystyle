@@ -45,11 +45,11 @@ function hitDistance(type, point, paths, paint, closed=false) {
 }
 
 // Query the same clipped frame and paint/filter rules used for display.
-// Areas are opt-in for prepared feature snapshots with actual detail panels.
+// Areas require an explicit opt-in and a supported fill paint.
 export function compileFlatVectorQuery(layers, {
   include = () => true, includeFill = () => false, compileGeometry = compileFlatGeometryStyle,
 } = {}) {
-  const order = layers.filter(layer => (['line','circle'].includes(layer.type)||layer.type==='fill'&&includeFill(layer)) &&
+  const order = layers.filter(layer => (['line','circle'].includes(layer.type)||layer.type==='fill'&&layer.paint?.['fill-pattern']==null&&includeFill(layer)) &&
     layer['source-layer'] != null && layer.paint?.['line-pattern'] == null &&
     include(layer.id)).map(layer=>({type:layer.type,...compileGeometry(layer)})).reverse();
   return (camera, point, frame, allowFeature, styleZoom=camera.zoom) => {
@@ -86,12 +86,18 @@ export function compileFlatVectorQuery(layers, {
           }));
           const proximity=hitDistance(polygonOutline?2:feature.type,query,paths,paint,polygonOutline);
           if(!Number.isFinite(proximity)) continue;
-          const identity=feature.properties.id ?? feature.id;
-          const key=identity==null?null:JSON.stringify([layer.source,layer.sourceLayer,feature.type,identity]);
+          // One service group can have several contributors or timetable
+          // observations at this click. Rank their actual painted paths
+          // first. The inspector then removes repeat tile observations.
+          const identity=layer.id==='service-routes'?null:feature.properties.id ?? feature.id;
+          const key=identity==null?null:JSON.stringify([layer.source,layer.sourceLayer,feature.type,identity,feature.properties.state]);
           const marker=layer.type==='circle' && u>=0 && u<=1 && v>=0 && v<=1
             ? markerDistance(point,paths,paint) : Infinity;
           const earlier=seen.get(key);
-          if(earlier && !(Number.isFinite(marker) && !Number.isFinite(earlier.markerDistance))) continue;
+          const direct=layer.type==='line' && proximity<=paint.width/2;
+          const closer=earlier && layer.type==='line' && earlier.layer.id===layer.id &&
+            (direct && !earlier.direct || direct===earlier.direct && proximity<earlier.distance);
+          if(earlier && !closer && !(Number.isFinite(marker) && !Number.isFinite(earlier.markerDistance))) continue;
           const geo=paths.map(path=>path.map(p=>{
             const [lng,lat]=camera.unproject(p);
             return [feature.type===3?lng:clampLongitude(lng),lat];
@@ -102,7 +108,7 @@ export function compileFlatVectorQuery(layers, {
             geometry:points ? (points.length===1?{type:'Point',coordinates:points[0]}:{type:'MultiPoint',coordinates:points})
               : feature.type===3?flatPolygonGeometry(geo)
               : (geo.length===1?{type:'LineString',coordinates:geo[0]}:{type:'MultiLineString',coordinates:geo}),
-            distance:proximity,...(Number.isFinite(marker)?{markerDistance:marker}:{})};
+            distance:proximity,...(layer.type==='line'?{direct}:{}),...(Number.isFinite(marker)?{markerDistance:marker}:{})};
           // An earlier tile's buffered copy may only have matched the
           // search margin. Keep the actual painted layer in draw order.
           if(earlier) hits.splice(hits.indexOf(earlier),1);

@@ -1,46 +1,47 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-axle-fields';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-axle-fields';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-axle-fields';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-axle-fields';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-axle-fields';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-axle-fields';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-axle-fields';
-import {renderLegendUI} from './legend-ui.mjs?v=20261229-axle-fields';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, orderFlatHits} from './feature-inspector.mjs?v=20261229-axle-fields';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20270101-webgl-display-density';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20270101-webgl-display-density';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20270101-webgl-display-density';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20270101-webgl-display-density';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20270101-webgl-display-density';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20270101-webgl-display-density';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20270101-webgl-display-density';
+import {renderLegendUI} from './legend-ui.mjs?v=20270101-webgl-display-density';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackKey, orderTrackHits, inspectionKey, inspectionChoices, objectSelector, trackSelector, serviceChoices, serviceSelector, serviceRelations, orderFlatHits} from './feature-inspector.mjs?v=20270101-webgl-display-density';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-axle-fields';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-axle-fields';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-axle-fields';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-axle-fields';
-import {createWorldFonts} from './world-font.mjs?v=20261229-axle-fields';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-axle-fields';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20270101-webgl-display-density';
+import {createAtlasScaleControl, trackWebglDisplayDensity, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20270101-webgl-display-density';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20270101-webgl-display-density';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20270101-webgl-display-density';
+import {createWorldFonts} from './world-font.mjs?v=20270101-webgl-display-density';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20270101-webgl-display-density';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-axle-fields';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-axle-fields';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20270101-webgl-display-density';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, ownerLookup, ownerWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20270101-webgl-display-density';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-axle-fields';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-axle-fields';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-axle-fields';
-import {departureItem} from './departures-ui.mjs?v=20261229-axle-fields';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-axle-fields';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-axle-fields';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-axle-fields';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-axle-fields';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-axle-fields';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-axle-fields';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-axle-fields';
-import {installWatchGesture} from './watch-map.mjs?v=20261229-axle-fields';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-axle-fields';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-axle-fields';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-axle-fields';
-import {createBundleReader} from './tile-bundles.mjs?v=20261229-axle-fields';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-axle-fields';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261229-axle-fields';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-axle-fields';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-axle-fields';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-axle-fields';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-axle-fields';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-axle-fields';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20270101-webgl-display-density';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20270101-webgl-display-density';
+import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20270101-webgl-display-density';
+import {departureItem} from './departures-ui.mjs?v=20270101-webgl-display-density';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20270101-webgl-display-density';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20270101-webgl-display-density';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20270101-webgl-display-density';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20270101-webgl-display-density';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20270101-webgl-display-density';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20270101-webgl-display-density';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, lineFeatureDistance, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20270101-webgl-display-density';
+import {installWatchGesture} from './watch-map.mjs?v=20270101-webgl-display-density';
+import {createRailRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20270101-webgl-display-density';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20270101-webgl-display-density';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20270101-webgl-display-density';
+import {createBundleReader} from './tile-bundles.mjs?v=20270101-webgl-display-density';
+import {withAssetDeadline,shellAssetIntegrity,preverifyShellModule} from './asset-request.mjs?v=20270101-webgl-display-density';
+import {createReferenceReader} from './mainline-reference.mjs?v=20270101-webgl-display-density';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20270101-webgl-display-density';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20270101-webgl-display-density';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20270101-webgl-display-density';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20270101-webgl-display-density';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20270101-webgl-display-density';
+import {stationLocation} from './station-location.mjs?v=20270101-webgl-display-density';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -108,7 +109,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-axle-fields';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20270101-webgl-display-density';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -161,6 +162,8 @@ async function appendLibraryScript(src, signal) {
       cancel = () => reject(signal.reason);
       if (signal.aborted) return cancel();
       signal.addEventListener('abort', cancel, {once:true});
+      const integrity=shellAssetIntegrity(src);
+      if(integrity)script.integrity=integrity;
       script.src = src;
       script.onload = resolve;
       script.onerror = () => reject(new Error('Map libraries could not load. Check your connection and reload.'));
@@ -306,7 +309,7 @@ const pmtilesLibrary=loadScript(new URL('vendor/pmtiles-4.2.1.js', import.meta.u
 // Resolve these URLs at runtime so a packaged entry still loads each
 // optional renderer only when selected. Canvas can start downloading as
 // soon as the probe decides, while the common style and libraries load.
-const loadModule = name => import(new URL(`vendor/${name}.js?v=${assetVersion}`, import.meta.url).href);
+const loadModule = async name => {const url=new URL(`vendor/${name}.js?v=${assetVersion}`, import.meta.url).href;await preverifyShellModule(url);return import(url);};
 const loadCanvas = () => startupFile(() => loadModule('flat-browser'));
 const canvasModule = useFlat ? loadCanvas() : undefined;
 // Await Canvas only at mount. An existing imagery session can restore its
@@ -653,7 +656,7 @@ function makePowerLoaders(adapter,active,{glyphs,reportError=()=>{}}={}) {
     onError(error){reportError(id);console.warn(message,error.message);},...options,
   });
   const language=()=>settings.language;
-  return [
+  const loaders=[
     source('electricFacilities','./data/traction/power/power-facilities.geojson.gz',10,'Railway energy supplies unavailable:',{
       language,glyphs,localize:(data,lang)=>({...data,features:data.features.map(f=>{
         const properties={...f.properties,...locate(...shapeCenter(f.geometry))};
@@ -666,6 +669,10 @@ function makePowerLoaders(adapter,active,{glyphs,reportError=()=>{}}={}) {
     }),
     source('electricSignals','./data/traction/power/electricity-signals.geojson.gz',13,'Electrification signals unavailable:'),
   ];
+  const close=()=>{for(const refresh of loaders)refresh.close?.();};
+  addEventListener('pagehide',event=>{if(!event.persisted)close();});
+  adapter.on?.('remove',close);
+  return loaders;
 }
 
 function shapeCenter(geometry) {
@@ -986,8 +993,9 @@ function applySettings() {
 let attribution, flatCredits, attributionStateCleanup, controlLayout, servedBuild;
 function codeAttributionNode() {
   const span=document.createElement('span');span.className='atlas-build';
-  span.append(`Build ${assetVersion} · `);
-  if (servedBuild?.version && servedBuild.version !== assetVersion) span.append(`Label build ${servedBuild.version} · `);
+  const sourceVersion=assetVersion.replace(/--g[a-f0-9]{64}$/, '');
+  span.append(`Build ${sourceVersion} · `);
+  if (servedBuild?.version && servedBuild.version !== sourceVersion) span.append(`Label build ${servedBuild.version} · `);
   if (/^[a-f0-9]{40}$/i.test(servedBuild?.commit || '')) {
     const link=document.createElement(servedBuild.sourceUrl ? 'a' : 'span');
     if(servedBuild.sourceUrl)link.href=servedBuild.sourceUrl;
@@ -1007,20 +1015,20 @@ function updateAttribution() {
 }
 const SIGNAL_SOURCES = ['railwaySignals','railwaySignalSupplement','railwaySignalSupplementOverview'];
 const featurePickRank = f => [...SIGNAL_SOURCES,'stationEntrances','electricSignals','electricFacilities','electricMethods','electricCatenary','electricSubstations'].includes(f.source) ? -1 : (f.source?.startsWith('station') || f.layer?.id.startsWith('station-basemap-fallback-')) ? 0 : f.layer?.id.startsWith('context-') ? (f.geometry?.type === 'Point' ? 1 : 3) : 2;
-const INFRASTRUCTURE_POINTS = ['infrastructure-level-crossings','infrastructure-crossing-overview','infrastructure-crossing-dots','infrastructure-crossing-marks','infrastructure-street-running','infrastructure-signal-points','infrastructure-signal-references','infrastructure-signal-supplement-overview','infrastructure-signal-supplement-points','infrastructure-signal-supplement-references','infrastructure-entrance-points','infrastructure-entrance-references'];
+const INFRASTRUCTURE_POINTS = ['infrastructure-level-crossings','infrastructure-crossing-overview','infrastructure-crossing-dots','infrastructure-crossing-marks','infrastructure-tram-crossings','infrastructure-street-running','infrastructure-signal-points','infrastructure-signal-references','infrastructure-signal-supplement-overview','infrastructure-signal-supplement-points','infrastructure-signal-supplement-references','infrastructure-entrance-points','infrastructure-entrance-references'];
 // Clickable: stations, tracks, level crossings, inactive lines, and transport
 // and destination points; land-use areas, protected, heritage and other
 // planning areas, jurisdictions and buildings are drawn for context only.
-const isClickable = id => id === 'owner-mainline' || /^energy-(?:overview|context|detail)(?:-former)?-(?:areas|civil-outlines|rail-outlines|points|badges|(?:grid|cable|traction|fuel|hydrogen|water|coal|other)-lines)$/.test(id) || /^aerialway-(?:cableway|lift)-cable$/.test(id) || /^electrification-(?:(?:former-)?(?:conductor-rails|fourth-rails|ground-supply|inductive-supply|linear-motors|rack-traction|cable-traction|provider-rack|provider-cable|trolley-contact|rigid-contact|(?:steam|maglev|battery|hydrogen)-propulsion|dual-voltage-(?:primary|secondary)|charging-(?:areas|outlines|points)|(?:former-)?signal-points)|catenary-(?:masts|portals|references))$/.test(id) || id.startsWith('platform-') || INFRASTRUCTURE_POINTS.includes(id) || /^electrification-(substation-(areas|edges)|(?:former-)?supply-(areas|outlines|points))$/.test(id) || contextLayerInteractive(id) || id.startsWith('station-') || (id.startsWith('inactive-') && !id.includes('bridge')) || /^(speed|infrastructure|electrification|control|gauge|loading|axle|owner|service)-(tracks|overview|branch-overview|metro-overview)$/.test(id) || /^control-(tracks|overview|branch-overview|metro-overview)-system-[23]$/.test(id) || id === 'service-routes';
+const isClickable = id => id === 'owner-mainline' || /^energy-(?:overview|context|detail|equipment)(?:-former)?-(?:areas|civil-outlines|rail-outlines|points|badges|(?:grid|cable|traction|fuel|hydrogen|water|coal|other)-lines)$/.test(id) || /^aerialway-(?:cableway|lift)-cable$/.test(id) || /^electrification-(?:(?:former-)?(?:conductor-rails|fourth-rails|ground-supply|inductive-supply|linear-motors|rack-traction|cable-traction|provider-rack|provider-cable|trolley-contact|rigid-contact|(?:steam|maglev|battery|hydrogen)-propulsion|dual-voltage-(?:primary|secondary)|charging-(?:areas|outlines|points)|(?:former-)?signal-points)|catenary-(?:masts|portals|references))$/.test(id) || id.startsWith('platform-') || INFRASTRUCTURE_POINTS.includes(id) || /^electrification-(substation-(areas|edges)|(?:former-)?supply-(areas|outlines|points))$/.test(id) || contextLayerInteractive(id) || id.startsWith('station-') || (id.startsWith('inactive-') && !id.includes('bridge')) || /^(speed|infrastructure|electrification|control|gauge|loading|axle|owner|service)-(tracks|overview|branch-overview|metro-overview)$/.test(id) || /^control-(tracks|overview|branch-overview|metro-overview)-system-[23]$/.test(id) || id === 'service-routes';
 // A link to the feature's own OpenStreetMap object, or to its location when
 // the tiles do not identify one.
 function osmLink(panel, feature) {
   const object = osmObject(feature), link = document.createElement('a');
-  const toObject = ({type, id}) => { link.textContent = `Open this ${type} on OpenStreetMap ↗`; link.href = `https://www.openstreetmap.org/${type}/${id}`; };
+  const toObject = ({type, id}) => { link.textContent = `Open this ${type} on OpenStreetMap`; link.href = `https://www.openstreetmap.org/${type}/${id}`; };
   if (object) toObject(object);
   else if (feature.geometry?.type === 'Point') {
     const [lng, lat] = feature.geometry.coordinates;
-    link.textContent = 'View location on OpenStreetMap ↗';
+    link.textContent = 'View location on OpenStreetMap';
     link.href = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
     // A search result gives a bare OSM id without its type: the station tiles
     // name it (node-…, way-…) once the map has drawn the place. The first
@@ -1040,7 +1048,7 @@ function osmLink(panel, feature) {
       if (ready) lookUp(); else { const queued = pendingView; pendingView = () => { queued?.(); lookUp(); }; }
     }
   } else return;
-  link.target = '_blank'; link.rel = 'noopener'; link.className = 'osm-link';
+  link.target = '_blank'; link.rel = 'noopener'; link.className = 'osm-link external-link';
   panel.append(link);
 }
 const STATION_SOURCES = ['stations', 'stationMed', 'stationLow'];
@@ -1059,35 +1067,176 @@ function stationObject(osmId) {
 }
 // Keep the hit list for language and unit redraws without serializing it
 // into a restored selection or retaining a closed panel's tile features.
-const trackHits = new WeakMap();
-function inspectHits(hits, lngLat) {
-  const choices = trackChoices(hits);
-  for (const feature of choices.length ? choices : [hits[0]]) {
-    if (!feature.properties.atlas_han) feature.properties = {...feature.properties, ...locate(lngLat.lng,lngLat.lat)};
+const inspectionLists = new WeakMap();
+function bindInspection(selected, list, lngLat) {
+  for (const feature of list?.choices ?? [selected]) {
+    if (!feature.properties?.atlas_han) feature.properties = {...feature.properties, ...locate(lngLat.lng,lngLat.lat)};
     feature.clickLngLat = lngLat;
-    if (choices.length) trackHits.set(feature, choices);
-    else trackHits.delete(feature);
+    if (list) inspectionLists.set(feature, list);
+    else inspectionLists.delete(feature);
   }
+}
+
+function inspectHits(hits, lngLat) {
+  bindInspection(hits[0], inspectionChoices(hits), lngLat);
   showDetails(hits[0]);
+}
+
+// A renderer can paint the chosen way before a crossing or a neighbouring
+// line arrives. Rebuild the menu from the frame at the original click. Do
+// not disturb focus, reopen a closed panel or choose a new record.
+let queryInspectionAt, matchesRecoveredSpeed;
+const pendingSpeeds = new WeakSet();
+function observeSelectedSpeed(feature) {
+  if (!feature.clickLngLat || !trackKey(feature)) return;
+  const check = sharedSpeedCheck?.(feature);
+  const p = feature.properties;
+  if (check === 'unavailable' || check === 'unapplied' || (check === 'status' &&
+      (p.maxspeed != null || p.speed_label != null || p.speed_unit != null))) {
+    pendingSpeeds.add(feature);
+    // An alternative in an older menu may be selected after recovery.
+    if (check !== 'unavailable') queueMicrotask(() => {
+      if (currentFeature === feature) refreshInspection();
+    });
+  }
+}
+function refreshPendingSpeed() {
+  if (pendingSpeeds.has(currentFeature)) refreshInspection();
+}
+function refreshInspection() {
+  const feature = currentFeature, at = feature?.clickLngLat;
+  if (!at || !queryInspectionAt || $('details').hidden || settings.ui === 'watch') return;
+  const hits = queryInspectionAt([at.lng,at.lat]);
+  const key = inspectionKey(feature);
+  const index = hits.findIndex(f => inspectionKey(f) === key);
+  if (index < 0) return;
+  const previous = inspectionLists.get(feature);
+  if (pendingSpeeds.has(feature) && matchesRecoveredSpeed?.(feature, hits[index])) {
+    const fresh = hits[index], panel = $('detail-content');
+    const active = document.activeElement;
+    const control = panel.contains(active) && active.tagName === 'SELECT';
+    const href = panel.contains(active) && active.closest('a')?.href;
+    const top = panel.scrollTop;
+    pendingSpeeds.delete(feature);
+    bindInspection(fresh, inspectionChoices(hits), at);
+    showDetails(fresh);
+    panel.scrollTop = top;
+    if (control) panel.querySelector('label select')?.focus({preventScroll:true});
+    if (href) [...panel.querySelectorAll('a')].find(a => a.href === href)?.focus({preventScroll:true});
+    return;
+  }
+  hits[index] = feature;
+  const list = inspectionChoices(hits);
+  const old = previous?.choices ?? [feature], next = list?.choices ?? [feature];
+  if (old.length === next.length) {
+    const keys = new Set(old.map(inspectionKey));
+    if (next.every(f => keys.has(inspectionKey(f)))) return;
+  }
+  const panel = $('detail-content');
+  const selector = panel.querySelector('.object-choices, .track-choices, .service-choices');
+  const focused = selector?.contains(document.activeElement);
+  selector?.remove();
+  bindInspection(feature, list, at);
+  showInspectionChoices(feature);
+  if (focused) panel.querySelector('label select')?.focus({preventScroll:true});
+}
+
+function showInspectionChoices(feature) {
+  const list = inspectionLists.get(feature);
+  if (!list) return;
+  const panel = $('detail-content');
+  const draw = list.kind === 'Track' ? trackSelector : list.kind === 'Service' ? serviceSelector : objectSelector;
+  const label = draw(document, list.choices, feature, settings.language, next => {
+    showDetails(next);
+    panel.scrollTop = 0;
+    panel.querySelector('.' + label.className + ' select')?.focus({preventScroll:true});
+    if (useFlat) void renameFlatSelection?.();
+    else renameOpenMajorStation();
+  });
+  const title = panel.querySelector('h2');
+  if (title) title.after(label);
+  else panel.prepend(label);
+}
+
+function orderWebTracks(hits, point, project) {
+  if (!hits.some(trackKey)) return hits;
+  const symbol = f => f.geometry?.type === 'Point' && (f.layer?.type ?? map.getLayer(f.layer.id)?.type) === 'symbol';
+  const candidates = hits.filter(f => trackKey(f) || symbol(f));
+  if (candidates.length < 2) return hits;
+  const layers = [...new Set(candidates.map(f => f.layer.id))];
+  const exact = map.queryRenderedFeatures([point.x,point.y], {layers});
+  const direct = new Set(exact.map(inspectionKey));
+  // Canvas tests labels and icons against the bounds it painted. When
+  // the pointer is on a track, a nearby symbol in the seven-pixel search
+  // margin alone should not capture it. Keep all actual symbol hits.
+  if (exact.some(trackKey)) hits = hits.filter(f => !symbol(f) || direct.has(inspectionKey(f)));
+  return orderTrackHits(hits, feature => ({
+    direct:direct.has(trackKey(feature)), distance:lineFeatureDistance(feature, point, project),
+  }));
+}
+
+function projectNearLongitude(lng, [x,y]) {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(y) > 90) return {x:Infinity,y:Infinity};
+  return map.project([x + 360 * Math.round((lng - x)/360), y]);
 }
 const inspectStages = stageGaugeLookup((url, options) => fetch(url, options));
 async function addStageGauges(dl, feature) {
   const id = stageWay(feature);
   if (!id) return;
-  const label = textNode('dt', 'Gauge tags'), status = textNode('dd', 'Checking way ' + id + '…');
+  const label = textNode('dt', 'Gauge and axle tags'), status = textNode('dd', 'Checking way ' + id + '…');
   dl.append(label, status);
   let rows;
   try { rows = await inspectStages(id, feature.properties); }
   catch { /* The selection and other fields remain usable without this list. */ }
   if (currentFeature !== feature || !status.isConnected) return;
-  if (!rows) { status.textContent = 'Stage gauge tags unavailable for this snapshot'; return; }
+  if (!rows) { status.textContent = 'Stage gauge tags unavailable for this snapshot. Stage axle observations unavailable.'; return; }
+  const content = document.createDocumentFragment();
+  for (const [key, value] of rows) row(content, key, value);
+  label.remove();
+  status.replaceWith(content);
+}
+const inspectOwner = ownerLookup((url, options) => fetch(url, options));
+async function addOwnerEvidence(dl, feature) {
+  if (settings.mode !== 'owner') return;
+  const id = ownerWay(feature);
+  if (!id) {
+    row(dl, 'Owner evidence', 'No single way identified here. Select an individual track at higher zoom.');
+    return;
+  }
+  const label = textNode('dt', 'Owner evidence'), status = textNode('dd', 'Checking way ' + id + '…');
+  dl.append(label, status);
+  let rows;
+  try { rows = await inspectOwner(id, feature.properties); }
+  catch { /* An older or unavailable snapshot still leaves the line visible. */ }
+  if (currentFeature !== feature || !status.isConnected || settings.mode !== 'owner') return;
+  if (!rows) { status.textContent = 'Owner evidence unavailable. The layer can include a track relation or use a different date.'; return; }
+  const content = document.createDocumentFragment();
+  for (const [key, value] of rows) row(content, key, value);
+  label.remove();
+  status.replaceWith(content);
+}
+const inspectControl = controlLookup((url, options) => fetch(url, options));
+async function addControlEvidence(dl, feature) {
+  if (settings.mode !== 'control') return;
+  const id = controlWay(feature);
+  if (!id) {
+    row(dl, 'Control tags', 'No single way identified here. Select an individual track at higher zoom.');
+    return;
+  }
+  const label = textNode('dt', 'Control tags'), status = textNode('dd', 'Checking way ' + id + '…');
+  dl.append(label, status);
+  let rows;
+  try { rows = await inspectControl(id, feature.properties); }
+  catch { /* A missing optional observation cannot remove the map evidence. */ }
+  if (currentFeature !== feature || !status.isConnected || settings.mode !== 'control') return;
+  if (!rows) { status.textContent = 'Control tags unavailable for this snapshot'; return; }
   const content = document.createDocumentFragment();
   for (const [key, value] of rows) row(content, key, value);
   label.remove();
   status.replaceWith(content);
 }
 const inspectSpeeds = speedLookup((url, options) => fetch(url, options));
-async function addSpeedEvidence(dl, feature) {
+async function addSpeedEvidence(dl, feature, onFlag) {
   if (settings.mode !== 'speed') return;
   const id = speedWay(feature);
   if (!id) {
@@ -1097,17 +1246,18 @@ async function addSpeedEvidence(dl, feature) {
   }
   const label = textNode('dt', 'Speed tags'), status = textNode('dd', 'Checking way ' + id + '…');
   dl.append(label, status);
-  let rows;
-  try { rows = await inspectSpeeds(id, feature.properties.osm_version); }
+  let evidence;
+  try { evidence = await inspectSpeeds(id, feature.properties.osm_version); }
   catch { /* A missing or older snapshot cannot remove the map value. */ }
   if (currentFeature !== feature || !status.isConnected || settings.mode !== 'speed') return;
-  if (!rows) { status.textContent = 'Way tags unavailable for this snapshot'; return; }
+  if (!evidence) { status.textContent = 'Way tags unavailable for this snapshot'; return; }
+  if (evidence.flagged) onFlag();
   const content = document.createDocumentFragment();
-  for (const [key, value] of rows) row(content, key, value);
+  for (const [key, value] of evidence.rows) row(content, key, value);
   label.remove();
   status.replaceWith(content);
 }
-let loadingEvidence;
+let loadingEvidence, sharedSpeedCheck, trackStage;
 async function addLoadingEvidence(dl, feature) {
   const way = osmObject(feature);
   if (settings.mode !== 'loading' || way?.type !== 'way' ||
@@ -1120,12 +1270,33 @@ async function addLoadingEvidence(dl, feature) {
   if (!rows) row(dl, 'Loading-gauge evidence', 'Supplementary way tags unavailable in this snapshot');
   else for (const [label, value] of rows) row(dl, label, value);
 }
+// A platform or overview crossing can resolve to a more precise record
+// without losing the user's other choices at that point.
+function replaceInspection(previous, next) {
+  const list = inspectionLists.get(previous);
+  if (list && previous !== next) {
+    list.choices[list.choices.indexOf(previous)] = next;
+    inspectionLists.set(next, list);
+    inspectionLists.delete(previous);
+  }
+  return next;
+}
+
 function showDetails(feature) {
   cancelSelectionRestore?.();
   cancelProfile();
   platformLengths?.prioritizeEdge(['platformEdges','platformLengths'].includes(feature.source)?feature:null);
-  if(['platformEdges','platformLengths','platforms','platformNumbers'].includes(feature.source))feature=platformLengths?.enrich(feature)||feature;
+  if (['platformEdges','platformLengths','platforms','platformNumbers'].includes(feature.source)) {
+    const enriched = platformLengths?.enrich(feature);
+    if (enriched) feature = replaceInspection(feature, enriched);
+  }
   currentFeature = feature;
+  observeSelectedSpeed(feature);
+  renderDetails(feature);
+  if (feature.layer?.id !== 'service-routes') showInspectionChoices(feature);
+}
+
+function renderDetails(feature) {
   // Track power methods; chargers in the same source (any mapped shape) carry power_kind.
   if (feature.source==='electricMethods' && !feature.properties?.power_kind) {
     const p=feature.properties,panel=$('detail-content');
@@ -1143,9 +1314,12 @@ function showDetails(feature) {
     const dl=document.createElement('dl');for(const [label,value] of electricitySignalRows(p))row(dl,label,value);
     panel.append(dl,textNode('p','A mapped signal location and its recorded electricity function. The marker does not show a live signal aspect.','small'));osmLink(panel,feature);$('details').hidden=false;return;
   }
-  if (['electricFacilities','electricMethods','electricCatenary','electricSubstations','energyNetworkOverview','energyNetworkContext','energyNetworkDetail'].includes(feature.source)) { showPowerFacilityDetails(feature); return; }
+  if (['electricFacilities','electricMethods','electricCatenary','electricSubstations','energyNetworkOverview','energyNetworkContext','energyNetworkDetail','energyNetworkEquipment'].includes(feature.source)) { showPowerFacilityDetails(feature); return; }
   if([...SIGNAL_SOURCES,'stationEntrances'].includes(feature.source)){showRailwayPointDetails(feature);return;}
-  if (INFRASTRUCTURE_POINTS.includes(feature.layer?.id)) { showInfrastructureContext(feature); return; }
+  if (INFRASTRUCTURE_POINTS.includes(feature.layer?.id)) {
+    showInfrastructureContext(feature, next => showDetails(replaceInspection(feature, next)));
+    return;
+  }
   if (feature.layer?.id.startsWith('context-')) { showContextDetails(feature); return; }
   if (feature.layer?.id.startsWith('aerialway-')) { showAerialwayDetails(feature); return; }
   if (feature.layer?.id === 'service-routes') { showServiceDetails(feature); frequencyExpiry?.update(); return; }
@@ -1156,11 +1330,6 @@ function showDetails(feature) {
   const panel = $('detail-content'); panel.replaceChildren();
   panel.append(textNode('div', isPlatform?'RAILWAY PLATFORM':isStation ? 'RAILWAY STATION' : 'RAILWAY INFRASTRUCTURE', 'eyebrow'));
   panel.append(textNode('h2', (feature.layer?.id === 'owner-mainline' ? 'Railway ownership' : displayName(p, settings.language)) || (isPlatform ? (p.ref ? `Platform ${p.ref}` : 'Platform') : isStation ? 'Unnamed station' : 'Unnamed railway')));
-  const choices = trackHits.get(feature);
-  if (choices) panel.append(trackSelector(document, choices, feature, settings.language, next => {
-    showDetails(next);
-    panel.querySelector('.track-choices select')?.focus({preventScroll:true});
-  }));
   const dl = document.createElement('dl');
   if (feature.layer?.id === 'owner-mainline') {
     row(dl,'Owner',p.owner);
@@ -1174,7 +1343,26 @@ function showDetails(feature) {
     return;
   }
   row(dl, 'Type', p.feature || (isBasemapStation ? p.subclass : p.railway) || (isStation ? 'station' : undefined));
-  row(dl, 'Status', p.state || (isPlatform ? 'Not recorded in this layer' : isBasemapStation ? 'Not verified by this source' : 'present'));
+  const stage = trackStage?.(feature);
+  const status = p.state || (isPlatform ? 'Not recorded in this layer' : isBasemapStation ? 'Not verified by this source' : 'present');
+  const statusCell = row(dl, 'Status', stage?.flagged ? 'Operating status uncertain' : status);
+  if (feature.source === 'inactiveRegional' && p.lifecycle_source)
+    row(dl, 'Lifecycle tags', p.lifecycle_source);
+  if (stage?.unavailable) {
+    row(dl, 'Lifecycle comparison', stage.unavailable === 'older'
+      ? 'This snapshot lacks the independent lifecycle list. The status comes from the map.'
+      : 'Independent way status unavailable. The map may describe a different date.');
+  } else if (stage) {
+    if (stage.flagged) row(dl, 'Map status', status);
+    row(dl, 'Lifecycle snapshot', stage.source);
+    row(dl, 'Lifecycle tags', stage.evidence);
+    if (stage.conflict === 'version') row(dl, 'Source comparison', 'The map and snapshot refer to different versions of this way.');
+    else if (stage.conflict === 'mode') row(dl, 'Source comparison', 'The map and snapshot show different railway modes.');
+    else if (!stage.versionKnown) row(dl, 'Source comparison', 'The tile supplies no version for this way. Dates may differ.');
+    row(dl, 'Status interpretation', stage.flagged
+      ? 'A lifecycle flag conflicts with the present track on the map. Current service and speed are unconfirmed.'
+      : 'A prefixed tag may describe an earlier alignment or a different stage. It does not establish a closure.');
+  }
   row(dl, 'Reference', (isPlatform && p.ref) || p.label || p.ref || p.railway_ref || p['railway:ref']);
   if(isPlatform){
     const zoom=useFlat?flatSourceContext?.getZoom():map?.getZoom();
@@ -1193,12 +1381,41 @@ function showDetails(feature) {
     if (railwayNames.length === 1 && railwayNames[0] !== p.name) row(dl, 'General name on way', p.name);
     if (railwayNames.length > 1) row(dl, 'Conflicting railway names', railwayNames.join(' · '));
     const speed = formatSpeed(p, settings.units);
-    if (!p.state || p.state === 'present') {
-      panel.append(textNode('p', settings.mode === 'speed' && numericSpeed(p.maxspeed) === null
-        ? 'No numeric speed in this layer' : speed.mapped, 'speed-value'));
-      row(dl, 'Speed label', speed.tagged);
-      void addSpeedEvidence(dl, feature);
-    } else if (typeof p.maxspeed === 'number') {
+    const present = !p.state || p.state === 'present';
+    const hasSpeed = numericSpeed(p.maxspeed) !== null;
+    const check = present && (hasSpeed || String(p.speed_label ?? '').trim()) && sharedSpeedCheck?.(feature);
+    // A retained tile, older shared file or failed check can precede a
+    // positive flag in the on-demand way tags. Keep that number as tile
+    // evidence only. The async reader checks this is still the selection.
+    let speedNote;
+    const onFlag = () => {
+      if (stage?.flagged) return;
+      statusCell.textContent = 'Operating status uncertain';
+      row(dl, 'Map status', status);
+      if (hasSpeed && !check) row(dl, 'Tile speed', speed.mapped);
+      row(dl, 'Status interpretation', 'The way tags include a lifecycle flag. A tile speed cannot establish a current limit.');
+      panel.querySelector('.speed-value').textContent = 'Current rail speed unknown';
+      speedNote?.remove();
+    };
+    if (check) {
+      if (settings.mode === 'speed') panel.append(textNode('p', 'Rail speed unverified', 'speed-value'));
+      if (hasSpeed) row(dl, 'Tile speed', speed.mapped);
+      if (String(p.speed_label ?? '').trim()) row(dl, 'Tile label', speed.tagged);
+      row(dl, 'Speed interpretation', check === 'status'
+        ? 'The tile still has a speed for a track with uncertain operating status.'
+        : check === 'unapplied'
+        ? 'The shared track observation was not applied to this tile. Its speed may be a road limit.'
+        : 'Shared track check unavailable. The tile speed may be a road limit.');
+      if (settings.mode === 'speed') void addSpeedEvidence(dl, feature, onFlag);
+    } else if (present && settings.mode === 'speed') {
+      panel.append(textNode('p', stage?.flagged ? 'Current rail speed unknown'
+        : hasSpeed ? speed.mapped : 'No numeric speed in this layer', 'speed-value'));
+      if (!stage?.flagged) row(dl, 'Speed label', speed.tagged);
+      void addSpeedEvidence(dl, feature, onFlag);
+    } else if (present) {
+      if (hasSpeed) row(dl, groupedRailwayLine(feature) ? 'Overview speed' : 'Mapped speed', speed.mapped);
+      if (String(p.speed_label ?? '').trim()) row(dl, 'Speed label', speed.tagged);
+    } else if (hasSpeed) {
       row(dl, ['construction', 'proposed'].includes(p.state) ? 'Planned speed' : 'Former speed', speed.mapped);
     }
     if (p.speed_highway) {
@@ -1224,14 +1441,22 @@ function showDetails(feature) {
     row(dl, 'Electrification', p.electrification_state);
     // rack=* from the provider: the rack system (abt, strub, riggenbach…) or yes.
     row(dl, 'Rack', p.rack && String(p.rack).toLowerCase() !== 'no' ? p.rack : undefined);
-    const protection = trainProtectionEvidence(p);
-    controlSystemRow(dl, 'Train protection', protection.systems);
+    const protection = controlReadout(p);
+    controlSystemRow(dl, 'Train protection', protection.protection);
+    controlSystemRow(dl, 'Operating method', protection.methods);
+    const uncertainProtection = 'Unknown overall. The provider code “none” can mean only one system was marked absent.';
+    if (p.provider_protection_negative === 'none') row(dl, 'Train protection', uncertainProtection);
+    if (p.provider_construction_negative === 'none') row(dl, 'Protection being built', uncertainProtection);
     row(dl, 'Conflicting protection tags', protection.conflicts.map(trainProtectionShort).join(', '));
+    row(dl, 'Conflicting operating method tags', protection.methodConflicts.map(trainProtectionShort).join(', '));
     row(dl, 'Recorded ETCS levels', p.etcs_levels);
     row(dl, 'Recorded CTCS levels', p.ctcs_levels);
+    row(dl, 'Recorded KTCS variants', p.ktcs_variants);
     for (const {stage, systems, conflicts, recorded} of trainProtectionStages(p)) {
       const label = stage[0].toUpperCase() + stage.slice(1);
-      controlSystemRow(dl, stage === 'construction' ? 'Protection being built' : label + ' protection', systems);
+      const staged = controlReadout({train_protection:systems});
+      controlSystemRow(dl, stage === 'construction' ? 'Protection being built' : label + ' protection', staged.protection);
+      controlSystemRow(dl, label + ' operating method', staged.methods);
       row(dl, label + ' conflicts', conflicts.map(trainProtectionShort).join(', '));
       row(dl, label + ' tags', recorded);
     }
@@ -1283,12 +1508,17 @@ function showDetails(feature) {
     row(dl, 'Loading gauge', loading ? [loading.name, loadingDimensions(loading, settings.units), loading.note].filter(Boolean).join(' · ') + (p.loading_gauge !== loading.code ? ` (tagged: ${p.loading_gauge})` : '') : undefined);
     void addLoadingEvidence(dl, feature);
     void addStageGauges(dl, feature);
+    void addControlEvidence(dl, feature);
     row(dl, 'Tunnel', p.tunnel === true ? 'Yes' : undefined);
     row(dl, 'Bridge', p.bridge === true ? 'Yes' : undefined);
-    if (!p.state || p.state === 'present') panel.append(textNode('p', 'Colour uses the preferred direction’s limit if available, otherwise the highest available limit. In the source label, forward / backward follows the OSM way. Bare numbers are km/h.', 'small'));
+    if (present && !stage?.flagged && settings.mode === 'speed') {
+      speedNote = textNode('p', 'Colour uses the numeric speed supplied for this line. A preferred direction can affect that value. In a forward / backward pair, directions follow the OSM way. Bare numbers are km/h.', 'small');
+      panel.append(speedNote);
+    }
   }
   row(dl, 'Operator', Array.isArray(p.operator) ? p.operator.join(', ') : p.primary_operator || p.operator);
   row(dl, 'Owner', settings.mode === 'owner' && !isStation && !String(p.owner ?? '').trim() ? 'Not recorded in this layer' : p.owner);
+  if (!isStation && !isPlatform) void addOwnerEvidence(dl, feature);
   panel.append(dl);
   if (groupedRailwayLine(feature)) panel.append(textNode('p', 'This overview line can combine several ways. Zoom in to select one track and see its OpenStreetMap record.', 'small'));
   else if (!isStation && map?.getZoom() < 7) panel.append(textNode('p', 'This is a generalized overview. Zoom in for individual tracks and full details.', 'small'));
@@ -1333,12 +1563,15 @@ function showServiceDetails(feature) {
   const p = feature.properties, panel = $('detail-content'); panel.replaceChildren();
   panel.append(textNode('div', 'RAIL SERVICE', 'eyebrow'), textNode('h2', displayName(p, settings.language) || p.ref || 'Unnamed service'));
   const dl = document.createElement('dl');
+  showInspectionChoices(feature);
   row(dl, 'Type', SERVICE_KINDS[p.kind]);
   row(dl, 'Reference', p.ref);
   const relations = document.createDocumentFragment();
   serviceSourceRelations(relations, feature, dl);
   row(dl, 'Network', p.network);
   row(dl, 'Operator', p.operator);
+  const explanation=timetableExplanation(p);
+  if(explanation)row(dl,'Timetable matching',explanation);
   const standardProfiles=new Set(['am','pm','offpeak','overnight',selectedFrequencyProfile(settings)]);
   // Selector coverage describes usable widths, not all evidence on this route.
   // Retain recorded expiry rows even when no current source offers the period.
@@ -1363,20 +1596,13 @@ function showServiceDetails(feature) {
 // has the same stops or has a matched timetable. Old tiles disclose their limit.
 function serviceSourceRelations(panel, feature, dl) {
   const p = feature.properties;
-  const ids = value => {
-    try {
-      const parsed = JSON.parse(value);
-      return Array.isArray(parsed) && parsed.length && parsed.every(id => Number.isSafeInteger(id) && id > 0)
-        ? [...new Set(parsed)].sort((a, b) => a - b) : null;
-    } catch { return null; }
-  };
-  const group = ids(p.group_relation_ids), segment = ids(p.segment_relation_ids);
-  const representative = /^relation-([1-9]\d*)$/.exec(p.id || '')?.[1];
-  if (!group || !segment || Number(representative) !== group[0] || !segment.every(id => group.includes(id))) {
+  const sources = serviceRelations(p);
+  if (!sources) {
     osmLink(panel, feature);
     panel.append(textNode('p', 'Constituent source relations are unavailable in this tile. The linked representative does not establish which relations contribute to this segment.', 'small'));
     return;
   }
+  const {group, segment, representative} = sources;
   const section = textNode('section', '', 'service-source-relations');
   const names = serviceMemberLabels(p.service_member_labels, group);
   if (names) {
@@ -1393,7 +1619,7 @@ function serviceSourceRelations(panel, feature, dl) {
     section.append(textNode('h4', label));
     const list = document.createElement('ul'); list.dataset.relationScope = scope;
     for (const id of values) {
-      const item = document.createElement('li'), link = textNode('a', `Relation ${id}${scope === 'group' && id === Number(representative) ? ' (display identity)' : ''} ↗`);
+      const item = document.createElement('li'), link = textNode('a', `Relation ${id}${scope === 'group' && id === representative ? ' (display identity)' : ''}`, 'external-link');
       link.href = `https://www.openstreetmap.org/relation/${id}`; link.target = '_blank'; link.rel = 'noopener';
       item.append(link);
       if (names) {
@@ -1416,7 +1642,7 @@ const departureBoards = new Map();
 // lived, successful name matches in this tab, not timetable rows or guesses.
 const departureStopMatches = new Map();
 const STOP_MATCH_TTL = 15 * 60_000, STOP_MATCH_MAX = 128;
-function departureBoardKey(feature, names) {
+function departureBoardKey(feature, names, exactNames, station, lookupPoint) {
   const p = feature.properties, object = osmObject(feature);
   const id = [p.id, p.osm_id, feature.id].find(value =>
     (typeof value === 'string' && value !== '') || (typeof value === 'number' && Number.isFinite(value)));
@@ -1430,17 +1656,26 @@ function departureBoardKey(feature, names) {
   // unnamed lookup so resolving a deferred hub can still improve stop matching.
   // A known OSM object survives coordinate quantization across map sources.
   // Scoped or missing IDs still need the exact point to avoid local-ID aliases.
-  return JSON.stringify([identity, object ? null : feature.geometry.coordinates, names.length > 0]);
+  // New station evidence can turn a proximity lookup into a match.
+  // Use the same restored point across zooms, separate from rounded ones.
+  const position = lookupPoint !== feature.geometry.coordinates ? lookupPoint :
+    object ? null : feature.geometry.coordinates;
+  return JSON.stringify([identity, position, names.length > 0,
+    exactNames.length ? [station,exactNames] : null]);
 }
 function showDepartures(panel, feature) {
-  const p = feature.properties, [lon, lat] = feature.geometry.coordinates;
+  const p = feature.properties, point = feature.geometry.coordinates;
+  const lookupPoint = feature.source === WORLD_STATION_SOURCE ? stationLocation(point,p) : point;
+  const [lon, lat] = lookupPoint;
   const names = [displayName(p, settings.language), p.name, p.localized_name, p['name:en'], p.full_name].filter(Boolean);
   const section = document.createElement('section'); section.className = 'departures';
   section.append(textNode('h3', 'Departures'), textNode('p', 'Loading departures…', 'small'));
   panel.append(section);
   // Matching names stay local to the request; translated redraws reuse its
   // outcome until expiry rather than bypassing the per-station cache.
-  const key = departureBoardKey(feature, names);
+  const station = p.feature === 'tram_stop' ? 'tram' : p.station;
+  const exactNames = feature.source === WORLD_STATION_SOURCE ? stationStopLabels(p) : [];
+  const key = departureBoardKey(feature, names, exactNames, station, lookupPoint);
   let board = departureBoards.get(key);
   if (!board || Date.now() - board.at > 60_000) {
     const entry = {at: Date.now(), progress: null, listeners: new Set()};
@@ -1452,8 +1687,7 @@ function showDepartures(panel, feature) {
     // board can still display rows from stops that finished in time.
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(new DOMException('Departures timed out', 'TimeoutError')), 15000);
-    const station = p.feature === 'tram_stop' ? 'tram' : p.station;
-    entry.promise = stationDepartures({lat, lon, names, station}, {
+    entry.promise = stationDepartures({lat, lon, names, station, exactNames}, {
       identifiedStops, identifiedSelection: identifiedStops && match.selection,
       onNamedStops: (stops, selection) => {namedMatch = {at:entry.at, stops, selection};},
       signal: controller.signal, onProgress: progress => {
@@ -1517,8 +1751,8 @@ function showDepartures(panel, feature) {
     const mappedLon = lon < -180 || lon > 180 ? ((lon % 360) + 540) % 360 - 180 : lon;
     const place = (!nearby && stops[0]?.id) || `${lat},${mappedLon}`, name = names[0];
     const links = textNode('p', '', 'departure-links');
-    for (const [direction, label] of [['from', 'Journey from here ↗'], ['to', 'Journey to here ↗']]) {
-      const a = textNode('a', label); a.href = plannerLink(direction, place, name); a.target = '_blank'; a.rel = 'noopener'; links.append(a, ' ');
+    for (const [direction, label] of [['from', 'Journey from here'], ['to', 'Journey to here']]) {
+      const a = textNode('a', label, 'external-link'); a.href = plannerLink(direction, place, name); a.target = '_blank'; a.rel = 'noopener'; links.append(a, ' ');
     }
     const source = textNode('a', 'Transitous'); source.href = TRANSITOUS_SOURCES; source.target = '_blank'; source.rel = 'noopener';
     const credit = textNode('p', 'Timetables and live data: ', 'small'); credit.append(source, ' (see its sources and licences).');
@@ -2010,7 +2244,17 @@ function drawStyle(style) {
 function inspectionIdentity(feature) {
   const source=feature?.source, sourceLayer=feature?.sourceLayer??feature?.layer?.['source-layer'];
   if(!feature) return null;
-  const raw=feature.id;
+  // Buffered service tiles can repeat one group ID for different workings.
+  // Carry only source membership. Labels and rates come from the new map.
+  if(source==='serviceRoutes') {
+    if(feature.layer?.id!=='service-routes'||sourceLayer!=='service_routes'||
+        !['LineString','MultiLineString'].includes(feature.geometry?.type))return null;
+    const ids=serviceRelations(feature.properties||{});
+    if(!ids)return null;
+    return {source,sourceLayer,id:'relation:'+ids.representative,geometry:'LineString',
+      service:JSON.stringify([ids.group,ids.segment])};
+  }
+  const raw=trackKey(feature) ?? feature.id;
   const hasID=typeof raw==='number'&&Number.isSafeInteger(raw)||typeof raw==='string'&&raw.length;
   const osm=hasID ? null : osmObject(feature);
   const id=hasID ? String(raw) : osm ? `${osm.type}:${osm.id}` : '';
@@ -2022,7 +2266,9 @@ function inspectionIdentity(feature) {
 }
 function rendererSelection(feature) {
   const key=inspectionIdentity(feature);
-  const location=feature?.geometry?.type==='Point'?feature.geometry.coordinates:
+  if(key?.service && inspectionLists.get(feature)?.choices.some(other=>
+    other!==feature && inspectionIdentity(other)?.service===key.service))return null;
+  const location=feature?.geometry?.type==='Point' && !inspectionLists.has(feature)?feature.geometry.coordinates:
     [feature?.clickLngLat?.lng,feature?.clickLngLat?.lat];
   const at=Array.isArray(location) ? location.slice(0,2) : null;
   return key&&at?.length===2&&at.every(Number.isFinite)&&Math.abs(at[0])<=540&&Math.abs(at[1])<=90 ? {key,at} : null;
@@ -2041,17 +2287,26 @@ function restoreRendererSelection(selection, query) {
   // exists. Re-resolve from painted, selectable features, not saved details.
   const retry=setInterval(()=>{
     if(settings.ui==='watch'){cancel();return;}
-    const feature=query(at)?.find(candidate=>{
+    const hits=query(at)||[];
+    const matches=candidate=>{
       const other=inspectionIdentity(candidate);
       return other&&other.source===key.source&&other.sourceLayer===key.sourceLayer&&
-        other.id===key.id&&other.geometry===key.geometry;
-    });
+        other.id===key.id&&other.geometry===key.geometry&&other.service===key.service;
+    };
+    const [lng,lat]=at;
+    if(key.source==='serviceRoutes') {
+      const candidates=hits.filter(matches);
+      // Equal contributors can still have conflicting timetable evidence.
+      // Wait for a unique observation, then offer all local alternatives.
+      if(!candidates.length||serviceChoices(candidates).length)return;
+      cancel();
+      inspectHits([candidates[0],...hits],{lng,lat});
+      return;
+    }
+    const feature=hits.find(matches);
     if (!feature) return;
     cancel();
-    const [lng,lat]=at;
-    feature.properties=feature.properties?.atlas_han ? feature.properties : {...feature.properties,...locate(lng,lat)};
-    feature.clickLngLat={lng,lat};
-    showDetails(feature);
+    inspectHits([feature,...hits],{lng,lat});
     if(useFlat)void renameFlatSelection?.();
     else renameOpenMajorStation();
   },125);
@@ -2060,6 +2315,7 @@ function restoreRendererSelection(selection, query) {
   mount.addEventListener('pointerdown',cancel,{capture:true,once:true});
 }
 function restoreRendererWork(querySelection) {
+  queryInspectionAt = querySelection;
   if (!stagedFlatEntry) return;
   let pending,state;
   const consume = () => {
@@ -2188,10 +2444,11 @@ function readMapStyle(url) {
   return withAssetDeadline(20000, async deadline => {
     const early = $('startup-style')?.takeStyle?.(url.href, deadline);
     const signal = early?.signal ?? deadline;
+    const integrity=shellAssetIntegrity(url);
     for (let attempt = 0; ; attempt++) {
       try {
-        const response = await (attempt ? fetch(url, {signal, cache:'reload'})
-          : early?.request ?? fetch(url, {signal}));
+        const response = await (attempt ? fetch(url, {signal, integrity, cache:'reload'})
+          : early?.request ?? fetch(url, {signal, integrity}));
         if (!response.ok) {
           response.body?.cancel().catch(() => {});
           throw new Error(`The map style could not load (HTTP ${response.status}). Reload to try again.`);
@@ -2211,6 +2468,12 @@ function readMapStyle(url) {
   }, 'The map style timed out. Reload to try again.');
 }
 async function initialize() {
+  if(document.getElementById('atlas-shell-manifest')){
+    for(const path of ['app.css','vendor/flat-controls.css']){
+      const link=[...document.querySelectorAll('link[rel="stylesheet"][href]')].find(l=>new URL(l.href).pathname.endsWith('/'+path));
+      if(!link?.integrity||!mapStyleReady(link))throw new Error('The map stylesheet did not match its generation. Reload to retry.');
+    }
+  }
   // First-party inputs do not depend on the rendering libraries. Fetch them
   // while those scripts and the label bundle load. Only dependencies needed
   // by both normal map renderers gate creation; optional imagery and admin
@@ -2234,7 +2497,7 @@ async function initialize() {
   // MapLibre 5 has no top-level supported() export. The Map constructor checks
   // WebGL itself; initialization errors are caught by the handler below.
   // Register providers once; MapLibre receives the same handlers the flat renderer can read.
-  const retainedTrackRecovery=useFlat?null:createTrackCoverageRecovery(()=>map);
+  const retainedTrackRecovery=useFlat?null:createTrackCoverageRecovery(()=>map,{railEvidence:true});
   const tileProtocols = createSharedTileProtocols(useFlat ? {} : {
     forward:retainedTrackRecovery.forward(maplibregl.addProtocol.bind(maplibregl)),
   });
@@ -2260,8 +2523,11 @@ async function initialize() {
   worldGlyphFallback = labelCode.createGlyphFallback({worldFonts, language: () => settings.language});
   let isFlatMoving=()=>false;
   const labelProtocols = installLabelProtocols(tileProtocols,protocol,fetch,{dataRoot:new URL('./data/', import.meta.url), basemapArchive, rareGlyphs:rareHanFonts.ensure, glyphFallback: worldGlyphFallback,
-    onRequestChange:requestRefresh.notify, isMoving:() => useFlat?isFlatMoving():Boolean(map?.isMoving() || map?.isZooming())});
+    onSharedSnapshot:refreshPendingSpeed, onRequestChange:requestRefresh.notify, isMoving:() => useFlat?isFlatMoving():Boolean(map?.isMoving() || map?.isZooming())});
   loadingEvidence = labelProtocols.loadingEvidence;
+  sharedSpeedCheck = labelProtocols.sharedSpeedCheck;
+  matchesRecoveredSpeed = labelProtocols.matchesRecoveredSpeed;
+  trackStage = labelProtocols.trackStage;
   const reference=createReferenceReader({root:new URL('./data/mainline-reference/',import.meta.url)});
   tileProtocols.addProtocol('mainlinetiles',async(params,controller)=>{
     const data=await reference.tile(params.url.slice('mainlinetiles://'.length),controller.signal);
@@ -2389,7 +2655,7 @@ async function initialize() {
   const applyInitialVisibility=(style,canvas=false)=>{
     for (const layer of style.layers) {
       const visible=isNeutralRailReference(layer)&&!canvas ? false : layerVisibility(layer, settings);
-      // Station fallback names are used only after the ORM station source fails.
+      // Station fallback names follow failure of both detailed railway sources.
       // Avoid flashing fallback names during the first frame of a healthy load.
       const independent=STATION_FALLBACK_IDS.includes(layer.id);
       if (independent && !canvas) layer.filter = stationFallbackFilter(layer.id, null);
@@ -2697,12 +2963,13 @@ async function initialize() {
       },
       onReadout(position,zoom) {flatReadout=[position,zoom];updateReadout();},
       onDrawingProfile:line=>{if(settings.ui!=='watch')void showProfile(line);},
+      onInspectionFrame:refreshInspection,
       onInspect(hits,[lng,lat]) {
         if (settings.ui==='watch') return;
         const ordered=orderFlatHits(hits,(a,b)=>featurePickRank(a)-featurePickRank(b)||
           stationRank(a.properties)-stationRank(b.properties));
         if (!ordered.length) return;
-        inspectHits(ordered,{lng,lat});
+        inspectHits(orderTrackHits(ordered, f => f),{lng,lat});
         void renameFlatSelection();
       },
       onNavigate(view,reason) {
@@ -2820,7 +3087,7 @@ async function initialize() {
     for(const buttons of [[compass],[zoomIn,zoomOut],[locateButton],[detailButton,drawButton,measureButton]])
       toolButtons.append(new ButtonControl(buttons).onAdd());
     toolButtons.append(locationStatus);
-    restoreRendererWork(flat.inspectionAt);
+    restoreRendererWork(at => orderTrackHits(flat.inspectionAt(at), f => f));
     const action=pendingDraw;pendingDraw=undefined;action?.();
     updateDrawing();
     flatRefreshStyle=(force=false)=>{
@@ -2855,6 +3122,7 @@ async function initialize() {
     ['satellite','hybrid'].includes(settings.background) && Boolean(polarLayer &&
       ['north','south'].some(cap=>polarLayer.visible()[cap] && polarLayer.caps[cap]?.satellite && !polarLayer.caps[cap]?.satelliteFailed))});
   dem.bindViewport(map);
+  trackWebglDisplayDensity(map, () => settings.detail, window);
   installHiddenTileMaskGuard(map);
   const updateStationMarkerSize=()=>{
     if(!ready)return;
@@ -2875,14 +3143,31 @@ async function initialize() {
     else lastStationFrame=undefined;
   };
   const refreshStationGrowth=()=>{
-    if(!ready||map.isMoving?.())return;
+    if(!ready)return;
     stationTarget=settings.stations?measureWebglStationGrowth(map,
       liveLayersMatching(map, id=>id.startsWith('station-')),map.getZoom()):1;
-    if(!stationGrowthFrame&&webglStationFactor!==stationTarget)
-      stationGrowthFrame=requestAnimationFrame(animateStationGrowth);
+    // A reduced density bound must be applied before the next paint, not
+    // after an extra animation frame. Growth can still ease asynchronously.
+    if(webglStationFactor>stationTarget){
+      webglStationFactor=nextStationGrowth(webglStationFactor,stationTarget,0);
+      updateStationMarkerSize();
+    }
+    if(webglStationFactor===stationTarget){
+      if(stationGrowthFrame)cancelAnimationFrame(stationGrowthFrame);
+      stationGrowthFrame=0;
+      lastStationFrame=undefined;
+    }else if(!stationGrowthFrame)stationGrowthFrame=requestAnimationFrame(animateStationGrowth);
   };
   let stationRenderPending=false;
   const refreshAfterStationRender=()=>{
+    // At the shared floor there can be no over-sized marker. Do not repeat
+    // an expensive pre-paint density query. Invalidate pending growth until
+    // the post-render query certifies the current view, not the previous one.
+    if(webglStationFactor===1&&stationGrowthFrame){
+      cancelAnimationFrame(stationGrowthFrame);
+      stationGrowthFrame=0;
+      lastStationFrame=undefined;
+    }
     if(stationRenderPending)return;
     stationRenderPending=true;
     map.once('render',()=>{stationRenderPending=false;refreshStationGrowth();});
@@ -2896,10 +3181,17 @@ async function initialize() {
     refreshAfterStationRender();
   };
   updateWatchedStationSources();
+  // The current camera's buffered cap can shrink before the renderer paints.
+  map.on('move',()=>webglStationFactor>1?refreshStationGrowth():refreshAfterStationRender());
   map.on('moveend',refreshAfterStationRender);
   map.on('style.load',updateWatchedStationSources);
   const refreshChangedStationTiles=e=>{
-    if(watchedStationSources.has(e.sourceId))refreshAfterStationRender();
+    if(watchedStationSources.has(e.sourceId)){
+      // Loading and replacement invalidate the density assertion immediately.
+      // Refresh again after the tile manager's rendered inventory settles.
+      if(webglStationFactor>1)refreshStationGrowth();
+      refreshAfterStationRender();
+    }
   };
   map.on('sourcedata',refreshChangedStationTiles);
   map.on('sourcedataloading',refreshChangedStationTiles);
@@ -3070,13 +3362,14 @@ async function initialize() {
     if(!ready||!clickable.length)return [];
     const p=map.project(at), canvas=map.getCanvas();
     if(p.x<0||p.x>canvas.clientWidth||p.y<0||p.y>canvas.clientHeight)return [];
-    return map.queryRenderedFeatures([[p.x-7,p.y-7],[p.x+7,p.y+7]],{layers:clickable});
+    const hits=map.queryRenderedFeatures([[p.x-7,p.y-7],[p.x+7,p.y+7]],{layers:clickable});
+    return orderWebTracks(hits, p, coord => projectNearLongitude(at[0], coord));
   });
   const action = pendingDraw; pendingDraw = undefined; action?.();
   let recoveryRemoved = false, recoveryStatusPending = false;
   stationFailures = createStationFallbackState(map,{sourceAtZoom:zoom=>zoom>=7?'stations':null,sourceIds:['stations']});
   railReferenceFailures = createRailReferenceState(map,settings,{sourcePaused:source=>Boolean(source.url && labelProtocols.originPaused(unwrap(source.url)))});
-  railRecovery = createRailProviderRecovery(map, {provider: ORM, onChange: () => {
+  railRecovery = createRailRecovery(map, {provider: ORM, tileProtocols: ['atlastracks'], firstPartyProtocols: ['mainlinetiles'], onChange: () => {
     // Timer-driven retirement also changes status. Defer/coalesce notifications
     // so source handlers finish their error bookkeeping before reconciliation.
     if (recoveryRemoved || recoveryStatusPending) return;
@@ -3085,7 +3378,7 @@ async function initialize() {
   }});
   wakeRailRecovery = () => { if (!recoveryRemoved) { railRecovery.wake(); updateStatus(); } };
   // Keep the pre-existing finite retry for non-rail metadata providers; only
-  // OpenRailwayMap uses demand-driven failed-tile retries with prolonged backoff.
+  // configured rail providers use demand-driven failed-tile retries with prolonged backoff.
   const otherMetadataRetries = labelCode.createMetadataRetries(map, {provider: ORM});
   document.addEventListener('visibilitychange', wakeRailRecovery);
   window.addEventListener('online', wakeRailRecovery);
@@ -3093,7 +3386,20 @@ async function initialize() {
   document.addEventListener('visibilitychange',retainedTrackRecovery.wake);
   window.addEventListener('online',retainedTrackRecovery.wake);
   map.on('moveend',retainedTrackRecovery.wake);
+  // A recovered rail tile can render before an unrelated source settles.
+  // Coalesce tile events and query only an open, waiting inspector.
+  let speedFrame = false;
+  map.on('sourcedata', event => {
+    if (event.tile && pendingSpeeds.has(currentFeature) && currentFeature.source === event.sourceId)
+      speedFrame = true;
+  });
+  map.on('render', () => {
+    if (!speedFrame) return;
+    speedFrame = false;
+    refreshPendingSpeed();
+  });
   map.on('idle',retainedTrackRecovery.wake);
+  map.on('idle',refreshInspection);
   map.on('remove',()=>{
     document.removeEventListener('visibilitychange',retainedTrackRecovery.wake);
     window.removeEventListener('online',retainedTrackRecovery.wake);
@@ -3189,7 +3495,7 @@ async function initialize() {
   // Cached tiles can re-enter the inventory after moveend without a source
   // event. Recheck retry demand once that render has settled, as well as status.
   map.on('idle', wakeRailRecovery);
-  platformLengths=createPlatformLengths(map,{edgeGeometry:edgeGeometryFor(()=>map.getSource('platformEdges')?.tiles?.[0]),geometry:createPlatformTileGeometry({tileURL:()=>{const url=map.getSource('platforms')?.tiles?.[0];return url&&unwrap(url);},decode:async data=>(await labels).platformTilePieces(data,'standard_railway_platforms')}),active:()=>ready&&settings.mode==='infrastructure'&&settings.labels&&settings.background!=='satellite',onLength:id=>{if(['platformEdges','platformLengths'].includes(currentFeature?.source)&&String(osmObject(currentFeature)?.id)===id)showDetails(currentFeature);},onPlatform:(id)=>{if(['platforms','platformNumbers'].includes(currentFeature?.source)&&String(currentFeature.properties.id)===id)showDetails(currentFeature);}});
+  platformLengths=createPlatformLengths(map,{edgeGeometry:edgeGeometryFor(()=>map.getSource('platformEdges')?.tiles?.[0]),geometry:platformGeometryFor(()=>{const url=map.getSource('platforms')?.tiles?.[0];return url&&unwrap(url);},'standard_railway_platforms'),active:()=>ready&&settings.mode==='infrastructure'&&settings.labels&&settings.background!=='satellite',onLength:id=>{if(['platformEdges','platformLengths'].includes(currentFeature?.source)&&String(osmObject(currentFeature)?.id)===id)showDetails(currentFeature);},onPlatform:(id)=>{if(['platforms','platformNumbers'].includes(currentFeature?.source)&&String(currentFeature.properties.id)===id)showDetails(currentFeature);}});
   map.on('moveend',()=>platformLengths.update());
   map.on('remove',()=>platformLengths.destroy());
   let platformFramePending=false;
@@ -3201,7 +3507,10 @@ async function initialize() {
     map.once('render',()=>{platformFramePending=false;platformLengths.update();});
   });
   map.on('moveend', scheduleLegend);
-  map.on('moveend', () => {powerFacilities?.();powerMethods?.();electricitySignals?.();});
+  const refreshPower=()=>{powerFacilities?.();powerMethods?.();electricitySignals?.();};
+  map.on('move',refreshPower);
+  map.on('moveend',refreshPower);
+  map.on('resize',refreshPower);
   map.on('moveend',updateMajorStations);
   // Curated names need the station source's tile address, known once its
   // TileJSON arrives (possibly after the first frame, with no move to follow).
@@ -3234,11 +3543,7 @@ async function initialize() {
     const features = map.queryRenderedFeatures([[p.x - 7, p.y - 7], [p.x + 7, p.y + 7]], {layers: clickable})
       .sort(priority);
     if (!features[0]) return;
-    const projectNear=([lng,lat])=>{
-      if(!Number.isFinite(lng)||!Number.isFinite(lat)||Math.abs(lat)>90)return {x:Infinity,y:Infinity};
-      const near=lng+360*Math.round((event.lngLat.lng-lng)/360);
-      return map.project([near,lat]);
-    };
+    const projectNear=coord=>projectNearLongitude(event.lngLat.lng,coord);
     const distance=f=>{
       const point=projectNear(f.geometry.coordinates??[]);
       return (p.x-point.x)**2+(p.y-point.y)**2;
@@ -3264,7 +3569,7 @@ async function initialize() {
         const [nearest]=(exact.length?exact:points).sort((a,b)=>distance(a)-distance(b));
         if(nearest!==features[0])features.unshift(nearest);
       }
-    } else if(features[0].layer.id!=='service-routes'&&map.getLayer(features[0].layer.id)?.type==='line'){
+    } else if(!trackKey(features[0])&&features[0].layer.id!=='service-routes'&&map.getLayer(features[0].layer.id)?.type==='line'){
       // Compare tracks within the winning layer. Its casing may overlap a
       // nearby track. Offset strokes do not follow their source centreline.
       const id=features[0].layer.id;
@@ -3281,7 +3586,7 @@ async function initialize() {
     // the one whose drawn line is nearest the click.
     if (features[0].layer.id === 'service-routes') features.unshift(nearestService(features.filter(f => f.layer.id === 'service-routes'), p));
     // Operating-line tiles are not relabelled; locate them by the click.
-    inspectHits(features,event.lngLat);
+    inspectHits(orderWebTracks(features,p,projectNear),event.lngLat);
     renameOpenMajorStation();
   });
   // A full feature query on every mouse move is slow in dense areas and made
@@ -3908,6 +4213,7 @@ initialize().catch(error => {
   status.textContent = /WebGL|webglcontext/i.test(error.message)
     ? 'This browser could not start WebGL. Enable graphics acceleration in your browser settings, then reload the map.'
     : error.message;
+  if (error.failedShellModule) $('startup-load-status')?.offerRetry?.(error.failedShellModule);
   // Keep Help and installation reachable if startup stopped before the
   // renderer installed its control layout.
   controlLayout ??= installControlLayout({frame: $('map-frame'), mapElement: $('map'),

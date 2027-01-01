@@ -352,11 +352,142 @@ test('platform requests leave the queue when panned away and respect a rate-limi
  try{p.update();await new Promise(r=>setTimeout(r,10));p.update();await new Promise(r=>setTimeout(r,10));assert.equal(requests,1);features=[];p.update();}
  finally{p.destroy();}
 });
-test('stationary edges recover after rate limits and transient errors without repeating unchanged source data',async()=>{
+
+const drainPlatformTasks=()=>new Promise(resolve=>setImmediate(resolve));
+
+for(const wait of ['response','body'])test(`a stalled platform ${wait} cannot retain the request slot or replace a fresh length`,async t=>{
+ t.mock.timers.enable({apis:['setTimeout','Date'],now:1000});
+ let requests=0,signal,finish,data;
+ const lengths=[];
+ const held=new Promise(resolve=>{finish=resolve;});
+ const answer=length=>({ok:true,json:async()=>({properties:{length}})});
+ const map={getZoom:()=>19,queryRenderedFeatures:()=>[edge()],getSource:()=>({setData:d=>{data=d;}})};
+ const p=createPlatformLengths(map,{delay:0,retryDelay:30000,onLength:(id,length)=>lengths.push([id,length]),fetcher:(url,options)=>{
+  if(++requests!==1)return answer(350);
+  signal=options.signal;
+  return wait==='response'?held:{ok:true,json:()=>held};
+ }});
+ try{
+  p.update();t.mock.timers.tick(1);await drainPlatformTasks();
+  t.mock.timers.tick(4998);assert.equal(signal.aborted,false);
+  t.mock.timers.tick(2);await drainPlatformTasks();assert.equal(signal.aborted,true);
+  p.update();t.mock.timers.tick(29999);await drainPlatformTasks();
+  assert.equal(requests,1,'five second abandonment keeps the thirty second backoff');
+  t.mock.timers.tick(2);await drainPlatformTasks();assert.equal(requests,2,'a retry does not depend on the abandoned promise');
+  assert.equal(data.features[0].properties.platform_length,350);
+  finish(wait==='response'?answer(77):{properties:{length:77}});
+  await drainPlatformTasks();p.update();
+  assert.equal(data.features[0].properties.platform_length,350);
+  assert.deepEqual(lengths,[['1',350]]);
+ }finally{p.destroy();}
+});
+
+test('pan and return release an unresponsive platform body before it resolves',async t=>{
+ t.mock.timers.enable({apis:['setTimeout','Date'],now:1000});
+ let visible=true,opens=0,finish,initial;
+ const labels=[];
+ const map={getZoom:()=>19,queryRenderedFeatures:()=>visible?[edge()]:[],getSource:()=>null};
+ const p=createPlatformLengths(map,{delay:0,onLength:(_,n)=>labels.push(n),fetcher:(url,{signal})=>{
+  if(++opens===1){
+   initial=signal;
+   return {ok:true,json:()=>new Promise(resolve=>{finish=resolve;})};
+  }
+  return {ok:true,json:async()=>({properties:{length:410}})};
+ }});
+ try{
+  p.update();t.mock.timers.tick(1);await drainPlatformTasks();
+  visible=false;p.update();assert.equal(initial.aborted,true);
+  visible=true;p.update();await drainPlatformTasks();
+  t.mock.timers.tick(1);await drainPlatformTasks();
+  assert.equal(opens,2);assert.deepEqual(labels,[410]);
+  finish({properties:{length:37}});await drainPlatformTasks();
+  assert.deepEqual(labels,[410]);
+ }finally{p.destroy();}
+});
+
+test('wall clock adjustments cannot skip a provider pause on an unchanged edge',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ let wall=1700000000000,requests=0;
+ t.mock.method(Date,'now',()=>wall);
+ const map={getZoom:()=>19,queryRenderedFeatures:()=>[edge()],getSource:()=>null};
+ const p=createPlatformLengths(map,{delay:0,cooldown:600000,fetcher:async()=>++requests===1?
+  {ok:false,status:429}:{ok:true,json:async()=>({properties:{length:280}})}});
+ try{
+  p.update();t.mock.timers.tick(1);await drainPlatformTasks();
+  wall+=3600000;p.update();t.mock.timers.tick(1);await drainPlatformTasks();assert.equal(requests,1);
+  wall-=7200000;p.update();t.mock.timers.tick(599998);await drainPlatformTasks();assert.equal(requests,1);
+  t.mock.timers.tick(2);await drainPlatformTasks();assert.equal(requests,2);
+ }finally{p.destroy();}
+});
+
+test('platform tile backoff follows elapsed time across wall clock adjustments',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ let wall=1700000000000,elapsed=100;
+ t.mock.method(Date,'now',()=>wall);
+ const geometry=stubGeometry({fail:new Set(['way-42'])});
+ const p=createPlatformLengths(platformMap(()=>[platformArea('way-42'),platformArea('way-43')]),{
+  delay:0,retryDelay:30000,geometry,elapsed:()=>elapsed,
+  fetcher:async()=>({ok:true,json:async()=>({properties:{ref:'1'}})})
+ });
+ try{
+  p.update();await drainPlatformTasks();
+  assert.deepEqual(geometry.calls,['way-42','way-43']);
+  wall+=3600000;elapsed+=29999;p.update();await drainPlatformTasks();
+  assert.deepEqual(geometry.calls,['way-42','way-43']);
+  wall-=7200000;elapsed+=1;t.mock.timers.tick(1);await drainPlatformTasks();
+  assert.deepEqual(geometry.calls,['way-42','way-43','way-42']);
+ }finally{p.destroy();}
+});
+
+test('a late response to a cancelled area measurement cannot hold up the next platform',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const held=Promise.withResolvers(), calls=[],delivered=[];
+ let visible=[platformArea('way-40')];
+ const geometry={measure:(key,seeds,signal)=>{
+  calls.push({key,signal});
+  return key==='way-40'?held.promise:Promise.resolve({length:390,length_estimated:true,length_basis:'mapped_extent'});
+ }};
+ const p=createPlatformLengths(platformMap(()=>visible),{delay:0,geometry,
+  onPlatform:(id,values)=>delivered.push([id,values.length]),fetcher:()=>Promise.reject(Error('no request expected'))});
+ try{
+  p.update();visible=[platformArea('way-41')];p.update();await drainPlatformTasks();
+  assert.equal(calls[0].signal.aborted,true);
+  assert.deepEqual(calls.map(c=>c.key),['way-40','way-41']);
+  held.resolve({length:500});await drainPlatformTasks();
+  assert.deepEqual(delivered,[['way-41',390]]);
+ }finally{p.destroy();}
+});
+
+test('a cancelled fallback cannot occupy the edge slot or display its obsolete estimate',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const held=Promise.withResolvers(),delivered=[];
+ let signal,visible=[edge(1)],calls=0;
+ const edgeGeometry={measureCompleteEdge:(id,anchor,parent)=>{signal=parent;return held.promise;}};
+ const map={getZoom:()=>19,queryRenderedFeatures:()=>visible,getSource:()=>null};
+ const p=createPlatformLengths(map,{delay:0,edgeGeometry,
+  onLength:(id,n)=>delivered.push([id,n]),
+  fetcher:async()=>++calls===1?{ok:false,status:404}:{ok:true,json:async()=>({properties:{length:410}})}});
+ try{
+  p.update();p.prioritizeEdge({...edge(1),source:'platformEdges'});
+  t.mock.timers.tick(1);await drainPlatformTasks();assert.equal(signal.aborted,false);
+  visible=[edge(2)];p.prioritizeEdge({...edge(2),source:'platformEdges'});p.update();await drainPlatformTasks();
+  assert.equal(signal.aborted,true);
+  t.mock.timers.tick(1);await drainPlatformTasks();assert.equal(calls,2);
+  held.resolve(200);await drainPlatformTasks();
+  assert.deepEqual(delivered,[['2',410]]);
+ }finally{p.destroy();}
+});
+
+test('stationary edges recover after rate limits and transient errors without repeating unchanged source data',async t=>{
+ t.mock.timers.enable({apis:['setTimeout','Date'],now:1000});
  for(const status of [429,503]){
   let requests=0,draws=0,data;let source={setData:d=>{data=d;draws++;}};const map={getZoom:()=>19,queryRenderedFeatures:()=>[edge()],getSource:()=>source};
   const p=createPlatformLengths(map,{delay:0,cooldown:10,retryDelay:10,fetcher:async()=>++requests===1?{ok:false,status}:{ok:true,json:async()=>({properties:{length:350}})}});
-  try{p.update();await new Promise(r=>setTimeout(r,50));assert.equal(requests,2);assert.equal(data.features[0].properties.platform_length,350);const before=draws;p.update();p.update();assert.equal(draws,before);source={setData:d=>{data=d;draws++;}};p.update();assert.equal(draws,before+1);assert.equal(data.features[0].properties.platform_length,350);}finally{p.destroy();}
+  try{
+   p.update();t.mock.timers.tick(1);await drainPlatformTasks();
+   t.mock.timers.tick(9);await drainPlatformTasks();assert.equal(requests,1);
+   t.mock.timers.tick(2);await drainPlatformTasks();
+   assert.equal(requests,2);assert.equal(data.features[0].properties.platform_length,350);const before=draws;p.update();p.update();assert.equal(draws,before);source={setData:d=>{data=d;draws++;}};p.update();assert.equal(draws,before+1);assert.equal(data.features[0].properties.platform_length,350);}finally{p.destroy();}
  }
 });
 
@@ -662,4 +793,23 @@ test('a tile is rejected by its vertex count before any geometry is built',async
   assert.deepEqual(platformTilePieces(data,'platforms',{bytes:1<<20,features:10,vertices:count-1}),[]);assert.equal(built,0);
   assert.equal(platformTilePieces(data,'platforms',{bytes:1<<20,features:10,vertices:count})[0].geometry[0].length,count);
  }finally{proto.loadGeometry=load;}
+});
+
+test('Atlas edge lengths and platform numbers render and inspect with no per-object provider requests',async t=>{
+ const boarding=edge(42);
+ boarding.source='platformEdges';
+ Object.assign(boarding.properties,{length:321.5,atlas_platform:true});
+ const platform={source:'platforms',properties:{id:'node-11',ref:'4',atlas_platform:true},geometry:{type:'Point',coordinates:[.1,.1]}};
+ const drawn={},reads=[];
+ const map={getZoom:()=>19,queryRenderedFeatures:({layers})=>layers.includes('platform-edges')?[boarding]:[platform],
+  getSource:name=>({setData:data=>drawn[name]=data.features})};
+ const lengths=createPlatformLengths(map,{delay:0,fetcher:async url=>{reads.push(url);throw Error('offline');}});
+ t.after(()=>lengths.destroy());
+ lengths.update();
+ await new Promise(resolve=>setTimeout(resolve,20));
+ assert.deepEqual(reads,[]);
+ assert.equal(drawn.platformLengths[0].properties.platform_length,321.5);
+ assert.equal(drawn.platformNumbers[0].properties.ref,'4');
+ assert.equal(lengths.enrich(boarding).properties.platform_length,321.5);
+ assert.equal(lengths.enrich(platform).properties.ref,'4');
 });

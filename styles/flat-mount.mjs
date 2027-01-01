@@ -33,7 +33,7 @@ const tileLayer = layer => layer.type === 'raster' || flatReliefPaint(layer) || 
 // each geometry once for painting, hit testing and platform measurements.
 // This short-lived map belongs to one compilation. A subsequent style may
 // reuse a layer object with different paint or filters.
-export function compileFlatScene(layers, {include, includeFill} = {}) {
+export function compileFlatScene(layers, {include, includeFill, localData} = {}) {
   const enabled=layers.filter(layer=>layer.layout?.visibility!=='none');
   const geometry=new Map();
   const compileGeometry=layer=>{
@@ -41,7 +41,10 @@ export function compileFlatScene(layers, {include, includeFill} = {}) {
     return geometry.get(layer);
   };
   const draw=compileFlatFrame(enabled,{compileGeometry});
-  const query=compileFlatVectorQuery(enabled,{include,includeFill,compileGeometry});
+  // An application interaction filter opts its accepted vector fills into
+  // picking. Without one, keep only the platform and local shape defaults.
+  const areas=includeFill??(layer=>include!=null||layer.id==='platform-areas'||localData?.get(layer.source)?.shapes===true);
+  const query=compileFlatVectorQuery(enabled,{include,includeFill:areas,compileGeometry});
   // The platform tool also asks whether the layer exists in the style.
   const platformLayers=new Map();
   for(const layer of layers){
@@ -52,7 +55,7 @@ export function compileFlatScene(layers, {include, includeFill} = {}) {
   return {enabled,draw,query,platformLayers};
 }
 
-export function mountFlatMap({mount, style, styleURL, protocols, requestedView, initialDetail=0, onNavigate, onStatus, interactiveLayer, onInspect, onDrawingProfile, onReadout, onCamera, onCredits, imageryCredit, curatedStationData, onCuratedOverview, stationPaint, railTrackLayer, legendLayers, onLegendFrame, onPlatformFrame, getMongolianFont, getCjkFont, getOverviewLanguage, readDem, pointSources={}, shapeSources=[]}) {
+export function mountFlatMap({mount, style, styleURL, protocols, requestedView, initialDetail=0, onNavigate, onStatus, interactiveLayer, onInspect, onInspectionFrame, onDrawingProfile, onReadout, onCamera, onCredits, imageryCredit, curatedStationData, onCuratedOverview, stationPaint, railTrackLayer, legendLayers, onLegendFrame, onPlatformFrame, getMongolianFont, getCjkFont, getOverviewLanguage, readDem, pointSources={}, shapeSources=[]}) {
   const document = mount.ownerDocument, window = document.defaultView;
   const canvas = document.createElement('canvas');
   canvas.className = 'atlas-flat-preview';
@@ -86,8 +89,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
   const reliefFor=layers=>new Map(layers.flatMap(layer=>{
     const paint=flatReliefPaint(layer);return paint?[[layer.source,paint]]:[];
   }));
-  const includeFill=layer=>layer.id==='platform-areas'||localData.get(layer.source)?.shapes===true;
-  const compile=layers=>compileFlatScene(layers,{include:interactiveLayer,includeFill});
+  const compile=layers=>compileFlatScene(layers,{include:interactiveLayer,localData});
   let compiledLayers=frameLayers(style), reliefBySource=reliefFor(compiledLayers);
   let scene=compile(compiledLayers);
   const curatedFallback=compileFlatCuratedStations(curatedStationData);
@@ -106,7 +108,18 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     ['stations','standard_railway_text_stations'],
   ].map(([source,layer])=>[source,createStationInFlightCarry({layer})]));
   const lifetime = new AbortController(), signal = lifetime.signal;
-  const pixelRatio = Math.max(1,Math.min(3,window.devicePixelRatio||1));
+  const readPixelRatio=()=>Math.max(1,Math.min(3,window.devicePixelRatio||1));
+  let pixelRatio=readPixelRatio(), resolutionQuery=null;
+  // Only templates that actually vary their URL by resolution need a new
+  // source revision. Keep fixed raster/vector/DEM entries and their decodes.
+  function displayRevision(entry) {
+    const source=entry.value;
+    if(source.type==='raster-dem'||!source.tiles.some(url=>url.includes('{ratio}')))return source;
+    const variant=pixelRatio>1?2:1;
+    const revisions=entry.pixelRevisions??=new Map();
+    if(!revisions.has(variant))revisions.set(variant,{...source,atlasPixelRatio:variant,atlasRatioBase:source});
+    return revisions.get(variant);
+  }
   let wakeTimer=null, wakeDue=Infinity, recoveryWake=null;
   let tileDetail=initialDetail;
   let camera, frame = 0, disposed = false, navigated = false, readoutPoint = null, locationFix = null;
@@ -134,10 +147,13 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     }
     return icons.get(id);
   };
+  let tilesChanged = false;
   const queue = createFlatTileRequests({
     isAuxiliary:isDeferredFlatTileSource,
+    retainOnRevision:(_source,previous,next)=>previous.type==='raster'&&next.type==='raster'&&
+      previous.atlasRatioBase!=null&&previous.atlasRatioBase===next.atlasRatioBase,
     async load({source,revision,canonical,controller}) {
-      if (revision.type!=='raster-dem') return loader.load(revision,canonical,{pixelRatio,controller,rasterCredit:imageryCredit});
+      if (revision.type!=='raster-dem') return loader.load(revision,canonical,{pixelRatio:revision.atlasPixelRatio??pixelRatio,controller,rasterCredit:imageryCredit});
       const paint=reliefBySource.get(source);
       if (!paint || !readDem) throw new Error('Canvas elevation reader is not available');
       const heights=await readDem(canonical,controller);
@@ -148,7 +164,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
       return {image};
     },
     dispose:tile=>{tile.image?.close?.();tile.vector?.release?.();},
-    changed:schedule,
+    changed() {tilesChanged=true;schedule();},
   });
 
   function schedule() {
@@ -171,14 +187,28 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
   }
   function resize() {
     const width=Math.max(1,mount.clientWidth),height=Math.max(1,mount.clientHeight);
-    if (camera?.width===width && camera.height===height) return;
-    gesture.cancel();
-    cancelBoxZoom();
-    cancelMouseRotation();
+    const ratio=readPixelRatio(), sizeChanged=camera?.width!==width||camera.height!==height;
+    if(!sizeChanged&&ratio===pixelRatio)return;
+    pixelRatio=ratio;
+    if(sizeChanged){gesture.cancel();cancelBoxZoom();cancelMouseRotation();}
     canvas.width=Math.round(width*pixelRatio); canvas.height=Math.round(height*pixelRatio);
     context.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
-    setCamera(flatCamera({center:camera?.center??requestedView.center,zoom:camera?.zoom??requestedView.zoom,
+    if(sizeChanged)setCamera(flatCamera({center:camera?.center??requestedView.center,zoom:camera?.zoom??requestedView.zoom,
       bearing:camera?.bearing??requestedView.bearing,width,height}));
+    else schedule();
+  }
+  // A monitor-density or browser-zoom change may leave CSS dimensions intact.
+  // Re-arm the old-resolution media query after every change; also use resize
+  // for engines that report the change as a window size update.
+  function observeResolution(){
+    resolutionQuery?.removeEventListener('change',displayChanged);
+    resolutionQuery=window.matchMedia?.(`(resolution: ${window.devicePixelRatio||1}dppx)`)??null;
+    resolutionQuery?.addEventListener('change',displayChanged,{once:true});
+  }
+  function displayChanged(){
+    if(disposed)return;
+    observeResolution();
+    resize();
   }
   const canRetry=()=>!disposed&&document.visibilityState!=='hidden'&&window.navigator.onLine!==false;
   function clearWake() {
@@ -223,6 +253,11 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
   }
   function render() {
     frame=0;
+    const checkSelection=tilesChanged;
+    tilesChanged=false;
+    // Some hosts update devicePixelRatio before a resize/media notification.
+    // A real map frame must always use the current backing-store density.
+    if(readPixelRatio()!==pixelRatio){observeResolution();resize();}
     // Reconcile the current camera/settings before dispatching a recovery
     // wake, so a concurrent pan or disabled layer cannot retry an old tile.
     const retry=canRetry()?recoveryWake:null;
@@ -258,7 +293,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
       try {
         const tiles=planSource(entry.value);
         if (tiles.length) resolvedTilesExpected=true;
-        plans.set(id,{revision:entry.value,tiles});
+        plans.set(id,{revision:displayRevision(entry),tiles});
       } catch {errors.add(id);}
     }
     queue.update(plans);
@@ -335,6 +370,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
         layer:{id,type:'symbol',source},geometry:{type:'Point',coordinates:[lng,lat]},
       }});
     }});
+    if(checkSelection)onInspectionFrame?.();
     onLegendFrame?.(legendFeatures);
     drawingOverlay.draw(context);
     measureOverlay.draw(context,camera);
@@ -611,6 +647,8 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
   resize();
   const observer=new window.ResizeObserver(resize);
   observer.observe(mount);
+  observeResolution();
+  window.addEventListener('resize',displayChanged,{signal});
   const close=()=>{
     if(disposed) return;
     cancelBoxZoom();
@@ -618,7 +656,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     keyboardPan.stop();
     disposed=true;
     if(measure?.active)measure.setMode(measure.mode);
-    lifetime.abort(); observer.disconnect();clearWake();
+    lifetime.abort(); observer.disconnect();resolutionQuery?.removeEventListener('change',displayChanged);clearWake();
     if(frame) window.cancelAnimationFrame(frame);
     for(const entry of metadata.values()) entry.controller.abort();
     queue.close();canvas.remove();boxOverlay.remove();

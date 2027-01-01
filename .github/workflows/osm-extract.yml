@@ -47,6 +47,10 @@ on:
         description: 'Only the gap tiles from Overpass: no region is downloaded'
         type: boolean
         default: false
+      gap_retry:
+        description: 'Scheduler retry of a partial gap publication by generation'
+        type: string
+        required: false
       region_ids:
         description: 'Comma-separated planned region IDs; blank refreshes the full plan'
         type: string
@@ -79,10 +83,12 @@ jobs:
       - name: Plan the regions
         env:
           SOURCE_DATE: ${{ inputs.source_date }}
+          GAP_RETRY: ${{ inputs.gap_retry }}
           EXTRACT_REGION_IDS: ${{ inputs.region_ids }}
           EXTRACT_GAPS_ONLY: ${{ inputs.gaps_only }}
           ANCHOR_PILOT: ${{ inputs.station_anchor_pilot }}
         run: |
+          if [ -n "$GAP_RETRY" ] && [ "$EXTRACT_GAPS_ONLY" != 'true' ]; then echo 'Gap retries require gaps_only'; exit 1; fi
           node --input-type=module -e 'import {parseRegionSelection} from "./scripts/extract-run.mjs"; parseRegionSelection(process.env.EXTRACT_REGION_IDS, process.env.EXTRACT_GAPS_ONLY === "true")'
           if [[ "$ANCHOR_PILOT" == true ]]; then
             node --input-type=module -e '
@@ -264,6 +270,7 @@ jobs:
         # whole 6-minute timeout fits in this budget.
         env:
           GAP_TIME_BUDGET_MINUTES: 170
+          GAP_RETRY: ${{ inputs.gap_retry }}
         run: node --import ./scripts/overpass-meter.mjs scripts/acquire-gap-tiles.mjs plan/gaps.json gaps plan/index.json
       # Not named extract-*: the publish job downloads it into the same
       # directory as the regions.
@@ -321,6 +328,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GENERATION: ${{ github.run_id }}
+          GAP_RETRY: ${{ inputs.gap_retry }}
+          EXTRACT_GAPS_ONLY: ${{ inputs.gaps_only }}
         run: |
           GENERATION="$(date -u +%Y%m%dT%H%M%SZ)-$GENERATION" node scripts/extract-release.mjs publish plan/plan.json measured plan/gaps.json | tee published.md
           cat published.md >> "$GITHUB_STEP_SUMMARY"

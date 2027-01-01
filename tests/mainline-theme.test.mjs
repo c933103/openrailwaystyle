@@ -12,9 +12,18 @@ const way=(id,tags={})=>({type:'way',id,version:1,nodes:[id,id+1],tags:{railway:
 const thematic={maxspeed:'60 mph',electrified:'contact_line',voltage:'25000',frequency:'50',gauge:'1435;1000',loading_gauge:'GC','railway:etcs':'2','railway:pzb':'yes',operator:'Example operator',owner:'Infrastructure owner'};
 test('train control levels separate chains and preserve concurrent and conflicting evidence',()=>{
  const pair=tags=>tags.map((t,i)=>normalizeMainlineWay(way(i+1,t)));
- for(const [system,levels] of [['etcs',['2','3']],['ctcs',['0','1']],['etcs',['1;2','1;3']]]){
+ for(const [system,levels] of [['etcs',['2','3']],['ctcs',['0','1']],['etcs',['1;2','1;3']],
+   ['ktcs',['1','M']],['ktcs',['1;2','1;M']],['kavach',['4.0','no']]]){
   const features=pair(levels.map(n=>({['railway:'+system]:n})));
   assert.equal(mainlineChains(features).features.length,2);
+ }
+ const ktcs={'railway:ktcs':'1;2','railway:kavach':'4.0','construction:railway:ktcs':'M'};
+ const result=mainlineTiles(mainlineChains([normalizeMainlineWay(way(3,ktcs))]).features,{allowChains:true});
+ const korean=new VectorTile(new Pbf(gunzipSync(result.tiles.get('0/0/0')))).layers[MAINLINE_LAYER].feature(0).properties;
+ for(const p of [korean,toFeatures({elements:[way(3,ktcs)]})[0].properties]){
+  assert.equal(p.ktcs_variants,'1;2');
+  assert.deepEqual(trainProtectionEvidence(p).systems,['ktcs','kavach']);
+  assert.deepEqual(trainProtectionStages(p)[0].systems,['ktcs_m']);
  }
  const ambiguous={'railway:etcs':'1;2','railway:ctcs':'0','railway:train_protection':'ETCS;CTCS;PZB',
   'railway:train_protection:ETCS':'2','railway:train_protection:CTCS':'2'};
@@ -26,6 +35,23 @@ test('train control levels separate chains and preserve concurrent and conflicti
   assert.equal(p.etcs_levels,'1;2');
   assert.equal(p.ctcs_levels,'0;2');
   assert.deepEqual([p.train_protection0,p.train_protection1,p.train_protection2],['etcs','ctcs','pzb']);
+ }
+});
+test('operating methods survive chaining and never use the no-protection or unknown swatch', async()=>{
+ const {controlPaint, NO_PROTECTION, UNKNOWN_COLOR} = await import('../styles/map-model.mjs');
+ const {expression} = await import('@maplibre/maplibre-gl-style-spec');
+ const colours = [0,1,2].map(i=>expression.createExpression(controlPaint(i)).value);
+ const element=way(1,{'railway:etms':'yes','railway:tcb':'yes','railway:twc':'yes'});
+ const {features}=mainlineChains([normalizeMainlineWay(element),normalizeMainlineWay(way(2,{'railway:etms':'yes'}))]);
+ assert.equal(features.length,2);
+ const {tiles}=mainlineTiles(features,{allowChains:true});
+ const layer=new VectorTile(new Pbf(gunzipSync(tiles.get('0/0/0')))).layers[MAINLINE_LAYER];
+ const main=Array.from({length:layer.length},(_,i)=>layer.feature(i).properties).find(p=>p.train_protection2);
+ assert.ok(main);
+ for (const properties of [main,toFeatures({elements:[element]})[0].properties]) {
+  assert.deepEqual(trainProtectionEvidence(properties).systems,['etms','tcb','twc']);
+  const keys=colours.map(c=>c.evaluate({zoom:5},{properties}));
+  assert.equal(new Set([NO_PROTECTION, UNKNOWN_COLOR, ...keys]).size,5);
  }
 });
 test('mainline and branch tiles use the same mapped thematic normalization',()=>{

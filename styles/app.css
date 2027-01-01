@@ -2,6 +2,32 @@
 @media(max-width:650px){.panel{top:10px;left:10px;width:calc(100% - 65px);max-width:310px;max-height:calc(100dvh - 65px)}.panel header{padding:13px 14px}.panel h1{font-size:16px}#controls{padding:0 14px 14px}.section-heading{margin-top:15px}.map-status{bottom:45px;font-size:10px;width:max-content;max-width:calc(100% - 35px)}.detail-panel{left:10px;right:10px;top:auto;bottom:42px;width:auto;max-height:45dvh;z-index:3;padding:18px}.detail-panel dl{grid-template-columns:100px 1fr}.detail-panel h2{font-size:18px}.toolbar button{padding:10px 3px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
+/* Decorative external link mark. Empty generated content leaves the
+   accessible name and copied text independent of installed symbol fonts. */
+@supports (clip-path: polygon(0 0, 0 100%, 100% 0)) {
+  /* Leave room on the final text line. An inline block can wrap to
+     a line of its own in the narrow details panel. */
+  a.external-link {
+    display: inline-block;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    position: relative;
+    padding-inline-end: 1.08em;
+  }
+  a.external-link::after {
+    content: "";
+    position: absolute;
+    margin-block-start: .23em;
+    width: .83em;
+    height: .83em;
+    margin-inline-start: .25em;
+    background-color: currentColor;
+    forced-color-adjust: none;
+    forced-color-adjust: preserve-parent-color;
+    clip-path: polygon(23% 5%, 95% 5%, 95% 77%, 80% 77%, 80% 31%, 15% 96%, 4% 85%, 69% 20%, 23% 20%);
+  }
+}
+
 .map-status button{font-size:11px;padding:5px 8px;margin-left:8px}
 
 .language-picker {display:grid;grid-template-columns:85px 1fr;gap:8px;align-items:center;margin-top:10px;}
@@ -53,8 +79,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 /* Only the details content scrolls, so the close button stays in view. */
 .detail-panel{display:flex;flex-direction:column;overflow:hidden}
 #detail-content{overflow:auto;min-height:0;padding-right:4px}
-.track-choices{display:block;margin:10px 0 14px;font-size:12px;font-weight:600}
-.track-choices select{display:block;margin-top:4px;min-height:44px;width:100%;font-size:16px;text-overflow:ellipsis}
+.track-choices,.service-choices,.object-choices{display:block;margin:10px 0 14px;font-size:12px;font-weight:600}
+.track-choices select,.service-choices select,.object-choices select{display:block;margin-top:4px;min-height:44px;width:100%;font-size:16px;text-overflow:ellipsis}
 .mode-picker{flex-wrap:wrap}.mode-picker button{flex:1 1 30%}
 .swatch.inactive-construction,.swatch.inactive-proposed,.swatch.inactive-former{height:3px;border-radius:0}
 .swatch.inactive-construction{background:repeating-linear-gradient(90deg,var(--swatch) 0 10px,transparent 10px 13px)}
@@ -122,6 +148,9 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .departure-time.cancelled { text-decoration: line-through; color: #8a948e; }
 .departure-line { background: #e3ebe6; border-radius: 4px; padding: 0 5px; font-weight: 650; font-size: 11px; }
 .departure-headsign { flex: 1; min-width: 90px; }
+.departure-train { font-size: 11px; font-variant-numeric: tabular-nums; }
+.departure-route { margin: 0 0 6px; font-size: 12px; }
+.departure-summary > span, .departure-route { max-width: 100%; overflow-wrap: anywhere; }
 .departure-track { color: #697970; font-size: 11px; }
 .departure-status { color: #247046; font-size: 11px; font-weight: 600; }
 .departure-status.late { color: #a02b22; }
@@ -171,6 +200,17 @@ button.brand-mark:focus-visible{outline:3px solid #d58d13;outline-offset:3px}
 /* Explicit watch mode: the entire idle viewport belongs to the map. */
 body[data-ui="watch"] .panel,body[data-ui="watch"] .maplibregl-control-container,body[data-ui="watch"] .detail-panel,body[data-ui="watch"] .map-status,body[data-ui="watch"] #draw-toolbar,body[data-ui="watch"] #measure-toolbar,body[data-ui="watch"] #about {display:none!important}
 body[data-ui="watch"] #map-frame {inset:0;border-radius:0}
+/* A failed start has no map to keep clear. Make recovery reachable even
+   before the app reads the layout preference or installs its controls. */
+body:not([data-map-ready="true"]) .map-status[data-startup-retry] {
+  display:block!important;position:fixed;z-index:25;left:50%;top:50%;bottom:auto;
+  transform:translate(-50%,-50%);width:max-content;max-width:min(70vmin,340px);
+  max-height:70vmin;overflow:auto;overflow-wrap:anywhere;font-size:12px;
+}
+.map-status[data-startup-retry] button {
+  display:block;max-width:100%;min-height:44px;margin:4px auto 0;
+  white-space:normal;font-size:12px;
+}
 #watch-menu {position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:var(--paper)}
 #watch-content {width:min(360px,70vmin);height:min(360px,70vmin);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:0;font-size:14px}
 #watch-content>button,#watch-content>select {min-height:44px;flex-shrink:0;width:100%;padding:7px 5px;border-radius:4px}

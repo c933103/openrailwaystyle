@@ -21,7 +21,7 @@ test('malformed coordinates and cancellation cause no download',async()=>{
  const abort=controller();abort.abort();await assert.rejects(tile(params,abort),{name:'AbortError'});
 });
 test('network layers keep civil versus rail outlines and explicit zoom thresholds',()=>{
- const layers=energyNetworkLayers();assert.equal(layers.areas.length,18);assert.equal(layers.lines.length,48);assert.equal(layers.points.length,8);
+ const layers=energyNetworkLayers();assert.equal(layers.areas.length,24);assert.equal(layers.lines.length,64);assert.equal(layers.points.length,12);
  for(const layer of [...layers.areas,...layers.lines,...layers.points]){
   assert.deepEqual(layer.metadata['atlas:views'],['electrification']);assert.ok(JSON.stringify(layer.filter).includes('energy_minzoom'));
  }

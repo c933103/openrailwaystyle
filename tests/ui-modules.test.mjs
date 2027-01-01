@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {createInspectorRows, createFeatureInspector, trackChoices, trackSelector} from '../styles/feature-inspector.mjs';
+import {createInspectorRows, createFeatureInspector, inspectionChoices, objectSelector, orderTrackHits, trackChoices, trackSelector, serviceChoices, serviceRelations, serviceSelector} from '../styles/feature-inspector.mjs';
 import {renderLegendUI} from '../styles/legend-ui.mjs';
 
 function ui() {
@@ -14,6 +14,92 @@ function ui() {
   };
   return {dom, document, $, textNode, ...createInspectorRows(textNode)};
 }
+
+test('service choices keep conflicting observations but never mix layer hits or infer segment sources', () => {
+  const f = ui();
+  try {
+    const service = fields => ({
+      layer:{id:'service-routes'}, properties:{id:'relation-2', name:'<img>', group_relation_ids:'[2,7]', segment_relation_ids:'[7]', ...fields},
+    });
+    const a = service({frequency_until:2, frequency_am:1});
+    const copy = service({atlas_han:'cjkv', frequency_am:1, frequency_until:2, atlas_zh:'cn'});
+    const updated = service({frequency_until:7, frequency_am:1});
+    const rate = service({frequency_until:2, frequency_am:0});
+    const station = {layer:{id:'station-detail-large-names'}, properties:{name:'Station'}};
+    assert.deepEqual(serviceChoices([station,a,rate]),[]);
+    assert.deepEqual(serviceChoices([a,copy,station]),[]);
+    assert.deepEqual(serviceChoices([a,station,updated,copy,rate]),[a,updated,rate]);
+    assert.deepEqual(serviceRelations(a.properties),{group:[2,7],segment:[7],representative:2});
+    for(const bad of [{id:'relation-7'}, {segment_relation_ids:'[]'}, {segment_relation_ids:'[0]'},
+        {segment_relation_ids:'[9]'}, {segment_relation_ids:'[7.5]'}, {segment_relation_ids:'["7"]'},
+        {group_relation_ids:'[2,7,9007199254740993]'}, {group_relation_ids:null}, {segment_relation_ids:undefined}]) {
+      assert.equal(serviceRelations(service(bad).properties), null);
+    }
+    const legacy = service({segment_relation_ids:'not a list'});
+    const long = service({group_relation_ids:'[2,7,8,9,10]', segment_relation_ids:'[8,7,9,10,8]'});
+    let selected;
+    const label=serviceSelector(f.document,[a,updated,legacy,long],updated,'local',x=>{selected=x;});
+    const select=label.querySelector('select');
+    assert.equal(select.labels[0],label);
+    assert.equal(select.selectedIndex,1);
+    assert.equal(label.querySelector('img'),null);
+    assert.match(select.options[0].textContent,/Relation 7/);
+    assert.notEqual(select.options[0].textContent,select.options[1].textContent);
+    assert.match(select.options[2].textContent,/Segment sources unavailable/);
+    assert.match(select.options[3].textContent,/Relations 7, 8, 9 \+1/);
+    select.selectedIndex=3;select.dispatchEvent(new f.dom.window.Event('change'));
+    assert.equal(selected,long);
+  } finally {f.dom.window.close();}
+});
+
+test('mixed inspection keeps one choice per object, role, lifecycle state and service observation', () => {
+  const f = ui();
+  try {
+    const crossing = {source:'crossingsDetail', sourceLayer:'level_crossings', id:47,
+      layer:{id:'infrastructure-crossing-marks'}, properties:{kind:'road'}};
+    const track = {source:'railway', layer:{id:'infrastructure-tracks'}, properties:{osm_id:47, name:'<Track>'}};
+    const former = {...track, properties:{...track.properties, state:'disused'}};
+    const signal = {source:'railwaySignals', layer:{id:'infrastructure-signal-points'}, properties:{id:47}};
+    const entrance = {source:'stationEntrances', layer:{id:'infrastructure-entrance-points'}, properties:{id:47}};
+    const power = {source:'electricCatenary', layer:{id:'energy-masts'}, properties:{id:'47-mast'}};
+    const route = {source:'serviceRoutes', layer:{id:'service-routes'}, properties:{id:47, ref:'Local', frequency_am:2}};
+    const other = {...route, properties:{...route.properties, frequency_am:3}};
+    const copy = {...route, properties:{...route.properties, atlas_zh:'cn'}};
+    const marker = {...crossing, layer:{id:'infrastructure-crossing-dots'}};
+    const list = inspectionChoices([crossing, marker, signal, entrance, power, track, {...track}, former, route, copy, other]);
+    assert.deepEqual(list, {kind:'Object', choices:[crossing, signal, entrance, power, track, former, route, other]});
+    assert.equal(inspectionChoices([marker, crossing]), null);
+    assert.equal(inspectionChoices([track, former]).kind, 'Track');
+    assert.equal(inspectionChoices([route, copy, other]).kind, 'Service');
+    let selected;
+    const label = objectSelector(f.document, list.choices, signal, 'en', next => { selected = next; });
+    const select = label.querySelector('select');
+    assert.equal(label.control, select);
+    assert.match(label.textContent, /^Objects here \(8\)/);
+    assert.equal(select.selectedIndex, 1);
+    assert.match(select.options[0].text, /Crossing · node 47/);
+    assert.match(select.options[4].text, /Track · <Track> · Way 47/);
+    assert.equal(select.querySelector('track'), null);
+    select.selectedIndex = 4;
+    select.dispatchEvent(new f.dom.window.Event('change'));
+    assert.equal(selected, track);
+  } finally {f.dom.window.close();}
+});
+
+test('track ranking is stable across tile and layer order without displacing other objects', () => {
+  const hit = (osm_id, distance, direct = true, state = 'present') => ({
+    source:'railway', layer:{id:'infrastructure-tracks'}, properties:{osm_id, state}, direct, distance,
+  });
+  const a = hit(20, 1), b = hit(12, 1.001), far = hit(20, 3), inactive = hit(12, 1, true, 'disused');
+  const tolerance = hit(55, 0.7, false), signal = {source:'railwaySignals', layer:{id:'infrastructure-signal-points'}, properties:{id:1}};
+  for (const hits of [[far, a, b, inactive, tolerance], [tolerance, inactive, b, a, far]]) {
+    hits.splice(1, 0, signal);
+    const list = inspectionChoices(orderTrackHits(hits, f => f));
+    assert.deepEqual(list.choices, [b, signal, a, inactive, tolerance]);
+  }
+  const overview = {...a, source:'control', layer:{id:'control-overview'}};
+  assert.equal(inspectionChoices([a, overview]).choices.length, 2);
+});
 
 test('overlapping tracks preserve hit order, way identity, state and keyboard selection', () => {
   const f = ui();
@@ -184,6 +270,28 @@ test('late crossing lookup cannot replace a different selected feature', async (
     await Promise.resolve();
     assert.equal(f.$('detail-content').querySelector('h2').textContent, 'Second selection');
   } finally { f.dom.window.close(); }
+});
+
+test('Power separates network context and siding evidence from a railway supply claim',()=>{
+  const f=ui();
+  try{
+    const inspector=createFeatureInspector({...f,settings:{language:'en'},osmLink:()=>{},signalSources:()=>[],getCurrentFeature:()=>null});
+    for(const [tier,kind,role,heading] of [
+      ['civil_network','generator','Civil network','ENERGY NETWORK'],
+      ['rail_served','plant','Rail-related site','RAIL-RELATED SITE'],
+      [undefined,'pipeline',null,'ENERGY NETWORK'],
+      ['unrecognised','storage',null,'ENERGY NETWORK'],
+      ['trackside','fuel','Trackside servicing','RAILWAY ENERGY SUPPLY'],
+    ]){
+      for(const source of ['energyNetworkOverview','energyNetworkContext','energyNetworkDetail']){
+        inspector.showPowerFacilityDetails({source,properties:{supply_tier:tier,energy_kind:kind,name:'Example'}});
+        const panel=f.$('detail-content');
+        assert.equal(panel.querySelector('.eyebrow').textContent,heading,source+' '+tier);
+        assert.equal(panel.querySelector('h2').textContent,'Example');
+        if(role)assert.ok(panel.textContent.includes(role));
+      }
+    }
+  }finally{f.dom.window.close();}
 });
 
 test('extracted Power UI retains energy context evidence and network legend',()=>{

@@ -15,23 +15,31 @@ MAX_CACHED_EDGES = 131_072
 
 
 class ShapePaths:
-    def __init__(self, rows, trips, times, stops, config):
+    def __init__(self, rows, trips, times, stops, config, *, max_rows=None):
         wanted = {t.get('shape_id') for t in trips.values()} - {None, ''}
         source = defaultdict(list)
+        retained = 0
         for row in rows:
-            if row['shape_id'] in wanted:
-                source[row['shape_id']].append(row)
+            key = row['shape_id']
+            if key not in wanted:
+                continue
+            retained += 1
+            if max_rows is not None and retained > max_rows:
+                raise ValueError('GTFS table shapes.txt exceeds retained rail shape row budget')
+            source[key].append((row['shape_pt_sequence'], row['shape_pt_lon'],
+                                row['shape_pt_lat'], row.get('shape_dist_traveled', '')))
         # Uniform angular index cells; local latitude determines distances.
         self.sx = self.sy = 111320
         self.shapes, self.patterns, self.rejected = {}, {}, defaultdict(int)
         self.max_snap = config.get('max_stop_snap_metres', 200)
-        for key, rs in source.items():
-            rs.sort(key=lambda r: int(r['shape_pt_sequence']))
-            if len({r['shape_pt_sequence'] for r in rs}) != len(rs):
+        for key in list(source):
+            rs = source.pop(key)
+            rs.sort(key=lambda r: int(r[0]))
+            if len({r[0] for r in rs}) != len(rs):
                 raise ValueError('Duplicate shape sequence')
             points, distances = [], []
-            for r in rs:
-                p = (round(float(r['shape_pt_lon']), 6), round(float(r['shape_pt_lat']), 6))
+            for _, lon, lat, distance in rs:
+                p = (round(float(lon), 6), round(float(lat), 6))
                 if not (-180 <= p[0] <= 180 and -90 <= p[1] <= 90):
                     raise ValueError('Invalid shape coordinate')
                 # Unwrap at the antimeridian: consecutive vertices never differ
@@ -40,7 +48,7 @@ class ShapePaths:
                 if points:
                     p = (round(p[0] + 360*round((points[-1][0]-p[0])/360), 6), p[1])
                 if not points or p != points[-1]:
-                    points.append(p); distances.append(r.get('shape_dist_traveled', '').strip())
+                    points.append(p); distances.append(distance.strip())
             if len(points) < 2:
                 continue
             lengths = [0.0]
@@ -140,17 +148,23 @@ class ShapePaths:
             raw[key] = shape_path
         # A non-contributing pattern may supply an interval boundary, but cannot
         # move a current working or create its competing-track ambiguity.
-        boundaries, groups = defaultdict(lambda: defaultdict(set)), defaultdict(dict)
+        groups = defaultdict(dict)
         for key, path in raw.items():
             groups[(key[0], key in eligible)][key] = path
-            for a, b, _, support in path():
-                boundaries[key[0]][self.canonical(a)].add(support)
-                boundaries[key[0]][self.canonical(b)].add(support)
         self.edge_paths, self.ambiguous_patterns = {}, set()
-        for (route, _), paths in groups.items():
-            edges, ambiguous = self.reconcile(paths, boundaries[route])
+        for (route, current), paths in groups.items():
+            # reconcile already indexes every endpoint in this group. Only
+            # the opposite eligibility group on the same route can supply
+            # an additional boundary. Keep just that route's index alive.
+            boundaries = defaultdict(set)
+            for path in groups.get((route, not current), {}).values():
+                for a, b, _, support in path():
+                    boundaries[self.canonical(a)].add(support)
+                    boundaries[self.canonical(b)].add(support)
+            edges, ambiguous = self.reconcile(paths, boundaries)
             self.edge_paths.update(edges)
             self.ambiguous_patterns.update(ambiguous)
+            del boundaries
         for route, current in groups:
             if current or (route, True) not in groups:
                 continue
@@ -227,10 +241,10 @@ class ShapePaths:
                 edge = tuple(sorted(((round(a[0]+shift, 6), a[1]), (round(b[0]+shift, 6), b[1]))))
                 source_edges[edge].add(support)
         vertices = set(supports)
-        def nearby(a, b, points, lookup):
-            middle = (a[0]+b[0])/2
-            shift = -360*math.floor((middle+180)/360)
+        def along_edge(a, b, points, lookup, shift):
             radius_x, _ = self.radii((0, max(abs(a[1]), abs(b[1]))), .15)
+            if radius_x > 256:
+                return points
             cells = set()
             for turn in (-360, 0, 360):
                 s0, s1 = (a[0]+shift+turn, a[1]), (b[0]+shift+turn, b[1])
@@ -240,10 +254,42 @@ class ShapePaths:
                 steps = max(abs(x1-x0), abs(y1-y0), 1)
                 for step in range(steps+1):
                     c = self.cell((s0[0]+(s1[0]-s0[0])*step/steps, s0[1]+(s1[1]-s0[1])*step/steps))
-                    if radius_x <= 256:
-                        cells.update((c[0]+dx, c[1]+dy) for dx in range(-radius_x, radius_x+1) for dy in (-1, 0, 1))
-            candidates = points if radius_x > 256 else {p for cell in cells for p in lookup.get(cell, ())}
-            return [(round(p[0]+360*round((middle-p[0])/360), 6), p[1]) for p in candidates]
+                    cells.update((c[0]+dx, c[1]+dy) for dx in range(-radius_x, radius_x+1) for dy in (-1, 0, 1))
+            return {p for cell in cells for p in lookup.get(cell, ())}
+
+        def nearby(a, b, points, lookup):
+            middle = (a[0]+b[0])/2
+            shift = -360*math.floor((middle+180)/360)
+            # This 100 m grid can return thousands of vertices for a 15 cm
+            # comparison. A qualifying point lies within 15 cm on each axis
+            # of some point of the finite segment. Leave rounding headroom
+            # and use the smallest longitudinal scale in that latitude band.
+            # Keep the exact projection and separation checks at the caller.
+            dy = .2/self.sy
+            south, north = min(a[1], b[1])-dy, max(a[1], b[1])+dy
+            poleward = min(90., max(abs(south), abs(north)))
+            dx = .2/(self.sx*max(1e-12, math.cos(math.radians(poleward))))
+            west, east = min(a[0], b[0])-dx, max(a[0], b[0])+dx
+            # Most rail shape segments fit in very few cells. Query just
+            # the cells hit by the padded rectangle. Keep the line walk for
+            # long diagonals and for searches spanning two world copies.
+            x0, y0 = self.cell((west+shift, south))
+            x1, y1 = self.cell((east+shift, north))
+            if west+shift > -180 and east+shift < 180 and (x1-x0+1)*(y1-y0+1) <= 25:
+                if x0 == x1 and y0 == y1:
+                    candidates = lookup.get((x0, y0), ())
+                else:
+                    candidates = (p for x in range(x0, x1+1) for y in range(y0, y1+1)
+                                  for p in lookup.get((x, y), ()))
+            else:
+                candidates = along_edge(a, b, points, lookup, shift)
+            result = []
+            for lon, lat in candidates:
+                if south <= lat <= north:
+                    lon = round(lon+360*round((middle-lon)/360), 6)
+                    if west <= lon <= east:
+                        result.append((lon, lat))
+            return result
         def separation(a, b):
             return self.distance(a, (b[0]+360*round((a[0]-b[0])/360), b[1]))
         def off_line(p, a, b):
@@ -334,9 +380,10 @@ class ShapePaths:
             grid[self.cell(p)].add(p)
         extra_grid = defaultdict(set)
         for p in boundaries:
-            extra_grid[self.cell(p)].add(p)
+            if p not in supports:
+                extra_grid[self.cell(p)].add(p)
         split_cache = {}
-        def split(a, b, support):
+        def prepare(a, b, support):
             key = tuple(sorted((a, b))), support
             if key not in split_cache:
                 lo, hi = key[0]
@@ -350,10 +397,12 @@ class ShapePaths:
                     lo = reconciled(reconciled(lo, endpoints), representatives)
                     hi = reconciled(reconciled(hi, endpoints), representatives)
                 cuts = {(0, lo), (1, hi)}
-                near = [p for p in nearby(lo, hi, vertices, grid)
-                        if relevant(p, lo, hi, {support}, metadata)]
-                near += [p for p in nearby(lo, hi, boundaries, extra_grid)
-                         if self.canonical(p) not in supports and relevant(p, lo, hi, {support}, boundaries)]
+                if (lo, hi) != key[0]:
+                    near = [p for p in nearby(lo, hi, vertices, grid)
+                            if relevant(p, lo, hi, {support}, metadata)]
+                if extra_grid:
+                    near += [p for p in nearby(lo, hi, boundaries, extra_grid)
+                             if self.canonical(p) not in supports and relevant(p, lo, hi, {support}, boundaries)]
                 for p in near:
                     t, error = self.project_segment(p, lo, hi)
                     if 1e-8 < t < 1-1e-8 and error <= .15:
@@ -383,19 +432,21 @@ class ShapePaths:
                                 source_cuts.add((t, q))
                     cuts = source_cuts
                 split_cache[key] = sorted(cuts), uncertain
-            cuts, uncertain = split_cache[key]
-            if a != key[0][0]:
-                cuts = [(1-t, p) for t, p in reversed(cuts)]
-            return cuts, uncertain
+            return split_cache[key][1]
         result, ambiguous_paths = {}, set()
         for key, path in paths.items():
             for a, b, _, support in path():
-                if split(a, b, support)[1]:
+                if prepare(a, b, support):
                     ambiguous_paths.add(key)
-            # Keep the shared split cache, not a copied full path per pattern.
+            # Every interval was prepared above. Referencing prepare here
+            # would retain the entire route's spatial indexes for as long
+            # as the compiler might replay even one of the resulting paths.
             def mapped(path=path):
                 for a, b, anchor, support in path():
-                    cuts, _ = split(a, b, support)
+                    edge = tuple(sorted((a, b)))
+                    cuts, _ = split_cache[edge, support]
+                    if a != edge[0]:
+                        cuts = [(1-t, p) for t, p in reversed(cuts)]
                     for (t0, p0), (t1, p1) in zip(cuts, cuts[1:]):
                         if p0 != p1 and t1-t0 > 1e-8:
                             def original_point(t):

@@ -1,4 +1,4 @@
-import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261229-axle-fields';
+import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20270101-webgl-display-density';
 
 // The detailed provider sends a node ID and an optional label. Access
 // observations come from a separate extract, never a nearby station.
@@ -32,6 +32,28 @@ export function accessIndex(data, part) {
           typeof v !== 'string' || !v.trim() || [...v].length > 255))
       throw new Error('Invalid station entrance observation');
     nodes.set(id, {version,kind,tags});
+  }
+  // An old partition has no membership index. An empty one recorded
+  // no direct links in this extract, which can omit whole stop areas.
+  if (Object.hasOwn(data,'areas')) {
+    if (!Array.isArray(data.areas)) throw new Error('Invalid entrance membership index');
+    for (const node of nodes.values()) node.areas = [];
+    const relations = new Map(), seen = new Set();
+    for (const entry of data.areas) {
+      if (!Array.isArray(entry) || entry.length !== 5) throw new Error('Invalid entrance membership');
+      const [ref,id,version,name,role] = entry;
+      const node = nodes.get(ref), previous = relations.get(id);
+      if (!node || !Number.isSafeInteger(id) || id < 1 || !Number.isSafeInteger(version) || version < 1 ||
+          !(name === null || (typeof name === 'string' && name.trim() && [...name].length <= 255)) ||
+          typeof role !== 'string' || [...role].length > 255 ||
+          (previous && (previous.version !== version || previous.name !== name)))
+        throw new Error('Invalid entrance membership');
+      const key = ref + ':' + id + ':' + role;
+      if (seen.has(key)) throw new Error('Duplicate entrance membership');
+      seen.add(key);
+      relations.set(id,{version,name});
+      node.areas.push({id,version,name,role});
+    }
   }
   return {nodes,oldest:data.oldestSource,newest:data.newestSource};
 }

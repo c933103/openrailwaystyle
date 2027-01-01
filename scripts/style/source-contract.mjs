@@ -10,6 +10,7 @@ const CONTOUR = {contours:['ele', 'level']};
 export const SOURCE_CONTRACTS = {
   energyNetworkOverview:{atlas_energy_network:['energy_domain','power_state','energy_minzoom','supply_tier','energy_voltage','energy_line_style']},
   energyNetworkContext:{atlas_energy_network:['energy_domain','power_state','energy_minzoom','supply_tier','energy_voltage','energy_line_style']},
+  energyNetworkEquipment:{atlas_energy_network:['energy_domain','power_state','energy_minzoom','supply_tier','energy_voltage','energy_line_style']},
   energyNetworkDetail:{atlas_energy_network:['energy_domain','power_state','energy_minzoom','supply_tier','energy_voltage','energy_line_style']},
   railReference:{atlas_mainline_overview:['classification','highspeed_tag','owner','owner_color','rank']},
   openmaptiles: {
@@ -65,6 +66,7 @@ export const SOURCE_CONTRACTS = {
   stations:{standard_railway_text_stations:STATION},
   crossingsOverview:{level_crossings:['kind', 'minor']},
   crossingsDetail:{level_crossings:['kind', 'minor']},
+  tramCrossings:{level_crossings:['kind', 'railway']},
   crossings:{points_of_interest:['type']},
 };
 

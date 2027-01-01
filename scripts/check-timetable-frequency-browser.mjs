@@ -19,7 +19,19 @@ try{
   assert.equal(run.status,0,run.stderr);
   const feed=JSON.parse(await readFile(output,'utf8')),osm=table(),matcher=createTimetableMatcher(osm,{now,...(variant==='operator-binding'?{operatorBindings:operatorBindingsFor(feed)}:{})});matcher.addFeed(feed);
   const artifact=matcher.finish();assert.equal(artifact.sections.length,3);
-  cases.push({variant,artifact,tiles:buildTiles(osm,{timetables:bindTimetableSections(osm,artifact).sections,now})});
+  const bound=bindTimetableSections(osm,artifact);
+  cases.push({variant,artifact,tiles:buildTiles(osm,{timetables:bound.sections,reasons:bound.reasons,now})});
+  if(variant==='declared'){
+   // Equal rates from different sources do not establish train identity.
+   const other=structuredClone(feed),overlap=createTimetableMatcher(osm,{now});
+   other.source.id='second';
+   other.source.sha256='b'.repeat(64);
+   overlap.addFeed(feed);
+   overlap.addFeed(other);
+   const withheld=overlap.finish(),result=bindTimetableSections(osm,withheld);
+   assert.equal(withheld.sections.length,0);
+   cases.push({variant:'overlap',artifact:withheld,tiles:buildTiles(osm,{timetables:result.sections,reasons:result.reasons,now})});
+  }
  }
  await mkdir('browser-review',{recursive:true});
  for(const engine of ['chromium','webkit']){
@@ -40,13 +52,26 @@ try{
    });
    await page.clock.install({time:new Date(now)});
    const profiles=[['am','frequencyPeriod=peak&peakPhase=am',[4,variant==='mixed-equal'?8:6]],['h08','frequencyPeriod=hour&frequencyHour=8',[2,4]],['overnight','frequencyPeriod=overnight',[0]],['equal','frequencyPeriod=peak',[]]];
-   for(const [profile,query,rates] of variant==='operator-binding'?profiles.slice(0,1):profiles){
+   for(const [profile,query,rates] of ['operator-binding','overlap'].includes(variant)?profiles.slice(0,1):profiles){
     await page.goto(base+`?mode=service&serviceWidth=${profile==='equal'?'equal':'frequency'}&${query}&relief=0&transport=0#12/35.68/139.715`,{waitUntil:'domcontentloaded'});
     await page.waitForSelector('body[data-map-ready="true"]',{timeout:60000});
-    await page.evaluate(async()=>window.testMap=(await import(document.querySelector('script[type="module"]').src)).map);
+    await page.evaluate(async()=>window.testMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map);
     await page.waitForFunction(()=>testMap.areTilesLoaded()&&testMap.queryRenderedFeatures({layers:['service-routes']}).length>0,{},{timeout:60000});
     const actual=await page.evaluate(profile=>testMap.queryRenderedFeatures({layers:['service-routes']}).map(f=>({id:f.properties.id,binding:f.properties.frequency_operator_binding,rate:f.properties['frequency_'+profile],expected:profile==='equal'?3.5:f.properties['frequency_width_'+profile],width:f.layer.paint['line-width']})),profile);
     assert.ok(actual.every(f=>f.id==='relation-10'),'timetable adds no route identity');
+    if(variant==='overlap'){
+     assert.ok(actual.length&&actual.every(f=>f.rate===undefined&&Math.abs(f.width-3.5)<1e-5));
+     const {x,y}=await page.evaluate(()=>testMap.project([139.715,35.68]));
+     await page.mouse.click(x,y);
+     const details=page.locator('#detail-content');
+     await details.getByText('Timetable matching',{exact:true}).waitFor();
+     const text=await details.innerText();
+     assert.match(text,/Several timetable sources matched this section/);
+     assert.match(text,/counts were withheld/);
+     assert.doesNotMatch(text,/\d+ trains? per hour|Frequency source and terms/);
+     await page.screenshot({path:`browser-review/timetable-frequency-${engine}-overlap.png`});
+     continue;
+    }
     if(profile!=='equal')assert.deepEqual([...new Set(actual.map(f=>f.rate))].sort((a,b)=>a-b),rates);
     if(variant==='operator-binding')assert.ok(actual.every(f=>f.binding==='fixture-operator'));
     for(const f of actual)assert.ok(Math.abs(f.width-f.expected)<1e-5,`${engine} ${profile}: actual renderer width ${f.width} follows ${f.expected}`);

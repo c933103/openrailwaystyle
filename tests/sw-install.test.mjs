@@ -767,28 +767,44 @@ test('hidden-mask release refreshes the app and executable guard through the exi
 // unchanged and cannot resolve through the checkout or the network.
 const requestSource = readFileSync(new URL('../styles/asset-request.mjs',import.meta.url),'utf8');
 const distanceSource = readFileSync(new URL('../styles/local-distance.mjs',import.meta.url),'utf8');
+const snapshotSource = readFileSync(new URL('../styles/power-snapshot.mjs',import.meta.url),'utf8');
+const windowSource = readFileSync(new URL('../styles/power-window.mjs',import.meta.url),'utf8');
+const powerWorkerSource = readFileSync(new URL('../styles/power-window-worker.mjs',import.meta.url),'utf8');
 const withCurrentDependencies = bodies => new Map(bodies)
+  .set(new URL('power-snapshot.mjs',scope).pathname,snapshotSource)
+  .set(new URL('power-window.mjs',scope).pathname,windowSource)
+  .set(new URL('power-window-worker.mjs',scope).pathname,powerWorkerSource)
   .set(new URL('asset-request.mjs',scope).pathname,requestSource)
   .set(new URL('local-distance.mjs',scope).pathname,distanceSource);
-async function cachedModule(worker, version, entry, dependency, expected) {
+async function cachedModule(worker, version, entry, dependencies, parents={}) {
   const url = new URL(entry+'?v='+version,scope);
   const module = new vm.SourceTextModule(await (await worker.request(url.href)).text(), {identifier:url.href});
-  let links = 0;
+  const missing = new Map(Object.entries(dependencies).map(([name,code])=>['./'+name+'?v='+version,code]));
   await module.link(async (path, parent) => {
-    assert.equal(parent,module);
-    assert.equal(path,'./'+dependency+'?v='+version);
+    const file=path.slice(2).split('?')[0];
+    assert.equal(parent.identifier,new URL((parents[file]||entry)+'?v='+version,scope).href);
+    assert.ok(missing.has(path),'unexpected offline dependency '+path);
+    const expected=missing.get(path);
     const identifier = new URL(path,parent.identifier).href;
     const code = await (await worker.request(identifier)).text();
     assert.equal(code,expected);
-    links++;
+    missing.delete(path);
     return new vm.SourceTextModule(code,{identifier});
   });
-  assert.equal(links,1);
+  assert.deepEqual([...missing.keys()],[]);
   await module.evaluate();
   return module.namespace;
 }
-const cachedPowerModule = (worker,version) => cachedModule(worker,version,'power-facilities.mjs','asset-request.mjs',requestSource);
-const cachedDeparturesModule = (worker,version) => cachedModule(worker,version,'departures.mjs','local-distance.mjs',distanceSource);
+async function cachedPowerModule(worker,version) {
+  const url=new URL('power-window-worker.mjs?v='+version,scope);
+  const workerCode=await (await worker.request(url.href)).text();
+  assert.equal(workerCode,powerWorkerSource);
+  assert.ok(workerCode.includes('./power-window.mjs?v='+version));
+  return cachedModule(worker,version,'power-facilities.mjs',{
+    'power-snapshot.mjs':snapshotSource,'asset-request.mjs':requestSource,'power-window.mjs':windowSource
+  },{'asset-request.mjs':'power-snapshot.mjs','power-window.mjs':'power-snapshot.mjs'});
+}
+const cachedDeparturesModule = (worker,version) => cachedModule(worker,version,'departures.mjs',{'local-distance.mjs':distanceSource});
 
 test('Power presentation upgrades a compact old module graph without mixing cached releases',async()=>{
   // These are deliberately synthetic compatibility responses, not archived
@@ -1078,7 +1094,7 @@ test('search row-isolation release updates cached app/model together and retains
   const html=readFileSync(new URL('../styles/index.html',import.meta.url),'utf8');
   const version=html.match(/src="app\.mjs\?v=([\w.-]+)"/)[1];
   assert.notEqual(version,previous,'the changed search parser requires a fresh release token');
-  const paths=['app.mjs','map-model.mjs','speed-tags.mjs','stage-gauges.mjs','station-search-keys.mjs','platform-length.mjs','railway-visibility.mjs', 'rail-source-catalog.mjs','axle-load.mjs','service-frequency.mjs','owner-color.mjs', 'control-evidence.mjs', 'supply-list.mjs'];
+  const paths=['app.mjs','map-model.mjs','speed-tags.mjs','stage-gauges.mjs','control-tags.mjs','owner-tags.mjs','station-search-keys.mjs','station-spelling.mjs','platform-length.mjs','railway-visibility.mjs', 'rail-source-catalog.mjs','axle-load.mjs','service-frequency.mjs','owner-color.mjs', 'control-evidence.mjs', 'supply-list.mjs'];
   const current=new Map(paths.map(path=>[new URL(path,scope).pathname,readFileSync(new URL('../styles/'+path,import.meta.url),'utf8')]));
   // Compact preceding-cache payloads exercise version isolation, not historical
   // source reconstruction. New module bytes are exact current build inputs.
@@ -1099,7 +1115,11 @@ test('search row-isolation release updates cached app/model together and retains
   async function load(url){
     const parsed=new URL(url,scope);assert.equal(parsed.origin,new URL(scope).origin);
     assert.equal(parsed.searchParams.get('v'),version,'each imported module is pinned to the same release');
-    if(!modules.has(parsed.href))modules.set(parsed.href,new vm.SourceTextModule(await(await next.request(parsed.href)).text(),{identifier:parsed.href}));
+    if(!modules.has(parsed.href)){
+      const source=await(await next.request(parsed.href)).text();
+      assert.equal(source,withCurrentDependencies(current).get(parsed.pathname),'current offline cache must serve '+parsed.pathname);
+      modules.set(parsed.href,new vm.SourceTextModule(source,{identifier:parsed.href}));
+    }
     return modules.get(parsed.href);
   }
   const model=await load('map-model.mjs?v='+version);
@@ -1107,6 +1127,9 @@ test('search row-isolation release updates cached app/model together and retains
   const {searchResponse,searchResults,tileStations}=model.namespace;
   const feature={properties:{name:'Ōji'},geometry:{type:'Point',coordinates:[139.74,35.75]}};
   assert.equal(tileStations([feature],'Oji')[0]?.name,'Ōji','the updated search keys work offline');
+  const railway={...feature,properties:{name:'Ōji',uic_name:'Royal Station;3456789',uic_ref:'3456789'}};
+  assert.equal(tileStations([railway],'Royal Station')[0]?.name,'Ōji','offline UIC names locate the station and preserve its label');
+  assert.equal(tileStations([railway],'3456789').length,0,'a UIC number is not a name');
   const station={name:'Synthetic station',latitude:51.5,longitude:-.1};
   assert.equal(searchResponse([null,station],'facility').invalid,1);
   assert.equal(searchResults([null,station],[{name:'Unknown location',lat:null,lon:''}]).rail.length,1);

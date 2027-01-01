@@ -20,7 +20,7 @@ try {
   await page.goto(base+'?relief=0&inactive=0&transport=0#3/0/0',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.body.dataset.mapReady==='true',null,{timeout:60000});
   await page.evaluate(async()=>{
-    window.retryMap=(await import(document.querySelector('script[type="module"]').src)).map;
+    window.retryMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;
     window.metadataEvents=[];
     retryMap.on('error',event=>{if(event.sourceId?.startsWith('fixture-'))metadataEvents.push({source:event.sourceId,status:event.error?.status,message:event.error?.message});});
     for(const name of ['permanent','transient'])retryMap.addSource(`fixture-${name}`,{type:'vector',url:`https://metadata.test/${name}.json`});
@@ -64,7 +64,7 @@ async function checkPartialRecovery(type) {
   await page.goto(base+'?relief=0&inactive=0&transport=0#2/0/0',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.body.dataset.mapReady==='true',null,{timeout:60000});
   await page.evaluate(async type=>{
-    window.partialMap=(await import(document.querySelector('script[type="module"]').src)).map;
+    window.partialMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;
     window.partialEvents=[];
     for(const eventType of ['error','sourcedata'])partialMap.on(eventType,event=>{
       if(event.sourceId!=='fixture-partial')return;

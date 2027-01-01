@@ -12,7 +12,7 @@ import {feedBindingIndex,feedBindingForSource} from './timetable-feed-bindings.m
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 // Preserve JSON.stringify([...routes, ...ways]) in insertion order without
 // materialising the entire worldwide table as one array and string.
-function tableDigest(table) {
+export function tableDigest(table) {
   const digest = createHash('sha256').update('[');
   let first = true;
   for (const rows of [table.routes, table.ways]) for (const row of rows.values()) {
@@ -223,7 +223,10 @@ export function createTimetableMatcher(table,{now=Date.now(),operatorBindings,fe
       const keys=[...agencyNames(agency,operatorBinding).flatMap(n=>{const prefix=`${kind(route.route_type)}|${n}|`;return [prefix+'ref:'+reference(route.route_short_name),prefix+'name:'+text(route.route_long_name)];}),
         ...namespaces.flatMap(ns=>[route.route_id,...(route.source_route_ids||[])].map(id=>`gtfs|${ns}|${id}`))];
       const candidates=[...new Set(keys.flatMap(key=>[...(metadata.get(key)||[])]))].filter(g=>metadataMatch(g.route,route,agency,feed.source,operatorBinding,feedBinding));
-      for(const g of candidates)g.lookup ||= spatial(edges(g.lines));
+      for(const g of candidates){
+        g.lookup ||= spatial(edges(g.lines));
+        g.considered=true;
+      }
       // Full supplied path coverage prevents a short common corridor from
       // certifying an unrelated service or a same-ref branch in another place.
       const pathEdges=sourceSegments.flatMap(s=>edges([s.geometry]));
@@ -238,6 +241,7 @@ export function createTimetableMatcher(table,{now=Date.now(),operatorBindings,fe
         !review.through_relations.every(id=>group.route.relations.includes(id))||
         serviceGroupDigest(table,group.route)!==review.group_sha256);
       if(!group||changed){
+        if(candidatesCovered.length>1)for(const g of candidatesCovered)g.ambiguous=true;
         summary[candidatesCovered.length>1?'ambiguousRoutes':'unmatchedRoutes']++;
         const reason=!pathEdges.length?'no_usable_path_segments':pathMetres<500?'path_below_spatial_threshold':
           changed?'reviewed_service_group_changed':
@@ -252,6 +256,7 @@ export function createTimetableMatcher(table,{now=Date.now(),operatorBindings,fe
         }
         continue;
       }
+      group.matched=true;
       matched.add(route.route_id);
       const intern=new Map();
       const indexed=sourceSegments.flatMap(s=>{
@@ -278,7 +283,16 @@ export function createTimetableMatcher(table,{now=Date.now(),operatorBindings,fe
     summary.mappedRoutes=matched.size;summary.routesWithProfiles=applied.size;summaries.push(summary);
   }
   function finish(){
-    const rows=[],records=[],byRecord=new Map(),usedSources=new Set(),appliedBySource=new Map();let conflicts=0;
+    const rows=[],records=[],byRecord=new Map(),usedSources=new Set(),appliedBySource=new Map();
+    // Explanations describe this matching run over this exact OSM table.
+    // An empty input is not evidence that a service had no candidate.
+    const diagnostics={services:[],withheld:[]};
+    if(summaries.some(s=>s.feedRoutes>0))for(const g of groups.values()){
+      if(!g.ways.length)continue;
+      const reason=g.matched?'matched':g.ambiguous?'ambiguous':g.considered?'unconfirmed':'no_identity';
+      diagnostics.services.push({relation:g.route.relation,reason});
+    }
+    diagnostics.services.sort((a,b)=>a.relation-b.relation);
     for(const item of observations.values()){
       // Different route records in one feed may be separate services. Never
       // sum or collapse them merely because their rates happen to agree.
@@ -286,8 +300,16 @@ export function createTimetableMatcher(table,{now=Date.now(),operatorBindings,fe
       if(!values.length)continue;
       const perSource=Map.groupBy(values,v=>v.source);
       const duplicateEvidence=values.every(v=>/^[a-f0-9]{64}$/.test(v.archive||'')&&/^[a-f0-9]{64}$/.test(v.signature||''))&&new Set(values.map(v=>hash([v.archive,v.signature,v.scope]))).size===1;
-      const conflict=[...perSource.values()].some(v=>new Set(v.map(x=>x.route)).size>1)||perSource.size>1&&!duplicateEvidence||new Set(values.map(v=>measurement(v.result))).size>1;
-      if(conflict){conflicts++;continue;}
+      const reason=[...perSource.values()].some(v=>new Set(v.map(x=>x.route)).size>1)?'multiple_routes':
+        perSource.size>1&&!duplicateEvidence?'independent_sources':
+        new Set(values.map(v=>measurement(v.result))).size>1?'different_profiles':null;
+      if(reason){
+        const {way,relation,line,edge}=item;
+        // No measurements, sources or shape coordinates leave this branch.
+        const until=Math.min(...values.map(v=>v.result.properties.frequency_until));
+        diagnostics.withheld.push({way,relation,line,edge,reason,until});
+        continue;
+      }
       const result=structuredClone(values.reduce((a,b)=>a.result.properties.frequency_until<=b.result.properties.frequency_until?a:b).result);
       for(const kind of ['operator','feed']){
         const pin=`frequency_${kind}_binding`,proof=`frequency_${kind}_evidence`;
@@ -310,9 +332,10 @@ export function createTimetableMatcher(table,{now=Date.now(),operatorBindings,fe
         for(const value of values.filter(v=>v.source===source))stats.routes.add(value.route);
       }
     }
-    rows.sort((a,b)=>a.way-b.way||a.relation-b.relation||a.line-b.line||a.edge-b.edge);
-    return {schema:1,matcher_revision:TIMETABLE_MATCHER_REVISION,osm_sha256:tableDigest(table),records,sections:rows,
-      feeds:summaries.filter(s=>usedSources.has(s.id)).map(s=>({...s,routesWithProfiles:appliedBySource.get(s.id).routes.size,availableSegments:appliedBySource.get(s.id).sections})),matching:{feeds:summaries.map(({source,...s})=>({...s,routesWithProfiles:appliedBySource.get(s.id)?.routes.size||0,availableSegments:appliedBySource.get(s.id)?.sections||0})),sections:rows.length,conflictingSections:conflicts}};
+    const order=(a,b)=>a.way-b.way||a.relation-b.relation||a.line-b.line||a.edge-b.edge;
+    rows.sort(order);diagnostics.withheld.sort(order);
+    return {schema:1,matcher_revision:TIMETABLE_MATCHER_REVISION,osm_sha256:tableDigest(table),records,sections:rows,diagnostics,
+      feeds:summaries.filter(s=>usedSources.has(s.id)).map(s=>({...s,routesWithProfiles:appliedBySource.get(s.id).routes.size,availableSegments:appliedBySource.get(s.id).sections})),matching:{feeds:summaries.map(({source,...s})=>({...s,routesWithProfiles:appliedBySource.get(s.id)?.routes.size||0,availableSegments:appliedBySource.get(s.id)?.sections||0})),sections:rows.length,conflictingSections:diagnostics.withheld.length}};
   }
   return {addFeed,finish};
 }
@@ -330,12 +353,52 @@ export function indexTimetableSections(artifact){
     const key=`${row.way}:${row.relation}:${row.line}:${row.edge}`;if(seen.has(key))throw new Error('Duplicate timetable section');seen.add(key);
     if(!byWay.has(row.way))byWay.set(row.way,[]);byWay.get(row.way).push({...row,record:artifact.records[row.record]});
   }
+  validateDiagnostics(artifact,seen);
   return byWay;
 }
 
+function validateDiagnostics(artifact,seen){
+  const d=artifact.diagnostics;
+  if(d===undefined&&!(artifact.matcher_revision>=12))return;
+  const exact=(value,keys)=>value&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
+  const id=v=>Number.isSafeInteger(v)&&v>0;
+  const offset=v=>Number.isSafeInteger(v)&&v>=0;
+  if(!exact(d,['services','withheld'])||!Array.isArray(d.services)||!Array.isArray(d.withheld)||
+    !/^[a-f0-9]{64}$/.test(artifact.osm_sha256)||d.withheld.length!==artifact.matching?.conflictingSections)
+    throw new Error('Invalid timetable matching diagnostics');
+  const services=new Map();
+  for(const row of d.services){
+    if(!exact(row,['relation','reason'])||!id(row.relation)||services.has(row.relation)||
+       !['matched','ambiguous','unconfirmed','no_identity'].includes(row.reason))throw new Error('Invalid service matching reason');
+    services.set(row.relation,row.reason);
+  }
+  for(const row of artifact.sections)if(services.get(row.relation)!=='matched')throw new Error('Inconsistent timetable matching reason');
+  for(const row of d.withheld){
+    if(!exact(row,['way','relation','line','edge','reason','until'])||!id(row.way)||services.get(row.relation)!=='matched'||
+       !offset(row.line)||!offset(row.edge)||!Number.isFinite(row.until)||row.until<=0||
+       !['multiple_routes','independent_sources','different_profiles'].includes(row.reason))throw new Error('Invalid withheld timetable section');
+    const key=`${row.way}:${row.relation}:${row.line}:${row.edge}`;
+    if(seen.has(key))throw new Error('Duplicate timetable section');
+    seen.add(key);
+  }
+}
+
+// Candidate competition can change if a *different* OSM service changes.
+// Suppress explanations on a changed snapshot, even when individual applied
+// sections can still bind safely. Older artifacts cannot certify a cause.
+function boundReasons(artifact,alignment){
+  const d=artifact.diagnostics;
+  if(!d?.services.length||!alignment?.matches)return undefined;
+  return {services:new Map(d.services.map(r=>[r.relation,r.reason])),withheld:Map.groupBy(d.withheld,r=>r.way)};
+}
+
 export function bindTimetableSections(table,artifact){
-  const index=indexTimetableSections(artifact),bound=new Map();let staleSections=0;
-  if (!index.size) return {sections:bound,staleSections};
+  const index=indexTimetableSections(artifact),bound=new Map();
+  const selected = artifact.osm_sha256 ? tableDigest(table) : null;
+  const alignment = selected ? {selected, aggregate:artifact.osm_sha256, matches:selected===artifact.osm_sha256} : null;
+  const reasons=boundReasons(artifact,alignment);
+  let staleSections=0;
+  if (!index.size) return {sections:bound,staleSections,reasons,alignment};
   const service=serviceRoutes(table),groups=new Map();
   for(const [id,sections] of index){
     const way=table.ways.get(id);if(!way){staleSections+=sections.length;continue;}
@@ -354,7 +417,7 @@ export function bindTimetableSections(table,artifact){
     }
     if(valid.length)bound.set(id,valid);
   }
-  return {sections:bound,staleSections};
+  return {sections:bound,staleSections,reasons,alignment};
 }
 
 /**

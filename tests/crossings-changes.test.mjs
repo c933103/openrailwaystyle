@@ -94,10 +94,10 @@ test('a crossing\'s changes, and those of the railway ways through it, deletions
   assert.deepEqual(affected, [2, 3, 4, 5, 6, 7], 'a deleted node is not read again');
   assert.deepEqual(recheck, [2], 'left the selection: moved away or retagged, read again before removing');
   const query = crossingData.crossingChangesQuery([0, 0, 45, 45], '2026-10-01T00:00:00Z');
-  assert.equal(query, '[out:xml][timeout:180][maxsize:268435456][adiff:"2026-10-01T00:00:00Z"];(node[railway=level_crossing](0,0,45,45);node[railway=crossing](0,0,45,45);)->.c;(.c;way(bn.c)[railway];);out meta;');
+  assert.equal(query, '[out:xml][timeout:180][maxsize:268435456][adiff:"2026-10-01T00:00:00Z"];(node[railway=level_crossing](0,0,45,45);node[railway=crossing](0,0,45,45);node[railway=tram_level_crossing](0,0,45,45);node[railway=tram_crossing](0,0,45,45);)->.c;(.c;way(bn.c)[railway];);out meta;');
   // The rows of given ids: the same minor logic and markers as a region query.
   const rows = crossingData.crossingRowsQuery([3, 4], AT), region = crossingData.regionQuery([0, 0, 45, 45]);
-  assert.ok(rows.includes('node(id:3,4)[railway~"^(level_crossing|crossing)$"]->.c;'));
+  assert.ok(rows.includes('node(id:3,4)[railway~"^(level_crossing|crossing|tram_level_crossing|tram_crossing)$"]->.c;'));
   assert.equal(rows.slice(rows.indexOf('->.c;')), region.slice(region.indexOf('->.c;')));
   assert.throws(() => crossingData.crossingRowsQuery([], AT), /Invalid/);
   assert.throws(() => crossingData.crossingChangesQuery([0, 0, 1, 1], 'yesterday'), /Invalid/);
@@ -196,7 +196,7 @@ test('a crossing that left a region is read again: its row there goes, and the r
 test('every request of a run describes one database time, the watermark it saves', async t => {
   // The queries: changes up to that time, rows and full regions at it.
   assert.equal(crossingData.crossingChangesQuery([0, 0, 45, 45], '2026-10-01T00:00:00Z', AT),
-    `[out:xml][timeout:180][maxsize:268435456][adiff:"2026-10-01T00:00:00Z","${AT}"];(node[railway=level_crossing](0,0,45,45);node[railway=crossing](0,0,45,45);)->.c;(.c;way(bn.c)[railway];);out meta;`);
+    `[out:xml][timeout:180][maxsize:268435456][adiff:"2026-10-01T00:00:00Z","${AT}"];(node[railway=level_crossing](0,0,45,45);node[railway=crossing](0,0,45,45);node[railway=tram_level_crossing](0,0,45,45);node[railway=tram_crossing](0,0,45,45);)->.c;(.c;way(bn.c)[railway];);out meta;`);
   assert.match(crossingData.crossingRowsQuery([3], AT), new RegExp(`^\\[out:csv\\([^)]*\\)\\]\\[timeout:180\\]\\[date:"${AT}"\\];node\\(id:3\\)`));
   assert.match(crossingData.regionQuery([0, 0, 45, 45], AT), new RegExp(`\\[timeout:180\\]\\[date:"${AT}"\\];\\(node\\[railway=level_crossing\\]`));
   assert.equal(crossingData.regionQuery([0, 0, 45, 45]), crossingData.regionQuery([0, 0, 45, 45], undefined), 'the extraction version reads the undated form');

@@ -29,7 +29,7 @@ async function finishFrame(){
   // Flush camera/style changes before testing the new tile set. Require a
   // quiet network interval because custom protocols may start follow-up work.
   await page.evaluate(async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     await new Promise(resolve=>{map.once('render',resolve);map.triggerRepaint();});
   });
   const until=Date.now()+120000;
@@ -48,7 +48,7 @@ async function finishFrame(){
   // symbols are placed over later frames. MapLibre fires 'idle' only once
   // tiles, placement and transitions are all complete.
   await page.evaluate(async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     // A map which is already idle need not emit another idle event. The
     // previous unconditional listener added a 30-second wait to such captures.
     if (map.loaded() && !map.isMoving()) return;
@@ -63,7 +63,7 @@ async function finishFrame(){
   // before capture, rather than letting another asynchronous frame replace it.
   await page.waitForTimeout(1000);
   await page.evaluate(async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     await new Promise(resolve=>{map.once('render',resolve);map.triggerRepaint();});
     const canvas=map.getCanvas();
     (canvas.getContext('webgl2')||canvas.getContext('webgl'))?.finish();
@@ -77,7 +77,7 @@ async function expectMap(condition,message,argument){
 }
 async function moveTo(zoom,lng,lat){
   await page.evaluate(async({zoom,lng,lat})=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     map.jumpTo({zoom,center:[lng,lat]});
   },{zoom,lng,lat});
 }
@@ -174,7 +174,7 @@ try{
   // Pan northwest at the SAME zoom before any visit to zoom 8.
   await moveTo(7,128.1,35.65);
   await waitUntil(page,async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     // The borders below come from the basemap, which can load after the railway.
     return Math.abs(map.getCenter().lng-128.1)<0.01
       && (map.getSource('inactiveRegional') && map.isSourceLoaded('inactiveRegional'))
@@ -186,7 +186,7 @@ try{
   console.log('PASS: 남부내륙선 rendered after pan at zoom 7, before visiting zoom 8');
   console.log('Inspecting rendered line extent, stations and borders');
   const rendered = await page.evaluate(async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     const features=map.queryRenderedFeatures();
     const nambu=features.filter(f=>f.source==='inactiveRegional' && /남부내륙/.test(f.properties.name));
     const coordinates=nambu.flatMap(f=>f.geometry.type==='LineString'?f.geometry.coordinates:f.geometry.coordinates.flat());
@@ -206,7 +206,7 @@ try{
   await page.selectOption('#language','en');
   await moveTo(10,128.12,35.17);
   await waitUntil(page,async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     return Math.abs(map.getZoom()-10)<0.01 && (map.getSource('railway') && map.isSourceLoaded('railway')) && map.queryRenderedFeatures().some(f=>f.layer.id.endsWith('-names') && !f.layer.id.startsWith('station-'));
   },undefined,{timeout:45000});
   console.log('PASS: railway names rendered at zoom 10');
@@ -215,13 +215,13 @@ try{
   console.log('DETAIL_IMAGE_START'+detail.toString('base64')+'DETAIL_IMAGE_END');
   await page.selectOption('#language','fr');
   await waitUntil(page,async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     return (map.getSource('stations') && map.isSourceLoaded('stations')) && map.queryRenderedFeatures().some(f=>f.source==='stations' && f.properties.atlas_language==='fr' && !f.properties['name:fr'] && f.properties['name:en'] && f.properties.atlas_name===f.properties['name:en']);
   },undefined,{timeout:120000});
   console.log('PASS: French station labels use fetched English names when French is absent');
   await page.locator('[data-mode="infrastructure"]').click();
   await waitUntil(page,async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     const features=map.queryRenderedFeatures();
     return ['structure-bridge-edge','structure-tunnel'].every(id=>features.some(f=>f.layer.id===id));
   },undefined,{timeout:45000});
@@ -232,7 +232,7 @@ try{
   // Tracks side by side, counted from the mapped geometry: Tokyo station.
   await moveTo(14,139.7690,35.6870);
   await expectMap(async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     const labels=map.queryRenderedFeatures({layers:['infrastructure-track-count']});
     const stations=map.queryRenderedFeatures({layers:['infrastructure-station-tracks']});
     return labels.some(f=>f.properties.tracks>=4) && labels.some(f=>f.properties.tracks===2) && stations.some(f=>f.properties.tracks>=15);
@@ -242,7 +242,7 @@ try{
   // Bridges and tunnels are marked in every view, not only Infrastructure.
   await page.locator('[data-mode="gauge"]').click();
   await expectMap(async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     const features=map.queryRenderedFeatures();
     return map.getLayoutProperty('infrastructure-tracks','visibility')==='none' && features.some(f=>f.layer.id==='structure-bridge-edge') && features.some(f=>f.layer.id==='gauge-tracks' && f.properties.gaugeint0>0);
   },'Gauge view must draw gauges with bridge outlines');
@@ -252,7 +252,7 @@ try{
   await page.locator('[data-mode="control"]').click();
   await moveTo(6,10,50.5);
   await expectMap(async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     const codes=new Set(map.queryRenderedFeatures({layers:['control-overview']}).map(f=>f.properties.train_protection0));
     const legend=document.getElementById('legend').textContent;
     return codes.has('pzb') && legend.includes('PZB') && legend.includes('LZB');
@@ -261,7 +261,7 @@ try{
   await page.locator('[data-mode="electrification"]').click();
   await moveTo(6,4,47);
   await expectMap(async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     const hz=new Set(map.queryRenderedFeatures({layers:['electrification-overview']}).map(f=>f.properties.frequency));
     return hz.has(0) && hz.has(50) && document.getElementById('legend').textContent.includes('AC 50 Hz');
   },'Power view must show DC and 50 Hz AC lines in France');
@@ -270,7 +270,7 @@ try{
   await page.locator('[data-mode="loading"]').click();
   await moveTo(9,-0.5,51.6);
   await expectMap(async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     const values=new Set(map.queryRenderedFeatures({layers:['loading-tracks']}).map(f=>f.properties.loading_gauge).filter(Boolean));
     const legend=document.getElementById('legend').textContent;
     return values.size>1 && /W\d/.test(legend);
@@ -279,14 +279,14 @@ try{
   await page.locator('[data-mode="infrastructure"]').click();
   await moveTo(8,129.4,36.3);
   await waitUntil(page,async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     const contours=map.queryRenderedFeatures().filter(f=>f.layer.id==='terrain-contours');
     return Math.abs(map.getCenter().lng-129.4)<0.01 && (map.getSource('contours') && map.isSourceLoaded('contours')) && contours.some(f=>f.properties.ele<0) && contours.some(f=>f.properties.ele>0);
   },undefined,{timeout:120000});
   console.log('PASS: both land elevation and negative seabed contours rendered');
   await finishFrame();
   await expectMap(async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     const features=map.queryRenderedFeatures().filter(f=>f.source==='contours');
     return features.some(f=>f.layer.id==='terrain-contour-labels');
   },'Major contours should have visible elevation labels');
@@ -296,18 +296,18 @@ try{
   // zoom-10 data is used there.
   await moveTo(12,119.5,24.5);
   await expectMap(async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     return !map.isMoving() && map.queryRenderedFeatures().some(f=>f.layer.id==='terrain-seabed-contours-close' && f.properties.ele<0);
   },'Seabed contours must render at zoom 12 in the Taiwan Strait');
   await moveTo(6,119.8,24.3);
   await expectMap(async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     return !map.isMoving() && map.queryRenderedFeatures().some(f=>f.layer.id==='terrain-seabed-contours' && f.properties.ele===-50);
   },'Shelf contours must render at zoom 6 over the Taiwan Strait');
   console.log('PASS: seabed contours at zooms 6 and 12');
   await moveTo(8,129.4,36.3);
   await expectMap(async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     const features=map.queryRenderedFeatures();
     return features.some(f=>f.layer.id==='water') && features.filter(f=>f.layer.id.startsWith('station-')).length>5;
   },'Completed contour view must retain basemap water and station symbols');
@@ -318,13 +318,13 @@ try{
   assert.equal(await page.locator('#main-view').isHidden(),true,'settings replace the map controls');
   await page.locator('#inactive').uncheck();
   await waitUntil(page,async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     return map.getLayoutProperty('inactive-regional-construction','visibility')==='none' && !map.queryRenderedFeatures().some(f=>f.source==='inactiveRegional');
   },undefined,{timeout:30000});
   await page.locator('#inactive').check();
   await page.locator('#relief').uncheck();
   await waitUntil(page,async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     return map.getLayoutProperty('terrain-contours','visibility')==='none' && !map.queryRenderedFeatures().some(f=>f.source==='contours');
   },undefined,{timeout:30000});
   await page.locator('#relief').check();
@@ -339,7 +339,7 @@ try{
   assert.ok(requests.some(url=>url.includes('standard_railway_text_stations')&&url.includes('lang=en')),'Translated station tiles requested');
   await page.selectOption('#language','zh-Hant');
   await waitUntil(page,async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     return (map.getSource('stations') && map.isSourceLoaded('stations')) && map.queryRenderedFeatures().some(f=>f.source==='stations' && f.properties.atlas_language==='zh-Hant' && /\p{Script=Hangul}/u.test(f.properties.name||'') && /\p{Script=Han}/u.test(f.properties.atlas_name||''));
   },undefined,{timeout:120000});
   console.log('PASS: Chinese language selects recorded ideographic names for Korean stations');
@@ -356,13 +356,13 @@ try{
   await page.selectOption('#language','zh-Hans');
   await moveTo(7,116.4,30.5);
   await waitUntil(page,async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     return Math.abs(map.getCenter().lng-116.4)<0.01 && Math.abs(map.getZoom()-7)<0.01 && !map.isMoving() && ['stationMed','openmaptiles','railway','relief'].every(id=>map.getSource(id) && map.isSourceLoaded(id)) && map.queryRenderedFeatures().filter(f=>f.layer.id.startsWith('station-') && f.geometry.type==='Point' && f.geometry.coordinates[0]>110 && f.geometry.coordinates[0]<125).length>5;
   },undefined,{timeout:120000});
   await page.locator('#collapse').click();
   await finishFrame();
   await expectMap(async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     return map.queryRenderedFeatures().filter(f=>f.layer.id.startsWith('station-') && f.properties.atlas_language==='zh-Hans').length>5;
   },'Completed Chinese view must retain station labels');
   assert.equal(await page.locator('#map-status.error').count(),0,'Cancelled old requests must not leave a load-failure warning');
@@ -372,10 +372,10 @@ try{
   console.log('Checking mouse panning over a dense city, compass and units');
   await moveTo(12,139.765,35.68);
   await waitUntil(page,async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     return !map.isMoving() && ['stations','railway','openmaptiles'].every(id=>map.getSource(id) && map.isSourceLoaded(id)) && map.queryRenderedFeatures().filter(f=>f.layer.id.startsWith('station-')).length>10;
   },undefined,{timeout:120000});
-  const centre=()=>page.evaluate(async()=>{const {map}=await import(document.querySelector('script[type="module"]').src);const c=map.getCenter();return [c.lng,c.lat];});
+  const centre=()=>page.evaluate(async()=>{const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);const c=map.getCenter();return [c.lng,c.lat];});
   const before=await centre(), started=Date.now();
   await page.mouse.move(900,450); await page.mouse.down();
   for(let i=1;i<=30;i++) await page.mouse.move(900-i*8,450-i*4);
@@ -386,18 +386,18 @@ try{
   assert.ok(Math.abs(after[0]-before[0])>0.005,'A mouse drag must pan the map in a dense area');
   const compass=await page.locator('.maplibregl-ctrl-compass').boundingBox(), zoomIn=await page.locator('.maplibregl-ctrl-zoom-in').boundingBox();
   assert.ok(compass && zoomIn && compass.y<zoomIn.y,'The compass sits above the zoom buttons');
-  await page.evaluate(async()=>{const {map}=await import(document.querySelector('script[type="module"]').src);map.setBearing(40);});
+  await page.evaluate(async()=>{const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);map.setBearing(40);});
   await page.locator('.maplibregl-ctrl-compass').click();
   // A compass reset must finish its camera movement as well as reach north.
   // Do not stop the camera from the test or relax the movement assertion.
-  await waitUntil(page,async()=>{const {map}=await import(document.querySelector('script[type="module"]').src);return Math.abs(map.getBearing())<0.5 && !map.isMoving();},undefined,{timeout:30000});
+  await waitUntil(page,async()=>{const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);return Math.abs(map.getBearing())<0.5 && !map.isMoving();},undefined,{timeout:30000});
   console.log('PASS: compass resets north');
   await page.locator('#collapse').click();
   await page.locator('[data-mode="speed"]').click();
   await page.selectOption('#units','imperial');
   assert.match(await page.locator('#legend').textContent(),/mph/);
   assert.match(await page.locator('.maplibregl-ctrl-scale').textContent(),/ft|mi/);
-  await waitUntil(page,async()=>{const {map}=await import(document.querySelector('script[type="module"]').src);return JSON.stringify(map.getLayoutProperty('speed-labels','text-field')).includes('mph');},undefined,{timeout:10000});
+  await waitUntil(page,async()=>{const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);return JSON.stringify(map.getLayoutProperty('speed-labels','text-field')).includes('mph');},undefined,{timeout:10000});
   await page.selectOption('#units','metric');
   assert.match(await page.locator('.maplibregl-ctrl-scale').textContent(),/km|\bm\b/);
   console.log('PASS: units switch legend, scale bar and speed labels');
@@ -412,7 +412,7 @@ try{
   assert.ok(Math.abs(await headerTop()-panelTop)<2,'the header stays at the top of the scrolled panel');
   await page.locator('.panel').evaluate(panel=>{panel.scrollTop=0;});
   console.log('PASS: coordinates copied; panel header stays visible when scrolling');
-  const zoomNow=()=>page.evaluate(async()=>{const {map}=await import(document.querySelector('script[type="module"]').src);return map.getZoom();});
+  const zoomNow=()=>page.evaluate(async()=>{const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);return map.getZoom();});
   const zoomBefore=await zoomNow();
   await page.locator('button.atlas-ctrl[title^="More detail"]').click();
   assert.equal(await page.locator('#map.detail').count(),1);
@@ -426,9 +426,9 @@ try{
   const zoomed=await zoomNow();
   // Zoom animations are time-based and slow in software rendering: wait for them.
   await page.locator('.maplibregl-ctrl-zoom-in').click();
-  await expectMap(async z=>{const {map}=await import(document.querySelector('script[type="module"]').src);return !map.isMoving() && map.getZoom()>z+0.9;},'The zoom button must work in detail mode',zoomed);
+  await expectMap(async z=>{const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);return !map.isMoving() && map.getZoom()>z+0.9;},'The zoom button must work in detail mode',zoomed);
   await page.locator('.maplibregl-ctrl-zoom-out').click();
-  await expectMap(async z=>{const {map}=await import(document.querySelector('script[type="module"]').src);return !map.isMoving() && Math.abs(map.getZoom()-z)<0.1;},'The zoom-out button must work in detail mode',zoomed);
+  await expectMap(async z=>{const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);return !map.isMoving() && Math.abs(map.getZoom()-z)<0.1;},'The zoom-out button must work in detail mode',zoomed);
   const detailShot=await page.screenshot({path:'browser-review/more-detail.jpg',type:'jpeg',quality:55});
   console.log('DETAILVIEW_IMAGE_START'+detailShot.toString('base64')+'DETAILVIEW_IMAGE_END');
   // Next level: two zoom levels further in, drawn at a quarter.
@@ -438,7 +438,7 @@ try{
   assert.ok(Math.abs(await zoomNow()-atFirst-1)<0.01,'The second level shows two zoom levels further in');
   assert.match(await page.locator('button.atlas-ctrl[title^="More detail"]').getAttribute('title'),/drawn at 25%/);
   // The scale bar keeps its normal size, so it must measure on-screen pixels.
-  const scaleError=await page.evaluate(async()=>{const {map}=await import(document.querySelector('script[type="module"]').src);
+  const scaleError=await page.evaluate(async()=>{const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     const bar=document.querySelector('.maplibregl-ctrl-scale'),m=bar.textContent.match(/([\d.]+)\s*(km|m)\b/);if(!m)return null;
     const c=map.getContainer(),k=c.getBoundingClientRect().width/c.clientWidth,x=c.clientWidth/2,y=c.clientHeight/2;
     const perPx=map.unproject([x,y]).distanceTo(map.unproject([x+100/k,y]))/100;
@@ -469,7 +469,7 @@ try{
   assert.match(await page.locator('#draw-status').textContent(),/./);
   // GeoJSON updates are tiled asynchronously; wait for the line and its length label.
   await expectMap(async()=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     const rendered=map.queryRenderedFeatures({layers:['drawing-line','drawing-line-labels']});
     return rendered.some(f=>f.layer.id==='drawing-line') && rendered.some(f=>f.layer.id==='drawing-line-labels' && /km|m$/.test(f.properties.measure));
   },'A drawn line and its length label must be on the map');
@@ -496,12 +496,12 @@ try{
   // on the South Pole, the cap's own data is drawn.
   if (await page.evaluate(async()=>(await fetch('data/polar/south-index.json')).ok)) {
     await page.evaluate(async()=>{
-      const {map}=await import(document.querySelector('script[type="module"]').src);
+      const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
       map.setProjection({type:'globe'});
       map.jumpTo({center:[0,-89.5],zoom:6+Math.log2(Math.cos(89.5*Math.PI/180)),bearing:0});
     });
     await expectMap(async()=>{
-      const {map}=await import(document.querySelector('script[type="module"]').src);
+      const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
       const cap=map.getLayer('polar-caps')?.implementation?.caps?.south;
       return Boolean(cap?.index && cap?.relief && [...(map.getLayer('polar-caps').implementation.tiles.values())].some(t=>t.loading===false));
     },'The South Pole cap must load its index, relief and contour tiles on the globe');
@@ -540,7 +540,7 @@ try{
     await Promise.race([
       (async()=>{
         console.log('Failure diagnostics',await page.evaluate(async()=>{
-          const {map}=await import(document.querySelector('script[type="module"]').src);
+          const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
           const box=selector=>{const e=document.querySelector(selector);if(!e)return null;const r=e.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height,display:getComputedStyle(e).display};};
           return {zoom:map.getZoom(),mapLoaded:map.loaded(),moving:map.isMoving(),viewport:[innerWidth,innerHeight],scale:box('.maplibregl-ctrl-scale'),readout:box('.map-readout'),menu:box('.panel'),status:box('.map-status')};
         }));

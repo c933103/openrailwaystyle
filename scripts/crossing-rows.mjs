@@ -3,7 +3,13 @@
 // Kept apart from the tiles, the tag labels and the regions, so that changing
 // those rebuilds the tiles from the stored table instead of downloading every
 // crossing again. No imports: the version reads this file alone.
-export const KINDS = {level_crossing: 'road', crossing: 'foot'};
+// Only explicit road and pedestrian crossings. A rail/rail intersection,
+// a tram stop or a road sharing its alignment with rails is insufficient.
+export const KINDS = Object.freeze({level_crossing: 'road', crossing: 'foot',
+  tram_level_crossing: 'road', tram_crossing: 'foot'});
+export const tramCrossing = tag => tag === 'tram_level_crossing' || tag === 'tram_crossing';
+export const validCrossingKind = (kind, railway) => (kind === 'road' || kind === 'foot') &&
+  (railway === undefined || (tramCrossing(railway) && KINDS[railway] === kind));
 export const inBox = ([s, w, n, e], lat, lon) => lat >= s && lat < n && lon >= w && lon < e;
 
 // Keep shared-node evidence independent of the minor display flag. Each
@@ -44,43 +50,48 @@ export function parseRows(text, keys) {
       minor = railway.endsWith('_minor');
       continue;
     }
-    const kind = KINDS[railway?.trim()], position = [Number(id), Number(lat), Number(lon)];
+    const tag = railway?.trim(), kind = Object.hasOwn(KINDS, tag) && KINDS[tag], position = [Number(id), Number(lat), Number(lon)];
     if (!kind || !position.every(Number.isFinite)) throw new Error(`Unexpected Overpass row: ${line.slice(0, 120)}`);
     let tags = null;
     if (values.length <= keys.length) {
       tags = {};
       keys.forEach((key, i) => { const value = values[i]; if (value) tags[key] = value; });
     }
-    rows.push({id: position[0], lat: position[1], lon: position[2], kind, minor, tags, ...(grouped ? {link} : {})});
+    rows.push({id: position[0], lat: position[1], lon: position[2], kind, minor, tags, ...(grouped ? {link} : {}), ...(tramCrossing(tag) ? {railway: tag} : {})});
   }
   if (grouped && group !== TRACK_GROUPS.length) throw new Error('Incomplete Overpass response (missing crossing group)');
   if (!grouped && !minor) throw new Error('Incomplete Overpass response (no minor marker)');
   return rows;
 }
 
-// The table: id → [lat, lon, kind, minor, tags (null: unreadable), link?]. A full
+// The table: id → [lat, lon, kind, minor, tags (null: unreadable), link?, railway?].
+// The last column preserves a tram-specific classification even when
+// equipment could not be parsed. Older rows keep their exact layout. A full
 // region response replaces every crossing inside the region (so deleted and retagged nodes go); a change
 // response only adds or moves crossings.
-function entry({lat, lon, kind, minor, tags = {}, link}) {
+export function crossingEntry({lat, lon, kind, minor, tags = {}, link, railway}) {
+  if (!validCrossingKind(kind, railway)) throw new Error('Invalid crossing kind');
+  if (link !== undefined && !validTrackLink(link, minor)) throw new Error('Invalid crossing track link');
+  if (railway) return [lat, lon, kind, minor, tags, link, railway];
   if (link === undefined) return [lat, lon, kind, minor, tags];
-  if (!validTrackLink(link, minor)) throw new Error('Invalid crossing track link');
   return [lat, lon, kind, minor, tags, link];
 }
 export function replaceRegion(table, box, rows) {
   for (const [id, [lat, lon]] of table) if (inBox(box, lat, lon)) table.delete(id);
-  for (const row of rows) if (inBox(box, row.lat, row.lon)) table.set(row.id, entry(row));
+  for (const row of rows) if (inBox(box, row.lat, row.lon)) table.set(row.id, crossingEntry(row));
 }
 
 export function applyChanges(table, rows) {
-  for (const row of rows) table.set(row.id, entry(row));
+  for (const row of rows) table.set(row.id, crossingEntry(row));
 }
 export function writeTable(table) {
   const lines = [];
   // Tags as JSON, which escapes tabs and line breaks.
-  for (const [id, [lat, lon, kind, minor, tags = {}, link]] of [...table].sort((a, b) => a[0] - b[0])) {
+  for (const [id, [lat, lon, kind, minor, tags = {}, link, railway]] of [...table].sort((a, b) => a[0] - b[0])) {
     const columns = [id, lat, lon, kind, minor ? 'minor' : ''];
-    if (link || tags === null || Object.keys(tags).length) columns.push(tags === null || Object.keys(tags).length ? JSON.stringify(tags) : '');
-    if (link) columns.push(link);
+    if (railway || link || tags === null || Object.keys(tags).length) columns.push(tags === null || Object.keys(tags).length ? JSON.stringify(tags) : '');
+    if (link || railway) columns.push(link || '');
+    if (railway) columns.push(railway);
     lines.push(columns.join('\t'));
   }
   return lines.join('\n') + '\n';
@@ -89,8 +100,9 @@ export function readTable(text) {
   const table = new Map();
   for (const line of text.split('\n')) {
     if (!line) continue;
-    const [id, lat, lon, kind, minor, tags, link] = line.split('\t');
-    table.set(Number(id), entry({lat: Number(lat), lon: Number(lon), kind, minor: minor === 'minor', tags: tags ? JSON.parse(tags) : {}, link}));
+    const [id, lat, lon, kind, minor, tags, link, railway] = line.split('\t');
+    table.set(Number(id), crossingEntry({lat: Number(lat), lon: Number(lon), kind, minor: minor === 'minor',
+      tags: tags ? JSON.parse(tags) : {}, link: link === '' && railway ? undefined : link, railway}));
   }
   return table;
 }

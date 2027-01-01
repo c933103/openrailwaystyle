@@ -205,6 +205,66 @@ export function createAtlasScaleControl({document, unit, detail}) {
   };
 }
 
+// The app overrides MapLibre's default density to compensate for its 2x/4x
+// detail layout. That override must follow the display just like a normal map.
+// A resolution query is armed for the current DPR, not a fixed breakpoint.
+// Observe ordinary resize/visibility changes and already-requested map frames,
+// which also handles hosts that update DPR before notifying the window.
+export function trackWebglDisplayDensity(map, detail, window = globalThis.window) {
+  let observedDensity = window.devicePixelRatio, query, frame, disposed = false;
+  const desired = () => window.devicePixelRatio / 2 ** detail();
+  const differs = () => observedDensity !== window.devicePixelRatio || map.getPixelRatio() !== desired();
+  const rearm = () => {
+    query?.removeEventListener?.('change', request);
+    observedDensity = window.devicePixelRatio;
+    query = window.matchMedia?.(`(resolution: ${observedDensity}dppx)`);
+    query?.addEventListener?.('change', request);
+  };
+  const update = () => {
+    frame = undefined;
+    if (disposed) return;
+    if (observedDensity !== window.devicePixelRatio) rearm();
+    const ratio = desired();
+    if (map.getPixelRatio() !== ratio) {
+      map.setPixelRatio(ratio);
+      map.triggerRepaint();
+    }
+  };
+  function request() {
+    if (!disposed && frame === undefined && differs()) {
+      // A MapLibre render event follows drawing; changing canvas size there
+      // synchronously would discard the frame just drawn. Coalesce on the
+      // next animation turn, outside the renderer. No idle frame polling.
+      frame = window.requestAnimationFrame(update);
+    }
+  }
+  function pageHide(event) { if (!event.persisted) dispose(); }
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    if (frame !== undefined) window.cancelAnimationFrame(frame);
+    frame = undefined;
+    query?.removeEventListener?.('change', request);
+    window.removeEventListener('resize', request);
+    window.visualViewport?.removeEventListener?.('resize', request);
+    window.document.removeEventListener('visibilitychange', request);
+    window.removeEventListener('pageshow', request);
+    window.removeEventListener('pagehide', pageHide);
+    map.off('render', request);
+    map.off('remove', dispose);
+  }
+  rearm();
+  window.addEventListener('resize', request);
+  window.visualViewport?.addEventListener?.('resize', request);
+  window.document.addEventListener('visibilitychange', request);
+  window.addEventListener('pageshow', request);
+  window.addEventListener('pagehide', pageHide);
+  map.on('render', request);
+  map.on('remove', dispose);
+  request();
+  return dispose;
+}
+
 // MapLibre 5.24.0 prepares tile clipping before renderLayer rejects hidden
 // layers. Skip that work with the very same visibility predicate, before any
 // stencil state changes. Keep the immutable vendor distribution/prototype

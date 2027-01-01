@@ -31,7 +31,7 @@ export async function checkRailRecoveryWithoutIdle({page,base,outage,setupDelay=
     await page.waitForSelector('body[data-map-ready="true"]',{timeout:90000});
     if(setupDelay)await page.waitForTimeout(setupDelay);
     await page.evaluate(async base => {
-      const {map}=await import(document.querySelector('script[type="module"]').src);
+      const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
       window.fixtureMap=map;window.recoveryEvents=[];
       for(const type of ['error','sourcedata','idle','moveend'])map.on(type,event=>{
         if(type==='sourcedata'&&event.sourceId!=='railway'&&event.sourceId!=='pendingRecovery')return;

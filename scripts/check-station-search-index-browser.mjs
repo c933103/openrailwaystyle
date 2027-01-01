@@ -32,7 +32,7 @@ records.push(...extra);
 const recordsBytes=gzipSync(JSON.stringify(records)), index='fixture-browser-search';
 const sourceBytes=gzipSync(JSON.stringify({schema:1,
  origin:{index,storageHash:createHash('sha256').update(recordsBytes).digest('hex')},
- stations:[{id:'node-2',version:2,labels:{'name:en':'Taoyuan'},context:{operator:'TRA'}},
+ stations:[{id:'node-2',version:2,labels:{'name:en':'Taoyuan',uic_name:'Coastal North'},context:{operator:'TRA'}},
  {id:'way-2',version:1,labels:{'name:en':'Taoyuan HSR Station'},context:{operator:'THSR'}}]}));
 const info=await buildStationSearchPacks({recordsBytes,sourceBytes,manifest:{schema:1,complete:true,stations:records.length,source:'OpenStreetMap via the Geofabrik extracts',generated:'2026-12-04T00:00:00Z',extract:{index}},out:packRoot});
 const entry=await readFile(new URL('../styles/index.html',import.meta.url),'utf8');
@@ -136,6 +136,13 @@ try{
   assert.equal(reads.filter(x=>x.url.endsWith('/manifest.json')).length,legacyShell?2:0,'integrity failure must not trigger recovery');
   assert.ok(await page.locator('#search-results').isHidden(),'no phantom rows from a full or misranged response');
   refuseRange=false;
+  const beforeRailway=reads.filter(x=>x.range).length;
+  await input.fill('Coastal North'); await input.press('Enter');
+  const railway=page.locator('#search-results button[data-result-key]').filter({hasText:'Taoyuan'});
+  await railway.waitFor({timeout:5500});
+  assert.equal(await railway.getAttribute('data-result-key'),JSON.stringify(['rail','node','2']));
+  assert.doesNotMatch(await railway.innerText(),/Coastal North/,'an alternative match leaves the primary title intact');
+  assert.equal(reads.filter(x=>x.range).length,beforeRailway+1);
   const priorRanges=reads.filter(x=>x.range).length;
   await input.fill('Fixture Junction'); await input.press('Enter');
   const results=page.locator('#search-results');

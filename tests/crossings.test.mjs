@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import Pbf from 'pbf';
 import {VectorTile} from '@mapbox/vector-tile';
 import {featureFilter} from '@maplibre/maplibre-gl-style-spec';
-import {DETAIL_ZOOM, OVERVIEW_ZOOM, SEP, TAG_KEYS, applyChanges, buildTiles, parseCsv, quarters, readTable, regionQuery, replaceRegion, startRegions, writeTable} from '../scripts/crossing-data.mjs';
+import {DETAIL_ZOOM, OVERVIEW_ZOOM, SEP, TAG_KEYS, applyChanges, buildTiles, crossingRowsQuery, parseCsv, quarters, readTable, regionQuery, replaceRegion, startRegions, writeTable} from '../scripts/crossing-data.mjs';
 
 const csv = (rows, minor = []) => [...rows, [1, '', '', 'minor'], ...minor, [2, '', '', 'end']].map(r => r.join(SEP)).join('\n') + '\n';
 const layer = bytes => new VectorTile(new Pbf(bytes)).layers.level_crossings;
@@ -18,9 +18,14 @@ test('crossing responses: rows parse, minor after the marker; a response without
   assert.throws(() => parseCsv(`5${SEP}22.3${SEP}113.9${SEP}level_crossing\n1${SEP}${SEP}${SEP}end\n`), /no minor marker/);
   assert.throws(() => parseCsv('<?xml version="1.0"?><html><p>runtime error: Query timed out</p></html>'), /error page.*timed out/);
   assert.throws(() => parseCsv(csv([[5, 'x', 113.9, 'level_crossing']])), /Unexpected/);
-  assert.match(regionQuery([0, 90, 45, 135]), /node\[railway=level_crossing\]\(0,90,45,135\);node\[railway=crossing\]\(0,90,45,135\);\)->\.c;way\(bn\.c\)\[railway\]->\.w;/);
-  assert.ok(regionQuery([0, 90, 45, 135]).includes('way.w[railway!~"^(rail|narrow_gauge|light_rail|subway|tram|monorail|funicular|miniature)$"][~"^(proposed|construction|disused|abandoned|razed|demolished|removed)(:railway)?$"~"^(tram|light_rail|funicular|miniature)$"];'), 'planned and former trams count as minor tracks');
+  assert.match(regionQuery([0, 90, 45, 135]), /node\[railway=level_crossing\]\(0,90,45,135\);node\[railway=crossing\]\(0,90,45,135\);node\[railway=tram_level_crossing\]\(0,90,45,135\);node\[railway=tram_crossing\]\(0,90,45,135\);\)->\.c;way\(bn\.c\)\[railway\]->\.w;/);
+  assert.ok(regionQuery([0, 90, 45, 135]).includes('way.w[railway!~"^(rail|narrow_gauge|light_rail|subway|tram|monorail|funicular|miniature|preserved)$"][~"^(proposed|construction|disused|abandoned|razed|demolished|removed)(:railway)?$"~"^(tram|light_rail|funicular|miniature)$"];'), 'planned and former trams count as minor tracks');
   const query = regionQuery([0, 90, 45, 135]);
+  for (const rows of [query, crossingRowsQuery([1, 2])]) {
+    const track = '"^(rail|narrow_gauge|light_rail|subway|tram|monorail|funicular|miniature|preserved)$"';
+    assert.ok(rows.includes(`way.w[railway~${track}]; - way.w[~`));
+    assert.ok(rows.includes(`way.w[railway!~${track}][~`));
+  }
   assert.deepEqual([...query.matchAll(/make (?:split|complete) railway="(\w+)";out;/g)].map(m => m[1]),
     ['track', 'track_minor', 'mixed', 'mixed_minor', 'other', 'other_minor', 'unlinked', 'end']);
   assert.match(query, /\.standard out qt;make complete railway="end";out;$/);

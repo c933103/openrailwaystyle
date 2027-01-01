@@ -1,14 +1,16 @@
-export {stageGaugeLookup, stageWay} from './stage-gauges.mjs?v=20261229-axle-fields';
-export {speedLookup, speedWay} from './speed-tags.mjs?v=20261229-axle-fields';
-import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-axle-fields';
+export {stageGaugeLookup, stageWay} from './stage-gauges.mjs?v=20270101-webgl-display-density';
+export {ownerLookup, ownerWay} from './owner-tags.mjs?v=20270101-webgl-display-density';
+export {controlLookup, controlWay} from './control-tags.mjs?v=20270101-webgl-display-density';
+export {speedLookup, speedWay} from './speed-tags.mjs?v=20270101-webgl-display-density';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20270101-webgl-display-density';
 export {groupedRailwayLine};
-import {protectionDeclaration, resolveProtectionCodes, unprotected, protectionDetails, protectionStageEntries, protectionStages} from './control-evidence.mjs?v=20261229-axle-fields';
-import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261229-axle-fields';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261229-axle-fields';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261229-axle-fields';
+import {protectionDeclaration, resolveProtectionCodes, operatingMethods, protectionDetails, protectionStageEntries, protectionStages} from './control-evidence.mjs?v=20270101-webgl-display-density';
+import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20270101-webgl-display-density';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20270101-webgl-display-density';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20270101-webgl-display-density';
 
-export {providerAxleProperties,axleClassConflict,axleFieldRows,axleLoad,formatAxleLoad,axlePaint,axleLabel,sharedAxleHighway} from './axle-load.mjs?v=20261229-axle-fields';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261229-axle-fields';
+export {providerAxleProperties,axleClassConflict,axleFieldRows,axleLoad,formatAxleLoad,axlePaint,axleLabel,sharedAxleHighway} from './axle-load.mjs?v=20270101-webgl-display-density';
+import {standardServiceWidth} from './service-frequency.mjs?v=20270101-webgl-display-density';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -376,9 +378,9 @@ export function describeCurrent(voltage, frequency) {
   const current = frequency === 0 ? 'DC' : `AC ${Number(frequency.toFixed(2))} Hz`;
   return v ? `${v} ${current}` : `${current}, voltage not recorded`;
 }
-// Train protection and control. Hue follows lineage (systems derived from or
-// compatible with one another share a hue); shade follows how advanced the
-// system is, darker being more advanced:
+// Train protection and control. Hue groups related systems. Numbered
+// shades distinguish the following transmission categories. A fixed
+// colour identifies a system or method without assigning a category.
 //   1 warning or train stop only, no speed supervision
 //   2 spot transmission (balises, magnets, loops at points) with supervision
 //   3 continuous transmission to the cab (coded track circuits, cable loops)
@@ -387,9 +389,15 @@ export function describeCurrent(voltage, frequency) {
 // different countries (atc, ats, atp, ptc); they sit in the "various" family.
 export const CONTROL_LEVELS = ['No automatic protection', 'Warning or train stop only', 'Spot transmission with speed supervision', 'Continuous transmission to the cab', 'Radio-based movement authority'];
 export const CONTROL_FAMILIES = {
+  tcb: {label:'Track circuit block', fixedColor:'#167762', note:'Block working uses automatic train detection, such as track circuits. This method alone does not establish train protection.'},
+  twc: {label:'Track warrant control', fixedColor:'#99502a', note:'Warrants authorize train movements. This method alone does not establish train protection.'},
   etcs: {label:'ETCS', hue:215, sat:75, note:'European standard. ETCS on-board units handle every level.'},
   ctcs: {label:'CTCS (China, derived from ETCS)', hue:188, sat:80, note:'CTCS-2 adds balises to track circuits, compatible with ETCS level 1; CTCS-3 is functionally equivalent to ETCS level 2 (GSM-R). CTCS-3 trains can also run on CTCS-2 lines, though that compatibility has been reported as imperfect.'},
-  ktcs: {label:'KTCS (Korea, ETCS-based)', hue:238, sat:55, note:'Korean standard meeting ETCS level 1 and 2 standards.'},
+  ktcs: {label:'KTCS', fixedColor:'#6868a8', note:'Korean Train Control System. A single variant cannot be identified from this code.'},
+  ktcs1: {label:'KTCS-1', fixedColor:'#5455cd', note:'Korean Train Control System, level 1.'},
+  ktcs2: {label:'KTCS-2', fixedColor:'#26276f', note:'Korean Train Control System, level 2. The provider also uses this code for combined levels 1 and 2.'},
+  ktcsMetro: {label:'KTCS-M', fixedColor:'#7a389e', note:'Metro variant of the Korean Train Control System.'},
+  kavach: {label:'Kavach', fixedColor:'#ad4e17', note:'Automatic train protection developed for Indian Railways. The line code does not identify a version.'},
   etcsParts: {label:'National systems on ETCS hardware', hue:200, sat:35, note:'Built from ETCS components (Eurobalises) but not compatible with ETCS.'},
   german: {label:'German and Swiss systems', hue:12, sat:75, note:'LZB lines in Germany also have PZB.'},
   french: {label:'French and Paris (RATP) systems', hue:140, sat:60, note:'KVB on conventional lines; TVM cab signalling on high-speed lines (also on Korean KTX lines).'},
@@ -399,13 +407,14 @@ export const CONTROL_FAMILIES = {
   soviet: {label:'Post-Soviet systems', hue:355, sat:45, note:'ALS continuous cab signalling over coded track circuits.'},
   american: {label:'North American PTC', hue:25, sat:55, note:'PTC is the US umbrella requirement; I-ETMS, ACSES, ITCS and E-ATC are systems meeting it.'},
   metro: {label:'CBTC (metro)', hue:318, sat:80, note:'Vendor-specific; trains generally work only with their own line’s system.'},
-  national: {label:'Other national systems', hue:58, sat:30, note:'Unrelated national systems; shade still shows how advanced each is.'},
+  national: {label:'Other national systems', hue:58, sat:30, note:'National systems may have different functions and operating rules.'},
   various: {label:'Codes used for different systems by country', hue:250, sat:12, note:'OpenRailwayMap uses this code for different systems in different countries.'},
 };
 export const TRAIN_PROTECTION = [
   ['etcs_3', 'ETCS level 3', 'etcs', 4], ['etcs_2', 'ETCS level 2', 'etcs', 4], ['etcs_1', 'ETCS level 1', 'etcs', 2], ['etcs', 'ETCS (level unspecified or mixed)', 'etcs', 2],
   ['ctcs_3', 'CTCS-3', 'ctcs', 4], ['ctcs_2', 'CTCS-2', 'ctcs', 3], ['ctcs_1', 'CTCS-1', 'ctcs', 2], ['ctcs_0', 'CTCS-0', 'ctcs', 2], ['ctcs', 'CTCS (level unspecified or mixed)', 'ctcs', 2],
-  ['ktcs', 'KTCS', 'ktcs', 4],
+  ['ktcs_1', 'KTCS-1', 'ktcs1', 0], ['ktcs_2', 'KTCS-2', 'ktcs2', 0], ['ktcs_m', 'KTCS-M', 'ktcsMetro', 0],
+  ['ktcs', 'KTCS (variant unspecified or mixed)', 'ktcs', 0], ['kavach', 'Kavach', 'kavach', 0],
   ['zbs', 'ZBS (Berlin S-Bahn)', 'etcsParts', 2], ['zsi127', 'ZSI 127 (Swiss metre gauge)', 'etcsParts', 2],
   ['lzb', 'LZB', 'german', 3], ['pzb', 'PZB (Indusi)', 'german', 2], ['zub', 'ZUB (Switzerland, Denmark)', 'german', 2],
   ['zsl90', 'ZSL 90', 'german', 3], ['zst90', 'ZST-90 (Zugstop)', 'german', 1],
@@ -426,30 +435,45 @@ export const TRAIN_PROTECTION = [
   ['atc', 'ATC (Japanese ATC; EBICAB-based ATC in Scandinavia; others)', 'various', 3],
   ['ats', 'ATS / train stops (Japan, Australia, others)', 'various', 1],
   ['atp', 'ATP (generic)', 'various', 2], ['ptc', 'PTC (generic)', 'various', 4],
-  ['tcb', 'Track circuit block, no train protection', 'national', 0], ['twc', 'Track warrant control, no train protection', 'national', 0],
+  ['tcb', 'Track circuit block', 'tcb', 0], ['twc', 'Track warrant control', 'twc', 0],
   ['none', 'No train protection', 'national', 0],
 ];
 export const NO_PROTECTION = '#dcd0c2';
 const LEVEL_LIGHTNESS = [null, 68, 54, 41, 28];
-export const controlColor = (family, level) => level === 0 ? NO_PROTECTION : hsl(CONTROL_FAMILIES[family].hue, CONTROL_FAMILIES[family].sat, LEVEL_LIGHTNESS[level]);
+export const controlColor = (family, level) => CONTROL_FAMILIES[family]?.fixedColor ??
+  (level === 0 ? NO_PROTECTION : hsl(CONTROL_FAMILIES[family].hue, CONTROL_FAMILIES[family].sat, LEVEL_LIGHTNESS[level]));
 export const familyShades = family => [1, 2, 3, 4].map(level => controlColor(family, level));
 export const trainProtection = code => TRAIN_PROTECTION.find(([c]) => c === code);
 export const trainProtectionName = code => trainProtection(code)?.[1] || code;
-// The provider publishes three simultaneous systems in both overview and
-// detailed tiles. Atlas can supply a longer list for inspection.
+// A detailed tile can supply up to three concurrent codes. Grouped
+// provider tiles can retain only the first. Atlas can supply a longer list.
 const protectionList = value => Array.isArray(value) ? value : String(value ?? '').split(';');
+function controlInputs(properties) {
+  const slots = [0, 1, 2].map(i => properties[`train_protection${i}`]);
+  const raw = properties.train_protection ?? properties['railway:train_protection'];
+  return [...slots, ...protectionList(raw)];
+}
 export function trainProtectionEvidence(properties = {}) {
   const normalize = code => {
     const text = String(code ?? '').trim(), lower = text.toLowerCase();
     return protectionDeclaration(text) ?? (trainProtection(lower) ? lower : text);
   };
-  const slots = [0, 1, 2].map(i => properties[`train_protection${i}`]);
-  const raw = properties.train_protection ?? properties['railway:train_protection'];
-  const {systems, conflicts} = resolveProtectionCodes([...slots, ...protectionList(raw)].map(normalize));
+  const {systems, conflicts} = resolveProtectionCodes(controlInputs(properties).map(normalize));
   const disputed = protectionList(properties.train_protection_conflicts).map(normalize).filter(Boolean);
   return {systems, conflicts: [...new Set([...conflicts,...disputed])]};
 }
 export const trainProtectionSystems = properties => trainProtectionEvidence(properties).systems;
+
+export function controlReadout(properties) {
+  const {systems, conflicts} = trainProtectionEvidence(properties);
+  const methods = systems.filter(code => operatingMethods.includes(code));
+  const protection = systems.filter(code => !operatingMethods.includes(code));
+  const disputed = conflicts.filter(code => !operatingMethods.includes(code));
+  if (methods.length && !disputed.length && !protection.length) {
+    if (controlInputs(properties).some(value => protectionDeclaration(String(value)) === 'none')) protection.push('none');
+  }
+  return {protection, methods, conflicts:disputed, methodConflicts:conflicts.filter(code => operatingMethods.includes(code))};
+}
 
 // Atlas stores the staged tags. The detailed provider can supply just a
 // construction code. Neither representation participates in current bands.
@@ -488,11 +512,11 @@ function controlPropertiesExpression(result) {
   const values = slots.map(i => ['var','p'+i]);
   const negative = ['no','none','no train protection'];
   const absence = ['any', ...values.map(v => ['in', v, ['literal', negative]])];
-  const named = ['any', ...values.map(v => ['!', ['in', v, ['literal', ['', 'yes', ...negative]]]])];
-  const positive = ['any', ...values.map(v => ['!', ['in', v, ['literal', ['', ...negative, ...unprotected]]]])];
+  const named = ['any', ...values.map(v => ['!', ['in', v, ['literal', ['', 'yes', ...negative, ...operatingMethods]]]])];
+  const positive = ['any', ...values.map(v => ['!', ['in', v, ['literal', ['', ...negative]]]])];
   const projected = values.flatMap((v,i) => ['p'+i, ['case',
-    ['in', v, ['literal', unprotected]], v,
-    ['var','absent'], ['case', ['any',['var','positive'],['var','named']], '', 'none'],
+    ['in', v, ['literal', operatingMethods]], v,
+    ['var','absent'], ['case', ['var','positive'], '', 'none'],
     ['all', ['var','named'], ['==', v, 'yes']], '', v]]);
   const special = ['let', 'absent', absence, 'positive', positive, 'named', named, ['let', ...projected, result]];
   return ['let', 'known', ['literal', [...TRAIN_PROTECTION.map(([code]) => code), 'yes', 'no', 'no train protection']],
@@ -801,7 +825,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // can share a colour, so keep the original strings in the legend.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261229-axle-fields';
+export {ownerColor} from './owner-color.mjs?v=20270101-webgl-display-density';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
@@ -911,11 +935,14 @@ export function viewportStationGrowth(points,width,height,{complete=true}={}) {
   return core?1+(GROWTH_MAX-1)*(1-crowded):1;
 }
 
-// Curves are applied to the viewport's scalar, never independently per dot.
-// Clamp clock gaps (e.g. suspension) to keep tile-readiness transitions tame.
+// The buffered density target is the maximum allowed factor, not an
+// animation destination that may be exceeded. Shrink with the spatial halo;
+// a sudden tighter bound (e.g. a newly visible tile or incomplete coverage)
+// must constrain the entire viewport immediately. Ease only upward so
+// gaining room does not jump. The scalar is shared by every eligible dot.
 export function nextStationGrowth(value,target,elapsed) {
   if(!Number.isFinite(value)||!Number.isFinite(target))return 1;
-  if(Math.abs(value-target)<.005)return target;
+  if(value>=target||Math.abs(value-target)<.005)return target;
   return value+(target-value)*(1-Math.exp(-Math.max(0,Math.min(50,elapsed))/55));
 }
 
@@ -953,8 +980,8 @@ const cyrillic = value => /\p{Script=Cyrillic}/u.test(value || '');
 const nonempty = value => typeof value === 'string' && value.trim() !== '';
 // The same way can represent an inactive line and a present-day street,
 // path or bridge. Only the former has a railway-specific label here.
-const inactiveKinds = new Set(['rail','narrow_gauge','light_rail','subway','tram','monorail','funicular']);
-const inactiveStates = new Set(['proposed','construction','disused','abandoned','razed','demolished','removed']);
+const inactiveKinds = new Set(['rail','narrow_gauge','light_rail','subway','tram','monorail','funicular','miniature','preserved','railway']);
+const inactiveStates = new Set(['proposed','construction','disused','abandoned','razed','demolished','removed','former']);
 const noRailwayNames = Object.freeze([]);
 export function inactiveRailwayNames(p) {
   if (!(p['name:railway'] || p['name:railroad']) ||

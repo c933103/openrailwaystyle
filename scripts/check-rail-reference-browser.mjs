@@ -1,3 +1,4 @@
+import {installStyleFixture} from './checks/style-fixture.mjs';
 // Real renderer, synthetic Shanghai geometry; all external traffic is fixtured.
 import assert from 'node:assert/strict';
 import {readFile, mkdir, writeFile} from 'node:fs/promises';
@@ -59,7 +60,7 @@ try{
  page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
  const style=JSON.parse(await readFile('styles/world.style.json','utf8'));
  style.sources.stationMajor.data={type:'FeatureCollection',features:[]};
- await page.route('**/world.style.json*',route=>route.fulfill({json:style}));
+ await installStyleFixture(page,base,style);
  await page.route('https://openrailwaymap.app/**',route=>{
   const m=/^\/([^/]+)\/(\d+)\/(\d+)\/(\d+)$/.exec(new URL(route.request().url()).pathname);
   if(!m)return route.fallback();
@@ -76,7 +77,7 @@ try{
   currentCase={area,provider,mode,background,zoom};
   await page.goto(`${base}?fixture=${area}&mode=${mode}&background=${background}&language=en&relief=0&inactive=0&transport=0&destinations=0&constraints=0#${zoom}/${center[1]}/${center[0]}`);
   await page.waitForSelector('body[data-map-ready="true"]',{timeout:60000});
-  await page.evaluate(async()=>{window.referenceMap=(await import(document.querySelector('script[type="module"]').src)).map});
+  await page.evaluate(async()=>{window.referenceMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map});
   await waitUntil(page,railReferenceSettled,undefined,{timeout:60000});
   const report=await page.evaluate(mode=>{
    const map=window.referenceMap,referenceLayer=mode==='infrastructure'?'infrastructure-basemap-reference':'rail-basemap-reference';

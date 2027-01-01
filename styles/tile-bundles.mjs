@@ -9,10 +9,17 @@
 // Container, gzip-compressed as a file: "ATB1", the header's byte length
 // (uint32, little-endian), a JSON header {"tiles": [[z, x, y, offset, length],
 // ...]} and the tile bytes. Identical tiles share their bytes.
-import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261229-axle-fields';
+import {createAssetBudget, createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20270101-webgl-display-density';
 
 export const BUNDLE_FORMAT = 'atlas-tile-bundle-1';
 const MAGIC = [0x41, 0x54, 0x42, 0x31];
+// All snapshot readers in the page share this decoded-payload budget.
+// A bundle's subarrays retain its entire backing store; compressed size
+// and adding individual tile lengths (which may alias) are not valid weights.
+// Pending reads, browser HTTP cache, map tile copies and object overhead
+// are separate from this completed-payload limit.
+export const SNAPSHOT_BUNDLE_CACHE_BYTES = 64 * 1024 * 1024;
+const snapshotBundleBudget = createAssetBudget(SNAPSHOT_BUNDLE_CACHE_BYTES, 256);
 
 export const bundleKey = (z, x, y, zoom) => z < zoom ? null : `${x >> (z - zoom)}/${y >> (z - zoom)}`;
 
@@ -73,11 +80,11 @@ const gunzip = async data => {
 // them, so a bundle request is not cancelled with one tile's request; the
 // last `keep` bundles stay decoded. A failed index or bundle is fetched
 // again by the next tile that needs it.
-export function createBundleReader({root, fetcher = fetch, keep = 24, decompress = gunzip, validatedBundleIndex, bundleIdentity, timeout = 20000}) {
+export function createBundleReader({root, fetcher = fetch, keep = 24, decompress = gunzip, validatedBundleIndex, bundleIdentity, bundleLookup, timeout = 20000, cacheBudget = snapshotBundleBudget}) {
   let indexRead, index=validatedBundleIndex
     ? {zoom:validatedBundleIndex.zoom,bundles:new Set(validatedBundleIndex.bundles)}
     : undefined;
-  const bundles = createAssetCache(keep);
+  const bundles = createAssetCache(keep,{budget:cacheBudget,weight:value=>value.bytes});
   const url = path => new URL(path, root).href;
   // A stalled shared read must not pin a rejected or perpetually pending
   // snapshot for every future viewport. A single tile cannot cancel it.
@@ -88,6 +95,9 @@ export function createBundleReader({root, fetcher = fetch, keep = 24, decompress
   const readIndex = () => indexRead ||= shared('index.json', async response => {
     if (!response.ok) throw new Error(`Tile index returned ${response.status}`);
     const data = await response.json();
+    // Optional dataset-specific validation and routing. Use the same cache,
+    // deadlines and cancellation semantics for variable-depth bundle trees.
+    if (bundleLookup) return {lookup: bundleLookup(data)};
     if (Array.isArray(data?.bundles)) {
       if (!Number.isInteger(data.zoom) || data.zoom < 0 || data.zoom > 30) throw new Error('Invalid tile index zoom');
       return {zoom: data.zoom, bundles: new Set(data.bundles)};
@@ -107,7 +117,7 @@ export function createBundleReader({root, fetcher = fetch, keep = 24, decompress
       const bytes = await decompress(await response.arrayBuffer());
       if (identity && await identity.digest(bytes) !== identity.expected)
         throw new Error('Station bundle does not belong to the selected release');
-      return decodeBundle(bytes);
+      return {tiles:decodeBundle(bytes),bytes:bytes.byteLength};
     });
   });
   async function tile(z, x, y, signal) {
@@ -117,17 +127,28 @@ export function createBundleReader({root, fetcher = fetch, keep = 24, decompress
     const key = `${z}/${x}/${y}`;
     if (known.tiles) {
       if (!known.tiles.has(key)) return null;
-      const response = await fetcher(url(`${key}.pbf.gz`), {signal});
-      if (!response.ok) throw new Error(`Tile returned ${response.status}`);
-      const bytes = await response.arrayBuffer();
-      signal?.throwIfAborted();
-      const data = await decompress(bytes);
-      signal?.throwIfAborted();
-      return data;
+      // Legacy first-party snapshots are still published. Unlike a shared
+      // bundle, this work belongs to the one tile consumer, so propagate its
+      // cancellation and independently bound headers, body and decoding.
+      return withAssetDeadline(timeout, async ownSignal => {
+        const response = await fetcher(url(`${key}.pbf.gz`), {signal:ownSignal});
+        ownSignal.throwIfAborted();
+        if (!response.ok) throw new Error(`Tile returned ${response.status}`);
+        const bytes = await response.arrayBuffer();
+        ownSignal.throwIfAborted();
+        const data = await decompress(bytes);
+        ownSignal.throwIfAborted();
+        return data;
+      },'Snapshot tile timed out',signal);
     }
-    const bundle = bundleKey(z, x, y, known.zoom);
-    if (!bundle || !known.bundles.has(bundle)) return null;
-    const tiles = await waitForSignal(readBundle(`${known.zoom}/${bundle}`), signal);
+    let path;
+    if (known.lookup) path = known.lookup(z, x, y);
+    else {
+      const bundle = bundleKey(z, x, y, known.zoom);
+      if (bundle && known.bundles.has(bundle)) path = `${known.zoom}/${bundle}`;
+    }
+    if (!path) return null;
+    const {tiles} = await waitForSignal(readBundle(path), signal);
     signal?.throwIfAborted();
     const bytes = tiles.get(key);
     return bytes ? bytes.slice().buffer : null;

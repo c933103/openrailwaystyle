@@ -281,7 +281,7 @@ test('source replacement retires old recovery and disposal cancels every schedul
 });
 
 
-test('platform measurement fetches HTTP templates rather than MapLibre protocol URLs', async () => {
+test('platform measurement passes unwrapped HTTP templates to the shared railway reader', async () => {
   let options;
   const {dom,maps}=await start({platformGeometryOptions:value=>{options=value;}});
   try {
@@ -290,7 +290,7 @@ test('platform measurement fetches HTTP templates rather than MapLibre protocol 
     for(const raw of ['https://openrailwaymap.app/standard_railway_platforms/{z}/{x}/{y}',
       'http://127.0.0.1:4173/review-station-tiles/standard_railway_platforms/{z}/{x}/{y}.pbf']) {
       map.sources.platforms={tiles:[`atlasrail://${raw}`]};
-      assert.equal(options.tileURL(),raw,'measurement uses native fetch, not the renderer protocol dispatcher');
+      assert.equal(options.tileURL(),raw,'measurement keeps the canonical URL for the shared railway reader');
       map.sources.platforms={tiles:[raw]};assert.equal(options.tileURL(),raw,'unwrapped fallback stays valid');
     }
     map.sources.platforms={};assert.equal(options.tileURL(),undefined,'metadata not ready stays pending');
@@ -433,6 +433,170 @@ test('expired unoffered overnight and hourly evidence remains visible only in se
  }finally{dom.window.close();}
 });
 
+test('changing service observations preserves independent expiry after the route leaves the viewport',async()=>{
+  let stamp=1000,scheduled;
+  const frequencyClock={now:()=>stamp,setTimer:(fn,delay)=>(scheduled={fn,delay}),clearTimer:()=>{scheduled=undefined;}};
+  const {dom,window,maps,errors}=await start({search:'?mode=service',frequencyClock});
+  try {
+    const map=maps[0],doc=window.document;map.handlers['style.load']();
+    map.project=([lng,lat])=>({x:500+lng*100,y:400+lat*100});
+    const hit=(until,value)=>({
+      source:'serviceRoutes',sourceLayer:'service_routes',layer:{id:'service-routes'},
+      properties:{id:'relation-1',group_relation_ids:'[1,2]',segment_relation_ids:'[2]',ref:'R',kind:'rail',i:0,n:1,
+        frequency_until:until,frequency_offpeak:value,frequency_high_offpeak:value,frequency_quality_offpeak:'scheduled'},
+      geometry:{type:'LineString',coordinates:[[0,0],[1,0]]},
+    });
+    const details=doc.getElementById('detail-content');
+    const picker=()=>details.querySelector('.service-choices select');
+    const select=i=>{picker().selectedIndex=i;picker().dispatchEvent(new window.Event('change'));};
+    map.rendered=[hit(7,3),hit(2,5)];
+    map.handlers.click({point:{x:550,y:400},lngLat:{lng:.5,lat:0}});
+    assert.match(details.textContent,/3\/h\/direction/);
+    select(1);assert.match(details.textContent,/5\/h\/direction/);
+    map.sourceFeatures=[];map.handlers.sourcedata({sourceId:'serviceRoutes',tile:{}});
+    assert.equal(scheduled?.delay,1001);
+    stamp=2001;scheduled.fn();
+    assert.equal(picker().selectedIndex,1);
+    assert.match(details.textContent,/Matched frequency profile has expired/);
+    assert.doesNotMatch(details.textContent,/5\/h\/direction/);
+    select(0);assert.match(details.textContent,/3\/h\/direction/);
+    assert.equal(scheduled?.delay,5000);
+    select(1);assert.match(details.textContent,/Matched frequency profile has expired/);
+    assert.equal(errors.length,0);
+    window.dispatchEvent(new window.Event('pagehide'));
+  } finally {dom.window.close();}
+});
+
+test('renderer recovery requires the same way and state and rebuilds the mixed menu from visible hits',async()=>{
+  const selection={key:{source:'railway',sourceLayer:'railway_line_high',id:'way/72/disused',geometry:'LineString'},at:[.5,0]};
+  const {dom,window,maps,errors}=await start({search:'?mode=infrastructure&inactive=1',rendererWork:{selection}});
+  try {
+    const map=maps[0],doc=window.document;map.handlers['style.load']();map.zoom=13;
+    map.project=([lng,lat])=>({x:500+lng*100,y:400+lat*100});
+    const track=(osm_id,state,name)=>({source:'railway',sourceLayer:'railway_line_high',layer:{id:'infrastructure-tracks'},
+      properties:{osm_id,state,name,feature:'rail'},geometry:{type:'MultiLineString',coordinates:[[[0,0],[1,0]]]}});
+    const crossing={source:'crossingsDetail',sourceLayer:'level_crossings',id:72,layer:{id:'infrastructure-crossing-marks'},
+      properties:{kind:'road'},geometry:{type:'Point',coordinates:[.5,0]}};
+    let queries=0;
+    const query=map.queryRenderedFeatures.bind(map);
+    map.queryRenderedFeatures=(...args)=>{
+      if(Array.isArray(args[0])&&args[1]?.layers?.includes('infrastructure-tracks'))queries++;
+      return query(...args);
+    };
+    const wait=async condition=>{
+      for(let n=0;n<150&&!condition();n++)await new Promise(resolve=>setTimeout(resolve,10));
+      assert.ok(condition());
+    };
+    map.rendered=[crossing,track(71,'disused','Neighbour'),track(72,'present','Same way, different state')];
+    const panel=doc.getElementById('detail-content');
+    await wait(()=>queries>0);
+    assert.equal(panel.querySelector('h2'),null);
+    map.rendered.push(track(72,'disused','New evidence'));
+    await wait(()=>panel.querySelector('h2'));
+    assert.equal(panel.querySelector('h2').textContent,'New evidence');
+    assert.equal(panel.querySelector('a').href,'https://www.openstreetmap.org/way/72');
+    const choices=panel.querySelector('.object-choices select');
+    assert.equal(choices.options.length,4);
+    assert.match(choices.selectedOptions[0].text,/disused · Way 72/);
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
+test('a renderer switch restores only the requested service segment and rebuilds its local choices', async () => {
+  const selection={key:{source:'serviceRoutes',sourceLayer:'service_routes',id:'relation:10',geometry:'LineString',
+    service:'[[10,20],[20]]'},at:[.5,0]};
+  const {dom,window,maps,errors}=await start({search:'?mode=service',rendererWork:{selection}});
+  try {
+    const map=maps[0],doc=window.document;map.handlers['style.load']();
+    map.project=([lng,lat])=>({x:500+lng*100,y:400+lat*100});
+    const hit=(segment,label)=>({source:'serviceRoutes',sourceLayer:'service_routes',layer:{id:'service-routes'},
+      properties:{id:'relation-10',name:label,kind:'rail',group_relation_ids:'[10,20]',segment_relation_ids:segment,i:0,n:1},
+      geometry:{type:'LineString',coordinates:[[0,0],[1,0]]}});
+    const links=()=>[...doc.querySelectorAll('[data-relation-scope=segment] a')].map(a=>a.href.split('/').pop());
+    const decoy=hit('[10]','Other segment'),chosen=hit('[20]','Updated label');
+    let queries=0;
+    const query=map.queryRenderedFeatures.bind(map);
+    map.queryRenderedFeatures=(...args)=>{
+      if(Array.isArray(args[0])&&args[1]?.layers?.includes('service-routes'))queries++;
+      return query(...args);
+    };
+    const wait=async condition=>{
+      for(let n=0;n<120&&!condition();n++)await new Promise(resolve=>setTimeout(resolve,10));
+      assert.ok(condition());
+    };
+    const regrouped=hit('[20]','Regrouped');
+    regrouped.properties.group_relation_ids='[10,20,30]';
+    map.rendered=[decoy,regrouped,hit('broken','Legacy')];
+    await wait(()=>queries>0);
+    assert.deepEqual(links(),[],'the first repainted service in the group must not replace a missing segment');
+    const different=hit('[20]','Updated label');
+    different.properties.frequency_until=2;
+    map.rendered=[decoy,chosen,different];
+    const before=queries;
+    await wait(()=>queries>before);
+    assert.deepEqual(links(),[],'do not guess between conflicting observations');
+    map.rendered=[decoy,chosen,hit('[20]','Updated label')];
+    await wait(()=>links().length>0);
+    assert.deepEqual(links(),['20']);
+    assert.equal(doc.querySelector('#detail-content h2').textContent,'Updated label');
+    const select=doc.querySelector('.service-choices select');
+    assert.equal(select.options.length,2);
+    select.selectedIndex=select.selectedIndex===0?1:0;
+    select.dispatchEvent(new window.Event('change'));
+    assert.deepEqual(links(),['10']);
+    assert.equal(window.sessionStorage.getItem('atlas_renderer_work_v1'),null);
+    assert.equal(errors.length,0);
+  } finally {dom.window.close();}
+});
+
+test('overlapping service segments stay independently selectable across tile copies and redraws', async () => {
+  const {dom,window,maps,errors}=await start({search:'?mode=service',frequencyClock:{now:()=>1000,setTimer:()=>0,clearTimer:()=>{}}});
+  try {
+    const map=maps[0],doc=window.document;map.handlers['style.load']();
+    map.project=([lng,lat])=>({x:500+lng*100,y:400+lat*100});
+    const segment=(ids,y,patch={})=>({
+      source:'serviceRoutes',sourceLayer:'service_routes',layer:{id:'service-routes'},
+      properties:{id:'relation-10',name:'Local','name:en':'Regional',ref:'S',kind:'rail',i:0,n:1,
+        group_relation_ids:'[10,20]',segment_relation_ids:ids, ...patch},
+      geometry:{type:'LineString',coordinates:[[0,y],[1,y]]},
+    });
+    const open=features=>{
+      map.rendered=features;
+      map.handlers.click({point:{x:550,y:400},lngLat:{lng:.5,lat:0}});
+    };
+    const picker=()=>doc.querySelector('#detail-content .service-choices select');
+    const choose=i=>{
+      const select=picker();select.selectedIndex=i;select.dispatchEvent(new window.Event('change'));
+      assert.equal(doc.activeElement,picker());
+      assert.equal(picker().selectedIndex,i);
+    };
+    const contributors=()=>[...doc.querySelectorAll('[data-relation-scope=segment] a')].map(a=>a.href.split('/').pop());
+    const a=segment('[10]',.03), b=segment('[20]',0), duplicate=segment('[20]',.01);
+    const missing=segment('[40]',.04,{id:'relation-30',name:'<img>',group_relation_ids:'[30]'});
+    const other=segment('[80]',.02,{id:'relation-80',name:'Express',group_relation_ids:'[80]'});
+    open([a,b,duplicate,missing,other]);
+    assert.deepEqual(contributors(),['20'],'nearest drawn service remains first');
+    assert.equal(picker()?.options.length,4,'keep separate segment sources and remove repeated tile hits');
+    assert.match(picker().parentNode.textContent,/Service segments here \(4\)/);
+    assert.match(picker().options[0].textContent,/\b20\b/);
+    assert.doesNotMatch(picker().options[0].textContent,/\b10\b/);
+    assert.equal(picker().querySelector('img'),null);
+    choose(1);assert.deepEqual(contributors(),['10']);
+    const lang=doc.getElementById('language');lang.value='en';lang.dispatchEvent(new window.Event('change'));
+    assert.equal(picker().selectedIndex,1);
+    assert.match(picker().options[1].textContent,/Regional/);
+    assert.deepEqual(contributors(),['10']);
+    choose(2);assert.deepEqual(contributors(),[]);
+    assert.match(doc.getElementById('detail-content').textContent,/unavailable in this tile/);
+    assert.doesNotMatch(picker().options[2].textContent,/\b40\b/);
+    choose(3);assert.deepEqual(contributors(),['80']);
+    choose(0);assert.deepEqual(contributors(),['20']);
+    doc.getElementById('details-close').click();
+    open([b,duplicate]);assert.equal(picker(),null,'a fresh click forgets previous candidates');
+    assert.equal(errors.length,0);
+  } finally {dom.window.close();}
+});
+
 test('service details expose exact grouped and segment OSM sources, retain them on redraw, and disclose legacy limits', async () => {
  const {buildTiles,LAYER}=await import('../scripts/service-routes.mjs');
  const {serviceProvenanceFixture}=await import('../scripts/service-provenance-fixture.mjs');
@@ -453,6 +617,9 @@ test('service details expose exact grouped and segment OSM sources, retain them 
   const south=features.find(f=>f.properties.id==='relation-10'&&f.properties.segment_relation_ids==='[20]').properties;
   show(south);
   assert.deepEqual(links('group'),urls([10,20,30]));assert.deepEqual(links('segment'),urls([20]));
+  const relationNames=scope=>[...doc.querySelectorAll(`[data-relation-scope="${scope}"] a.external-link`)].map(a=>a.textContent);
+  assert.deepEqual(relationNames('group'),['Relation 10 (display identity)','Relation 20','Relation 30']);
+  assert.deepEqual(relationNames('segment'),['Relation 20']);
   assert.match(doc.getElementById('detail-content').textContent,/Relation 10 \(display identity\)/);
   assert.match(doc.getElementById('detail-content').textContent,/does not establish identical stops, timetable matches or frequency/);
   const language=doc.getElementById('language');language.value='en';language.dispatchEvent(new window.Event('change'));

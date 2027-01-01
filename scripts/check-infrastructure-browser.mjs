@@ -21,6 +21,7 @@ const datasets={
  railway_signals:[feature({id:9004,railway:'signal',ref:'S12',caption:'Main signal',category0:'main',deactivated0:false,azimuth:90},'Point',[139.76650,35.68175]),feature({id:9999,railway:'buffer_stop',ref:'Buffer'},'Point',[139.766,35.68175])],
  standard_station_entrances:[feature({id:9005,label:'East entrance'},'Point',[139.76650,35.6812])],
  railway_line_high:[feature({id:9100,railway:'rail',usage:'main',service:'',feature:'rail'},'LineString',edge.feature.geometry.coordinates.map(([x,y])=>[x+.00005,y])),
+  feature({id:9102,railway:'rail',usage:'main',service:'',feature:'rail'},'LineString',[[139.7659,35.68175],[139.7669,35.68175]]),
   feature({id:9101,railway:'rail',usage:'main',service:'',feature:'rail'},'LineString',[[121.4354,25.033],[121.6954,25.033]]),
  ],
 };
@@ -67,7 +68,7 @@ try{for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]]){
  await page.route(/api\.openstreetmap\.org\/api\/0\.6\/(way|relation)|overpass-api\.de/,route=>{errors.push(`Unexpected OSM request ${route.request().url()}`);return route.abort();});
  await page.goto(base+'?mode=infrastructure&relief=0&stations=0&names=0&inactive=0&trackCounts=0&transport=0&destinations=0&constraints=0#17/35.6815/139.7664',{waitUntil:'domcontentloaded'});
  await page.waitForSelector('body[data-map-ready="true"]',{state:'attached',timeout:60000});
- await page.evaluate(async()=>{window.reviewMap=(await import(document.querySelector('script[type="module"]').src)).map;});
+ await page.evaluate(async()=>{window.reviewMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;});
  await waitUntil(page,async()=>((await window.reviewMap.getSource('platformNumbers').getData()).features||[]).length===3,undefined,{timeout:20000});
  assert.equal(requests.filter(path=>path.includes('standard_railway_platform_edges')).length,0,'references need no length lookup at zoom 17');
  assert.deepEqual(await page.evaluate(async()=>(await window.reviewMap.getSource('platformNumbers').getData()).features.map(f=>f.properties.ref).sort()),['1 / 2','3','9']);
@@ -91,8 +92,29 @@ try{for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]]){
  await page.screenshot({path:`browser-review/infrastructure-${kind}.png`});
  for(const [layer,type,id] of [['infrastructure-signal-points','node','9004'],['infrastructure-entrance-points','node','9005'],['platform-points','node','9003']]){
   const point=await page.evaluate(layer=>{const map=window.reviewMap,f=map.queryRenderedFeatures({layers:[layer]})[0];if(!f)throw new Error(`No rendered ${layer}`);const p=map.project(f.geometry.coordinates);return {x:p.x,y:p.y};},layer);
-  await page.locator('#map canvas').click({position:point});
+  if(kind==='mobile')await page.locator('#map canvas').tap({position:point});
+  else await page.locator('#map canvas').click({position:point});
   await page.waitForSelector('#details:not([hidden])');assert.equal(await page.locator(`#detail-content a[href="https://www.openstreetmap.org/${type}/${id}"]`).count(),1);
+  const osm=page.getByRole('link',{name:'Open this '+type+' on OpenStreetMap',exact:true});
+  assert.equal(await osm.getAttribute('href'),'https://www.openstreetmap.org/'+type+'/'+id);
+  assert.ok(await osm.evaluate(a=>{
+   const mark=getComputedStyle(a,'::after');
+   return mark.content==='""'&&mark.clipPath.startsWith('polygon(')&&parseFloat(mark.width)>0&&
+    mark.backgroundColor===getComputedStyle(a).color;
+  }),'the external indicator is drawn independently of text fonts');
+  if(id==='9004'){
+   const choice=page.locator('#detail-content .object-choices select');
+   const options=await choice.locator('option').allTextContents();
+   assert.match(options[0],/Signal .*node 9004/);
+   const target=options.findIndex(label=>label.endsWith('Way 9102'));
+   assert.ok(target>0,'the track under the signal is selectable');
+   await choice.focus();
+   for(let i=0;i<target;i++)await page.keyboard.press('ArrowDown');
+   assert.equal(await choice.evaluate(el=>document.activeElement===el&&el.selectedIndex),target);
+   assert.equal(await page.locator('#detail-content a[href="https://www.openstreetmap.org/way/9102"]').count(),1);
+   await page.keyboard.press('Home');
+   assert.equal(await page.locator('#detail-content a[href="https://www.openstreetmap.org/node/9004"]').count(),1);
+  }
   await page.locator('#details-close').click();
  }
  await page.locator('#controls-open').click();

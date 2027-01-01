@@ -14,7 +14,7 @@ export function wuhanRailPlan(zoom) {
 
 // Self-contained callback because Playwright serializes it into the browser.
 async function inspectWuhanRail({plan,waitForReady=false}) {
-  const {map}=await import(document.querySelector('script[type="module"]').src);
+  const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
   const {zoom,center,layer,source,sourceLayer,speedLayer}=plan;
   const actualCenter=map.getCenter(),point=map.project(center),radius=95;
   const box=[[point.x-radius,point.y-radius],[point.x+radius,point.y+radius]];
@@ -85,7 +85,7 @@ export function assertWuhanRail(report,zoom) {
 export async function checkWuhanRailZoom(page,zoom) {
   const plan=wuhanRailPlan(zoom);
   await page.evaluate(async({zoom,center})=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     map.jumpTo({zoom,center});
     // Camera coordinates update before the rendered frame. Wait for a target
     // frame before sampling, with a bound if the renderer stops producing frames.

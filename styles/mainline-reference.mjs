@@ -1,9 +1,9 @@
 // This reader accepts only a verified Atlas generation. An absent index,
 // unavailable tile or corrupt payload is an ERROR, never an empty railway.
-import {withAssetDeadline,waitForSignal} from './asset-request.mjs?v=20261229-axle-fields';
+import {withAssetDeadline,waitForSignal} from './asset-request.mjs?v=20270101-webgl-display-density';
 
-import {decompressReference} from './reference-decode.mjs?v=20261229-axle-fields';
-import {createReferenceDecodePool} from './reference-decode-pool.mjs?v=20261229-axle-fields';
+import {decompressReference} from './reference-decode.mjs?v=20270101-webgl-display-density';
+import {createReferenceDecodePool} from './reference-decode-pool.mjs?v=20270101-webgl-display-density';
 export {decompressReference};
 
 const MAX_INDEX=5461,MAX_COMPRESSED=2*1024**2,MAX_DECODED=8*1024**2;
@@ -55,7 +55,21 @@ export function createReferenceReader({root,fetcher=fetch,decompress,timeout=150
  if(!Number.isFinite(decodeTimeout)||decodeTimeout<=0)throw Error('Invalid reference decode deadline');
  // On browsers with native workers, isolate a nonsettling decoder from the UI and healthy peers.
  const decoder=decompress??(typeof Worker==='function'?createReferenceDecodePool({size:2,maxQueued:maxActive}):decompressReference);
- const base=new URL(root),cache=new Map(),pending=new Map(),queue=[];let metadata,cachedBytes=0,assetRequests=0,assetBytes=0,decodedTileBytes=0,active=0,peakActive=0;
+ const base=new URL(root),cache=new Map(),retryCache=new Map(),pending=new Map(),queue=[];let metadata,cachedBytes=0,cachedRetryBytes=0,assetRequests=0,assetBytes=0,decodedTileBytes=0,active=0,peakActive=0;
+ // A verified immutable compressed tile is still safe after a decoder-only
+ // timeout. Keep it inside the existing combined cache budget, never at the
+ // expense of an already usable decoded tile. A reader pins one metadata generation.
+ function takeRetry(key){
+  const bytes=retryCache.get(key);
+  if(bytes){retryCache.delete(key);cachedRetryBytes-=bytes.byteLength;}
+  return bytes;
+ }
+ function trimRetry(limit){while(cachedRetryBytes>limit&&retryCache.size)takeRetry(retryCache.keys().next().value);}
+ function retainRetry(key,bytes){
+  if(bytes.byteLength>maxCacheBytes-cachedBytes)return;
+  takeRetry(key);trimRetry(maxCacheBytes-cachedBytes-bytes.byteLength);
+  retryCache.set(key,bytes);cachedRetryBytes+=bytes.byteLength;
+ }
  // Physical admission happens only for still-needed work. Once admitted,
  // immutable shared reads remain reusable independently of individual callers.
  const needed=job=>[...job.observers].some(observer=>!observer.signal?.aborted);
@@ -143,18 +157,30 @@ export function createReferenceReader({root,fetcher=fetch,decompress,timeout=150
   if(!entry)return new ArrayBuffer(0); // Verified absence in complete generation only.
   if(cache.has(key)){const value=cache.get(key);cache.delete(key);cache.set(key,value);return value.slice(0)}
   const job=pending.get(key)??enqueue(key,async()=>{
-   const zipped=await read(`generations/${manifest.generation}/${key}.pbf.gz`,MAX_COMPRESSED);
-   if(zipped.byteLength!==entry.bytes||await boundedDigest(zipped)!==entry.sha256)throw Error('Changed or truncated OSM reference tile');
-   const raw=await boundedDecode(zipped.buffer);
+   let zipped=takeRetry(key);
+   if(!zipped){
+    zipped=await read(`generations/${manifest.generation}/${key}.pbf.gz`,MAX_COMPRESSED);
+    if(zipped.byteLength!==entry.bytes||await boundedDigest(zipped)!==entry.sha256)throw Error('Changed or truncated OSM reference tile');
+   }
+   let raw;
+   try{
+    // The built-in worker pool copies the compressed buffer before transfer;
+    // an injected decoder must not be able to mutate the retained input.
+    raw=await boundedDecode(decompress===undefined?zipped.buffer:zipped.buffer.slice(0));
+   }catch(error){
+    if(error?.name==='TimeoutError')retainRetry(key,zipped);
+    throw error;
+   }
    const data=raw instanceof ArrayBuffer?raw:raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength);
    if(data.byteLength>MAX_DECODED||!data.byteLength)throw Error('Invalid decoded OSM reference tile');
    decodedTileBytes+=data.byteLength;
    cache.set(key,data);cachedBytes+=data.byteLength;
+   trimRetry(Math.max(0,maxCacheBytes-cachedBytes));
    while(cachedBytes>maxCacheBytes&&cache.size){const oldest=cache.keys().next().value;cachedBytes-=cache.get(oldest).byteLength;cache.delete(oldest)}
    return data;
   });
   const data=await observe(job,signal);signal?.throwIfAborted();return data.slice(0);
- },statistics(){return {assetRequests,assetBytes,decodedTileBytes,cachedTileBytes:cachedBytes}},
+ },statistics(){return {assetRequests,assetBytes,decodedTileBytes,cachedTileBytes:cachedBytes,cachedRetryBytes}},
  demandStatistics(){return {active,peakActive,queued:queue.length,pending:pending.size}},
  async manifest(){metadata ||= loadMetadata().catch(error=>{metadata=undefined;throw error});return (await metadata).manifest}};
 }

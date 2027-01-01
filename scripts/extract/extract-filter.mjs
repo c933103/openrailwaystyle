@@ -49,13 +49,15 @@ export const EXTRACT_FILTERS = Object.freeze([
   ['nwr/*:railway:electricity', 'power facilities (state:railway:electricity)'],
   ['nwr/public_transport=station', 'stations'],
   ['r/route=subway,light_rail,tram,monorail,train,railway,funicular', 'service routes, railway ways'],
+  // Infrastructure parents may carry ownership without any railway key.
+  ['r/route=tracks', 'track relation context for the owner inspector'],
   ['w/embedded,embedded_rails', 'street running, crossings'],
   ['w/conveying', 'escalators and moving walkways'],
   ['w/highway=elevator', 'elevators'],
   ['w/aerialway', 'aerialways'],
   [`wr/historic=${HERITAGE_HISTORIC.join(',')}`, 'heritage'],
   ['wr/protect_class=22', 'heritage'],
-  ['wr/heritage=1', 'heritage'],
+  ['wr/heritage', 'heritage designation candidates, checked for a positive level by the area builder'],
   ['nwr/power,industrial,resource', 'civil energy network and supply sites'],
   // Osmium interprets a leading wildcard as one pattern, including
   // any commas. Each wildcard must be an independent expression.

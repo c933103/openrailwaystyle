@@ -18,18 +18,17 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {checkAssembly, coversWorld} from './build-extract-branch-lines.mjs';
 import {readElements} from './extract-elements.mjs';
-import {AXLE_RAILWAYS, axleLookup} from './axle-load-lookup.mjs';
+import {capacityTrack, axleLookup} from './axle-load-lookup.mjs';
 
 import {additionalAxleKey, readAxleFields} from '../styles/axle-load.mjs';
 import {encodeLoadingGauges} from '../styles/loading-gauge-list.mjs';
 
-const RAILWAYS = new Set(AXLE_RAILWAYS);
 const KEYS = ['axle_load', 'maxaxleload', 'railway:track_class'];
-export const isAxleWay = ({type, tags = {}}) => type === 'way' && RAILWAYS.has(tags.railway) && KEYS.some(key => tags[key] !== undefined);
+export const isAxleWay = ({type, tags = {}}) => type === 'way' && capacityTrack(tags) && KEYS.some(key => tags[key] !== undefined);
 
 // Keep the original three-key list comparable to Overpass. Extra way
 // observations are a separate dictionary inside the same dated file.
-export const hasAxleFields = ({type, tags = {}}) => type === 'way' && RAILWAYS.has(tags.railway)
+export const hasAxleFields = ({type, tags = {}}) => type === 'way' && capacityTrack(tags)
   && Object.keys(tags).some(additionalAxleKey);
 
 export function axleObservation(id, version, tags) {

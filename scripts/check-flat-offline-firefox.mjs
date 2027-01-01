@@ -104,7 +104,7 @@ try {
       controller:Boolean(navigator.serviceWorker?.controller), ready:document.readyState,
       rendererStatus:document.getElementById('map-status')?.textContent?.trim(),
       appStarted:document.body?.dataset.appStarted??null,
-      appScript:document.querySelector('script[type=module][src]')?.getAttribute('src')??null,
+      appScript:document.querySelector('script[type="module"][src^="app.mjs?"]')?.getAttribute('src')??null,
     })).catch(()=>null);
     console.error('Offline Canvas diagnostic',JSON.stringify({workerBefore,after,
       pageErrors:pageErrors.slice(-8),failed:failures.slice(-20),fixtureRequests:requests.slice(-16)}));

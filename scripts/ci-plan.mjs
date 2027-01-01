@@ -36,9 +36,9 @@ export const LOCAL_ORM_CHECKS = [
 // The world-frequency check replaces service data with fixtures, so it still
 // runs alone after `prepare`. Every check uses synthetic external providers.
 export const GROUPS = [
-  {group: 'rail-fixture', checks: ['check-curated-station-publisher-browser.mjs', 'check-deployed-fixture-browser.mjs', 'check-orm-fixture-browser.mjs', 'check-rail-overview-browser.mjs', 'check-overview-markers-browser.mjs', 'check-mainline-reference-browser.mjs', 'check-rail-reference-browser.mjs', 'check-station-fallback-browser.mjs', 'check-flat-station-ownership-browser.mjs', 'check-flat-station-continuity-browser.mjs', 'check-station-world-browser.mjs', 'check-station-viewport-growth-browser.mjs', 'check-maplibre-vector-demand-browser.mjs', 'check-maplibre-worker-unicode-browser.mjs', 'check-ivs-preview-off-browser.mjs', 'check-maplibre-geojson-readback-browser.mjs', 'check-maplibre-globe-angle-browser.mjs', 'check-maplibre-touch-pan-browser.mjs', 'check-atlas-mixed-overlap-browser.mjs', 'check-track-count-view-return-browser.mjs', 'check-canvas-track-count-retained-browser.mjs', 'check-canvas-track-motion-browser.mjs', 'check-canvas-cjk-probe-browser.mjs']},
+  {group: 'rail-fixture', checks: ['check-curated-station-publisher-browser.mjs', 'check-deployed-fixture-browser.mjs', 'check-orm-fixture-browser.mjs', 'check-rail-snapshot-browser.mjs', 'check-rail-overview-browser.mjs', 'check-overview-markers-browser.mjs', 'check-mainline-reference-browser.mjs', 'check-rail-reference-browser.mjs', 'check-station-fallback-browser.mjs', 'check-flat-station-ownership-browser.mjs', 'check-flat-station-continuity-browser.mjs', 'check-station-world-browser.mjs', 'check-station-viewport-growth-browser.mjs', 'check-maplibre-vector-demand-browser.mjs', 'check-maplibre-worker-unicode-browser.mjs', 'check-ivs-preview-off-browser.mjs', 'check-maplibre-geojson-readback-browser.mjs', 'check-maplibre-globe-angle-browser.mjs', 'check-maplibre-touch-pan-browser.mjs', 'check-atlas-mixed-overlap-browser.mjs', 'check-track-count-view-return-browser.mjs', 'check-canvas-track-count-retained-browser.mjs', 'check-canvas-track-motion-browser.mjs', 'check-canvas-cjk-probe-browser.mjs']},
   {group: 'context', checks: ['check-bathymetry-browser.mjs', 'check-terrain-deadlines-browser.mjs', 'check-terrain-3d-browser.mjs', 'check-terrain-native-browser.mjs', 'check-globe-browser.mjs', 'check-polar-browser.mjs', 'check-polar-parity-browser.mjs', 'check-polar-depth-browser.mjs', 'check-imagery-browser.mjs', 'check-public-soviet-browser.mjs']},
-  {group: 'controls', checks: ['check-network-guard-browser.mjs', 'check-provider-retries-browser.mjs', 'check-map-controls-browser.mjs', 'check-build-browser.mjs', 'check-watch-browser.mjs', 'check-service-frequency-browser.mjs', 'check-service-provenance-browser.mjs', 'check-first-party-assets-browser.mjs', 'check-startup-preloads-browser.mjs','check-basemap-startup-browser.mjs', 'check-webgl-mongolian-lines-browser.mjs', 'check-pwa-install-browser.mjs', 'check-departures-browser.mjs', 'check-published-no-webgl-browser.mjs', 'check-flat-basemaps-firefox-browser.mjs', 'check-station-search-index-browser.mjs']},
+  {group: 'controls', checks: ['check-network-guard-browser.mjs', 'check-provider-retries-browser.mjs', 'check-map-controls-browser.mjs', 'check-flat-dpr-browser.mjs', 'check-webgl-dpr-browser.mjs', 'check-build-browser.mjs', 'check-watch-browser.mjs', 'check-service-frequency-browser.mjs', 'check-service-provenance-browser.mjs', 'check-first-party-assets-browser.mjs', 'check-startup-preloads-browser.mjs','check-basemap-startup-browser.mjs', 'check-webgl-mongolian-lines-browser.mjs', 'check-pwa-install-browser.mjs', 'check-departures-browser.mjs', 'check-published-no-webgl-browser.mjs', 'check-flat-basemaps-firefox-browser.mjs', 'check-station-search-index-browser.mjs']},
   {group: 'infrastructure', checks: ['check-energy-viewport-browser.mjs', 'check-signal-power-browser.mjs', 'check-canvas-detail-visibility-browser.mjs', 'check-platform-browser.mjs', 'check-infrastructure-browser.mjs']},
   {group: 'platforms', checks: ['check-platform-stations-browser.mjs']},
   {group: 'frequency', checks: ['check-world-frequency-browser.mjs', 'check-service-geometry-browser.mjs', 'check-paris-service-geometry-browser.mjs', 'check-normandy-service-geometry-browser.mjs', 'check-timetable-frequency-browser.mjs'], prepare: 'node scripts/rebuild-service-frequency.mjs styles/data/service-routes /tmp/frequency-fixture-credits.html --fixtures'},
@@ -105,12 +105,23 @@ export const matrix = groups => ({include: groups.map(({group, checks, prepare =
 // data (snapshot branches and releases move on their own, so the same code
 // can deploy different data). The rest of styles/ is built from the tree;
 // its code bundle embeds the commit, so it is not hashed.
-export async function dataDigest(directory) {
+export async function dataDigest(directory, serviceTable) {
   const files = [];
   const walk = async dir => { for (const entry of await readdir(dir, {withFileTypes: true})) { const path = join(dir, entry.name); if (entry.isDirectory()) await walk(path); else if (entry.isFile()) files.push(path); } };
   await walk(directory);
+  // Hash the browser input under its original logical path, independent of
+  // the runner directory. Never allow two candidates for the same input.
+  const logical = join(directory, 'service-routes/service-routes.ndjson.gz');
+  if (serviceTable) {
+    if (files.includes(logical)) throw new Error('Duplicate service table');
+    files.push(logical);
+  }
   const digest = createHash('sha256');
-  for (const file of files.sort()) digest.update(`${file.slice(directory.length)}\0${createHash('sha256').update(await readFile(file)).digest('hex')}\n`);
+  for (const file of files.sort()) {
+    const source = serviceTable && file === logical ? serviceTable : file;
+    const hash = createHash('sha256').update(await readFile(source)).digest('hex');
+    digest.update(`${file.slice(directory.length)}\0${hash}\n`);
+  }
   return digest.digest('hex');
 }
 export const resultKey = (tree, data) => `tree ${tree} data ${data.slice(0, 32)}`;
@@ -153,7 +164,7 @@ if (import.meta.main) {
   const output = text => { if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, text); };
   const command = process.argv[2];
   if (command === 'key') {
-    const key = resultKey(git('rev-parse', 'HEAD^{tree}'), await dataDigest('styles/data'));
+    const key = resultKey(git('rev-parse', 'HEAD^{tree}'), await dataDigest('styles/data', process.argv[3]));
     console.log(`Result key: ${key}`);output(`key=${key}\n`);
   } else if (command === 'reuse') {
     let pull = null;

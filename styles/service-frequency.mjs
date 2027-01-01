@@ -125,6 +125,22 @@ export function frequencyDetails(properties,profile,now=Date.now()) {
   return `${rate} (${quality}${date?' · '+date:''}${directions})`;
 }
 
+// These statements are about compiled timetables in the matching run.
+// A separate audited headway can still be available on the same section.
+export function timetableExplanation(properties,now=Date.now()) {
+  if(properties.frequency_match==='no_identity')return 'No compiled timetable route matched this service’s identity in this snapshot.';
+  if(properties.frequency_match==='unconfirmed')return 'The matcher found possible timetable routes but could not verify a match to this OSM service.';
+  if(properties.frequency_match==='ambiguous')return 'A timetable route fit more than one OSM service. No unique match was verified for this service.';
+  if(properties.frequency_match!=='matched')return '';
+  const until=properties.frequency_conflict_until;
+  if(Number.isFinite(until)&&until*1000>=now){
+    if(properties.frequency_conflict==='multiple_routes')return 'Multiple routes in one timetable matched this section. Their counts were withheld to avoid double counting.';
+    if(properties.frequency_conflict==='independent_sources')return 'Several timetable sources matched this section. Their counts were withheld because the records could not be verified as duplicates.';
+    if(properties.frequency_conflict==='different_profiles')return 'Matched timetable profiles disagreed on this section. Their counts were withheld.';
+  }
+  return 'A timetable matched the OSM service group. Coverage can vary by section and period.';
+}
+
 export function frequencyAvailability(properties,profile,now=Date.now()) {
   if(!FREQUENCY_PROFILES.includes(profile))return {status:'unknown',text:'Frequency status is unknown.'};
   const rate=properties[`frequency_${profile}`],until=Number(properties.frequency_until);
@@ -137,6 +153,7 @@ export function frequencyAvailability(properties,profile,now=Date.now()) {
     return {status:'expired',text:'Matched frequency evidence had expired at this snapshot build; current frequency is unknown.'};
   if(!numeric&&properties.frequency_status==='unmatched')
     return {status:'unmatched',text:'No timetable or headway profile matched this map service in this snapshot.'};
+  if(timetableExplanation(properties,now))return {status:'unknown',text:'No usable rate for this section and period in this snapshot.'};
   return {status:'unknown',text:'No usable frequency profile is recorded for this period; the reason is unknown.'};
 }
 
@@ -149,19 +166,26 @@ export function nearestServiceFeature(services, point, project, z, settings, now
 export function nearestLineFeature(features, point, project, offsetFor=()=>0) {
   let best = features[0], bestDistance = Infinity;
   for (const f of features) {
-    const offset = offsetFor(f);
-    const lines = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
-    for (const line of lines) for (let k = 1; k < line.length; k++) {
-      const a = project(line[k - 1]), b = project(line[k]), dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
-      if (!len) continue;
-      // The segment shifted to the right of its direction (screen y points down).
-      const nx = -dy / len * offset, ny = dx / len * offset;
-      const t = Math.max(0, Math.min(1, ((point.x - a.x - nx) * dx + (point.y - a.y - ny) * dy) / (len * len)));
-      const d = Math.hypot(a.x + nx + t * dx - point.x, a.y + ny + t * dy - point.y);
-      if (d < bestDistance) { bestDistance = d; best = f; }
-    }
+    const d = lineFeatureDistance(f,point,project,offsetFor(f));
+    if (d < bestDistance) { bestDistance = d; best = f; }
   }
   return best;
+}
+
+export function lineFeatureDistance(f, point, project, offset=0) {
+  if (!f.geometry?.coordinates || !['LineString','MultiLineString'].includes(f.geometry.type)) return Infinity;
+  let bestDistance = Infinity;
+  const lines = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
+  for (const line of lines) for (let k = 1; k < line.length; k++) {
+    const a = project(line[k - 1]), b = project(line[k]), dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+    if (!len) continue;
+    // The segment shifted to the right of its direction (screen y points down).
+    const nx = -dy / len * offset, ny = dx / len * offset;
+    const t = Math.max(0, Math.min(1, ((point.x - a.x - nx) * dx + (point.y - a.y - ny) * dy) / (len * len)));
+    const d = Math.hypot(a.x + nx + t * dx - point.x, a.y + ny + t * dy - point.y);
+    if (d < bestDistance) bestDistance = d;
+  }
+  return bestDistance;
 }
 
 // No polling or requests. Reevaluate at the earliest loaded profile expiry,
@@ -171,7 +195,7 @@ export function installFrequencyExpiry({features,active,refresh,now=Date.now,set
   const pause=()=>{clearTimer(timer);timer=undefined;};
   function update(){
     pause();if(!active())return;
-    const stamp=now(),expiries=[...new Set(features().map(f=>Number(f.properties.frequency_until)*1000).filter(n=>Number.isFinite(n)&&n>0))];
+    const stamp=now(),expiries=[...new Set(features().flatMap(({properties:p})=>[Number(p.frequency_until)*1000,Number(p.frequency_conflict_until)*1000]).filter(n=>Number.isFinite(n)&&n>0))];
     if(expiries.some(n=>n<stamp&&n>=lastPaint)){refresh();lastPaint=stamp;}
     const next=Math.min(...expiries.filter(n=>n>=stamp));
     if(Number.isFinite(next))timer=setTimer(update,Math.min(2147483647,Math.max(1,next-stamp+1)));

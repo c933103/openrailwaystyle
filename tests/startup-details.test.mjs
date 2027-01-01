@@ -1,5 +1,6 @@
 // Keep startup fixtures in separate Node test processes: evaluated VM modules
 // retain their contexts on Node 24 even after JSDOM closes and GC runs.
+import {readTile} from '../styles/tile-labels.mjs';
 import {test,encodeTile,assert,gzipSync,model,powerFacilities,stationFallbackModule,featureFilter,code,style,start,tick,providerHubTile,deferredHubHarness} from './startup-harness.mjs';
 
 test('all views keep hollow stations sized to line width before the first frame and throughout zoom changes',async()=>{
@@ -551,6 +552,34 @@ test('the rollback entry still reports a renderer initialization failure', async
 });
 
 
+test('external link labels and destinations survive station identification without a symbol font', async () => {
+  const {dom,window,maps,errors}=await start();
+  try {
+    const map=maps[0],doc=window.document;
+    const links=[...doc.querySelectorAll('a.external-link')].map(a=>[a.textContent,a.href]);
+    assert.deepEqual(links,[
+      ['Create read token on GitHub','https://github.com/settings/tokens/new?description=Railway+Atlas+Admin+(10671435.xyz)&scopes=public_repo'],
+      ['Source code & report a problem','https://github.com/c933103/openrailwaystyle']
+    ]);
+    map.handlers['style.load']();map.zoom=14;
+    const station={kind:'station',source:'stations',sourceLayer:'standard_railway_text_stations',
+      layer:{id:'station-detail-large-names'},properties:{osm_id:991,name:'Test',station_size:'large',state:'present'},
+      geometry:{type:'Point',coordinates:[1,2]}};
+    map.rendered=[station];
+    map.handlers.click({point:{x:500,y:400},lngLat:{lng:1,lat:2}});
+    const link=doc.querySelector('#detail-content .osm-link.external-link');
+    assert.equal(link.textContent,'View location on OpenStreetMap');
+    assert.equal(link.href,'https://www.openstreetmap.org/?mlat=2&mlon=1#map=17/2/1');
+    link.focus();
+    map.sourceFeatures=[{...station,properties:{id:'way-991'}}];
+    map.fire('sourcedata',{sourceId:'stations',tile:{}});
+    assert.equal(link.textContent,'Open this way on OpenStreetMap');
+    assert.equal(link.href,'https://www.openstreetmap.org/way/991');
+    assert.equal(doc.activeElement,link);
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
 test('station inspection finds nearby interchanges and facility inspection avoids railway fields', async () => {
   const {dom,window,maps,errors}=await start();
   try {
@@ -568,6 +597,10 @@ test('station inspection finds nearby interchanges and facility inspection avoid
     const board = window.document.querySelector('#detail-content .departures');
     assert.match(board.textContent, /No matching rail timetable stop was found within 400 m/);
     assert.match(board.querySelector('.departure-links a').href, /^https:\/\/api\.transitous\.org\/\?fromPlace=/);
+    assert.deepEqual([...board.querySelectorAll('.departure-links a.external-link')].map(a=>[a.textContent,a.href]),[
+      ['Journey from here','https://api.transitous.org/?fromPlace=0%2C0&fromName=Central'],
+      ['Journey to here','https://api.transitous.org/?toPlace=0%2C0&toName=Central']
+    ]);
     assert.equal([...board.querySelectorAll('a')].at(-1).href, 'https://transitous.org/sources/');
     map.rendered=[bus];map.handlers.click({point:{x:500,y:400},lngLat:{lng:0.001,lat:0}});
     const detail=window.document.getElementById('detail-content');
@@ -620,6 +653,77 @@ test('parallel tracks use actual line hits, then the nearest segment in the clic
       select([a,b],[a,b],10);
     }
     assert.equal(exactCalls,7,'other layers, single hits and displaced strokes do not need an extra query');
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
+test('a crossing and the tracks underneath stay individually selectable across redraws',async()=>{
+  const {dom,window,maps,errors}=await start({search:'?mode=infrastructure&language=en&stations=0'});
+  try {
+    const map=maps[0], doc=window.document;
+    map.handlers['style.load']();map.zoom=13;
+    map.project=([lng,lat])=>({x:500+(lng-180.0001)*10000,y:400+(lat-1)*10000});
+    const event={point:{x:500,y:400},lngLat:{lng:180.0001,lat:1}};
+    const crossing={source:'crossingsDetail',sourceLayer:'level_crossings',layer:{id:'infrastructure-crossing-marks'},
+      id:777,properties:{kind:'road',ref:'A7'},geometry:{type:'Point',coordinates:[-179.9999,1]}};
+    const way=(id,x)=>({source:'railway',sourceLayer:'railway_line_high',layer:{id:'infrastructure-tracks'},
+      properties:{id:'way-'+id,feature:'rail',state:'present',name:'Track '+id,'name:fr':'Voie '+id},
+      geometry:{type:'LineString',coordinates:[[x,0],[x,2]]}});
+    const near=way(125,-179.9999), far=way(123,179.9997);
+    const panel=doc.getElementById('detail-content');
+    const menu=()=>panel.querySelector('.object-choices select');
+    const link=()=>panel.querySelector('a[href*="openstreetmap.org/"]')?.href;
+    const choose=i=>{
+      const select=menu();
+      select.selectedIndex=i;
+      select.dispatchEvent(new window.Event('change'));
+      assert.equal(menu().selectedIndex,i);
+      assert.equal(doc.activeElement,menu());
+    };
+    for (const others of [[far,near],[near,far]]) {
+      map.rendered=[crossing,...others,{...near}];
+      map.handlers.click(event);
+      assert.equal(link(),'https://www.openstreetmap.org/node/777');
+      assert.equal(menu().options.length,3);
+      assert.match(menu().options[1].text,/Way 125/);
+      choose(1);
+      assert.equal(link(),'https://www.openstreetmap.org/way/125');
+      const language=doc.getElementById('language');
+      language.value='fr';language.dispatchEvent(new window.Event('change'));await tick();
+      assert.equal(menu().selectedIndex,1);
+      assert.match(menu().options[1].text,/Voie 125/);
+      choose(2);
+      assert.equal(link(),'https://www.openstreetmap.org/way/123');
+      choose(0);
+      assert.equal(link(),'https://www.openstreetmap.org/node/777');
+    }
+    // Only the search margin reaches the icon. Canvas would hit the
+    // line only. A padded point must not capture a direct track click.
+    const query=map.queryRenderedFeatures.bind(map);
+    map.queryRenderedFeatures=(p,opts)=>p?.[0]===500&&p[1]===400?[near]:query(p,opts);
+    map.rendered=[{...crossing,layer:{...crossing.layer,type:'symbol'}},near];
+    map.handlers.click(event);
+    assert.equal(menu(),null);
+    assert.equal(link(),'https://www.openstreetmap.org/way/125');
+    map.queryRenderedFeatures=query;
+    map.rendered=[near];map.handlers.click(event);
+    assert.equal(menu(),null);
+    assert.equal(link(),'https://www.openstreetmap.org/way/125');
+    // The crossing tile may arrive after the first track frame or a
+    // renderer handoff. Keep the evidence and update only the choices.
+    const heading=panel.querySelector('h2');
+    map.rendered=[crossing,near];map.handlers.idle();
+    assert.equal(menu().options.length,2);
+    assert.match(menu().selectedOptions[0].text,/Way 125/);
+    assert.equal(panel.querySelector('h2'),heading);
+    menu().focus();
+    map.rendered=[crossing,far,near];map.handlers.idle();
+    assert.equal(menu().options.length,3);
+    assert.equal(doc.activeElement,menu());
+    assert.equal(link(),'https://www.openstreetmap.org/way/125');
+    doc.getElementById('details-close').click();
+    map.handlers.idle();
+    assert.equal(doc.getElementById('details').hidden,true);
     assert.deepEqual(errors,[]);
   } finally {dom.window.close();}
 });
@@ -761,6 +865,45 @@ test('concurrent train-control systems use compact names with complete hover and
     detail=inspect({train_protection_construction:'etcs_2'});
     assert.match(detail.textContent,/Protection being builtETCS L2/);
     assert.doesNotMatch(detail.textContent,/Disused tags/);
+    detail=inspect({provider_protection_negative:'none',train_protection_construction:'etcs_2'});
+    assert.match(detail.textContent,/Train protectionUnknown.*“none”.*one system/);
+    assert.match(detail.textContent,/Protection being builtETCS L2/);
+    assert.doesNotMatch(detail.textContent,/No train protection/);
+    detail=inspect({train_protection0:'pzb',provider_construction_negative:'none'});
+    assert.match(detail.textContent,/Train protectionPZB/);
+    assert.match(detail.textContent,/Protection being builtUnknown.*“none”.*one system/);
+    detail=inspect({train_protection0:'none',train_protection:'no'});
+    assert.match(detail.textContent,/No train protection/);
+    assert.doesNotMatch(detail.textContent,/one system/);
+    assert.match(window.document.getElementById('legend').textContent,/one system/);
+    detail=inspect({train_protection0:'ktcs',ktcs_variants:'1;2',train_protection1:'kavach',train_protection_construction:'ktcs_m'});
+    assert.match(detail.textContent,/Recorded KTCS variants1;2/);
+    assert.match(detail.textContent,/Kavach.*Indian Railways/);
+    assert.match(detail.textContent,/Protection being builtKTCS-M/);
+    assert.doesNotMatch(detail.textContent,/No automatic protection|Radio-based movement authority|classification is not available/i);
+    detail=inspect({train_protection0:'ktcs_2',train_protection1:'ktcs_1'});
+    assert.match(detail.textContent,/KTCS-2.*combined levels 1 and 2/);
+    assert.match(detail.textContent,/KTCS-1/);
+    assert.doesNotMatch(detail.textContent,/No automatic protection/);
+    detail=inspect({train_protection0:'etcs',train_protection1:'ctcs'});
+    assert.doesNotMatch(detail.textContent,/Spot transmission with speed supervision/);
+    detail=inspect({train_protection0:'etms',train_protection1:'twc',train_protection2:'tcb'});
+    assert.match(detail.textContent,/Train protectionI-ETMS/);
+    assert.match(detail.textContent,/Operating methodTWCTrack warrant control/);
+    assert.match(detail.textContent,/TCBTrack circuit block/);
+    assert.doesNotMatch(detail.textContent,/No (automatic|train) protection/i);
+    detail=inspect({train_protection0:'twc',train_protection:'twc;none'});
+    assert.match(detail.textContent,/Train protectionnoneNo train protection/);
+    assert.match(detail.textContent,/Operating methodTWC/);
+    detail=inspect({train_protection0:'twc',train_protection_construction:'tcb'});
+    const titles=[...detail.querySelectorAll('dt')].map(el=>el.textContent);
+    assert.ok(!titles.includes('Train protection') && !titles.includes('Protection being built'));
+    assert.doesNotMatch(detail.textContent,/No automatic protection|No train protection/i);
+    assert.match(detail.textContent,/Operating methodTWC/);
+    assert.match(detail.textContent,/Construction operating methodTCB/);
+    detail=inspect({train_protection0:'etms',train_protection_conflicts:'tcb;lzb'});
+    assert.match(detail.textContent,/Conflicting operating method tagsTCB/);
+    assert.match(detail.textContent,/Conflicting protection tagsLZB/);
     assert.equal(errors.length,0);
   } finally {dom.window.close();}
 });
@@ -829,7 +972,7 @@ test('Power facilities inspect their supply type and source object without train
       const detail=window.document.getElementById('detail-content');
       assert.match(detail.textContent,/RAILWAY ENERGY SUPPLY/);
       assert.ok(detail.textContent.includes(powerFacilities.POWER_FACILITY_KINDS[kind].label));
-      assert.equal(detail.querySelector(`a[href="https://www.openstreetmap.org/${type}/${id}"]`)?.textContent,`Open this ${type} on OpenStreetMap ↗`);
+      assert.equal(detail.querySelector(`a.external-link[href="https://www.openstreetmap.org/${type}/${id}"]`)?.textContent,`Open this ${type} on OpenStreetMap`);
       assert.doesNotMatch(detail.textContent,/Speed label|Train protection|Departures|RAILWAY INFRASTRUCTURE/);
       if(tags.fuel)assert.match(detail.textContent,/Recorded suppliesdiesel/);
       if(tags.capacity)assert.match(detail.textContent,/Capacity100 m³/);
@@ -1125,7 +1268,7 @@ test('signals and entrances inspect their mapped node and avoid track/timetable 
   ]){
    map.rendered=[feature];map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
    const detail=window.document.getElementById('detail-content');assert.match(detail.textContent,feature.source==='railwaySignals'?/Signal S12/:/Exit A8/);
-   assert.equal(detail.querySelector(`a[href="https://www.openstreetmap.org/node/${feature.properties.id}"]`)?.textContent,'Open this node on OpenStreetMap ↗');
+   assert.equal(detail.querySelector(`a.external-link[href="https://www.openstreetmap.org/node/${feature.properties.id}"]`)?.textContent,'Open this node on OpenStreetMap');
    assert.doesNotMatch(detail.textContent,/Speed label|Train protection|Departures|Track in shared roadway/);
    if(feature.source==='railwaySignals'){
     assert.match(detail.textContent,/main, distant/);
@@ -1213,6 +1356,223 @@ test('Power map clicks select energy context and each new method stroke',async()
  }finally{dom.window.close();}
 });
 
+test('an open panel follows verified track tile recovery, including withdrawal of a road limit',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:Date.UTC(2026,11,30)});
+  const entry={version:4,mode:'tram',highway:'service',flagged:false,general:'maxspeed=30'};
+  const data={schema:1,complete:true,index:'one',ways:3,oldest:'2026-12-01T10:00:00Z',
+    newest:'2026-12-23T10:00:00Z',sha256:'1'.repeat(64),
+    rows:[{...entry,id:47,rail:'maxspeed:tram=40',limit:40,unit:'km/h',label:'40'},{...entry,id:48}]};
+  const raw=id=>({id:id+'-0',feature:'tram',state:'present',osm_version:4,maxspeed:30,speed_label:'30',speed_unit:'km/h'});
+  const lines=[47,48,49].map(id=>({type:2,geometry:[[[8,9],[3,4]]],tags:raw(id)}));
+  const tile=encodeTile.fromGeojsonVt({railway_line_high:{features:lines}},{version:2});
+  let reads=0;
+  const {dom,window,maps,errors}=await start({realLabelProtocols:true,search:'?mode=speed&language=en',fetcher:async url=>{
+    if(String(url).endsWith('/shared-speeds.json.gz'))return ++reads===1?new Response('',{status:503}):Response.json(data);
+    if(String(url).endsWith('.pbf'))return new Response(tile);
+    if(String(url).includes('/speed-tags/'))return new Response('',{status:404});
+    return {ok:true,json:async()=>structuredClone(style)};
+  }});
+  try {
+    const map=maps[0],doc=window.document;map.handlers['style.load']();map.zoom=16;
+    map.project=([lng,lat])=>({x:500+lng*100,y:400+lat*100});
+    const read=async name=>{
+      const {data}=await maps.protocols.atlasrail({type:'arrayBuffer',url:'atlasrail://https://example.org/'+name+'.pbf'},new AbortController());
+      const layer=readTile(data).layers.railway_line_high;
+      return lines.map((_,i)=>({source:'railway',sourceLayer:'railway_line_high',layer:{id:'speed-tracks'},
+        properties:layer.feature(i).properties,geometry:{type:'LineString',coordinates:[[0,0],[1,0]]}}));
+    };
+    const original=await read('failed');
+    const panel=doc.getElementById('detail-content');
+    const title=()=>panel.querySelector('.speed-value')?.textContent;
+    const link=()=>panel.querySelector('a')?.href;
+    const menu=()=>panel.querySelector('.track-choices select');
+    const click=hits=>{
+      map.rendered=hits;
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+    };
+    const frame=hits=>{
+      map.rendered=hits;
+      map.handlers.sourcedata({sourceId:'railway',tile:{}});
+      map.handlers.render();
+    };
+    click(original);
+    assert.equal(title(),'Rail speed unverified');
+    assert.match(panel.textContent,/Shared track check unavailable/);
+    t.mock.timers.tick(30000);
+    const fresh=await read('recovered');
+    assert.equal(reads,2);
+    assert.equal(title(),'Rail speed unverified','a loaded comparison alone cannot certify a retained feature');
+    frame([fresh[1]]);
+    assert.equal(title(),'Rail speed unverified','do not transfer a neighbour');
+    frame([{...fresh[0],properties:{...fresh[0].properties,osm_version:5}},...fresh.slice(1)]);
+    frame([{...fresh[0],properties:{...fresh[0].properties,maxspeed:80}},...fresh.slice(1)]);
+    assert.equal(title(),'Rail speed unverified','ignore a different revision or value');
+    menu().focus();
+    frame(fresh);
+    assert.equal(title(),'40 km/h');
+    assert.match(panel.textContent,/Shared track snapshot/);
+    assert.doesNotMatch(panel.textContent,/Shared track check unavailable/);
+    assert.equal(doc.activeElement,menu());
+    assert.equal(link(),'https://www.openstreetmap.org/way/47');
+    // Reopen an older copy. The latest explicit selection must win.
+    click(original);
+    menu().selectedIndex=1;
+    menu().dispatchEvent(new window.Event('change'));
+    frame(fresh);
+    await tick();
+    assert.equal(link(),'https://www.openstreetmap.org/way/48');
+    assert.equal(title(),'No numeric speed in this layer');
+    assert.match(panel.textContent,/Shared track snapshot/);
+    assert.doesNotMatch(panel.textContent,/Tile speed30/);
+    click(original);
+    doc.getElementById('details-close').click();
+    frame(fresh);
+    await tick();
+    assert.equal(doc.getElementById('details').hidden,true);
+    assert.equal(reads,2);
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
+test('a flag in the selected raw tags qualifies retained tile speed when the shared file predates lifecycle comparisons',async()=>{
+  const source={schema:1,complete:true,index:'old',oldest:'2026-12-01T10:00:00Z',newest:'2026-12-23T10:00:00Z'};
+  const speed={...source,ways:[64,2,0],parts:64,part:0,count:1,dictionary:[
+    [['railway','rail'],['disused','yes'],['maxspeed','35']]
+  ]};
+  const data={...source,ways:1,sha256:'1'.repeat(64),rows:[]};
+  const properties={id:'64-0',state:'present',feature:'rail',maxspeed:35,speed_label:'35'};
+  const tile=encodeTile.fromGeojsonVt({railway_line_high:{features:[{type:2,geometry:[[[1,1],[6,8]]],tags:properties}]}},{version:2});
+  const {dom,window,maps}=await start({realLabelProtocols:true,search:'?mode=speed&language=en',fetcher:async url=>{
+    if(String(url).endsWith('/shared-speeds.json.gz'))return Response.json(data);
+    if(String(url).endsWith('/fixture.pbf'))return new Response(tile);
+    if(String(url).endsWith('/speed-tags/0.json.gz'))return Response.json(speed);
+    return {ok:true,json:async()=>structuredClone(style)};
+  }});
+  try{
+    const map=maps[0];map.handlers['style.load']();map.zoom=16;
+    await maps.protocols.atlasrail({type:'arrayBuffer',url:'atlasrail://https://example.org/fixture.pbf'},new AbortController());
+    const panel=window.document.querySelector('#detail-content');
+    map.rendered=[{source:'railway',sourceLayer:'railway_line_high',layer:{id:'speed-tracks'},
+      properties,geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+    map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+    for(let n=0;n<15&&!panel.textContent.includes('disused=yes');n++)await tick();
+    assert.match(panel.textContent,/disused=yes/);
+    assert.match(panel.textContent,/lacks the independent lifecycle list/);
+    assert.equal(panel.querySelector('.speed-value').textContent,'Current rail speed unknown');
+    assert.match(panel.textContent,/Tile speed35 km\/h/);
+    assert.match(panel.textContent,/StatusOperating status uncertain/);
+    assert.doesNotMatch(panel.textContent,/Colour uses|Statuspresent/);
+  }finally{dom.window.close();}
+});
+
+test('track details distinguish a lifecycle flag from an earlier alignment across provider dates',async()=>{
+  const lifecycle=[
+    {id:21,version:4,mode:'miniature',tags:[['disused','yes']]},
+    {id:22,version:8,mode:'preserved',tags:[['abandoned:railway','rail']]},
+    {id:23,version:5,mode:'rail',tags:[['construction','yes'],['disused','yes']]},
+  ];
+  const data={schema:1,complete:true,index:'one',ways:3,oldest:'2026-12-01T10:00:00Z',
+    newest:'2026-12-23T10:00:00Z',sha256:'1'.repeat(64),lifecycle,rows:[]};
+  const tile=encodeTile.fromGeojsonVt({railway_line_high:{features:[{type:2,geometry:[[[8,9],[3,4]]],
+    tags:{id:'21-0',state:'present',feature:'miniature',maxspeed:40}}]}},{version:2});
+  let requests=0;
+  const {dom,window,maps,errors}=await start({realLabelProtocols:true,search:'?mode=speed&language=en',fetcher:async url=>{
+    if(String(url).endsWith('/shared-speeds.json.gz')){requests++;return new Response(gzipSync(JSON.stringify(data)));}
+    if(String(url).endsWith('/fixture.pbf'))return new Response(tile);
+    if(String(url).includes('/speed-tags/'))return new Response('',{status:404});
+    return {ok:true,json:async()=>structuredClone(style)};
+  }});
+  try{
+    const map=maps[0];map.handlers['style.load']();map.zoom=16;
+    await maps.protocols.atlasrail({type:'arrayBuffer',url:'atlasrail://https://example.org/fixture.pbf'},new AbortController());
+    const panel=window.document.querySelector('#detail-content');
+    function inspect(id,extra={}){
+      map.rendered=[{source:'railway',sourceLayer:'railway_line_high',layer:{id:'speed-tracks'},
+        properties:{id:id+'-0',state:'present',feature:'rail',...extra},
+        geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+      return panel.textContent;
+    }
+    const flagged=inspect(21,{feature:'miniature',osm_version:4});
+    assert.match(flagged,/StatusOperating status uncertain/);
+    assert.match(flagged,/OSM way 21 v4.*miniature.*2026-12-01/);
+    assert.match(flagged,/disused=yes/);
+    assert.match(flagged,/Current rail speed unknown/);
+    assert.doesNotMatch(flagged,/Statuspresent|No numeric speed in this layer/);
+    const old=inspect(22,{maxspeed:50});
+    assert.match(old,/abandoned:railway=rail/);
+    assert.match(old,/earlier alignment/);
+    assert.match(old,/no version/i);
+    assert.match(old,/50 km\/h/);
+    assert.doesNotMatch(old,/Operating status uncertain|Current rail speed unknown/);
+    const different=inspect(23,{osm_version:3,maxspeed:90});
+    assert.match(different,/construction=yes · disused=yes/);
+    assert.match(different,/different versions/);
+    assert.match(different,/Tile speed90 km\/h/);
+    assert.doesNotMatch(different,/road limit|Colour uses/);
+    assert.match(inspect(21,{feature:'tram',osm_version:4}),/different railway modes/);
+    assert.doesNotMatch(inspect(67),/Lifecycle tags|disused=yes/);
+    assert.equal(requests,1);
+    assert.deepEqual(errors,[]);
+  }finally{dom.window.close();}
+});
+
+for (const mode of ['infrastructure','electrification','control','gauge','loading','owner','axle','speed'])
+test(mode+' track details distinguish speed from the active map theme', async () => {
+  const {dom,window,maps,errors}=await start({realLabelProtocols:true,search:'?mode='+mode+'&language=en'});
+  try {
+    const map=maps[0];map.handlers['style.load']();map.zoom=16;
+    const panel=window.document.querySelector('#detail-content');
+    const show=(fields={},low=false)=>{
+      map.rendered=[{source:low?'network':mode==='axle'?'axleRail':'railway',
+        sourceLayer:low?'standard_railway_line_low':'railway_line_high',
+        layer:{id:mode+(low?'-overview':'-tracks')},
+        properties:{state:'present',feature:'rail',...fields},
+        geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+      return panel.textContent;
+    };
+    const empty=show();
+    if(mode==='speed'){
+      assert.match(empty,/No numeric speed in this layer/);
+      assert.match(empty,/Speed labelNot recorded/);
+      assert.doesNotMatch(empty,/otherwise the highest/);
+    }else{
+      assert.equal(panel.querySelector('.speed-value'),null);
+      assert.doesNotMatch(empty,/Speed label|Mapped speed|Not recorded \/ not numeric|preferred direction/);
+    }
+    const pair=show({maxspeed:80,speed_label:'60 / 80'});
+    assert.match(pair,/Speed label60 \/ 80 km\/h/);
+    if(mode==='speed'){
+      assert.equal(panel.querySelector('.speed-value').textContent,'80 km/h');
+      assert.match(pair,/Colour uses the numeric speed/);
+    }else{
+      assert.match(pair,/Mapped speed80 km\/h/);
+      assert.equal(panel.querySelector('.speed-value'),null);
+      assert.doesNotMatch(pair,/Colour uses|preferred direction/);
+      assert.match(show({maxspeed:0}),/Mapped speed0 km\/h/);
+      assert.match(show({maxspeed:90},true),/Overview speed90 km\/h/);
+      assert.doesNotMatch(show({speed_label:'signals'}),/Mapped speed|km\/h/);
+    }
+    assert.match(show({speed_label:'signals'}),/Speed labelsignals/);
+    const unchecked=show({id:'4052634-0',maxspeed:30,speed_label:'30'});
+    assert.match(unchecked,/Tile speed30 km\/h/);
+    assert.match(unchecked,/Tile label30 km\/h/);
+    assert.match(unchecked,/Shared track check unavailable/);
+    assert.match(unchecked,/road limit/);
+    assert.doesNotMatch(unchecked,/Mapped speed|Speed label/);
+    if(mode==='speed')assert.equal(panel.querySelector('.speed-value').textContent,'Rail speed unverified');
+    else assert.equal(panel.querySelector('.speed-value'),null);
+    assert.doesNotMatch(show({id:'4052634-0'}),/Shared track check unavailable/);
+    assert.doesNotMatch(show({id:'4052634-0',maxspeed:30},true),/Shared track check unavailable/);
+    assert.doesNotMatch(show({id:'4052634-0',speed_highway:'service',maxspeed:40}),/Shared track check unavailable/);
+    const historic=show({state:'disused',maxspeed:60});
+    assert.match(historic,/Former speed60 km\/h/);
+    assert.doesNotMatch(historic,/Colour uses|Mapped speed|Speed label/);
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
 for(const [mode,source,layer] of [['speed','speed','speed_railway_line_low'],['loading','loadingLow','track_railway_line_low']])
 test(mode+' grouped lines never borrow one member’s link or supplementary tags',async()=>{
   const reads=[];
@@ -1277,12 +1637,147 @@ test('shared roads disclose which speeds can describe current, planned and forme
   } finally {dom.window.close();}
 });
 
+test('Owner distinguishes the displayed label, the way and relation claims on one selected track', async () => {
+  const reads = [];
+  let resolveFirst;
+  const pending = new Promise(resolve => { resolveFirst = resolve; });
+  const part = {schema:1, kind:'owner-tags', parts:64, part:7, index:'sample', count:2, complete:false,
+    oldest:'2026-11-25T12:00:00Z', newest:'2026-11-27T12:00:00Z',
+    ways:[7,4,0,64,1,1], dictionary:[
+      [['stage','present'],['owner','<b>Port</b>'],['operator','Switching company']],
+      [['stage','abandoned'],['historic:owner','Old co.']],
+    ], relations:[[11,3,'railway','Authority',[7]],[22,6,'tracks','West',[7,71]]]};
+  const {dom,window,maps} = await start({search:'?mode=owner&language=en&inactive=1',realLabelProtocols:true,fetcher:async url=>{
+    const path=String(url);
+    if (path.includes('owner-tags/')) {
+      reads.push(path);
+      return path.endsWith('/7.json.gz') ? pending : new Response('',{status:404});
+    }
+    return {ok:true,json:async()=>structuredClone(style)};
+  }});
+  try {
+    const map=maps[0];map.getLayer=id=>map.options.style.layers.find(layer=>layer.id===id);
+    map.handlers['style.load']();
+    const panel=window.document.getElementById('detail-content');
+    function select(id, kind) {
+      map.zoom=kind==='overview'?6:kind==='former'?10:15;
+      map.rendered=[{
+        source:kind==='overview'?'ownerLow':kind==='former'?'inactiveRegional':'ownerRail',
+        sourceLayer:kind==='overview'?'operator_railway_line_low':kind==='former'?'lifecycle':'railway_line_high',
+        layer:{id:kind==='overview'?'owner-overview':kind==='former'?'inactive-regional-former':'owner-tracks'},
+        properties:{id,feature:'rail',osm_version:1,state:kind==='former'?'abandoned':'present',owner:'Authority',operator:'Carrier'},
+        geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+    }
+    select(7,'overview');
+    await tick();
+    assert.match(panel.textContent,/No single way identified/);
+    assert.deepEqual(reads,[]);
+    select('7-0');
+    await tick();
+    assert.match(panel.textContent,/Checking way 7/);
+    select(8);
+    await tick();
+    assert.match(panel.textContent,/Owner evidence unavailable/);
+    assert.match(panel.textContent,/OwnerAuthority/);
+    resolveFirst(Response.json(part));
+    await tick();await tick();
+    assert.doesNotMatch(panel.textContent,/Switching company/);
+    select(7);
+    await tick();
+    assert.match(panel.textContent,/Partial · 2026-11-25 to 2026-11-27/);
+    assert.match(panel.textContent,/7 v4 · present/);
+    assert.match(panel.textContent,/Different observation/);
+    assert.match(panel.textContent,/Way owner<b>Port<\/b>/);
+    assert.equal(panel.querySelector('b'),null);
+    assert.match(panel.textContent,/Way operatorSwitching company/);
+    assert.match(panel.textContent,/11 v3 · railway · Authority/);
+    assert.match(panel.textContent,/22 v6 · tracks · West/);
+    assert.match(panel.textContent,/different owner labels/);
+    select(71,'former');
+    await tick();
+    assert.match(panel.textContent,/71 v1 · abandoned/);
+    assert.match(panel.textContent,/historic:owner=Old co\./);
+    assert.match(panel.textContent,/Way ownerNo owner name/);
+    assert.doesNotMatch(panel.textContent,/Different observation|Port/);
+    select(135);
+    await tick();
+    assert.match(panel.textContent,/Way 135 has no match/);
+    assert.deepEqual(reads,['data/owner-tags/7.json.gz','data/owner-tags/8.json.gz']);
+  } finally { dom.window.close(); }
+});
+
+test('Train control reads just the selected way part and keeps line and snapshot evidence separate', async () => {
+  const reads = [];
+  let complete;
+  const pending = new Promise(resolve => { complete = resolve; });
+  const record = {schema:1, index:'example', complete:false, oldest:'2026-11-01T00:00:00Z', newest:'2026-11-02T01:00:00Z',
+    kind:'control-tags', parts:64, part:7, count:2, ways:[7,3,0,64,1,1], dictionary:[
+      [['stage','present'],['construction:railway:etcs','2'],['railway:als','<b>untrusted</b>']],
+      [['stage','abandoned']],
+    ]};
+  const {dom,window,maps} = await start({search:'?mode=control&inactive=1&language=en', realLabelProtocols:true, fetcher:async url=>{
+    const path = String(url);
+    if (path.includes('control-tags/')) {
+      reads.push(path);
+      return path.endsWith('/7.json.gz') ? pending : new Response('',{status:404});
+    }
+    return {ok:true,json:async()=>structuredClone(style)};
+  }});
+  try {
+    const map=maps[0];map.getLayer=id=>map.options.style.layers.find(layer=>layer.id===id);
+    map.handlers['style.load']();map.zoom=15;
+    const panel=window.document.getElementById('detail-content');
+    const select=(id,overview=false,inactive=false)=>{
+      map.zoom=overview?6:inactive?10:15;
+      map.rendered=[{source:overview?'control':inactive?'inactiveRegional':'railway',
+        sourceLayer:overview?'signals_railway_line_low':inactive?'lifecycle':'railway_line_high',
+        layer:{id:overview?'control-overview':inactive?'inactive-regional-former':'control-tracks'},
+        properties:{id,osm_version:1,feature:'rail',state:inactive?'abandoned':'present',train_protection0:'pzb'},
+        geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+    };
+    select(7,true);
+    await tick();
+    assert.match(panel.textContent,/No single way identified/);
+    assert.deepEqual(reads,[]);
+    select('7-0');
+    await tick();
+    assert.match(panel.textContent,/Checking way 7/);
+    select(8);
+    await tick();
+    assert.match(panel.textContent,/Control tags unavailable/);
+    assert.match(panel.textContent,/PZB/);
+    complete(Response.json(record));
+    await tick();await tick();
+    assert.doesNotMatch(panel.textContent,/construction:railway:etcs/);
+    select(7);
+    await tick();
+    assert.match(panel.textContent,/Partial · 2026-11-01 to 2026-11-02/);
+    assert.match(panel.textContent,/7 v3 · present/);
+    assert.match(panel.textContent,/Different observation/);
+    assert.match(panel.textContent,/Qualified tagconstruction:railway:etcs=2/);
+    assert.match(panel.textContent,/railway:als=<b>untrusted<\/b>/);
+    assert.equal(panel.querySelector('b'),null);
+    select(71,false,true);
+    await tick();
+    assert.match(panel.textContent,/71 v1 · abandoned/);
+    assert.doesNotMatch(panel.textContent,/Different observation/);
+    assert.match(panel.textContent,/No recognized train control keys/);
+    select(135);
+    await tick();
+    assert.match(panel.textContent,/Way 135 has no match/);
+    assert.deepEqual(reads,['data/control-tags/7.json.gz','data/control-tags/8.json.gz']);
+  } finally { dom.window.close(); }
+});
+
 test('inactive gauge details read one versioned part on selection and ignore late results after changing tracks', async () => {
   const reads = [];
   let complete;
   const pending = new Promise(resolve => { complete = resolve; });
   const record = {schema:1, index:'example', complete:true, oldest:'2026-11-01T00:00:00Z', newest:'2026-11-02T01:00:00Z',
-    kind:'stage-gauges', parts:64, part:7, count:1, ways:[7,3,0], dictionary:[[['stage','abandoned'],['gauge','1000'],['historic:loading_gauge','<i>local</i>']]]};
+    kind:'stage-gauges', capacities:{schema:1,rows:[[7,3,[['maxaxleload','22.5'],['railway:track_class','<b>D4</b>']]]]},
+    parts:64, part:7, count:1, ways:[7,3,0], dictionary:[[['stage','abandoned'],['gauge','1000'],['historic:loading_gauge','<i>local</i>']]]};
   const {dom,window,maps} = await start({search:'?mode=loading&inactive=1&language=en', realLabelProtocols:true, fetcher:async url=>{
     const path = String(url);
     if (path.includes('loading-gauge.json')) reads.push('current profile');
@@ -1309,15 +1804,21 @@ test('inactive gauge details read one versioned part on selection and ignore lat
     select(8);
     await tick();
     assert.match(panel.textContent,/Stage gauge tags unavailable/);
+    assert.match(panel.textContent,/Stage axle observations unavailable/);
     complete(Response.json(record));
     await tick();await tick();
     assert.doesNotMatch(panel.textContent,/historic:loading_gauge/);
+    assert.doesNotMatch(panel.textContent,/maxaxleload=22.5/);
     select('7-0',true);
     await tick();await tick();
     assert.match(panel.textContent,/7 v3 · abandoned/);
     assert.match(panel.textContent,/historic:loading_gauge=<i>local<\/i>/);
     assert.equal(panel.querySelector('i'),null);
     assert.match(panel.textContent,/gauge=1000/);
+    assert.match(panel.textContent,/maxaxleload=22.5/);
+    assert.match(panel.textContent,/railway:track_class=<b>D4<\/b>/);
+    assert.equal(panel.querySelector('b'),null);
+    assert.match(panel.textContent,/do not establish current railway capacity/);
     assert.deepEqual(reads,['data/stage-gauges/7.json.gz','data/stage-gauges/8.json.gz']);
   } finally { dom.window.close(); }
 });

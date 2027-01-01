@@ -124,9 +124,20 @@ view changes. Visitors never query Overpass.
 
 `traction-data` holds each power snapshot twice: as plain GeoJSON and as a gzip copy
 (`.geojson.gz`). The site deploys only the gzip copies of the energy supplies,
-conductor rails and chargers, and electrification signals. The application
-decompresses them in the browser (`readGzipJson` in `styles/power-facilities.mjs`).
-It also reads plain JSON when a server has already decoded the response.
+conductor rails and chargers, and electrification signals. A selected regional
+extract can supply the same three gzip files without the plain copies.
+The browser accepts gzip bytes or a response already decoded by the server.
+
+The Power view requests each complete file on first use, from zoom 10 for
+facilities and methods and zoom 13 for signals. A worker decodes each
+snapshot and indexes its geometry bounds. Both Canvas and WebGL receive
+whole features intersecting a padded region around the view, in their
+original order. Panning beyond that region selects new features from the
+same snapshot. Changing language regenerates local labels. If the worker
+is unavailable, the browser uses the same bytes and selection locally.
+This reduces main-thread work without reducing the download size or
+changing the selection of mapped supplies.
+
 `site.yml` validates the gzip copies against their manifests, then removes
 the uncompressed files from the site, which saves about 100 MB of the
 GitHub Pages limit. The plain files stay on `traction-data` for the workflows
@@ -402,9 +413,17 @@ do not set the operating colour. Older tiles and detailed provider lines
 can have less information. Mapped supplies alone cannot establish which
 is in use.
 
-Detailed geometry is encoded through zoom 14, with sub-metre quantization at the equator, and bundled at zoom 12. Schema 2 prevents older coarse-only snapshots from passing the client gate. The 350 KB limit is per compressed bundle, not a measured viewport total. Global snapshot acquisition, viewport measurement, and fixture-browser rendering remain required before declaring the worldwide rollout complete.
+The energy builder carries every eligible geometry through subdivision. Each vector tile includes only features whose first display zoom has been reached. An empty parent can still have visible children. For `power=line`, an explicit railway usage or a mapped traction frequency starts at zoom 5. Other lines start at zoom 5 for 380 kV and above, 6 for 220 kV, 7 for 150 kV, 8 for 110 kV and 9 for lower or unknown voltages. Each threshold uses the highest numeric voltage in the list, in volts. This separates dense regional lines from the overview while keeping the full data export.
 
-The manual assembly workflow also builds a complete energy candidate, validates it and retains a seven-day artifact with cold viewport accounting. It does not publish this candidate. `measure-energy-network.mjs` sums compressed bundles plus metadata over conservative north-up flat desktop windows, including dateline wrapping. Its report distinguishes failures of the 350 KB viewport budget from individual-file limits; rotated, pitched and globe browser requests still require measurement before publication.
+Fuel and gas pipelines appear at zoom 7 for an explicit transmission role, zoom 10 for gathering, distribution and facility pipes, and zoom 9 for missing or other roles. A list containing transmission starts at 7. Staged roles take precedence over unprefixed usage for the corresponding stage. Hydrogen starts at 8 and water or steam at 10 regardless of pipeline role. These display thresholds do not establish who uses a pipe. The full geometry remains in the export.
+
+The candidate shows electricity plants from zoom 9, or 6 for plants with siding evidence. Individual generators start at zoom 11 except for separately mapped photovoltaic panels and solar thermal collectors, which normally start at 14. The later zoom requires an explicit `generator:type` of `solar_photovoltaic_panel` or `solar_thermal_collector` for every listed unit. A solar source alone leaves the generator at 11. A stage-specific type takes precedence. Battery storage keeps its own threshold. A row of panels cannot establish the site boundary or capacity. All of these units stay in the feature export.
+
+Where there are more than 1,024 of these units in a buffered zoom 14 tile, individual units in that group appear at zoom 20. A 512-pixel tile with a regular 32 by 32 array has only 16 pixels of space per unit. The threshold is a display rule. It says nothing about generation capacity. A unit that crosses the boundary appears at the same zoom on both sides. Other generators, lines, plants and substations remain on the ordinary map at close range. An earlier candidate may only contain the three original zoom bands.
+
+Ordinary detail geometry reaches zoom 14 with sub-metre quantization at the equator. Schema 2 uses fixed bundle zooms 5, 8 and 12. Schema 3 adds a list of smaller child bundles in dense areas. Readers select the deepest listed ancestor of a requested tile. Schema 4 adds the separate equipment source at zoom 20. Every format rejects a compressed bundle of 350,000 bytes or more. If a single tile reaches that size, the candidate fails. Global acquisition, camera measurements and browser rendering checks remain necessary before worldwide rollout.
+
+The manual assembly workflow also builds a complete energy candidate, validates it and retains a seven-day artifact with cold viewport accounting. It does not publish this candidate. `measure-energy-network.mjs` sums compressed bundles plus metadata over conservative north-up flat desktop windows, including dateline wrapping. Its report distinguishes failures of the 350 KB viewport budget from individual-file limits. Rotated, pitched and globe browser requests still require measurement before publication.
 
 The [camera budget acceptance](energy-viewport-acceptance.md) adds actual renderer
 request sampling for rotated, 60°/80° pitched and globe views, tier boundaries,

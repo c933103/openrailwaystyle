@@ -212,9 +212,9 @@ await writeFile(new URL('regions.json', out), JSON.stringify({version: VERSION, 
 // tags: the detail tiles carry the crossing tags (tables from version 3).
 const manifest = {generated: new Date().toISOString(), checkedThrough, changesSince: changesFrom || null, deferredRegions: deferred, tags: true, crossings: table.size, road: counts.road, pedestrian: counts.foot, onMinorTracksOnly: counts.minor,
   ...(checkpoint ? {tableVersion: VERSION, acquisition: checkpoint.summary()} : {}),
-  trackLinks: counts.trackLinks, tiles, tileBytes: bytes, regions: regions.length, requests, downloadedBytes: usage.bytes, source: api,
-  query: 'node[railway=level_crossing] and node[railway=crossing], by region; minor: only on tram, light rail, funicular, miniature, service or street-running tracks', license: 'ODbL-1.0',
-  description: 'OpenStreetMap railway level crossings (road: railway=level_crossing; pedestrian: railway=crossing). Coverage follows OSM mapping.'};
+  tramCrossings: {road: counts.tram.road, pedestrian: counts.tram.foot}, trackLinks: counts.trackLinks, tiles, tileBytes: bytes, regions: regions.length, requests, downloadedBytes: usage.bytes, source: api,
+  query: 'railway nodes tagged level_crossing, crossing, tram_level_crossing or tram_crossing, by region; minor: only on tram, light rail, funicular, miniature, service or street-running tracks', license: 'ODbL-1.0',
+  description: 'OpenStreetMap railway and tram crossings at grade. Road and pedestrian totals include tram-specific tags. A marker does not establish access or operation.'};
 await writeFile(new URL('manifest.json', out), JSON.stringify(manifest, null, 2));
 console.log(JSON.stringify(manifest));
 // Published with every other region's changes; the run still ends red so the

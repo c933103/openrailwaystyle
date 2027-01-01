@@ -1,5 +1,5 @@
-import {readAssetBytes as bytes} from './asset-request.mjs?v=20261229-axle-fields';
-import {SEARCH_CAP, SEARCH_SCHEMA, stationKeyPack, stationQueryKey, stationExactKey, stationAliasField} from './station-search-keys.mjs?v=20261229-axle-fields';
+import {readAssetBytes as bytes} from './asset-request.mjs?v=20270101-webgl-display-density';
+import {SEARCH_CAP, SEARCH_SCHEMA, stationKeyPack, stationQueryKey, stationExactKey, stationAliasField} from './station-search-keys.mjs?v=20270101-webgl-display-density';
 
 const MANIFEST_MAX = 4096, DIRECTORY_MAX = 192 * 1024, RAW_MAX = 768 * 1024, ROW_MAX = 4096;
 const HEX = /^[0-9a-f]{64}$/;

@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {regionCoverage} from '../scripts/station-anchors/coverage.mjs';
+import {planWithGaps} from '../scripts/extract-release.mjs';
 const ring=(w,s,e,n)=>[[w,s],[e,s],[e,n],[w,n],[w,s]];
 const boundary=(w,s,e,n)=>[[ring(w,s,e,n)]];
 const old=boundary(0,0,4,4), overlap=boundary(3,0,6,4), other=boundary(7,0,10,4);
@@ -59,4 +60,14 @@ test('uncut dateline rings and nonrectangular full-width polygons remain uncerta
   i.polygons.b=p.regions[2].polygon=shape;
   assert.deepEqual(regionCoverage(i,p)([[106.89,47.92]]),['b']);
  }
+});
+
+test('an interim regional plan retains missing gap IDs and stored gap boundaries',()=>{
+ const polygon=boundary(0,0,4,4);
+ const prior={regions:{'gap/retained':{},other:{}},missing:['gap/missing','gap/retained','other2'],polygons:{'gap/retained':polygon}};
+ const plan=planWithGaps({regions:[]},null,prior);
+ assert.deepEqual(plan.regions,[
+   {id:'gap/retained',kind:'gap',polygon},
+   {id:'gap/missing',kind:'gap',polygon:null}
+ ]);
 });

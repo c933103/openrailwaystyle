@@ -8,7 +8,7 @@ import {isRetryableProviderError, providerRetryDelay} from './provider-retry.mjs
 export {createMetadataRetries} from './provider-retry.mjs';
 import {groupedRailwayLine, railTileMetadata, zoomOverrides, railTileNeedsGlyphs, railProviderTileURL, visibleRailTilePriority} from './rail-source-catalog.mjs';
 import {createTrackCounter} from './track-work.mjs';
-import {correctSharedSpeed, detailSpeedWay, sharedSpeedReader} from './shared-speeds.mjs';
+import {correctSharedSpeed, detailSpeedWay, sharedSpeedReader, SHARED_SPEED_RETRY, stageContext} from './shared-speeds.mjs';
 import {waitForSignal} from './asset-request.mjs';
 import {VectorTile} from '@mapbox/vector-tile';
 import Pbf from 'pbf';
@@ -23,6 +23,7 @@ import {emptyGlyphRangePbf} from './glyph-fallback.mjs';
 import {rareHanBlocks,waitForTileGlyphs} from './rare-han.mjs';
 import {decodeLoadingGauges, loadingInspector} from './loading-gauge-list.mjs';
 import {validProviderVectorTile} from './vector-tile-validation.mjs';
+import {createRailSnapshot,createRailTileReader} from './rail-snapshot.mjs';
 export {hanRegion, chineseArea};
 export const buildInfo=typeof __ATLAS_BUILD_INFO__ === 'undefined' ? {version:'development',commit:''} : __ATLAS_BUILD_INFO__;
 
@@ -219,7 +220,7 @@ export function tileTextBlocks(data, found = new Set()) {
   } catch {}
   return found;
 }
-export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fetch, {dataRoot, timeout = 12000, basemapRetries = [500, 2000], basemapArchive, tileRetries = [1000], rareGlyphs, glyphFallback, onRequestChange, isMoving} = {}) {
+export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fetch, {dataRoot, timeout = 12000, basemapRetries = [500, 2000], basemapArchive, tileRetries = [1000], rareGlyphs, glyphFallback, onRequestChange, onSharedSnapshot, isMoving} = {}) {
   // Rare-Han glyph slices for a tile's labels load before the tile is drawn.
   const withGlyphs = async (data, found, signal) => {
     signal.throwIfAborted();
@@ -232,6 +233,10 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     return url && !railTileNeedsGlyphs(url) ? data : withGlyphs(data, tileTextBlocks(data), signal);
   };
   const pool = createRequestPool({fetcher, timeout, retries: tileRetries, onChange:onRequestChange});
+  // Both renderers, z14 halos, multilingual station lookups and platform
+  // measurements share the Atlas source before any public provider fallback.
+  const snapshot = dataRoot && createRailSnapshot({fetcher,timeout});
+  const railRead = snapshot && createRailTileReader({pool,snapshot});
   function get(url, signal, json = false, priority = 0) {
     if (signal?.aborted) return Promise.reject(signal.reason);
     const metadata = json && railTileMetadata(url, ORM);
@@ -240,7 +245,9 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     // so stations, platform geometry and track counts share the same bytes.
     const requestURL = json ? url : railProviderTileURL(url, ORM);
     const validate = !json ? (data => validProviderVectorTile(requestURL, 200, data, ORM)) : undefined;
-    return metadata ? Promise.resolve(metadata) : pool.get(requestURL, signal, {json, priority, validate});
+    if (metadata) return Promise.resolve(metadata);
+    const read = !json && railRead ? railRead : pool.get;
+    return read(requestURL, signal, {json, priority, validate});
   }
   // Glyph ranges pass through the packaged-font fallback (glyph-fallback.mjs):
   // code points the remote range lacks are generated from the world font
@@ -286,20 +293,28 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
         const list = [];
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
           const n = 2 ** 14, tx = (x + dx + n) % n, ty = y + dy;
-          if (ty >= 0 && ty < n) list.push(optional(get(orm(`${source}/14/${tx}/${ty}`), signal, false, 2)).then(data => data && {dx, dy, data}));
+          if (ty < 0 || ty >= n) continue;
+          const read = get(orm(`${source}/14/${tx}/${ty}`), signal, false, 2);
+          // A missing center line tile prevents any count. Preserve its
+          // transport error so visible failed counts can recover with Atlas.
+          // Neighbors and station context can still give partial evidence.
+          const required = source === 'railway_line_high' && !dx && !dy;
+          list.push((required ? read : optional(read)).then(data => data && {dx, dy, data}));
         }
         return Promise.all(list);
       };
       // Stage track geometry before station dependencies instead of issuing all 27 candidates at once.
       const tiles = await around('railway_line_high');
       signal.throwIfAborted();
-      if (!tiles.some(t => t && !t.dx && !t.dy)) throw new Error('Railway tile unavailable');
       // Only when all returned railway bodies in the 3x3 halo are zero-length
       // can we prove there is no track input; station geometry then cannot
       // produce a track count on its own.
       const completeRailHalo = tiles.every(Boolean);
       if (!tiles.some(t => t && tileHasFeatures(t.data))) {
-        return {tiles,areas:[],stations:[],y,atlasCoverage:coverage(completeRailHalo)};
+        // countTile has no lines to count and uses its default extent here.
+        // A missing neighbour is not proof: keep the partial/retry path.
+        if (completeRailHalo) return {emptyRailHalo:true,atlasCoverage:'complete'};
+        return {tiles,areas:[],stations:[],y,atlasCoverage:coverage(false)};
       }
       // One unlocalized physical composite carries both logical layers.
       // Preserve raw names for counting (label-language variants are not
@@ -332,7 +347,73 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     return {data: out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength), atlasCoverage};
   });
   const sharedSpeeds = sharedSpeedReader(dataRoot, fetcher, Math.min(timeout, 3000));
-  async function applySharedSpeeds(tile, signal) {
+  // Keep the provider bytes intact on failure. The tile may outlive the
+  // retry delay, so compare a selected feature with the last successful
+  // lookup even after another tile succeeds.
+  let sharedSnapshot;
+  function detailWay(feature) {
+    const p = feature?.properties;
+    if (!dataRoot || !p ||
+        !['railway','axleRail','ownerRail'].includes(feature.source) ||
+        (feature.sourceLayer ?? feature.layer?.['source-layer']) !== 'railway_line_high') return;
+    return detailSpeedWay(p);
+  }
+  function acceptSharedSnapshot(snapshot) {
+    if (sharedSnapshot === snapshot) return;
+    sharedSnapshot = snapshot;
+    // A successful read can resolve the warning even when none of a
+    // retained tile's ways needs a correction or another render.
+    if (onSharedSnapshot) queueMicrotask(onSharedSnapshot);
+  }
+  function matchesRecoveredSpeed(previous, candidate) {
+    const id = detailWay(previous);
+    if (!sharedSnapshot || !id || id !== detailWay(candidate) || previous.source !== candidate.source) return false;
+    // Validate the observation using the same rule as the tile writer.
+    // A lookup completed for another visible tile is insufficient. Wait
+    // for the actual rendered feature, including removal of a road limit.
+    const expected = {...previous.properties};
+    correctSharedSpeed(expected, sharedSnapshot, id);
+    return ['osm_version','feature','railway','maxspeed','speed_unit','speed_label','preferred_direction',
+      'speed_scoped','speed_unscoped','speed_conflict','speed_highway','speed_snapshot']
+      .every(k => expected[k] === candidate.properties[k]);
+  }
+  function trackStage(feature) {
+    const id = detailWay(feature);
+    if (!id) return;
+    if (!sharedSnapshot) return {unavailable:'missing'};
+    if (!sharedSnapshot.hasLifecycle) return {unavailable:'older'};
+    return stageContext(feature.properties, sharedSnapshot, id);
+  }
+  function sharedSpeedCheck(feature) {
+    const id = detailWay(feature);
+    if (!id || feature.properties.speed_highway) return;
+    if (!sharedSnapshot) return 'unavailable';
+    if (sharedSnapshot.lifecycle.get(id)?.flagged) return 'status';
+    if (sharedSnapshot.byWay.has(id)) return 'unapplied';
+  }
+  // Keep a URL, never the tile or its decoded features. A retained tile
+  // needs another render only if the shared list recovered and applying
+  // a row would change that very tile. Repeated failures use the same
+  // shared read and cooldown as new viewport demand.
+  const cachedRailBytes = key => snapshot?.cachedBytes(key) ?? pool.cachedBytes(key);
+  function speedRecheck(url) {
+    const key = railProviderTileURL(url, ORM);
+    return {delay:SHARED_SPEED_RETRY, async ready() {
+      if (!cachedRailBytes(key)) return false;
+      const snapshot = await sharedSpeeds();
+      if (!snapshot) return false;
+      acceptSharedSnapshot(snapshot);
+      const bytes = cachedRailBytes(key);
+      if (!bytes) return false;
+      const layer = readTile(bytes, ['railway_line_high']).layers.railway_line_high;
+      for (let i = 0; i < layer?.length; i++) {
+        const feature = layer.feature(i);
+        if (feature.type === 2 && correctSharedSpeed(feature.properties, snapshot)) return true;
+      }
+      return false;
+    }};
+  }
+  async function applySharedSpeeds(tile, signal, url, evidence) {
     signal?.throwIfAborted();
     const layer = tile.layers.railway_line_high;
     if (!layer?.length) return false;
@@ -343,9 +424,43 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       if (feature.type !== 2) continue;
       const id = detailSpeedWay(feature.properties);
       if (!id) continue;
-      snapshot ??= await waitForSignal(sharedSpeeds(), signal);
+      if (!snapshot) {
+        snapshot = await waitForSignal(sharedSpeeds(), signal);
+        if (snapshot) {
+          acceptSharedSnapshot(snapshot);
+          if (evidence) evidence.atlasCoverage = 'complete';
+        } else if (evidence) evidence.speedRecheck = speedRecheck(url);
+      }
       if (!snapshot) return false;
       if (correctSharedSpeed(feature.properties, snapshot, id)) changed = true;
+    }
+    return changed;
+  }
+  async function prepareRailEvidence(tile, signal, url, evidence) {
+    let changed = dataRoot ? await applySharedSpeeds(tile, signal, url, evidence) : false;
+    // The provider can emit "none" for one negative (e.g. railway:etcs=no)
+    // with other system tags absent. Keep that code for inspection, out of
+    // the slots used for whole-track claims. Atlas layers have their own
+    // explicit declarations, even when they share a tile or protocol.
+    for (const name of ['railway_line_high', 'signals_railway_line_low']) {
+      const layer = tile.layers[name];
+      if (!layer) continue;
+      for (let i = 0; i < layer.length; i++) {
+        const feature = layer.feature(i);
+        if (feature.type !== 2) continue;
+        const p = feature.properties;
+        if (p.train_protection0 === 'none' && !p.train_protection1 && !p.train_protection2 &&
+            !p.train_protection && !p['railway:train_protection']) {
+          p.provider_protection_negative = p.train_protection0;
+          delete p.train_protection0;
+          changed = true;
+        }
+        if (p.train_protection_construction === 'none' && !p.train_protection_stages) {
+          p.provider_construction_negative = p.train_protection_construction;
+          delete p.train_protection_construction;
+          changed = true;
+        }
+      }
     }
     return changed;
   }
@@ -362,12 +477,13 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     // cache's original for language changes, return visits and track counts.
     const data = (await get(url, controller.signal, false, visibleRailTilePriority(url, ORM))).slice(0);
     await storedGlyphs(data, url, controller.signal);
-    if (scheme === 'atlasrail' && dataRoot && data.byteLength) {
+    if (scheme === 'atlasrail' && data.byteLength) {
       try {
-        const tile = readTile(data, ['railway_line_high']);
-        const changed = await applySharedSpeeds(tile, controller.signal);
+        const tile = readTile(data, ['railway_line_high', 'signals_railway_line_low']);
+        const evidence = {};
+        const changed = await prepareRailEvidence(tile, controller.signal, url, evidence);
         controller.signal.throwIfAborted();
-        return {data: encodeStoredTile(data, tile, changed)};
+        return {data: encodeStoredTile(data, tile, changed), ...evidence};
       } catch (error) {
         controller.signal.throwIfAborted();
         // Optional decoration must not hide a railway tile.
@@ -425,10 +541,10 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       .catch(error=>{console.warn('Axle load list unavailable:',error.message);return null;});
     return axleList;
   }
-  async function axleTile(data, signal) {
+  async function axleTile(data, signal, url, evidence) {
     if(!data.byteLength) return data;
     const tile=readTile(data);
-    await applySharedSpeeds(tile, signal);
+    await prepareRailEvidence(tile, signal, url, evidence);
     for(const [sourceLayer,layer] of Object.entries(tile.layers)) {
       const grouped=groupedRailwayLine({sourceLayer});
       if(!grouped && !['railway_line_high','branch_lines'].includes(sourceLayer)) continue;
@@ -464,7 +580,9 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       const data=await get(url,controller.signal,true);
       return {data:{...data,tiles:data.tiles.map(t=>`atlasaxle://${t}`)}};
     }
-    return {data:await storedGlyphs(await axleTile((await get(url,controller.signal)).slice(0),controller.signal),url,controller.signal)};
+    const evidence = {};
+    const data = await axleTile((await get(url,controller.signal)).slice(0),controller.signal,url,evidence);
+    return {data:await storedGlyphs(data,url,controller.signal), ...evidence};
   });
   // Owner view: the railway tiles with each line's owner colour added
   // (owner_color, from the name; ownerColor).
@@ -477,7 +595,8 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     const data = await get(url, controller.signal);
     if (!data?.byteLength) return {data: new ArrayBuffer(0)};
     const tile = readTile(data);
-    await applySharedSpeeds(tile, controller.signal);
+    const evidence = {};
+    await prepareRailEvidence(tile, controller.signal, url, evidence);
     for (const f of features(tile)) {
       const color = ownerColor(f.properties.owner);
       // A provider swatch without an owner name has no meaning on
@@ -486,7 +605,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       else delete f.properties.owner_color;
     }
     const result = encode(tile);
-    return {data: await storedGlyphs(result.buffer.slice(result.byteOffset, result.byteOffset + result.byteLength),url,controller.signal)};
+    return {data: await storedGlyphs(result.buffer.slice(result.byteOffset, result.byteOffset + result.byteLength),url,controller.signal), ...evidence};
   });
   maplibregl.addProtocol('atlasbase',async (params,controller)=>{
     const [,lang,url] = /^atlasbase:\/\/([^/]+)\/(.+)$/.exec(params.url) || [];
@@ -651,5 +770,5 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     if (!url || !tileCoordinates(url)) return;
     return pool.retainActive(railProviderTileURL(url, ORM));
   }
-  return {axleTile, stationTile, loadingEvidence, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose:pool.dispose};
+  return {axleTile, stationTile, loadingEvidence, sharedSpeedCheck, matchesRecoveredSpeed, trackStage, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose(){snapshot?.dispose();pool.dispose();}};
 }

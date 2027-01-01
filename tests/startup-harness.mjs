@@ -44,6 +44,7 @@ import * as watchModule from '../styles/watch-map.mjs';
 import * as railRecoveryModule from '../styles/rail-provider-recovery.mjs';
 import * as stationFallbackModule from '../styles/station-fallback.mjs';
 import {createStationSearchReader} from '../styles/station-search-reader.mjs';
+import {stationLocation} from '../styles/station-location.mjs';
 import * as stationWorldModule from '../styles/station-world.mjs';
 import * as imageryModule from '../styles/imagery.mjs';
 import * as energyNetworkModule from '../styles/energy-network.mjs';
@@ -76,7 +77,7 @@ const legacyDistributions=await Promise.all(BROWSER_LIBRARIES.map(async library=
   patchedBody:library.sourceSha256?Buffer.from(await controlFunctions.backportMapLibre524(library.body,webcrypto.subtle)):null,
 }))));
 
-async function start({ styleLoaded = false, failWebGL = false, delayLibraries = false, delayContour = false, delayLabels = false, fontFaces=false, installedFonts, fetcher, search = '', cookie = '', compact = false, labelBuild, assetQuery = '', stationTile, realLabelProtocols = false, stationSearchFetcher, accessFetcher, frequencyClock, recoveryClock, metadataClock, platformGeometryOptions, departureLoader, elevationOptions, cacheOnlyLibraries, noLegacyCrypto=false, controlSource, savedView, manualProjection, rollbackEntry=false, noAbortTimeout=false, startupTimers, earlyStyle=false } = {}) {
+async function start({ styleLoaded = false, failWebGL = false, delayLibraries = false, delayContour = false, delayLabels = false, fontFaces=false, installedFonts, fetcher, search = '', cookie = '', compact = false, labelBuild, assetQuery = '', stationTile, realLabelProtocols = false, stationSearchFetcher, accessFetcher, frequencyClock, recoveryClock, metadataClock, platformGeometryOptions, departureLoader, elevationOptions, cacheOnlyLibraries, noLegacyCrypto=false, controlSource, savedView, manualProjection, rendererWork, rollbackEntry=false, noAbortTimeout=false, startupTimers, earlyStyle=false } = {}) {
   const entry = rollbackEntry ? rollbackHtml : html;
   const dom = new JSDOM(entry, {url:`https://example.org/openrailwaystyle/${search}`, runScripts:'outside-only'});
   if (cookie) dom.window.document.cookie = `${cookie}; path=/`;
@@ -111,6 +112,7 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
     },
   });
   if (savedView) window.localStorage.setItem('atlas_view', JSON.stringify(savedView));
+  if (rendererWork) window.sessionStorage.setItem('atlas_renderer_work_v1',JSON.stringify(rendererWork));
   if (manualProjection) window.sessionStorage.setItem('atlas_manual_projection', manualProjection);
   const errors = [], maps = [];
   const fonts=[];
@@ -180,6 +182,7 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
     getFilter(id) { return this.options.style.layers.find(layer=>layer.id===id)?.filter; }
     setFilter(id, filter) { this.options.style.layers.find(layer=>layer.id===id).filter=filter; }
     setPaintProperty(id, property, value) { (this.paint ||= {})[id] = value; ((this.paintProperties ||= {})[id] ||= {})[property] = value; }
+    getPixelRatio() { return this.pixelRatio ?? this.options.pixelRatio; }
     setPixelRatio(ratio) { this.pixelRatio = ratio; }
     zoom = 20;
     getZoom() { return this.zoom; }
@@ -385,9 +388,12 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
   const energyNetwork = new vm.SyntheticModule(Object.keys(energyNetworkModule),function(){for(const [key,value] of Object.entries(energyNetworkModule))this.setExport(key,key==='createEnergyNetworkProtocol'?options=>value(fixtureOptions(options)):value);},{context});
   const bundles = new vm.SyntheticModule(Object.keys(tileBundleModule),function(){for(const [key,value] of Object.entries(tileBundleModule))this.setExport(key,key==='createBundleReader'?options=>value(fixtureOptions(options)):value);},{context});
   const watch = new vm.SyntheticModule(Object.keys(watchModule),function(){for(const [key,value] of Object.entries(watchModule))this.setExport(key,value);},{context});
-  const recovery = new vm.SyntheticModule(Object.keys(railRecoveryModule),function(){for(const [key,value] of Object.entries(railRecoveryModule))this.setExport(key,key==='createRailProviderRecovery'&&recoveryClock?(map,options)=>value(map,{...options,...recoveryClock}):value);},{context});
+  const recovery = new vm.SyntheticModule(Object.keys(railRecoveryModule),function(){for(const [key,value] of Object.entries(railRecoveryModule))this.setExport(key,['createRailProviderRecovery','createRailRecovery'].includes(key)&&recoveryClock?(map,options)=>value(map,{...options,...recoveryClock}):value);},{context});
   // Legacy test snapshots have no published index; individual tests can
   // supply index responses without mixing them with external provider mocks.
+  const stationPosition = new vm.SyntheticModule(['stationLocation'],function(){
+    this.setExport('stationLocation',stationLocation);
+  },{context});
   const stationIndex = new vm.SyntheticModule(['createStationSearchReader'],function(){
     this.setExport('createStationSearchReader',options=>createStationSearchReader({
       ...options,fetcher:stationSearchFetcher??(async()=>new Response(null,{status:404}))
@@ -417,7 +423,7 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
   const requests = new vm.SourceTextModule(await readFile(new URL('../styles/asset-request.mjs', import.meta.url), 'utf8'), {context});
   const stationTiers = new vm.SourceTextModule(await readFile(new URL('../styles/webgl-station-tiers.mjs', import.meta.url), 'utf8'), {context});
   await app.link(specifier => specifier.includes('webgl-station-tiers.mjs') ? stationTiers : specifier.includes('asset-request.mjs') ? requests
-    : specifier.includes('google-maps.mjs') ? google : specifier.includes('shared-tile-protocols.mjs') ? tileProtocols : specifier.includes('soviet-topo.mjs') ? historical : specifier.includes('viewport-settle.mjs') || specifier.includes('mode-tile-cache.mjs') ? performanceModule : specifier.includes('energy-network.mjs') ? energyNetwork : specifier.includes('status-ui.mjs') ? statusUiModuleExports : specifier.includes('legend-ui.mjs') ? legendUiModuleExports : specifier.includes('feature-inspector.mjs') ? inspectorUiModuleExports : specifier.includes('imagery.mjs') ? imagery : specifier.includes('station-search-reader.mjs') ? stationIndex : specifier.includes('station-world.mjs') ? stationWorld : specifier.includes('station-fallback.mjs') ? stationFallback : specifier.includes('mainline-reference.mjs') ? reference : specifier.includes('departures-ui.mjs') ? departuresUi : specifier.includes('cjk-font.mjs') ? cjkFontModule : specifier.includes('rare-han.mjs') ? rareHanModule : specifier.includes('world-font.mjs') ? worldFontModule : specifier.includes('mongolian-line-labels.mjs') ? mongolianLineModule : specifier.includes('mongolian-text.mjs') ? mongolianTextModule : specifier.includes('mongolian-shaping.mjs') ? mongolianShapingModule : specifier.includes('tile-bundles.mjs') ? bundles : specifier.includes('bathymetry.mjs') ? bathymetry : specifier.includes('terrain-3d.mjs') ? terrain3d : specifier.includes('service-frequency.mjs') ? frequency : specifier.includes('service-status.mjs') ? serviceStatus : specifier.includes('data-ages.mjs') ? dataAges : specifier.includes('watch-map.mjs') ? watch : specifier.includes('rail-provider-recovery.mjs') ? recovery : specifier.includes('track-coverage-recovery.mjs') ? trackCoverage : specifier.includes('map-controls.mjs') ? mapControls : specifier.includes('layer-semantics.mjs') ? semantics : specifier.includes('crossing-tags.mjs') ? crossingTagModule : specifier.includes('context.mjs') ? contextModule : specifier.includes('power-facilities.mjs') ? powerModule : specifier.includes('draw.mjs') ? drawing : specifier.includes('elevation.mjs') ? elevation : specifier.includes('departures.mjs') ? departures : specifier.includes('globe-drag.mjs') ? globe : specifier.includes('keyboard-pan.mjs') ? keyboard : dependency);
+    : specifier.includes('google-maps.mjs') ? google : specifier.includes('shared-tile-protocols.mjs') ? tileProtocols : specifier.includes('soviet-topo.mjs') ? historical : specifier.includes('viewport-settle.mjs') || specifier.includes('mode-tile-cache.mjs') ? performanceModule : specifier.includes('energy-network.mjs') ? energyNetwork : specifier.includes('status-ui.mjs') ? statusUiModuleExports : specifier.includes('legend-ui.mjs') ? legendUiModuleExports : specifier.includes('feature-inspector.mjs') ? inspectorUiModuleExports : specifier.includes('imagery.mjs') ? imagery : specifier.includes('station-search-reader.mjs') ? stationIndex : specifier.includes('station-location.mjs') ? stationPosition : specifier.includes('station-world.mjs') ? stationWorld : specifier.includes('station-fallback.mjs') ? stationFallback : specifier.includes('mainline-reference.mjs') ? reference : specifier.includes('departures-ui.mjs') ? departuresUi : specifier.includes('cjk-font.mjs') ? cjkFontModule : specifier.includes('rare-han.mjs') ? rareHanModule : specifier.includes('world-font.mjs') ? worldFontModule : specifier.includes('mongolian-line-labels.mjs') ? mongolianLineModule : specifier.includes('mongolian-text.mjs') ? mongolianTextModule : specifier.includes('mongolian-shaping.mjs') ? mongolianShapingModule : specifier.includes('tile-bundles.mjs') ? bundles : specifier.includes('bathymetry.mjs') ? bathymetry : specifier.includes('terrain-3d.mjs') ? terrain3d : specifier.includes('service-frequency.mjs') ? frequency : specifier.includes('service-status.mjs') ? serviceStatus : specifier.includes('data-ages.mjs') ? dataAges : specifier.includes('watch-map.mjs') ? watch : specifier.includes('rail-provider-recovery.mjs') ? recovery : specifier.includes('track-coverage-recovery.mjs') ? trackCoverage : specifier.includes('map-controls.mjs') ? mapControls : specifier.includes('layer-semantics.mjs') ? semantics : specifier.includes('crossing-tags.mjs') ? crossingTagModule : specifier.includes('context.mjs') ? contextModule : specifier.includes('power-facilities.mjs') ? powerModule : specifier.includes('draw.mjs') ? drawing : specifier.includes('elevation.mjs') ? elevation : specifier.includes('departures.mjs') ? departures : specifier.includes('globe-drag.mjs') ? globe : specifier.includes('keyboard-pan.mjs') ? keyboard : dependency);
   await app.evaluate();
   if(cacheOnlyLibraries)await Promise.allSettled([app.namespace.__testLibraryLoads,app.namespace.__testLegacyStyle]);
   for (let i = 0; i < 5; i++) await new Promise(resolve => setTimeout(resolve,0));

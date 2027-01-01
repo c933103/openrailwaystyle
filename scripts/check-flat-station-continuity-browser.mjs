@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import geojsonvt from 'geojson-vt';
 import {launchBrowser} from './browser.mjs';
+import {observeFlatFrames} from './checks/flat-frame-observer.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 import {ormVectorFixture} from './orm-vector-fixture.mjs';
 import {createPreviewServer} from './serve.mjs';
@@ -67,12 +68,13 @@ try {
         const answer=ormVectorFixture(path,{[key]:index},undefined,{emptyLayers:true});
         await route.fulfill(answer??{status:404,body:''});
       });
+      await ctx.addInitScript(observeFlatFrames);
       await ctx.addInitScript(()=>{
         localStorage.setItem('atlas_disable_webgl','1');
         const wanted=/^(Alpha|Beta|Peer)Marker$/;
         const proto=CanvasRenderingContext2D.prototype, owns=c=>c.canvas.matches('canvas.atlas-flat-preview');
         window.witness={draws:0,names:[],markers:0,history:[],background:0};
-        const {clearRect,fillText,stroke,arc,beginPath}=proto;
+        const {fillText,stroke,arc,beginPath}=proto;
         const paths=new WeakMap();
         proto.beginPath=function(...args){if(owns(this))paths.set(this,[]);return beginPath.apply(this,args);};
         proto.arc=function(x,y,r,...args){if(owns(this))paths.get(this)?.push([x,y,r]);return arc.call(this,x,y,r,...args);};
@@ -85,13 +87,10 @@ try {
               }
           return stroke.apply(this,args);
         };
-        proto.clearRect=function(...args){
-          if(owns(this)){
-            witness.history.push({draw:witness.draws,names:witness.names.map(a=>[...a])});
-            if(witness.history.length>100)witness.history.shift();
-            ++witness.draws;witness.names=[];witness.markers=0;witness.centres=[];witness.background=0;
-          }
-          return clearRect.apply(this,args);
+        window.onAtlasFixtureFrame=()=>{
+          witness.history.push({draw:witness.draws,names:witness.names.map(a=>[...a])});
+          if(witness.history.length>100)witness.history.shift();
+          ++witness.draws;witness.names=[];witness.markers=0;witness.centres=[];witness.background=0;
         };
         proto.fillText=function(label,x,y,...args){
           const v=fillText.call(this,label,x,y,...args);

@@ -1,3 +1,4 @@
+import {installStyleFixture} from './checks/style-fixture.mjs';
 import {launchBrowser} from './browser.mjs';
 import {createResponseCache} from './browser-response-cache.mjs';
 import {measureStationDensity, resetStationSources, stationFailureCount} from './station-density-comparison.mjs';
@@ -47,7 +48,7 @@ try{for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]]){
  await page.route(base+'major-stations.geojson**',r=>r.abort());
  await page.goto(base+'?language=en&relief=0&names=0&inactive=0#3/35.681/125',{waitUntil:'domcontentloaded'});
  await page.waitForSelector('body[data-map-ready="true"]',{state:'attached',timeout:90000});
- await page.evaluate(async()=>{window.reviewMap=(await import(document.querySelector('script[type="module"]').src)).map;});
+ await page.evaluate(async()=>{window.reviewMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;});
  // Country labels keep their existing collision priority. Check Tokyo's
  // localized source data independently of placement. The globe band
  // must only place tier-3 candidates.
@@ -65,7 +66,7 @@ try{for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]]){
  if(kind==='desktop'){
  const density=[],invalidated=[],baseline=await page.context().newPage();baseline.setDefaultTimeout(120000);baseline.on('console',reportResource);
  const baselineData=structuredClone(densityData);baselineData.features=baselineData.features.filter(f=>beforeTiers[f.id]).map(f=>({...f,properties:{...f.properties,tier:beforeTiers[f.id]}}));
- await baseline.route(base+'world.style.json**',async route=>{
+ {
   const style=JSON.parse(await readFile(new URL('../styles/world.style.json',import.meta.url),'utf8'));
   style.sources.stationMajor.data=baselineData;
   style.layers=style.layers.flatMap(l=>{
@@ -73,11 +74,11 @@ try{for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]]){
    if(l.source==='stationMajor')return l.id==='station-major-3-names'?{...l,maxzoom:4,layout:{...l.layout,'text-padding':14}}:[];
    return l;
   });
-  await route.fulfill({contentType:'application/json',body:JSON.stringify(style)});
- });
+  await installStyleFixture(baseline,base,style);
+ }
  await baseline.goto(base+'?language=en&relief=0&names=0&inactive=0#3/35.681/125',{waitUntil:'domcontentloaded'});
  await baseline.waitForSelector('body[data-map-ready="true"]',{state:'attached',timeout:90000});
- await baseline.evaluate(async()=>{window.reviewMap=(await import(document.querySelector('script[type="module"]').src)).map;});
+ await baseline.evaluate(async()=>{window.reviewMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;});
  const count=async(p,center,zoom)=>{
   await p.bringToFront();
   const active=await p.evaluate(({center,zoom})=>{

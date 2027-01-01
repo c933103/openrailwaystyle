@@ -95,7 +95,8 @@ test('z14 track-count request amplification is measured and deduplicated',async(
  for(const input of dense.inputs)for(const list of [input.tiles,input.areas,input.stations])assertHalo(list);
  const blank=await measureAmplification([first,east],{empty:true});
  assert.deepEqual(blank.totals,[16,20],'blank 2x2 skips station halos; east pan adds four');assert.equal(blank.peak,4);
- assert.ok(blank.inputs.every(input=>input.areas.length===0&&input.stations.length===0),'only definitely empty track bodies skip station inputs');
+ assert.deepEqual(blank.inputs,[],'no worker jobs on an empty pan and return');
+ assert.deepEqual(blank.transfers,[],'no private copies of empty buffers');
 });
 
 test('one raw composite station buffer crosses the worker boundary per halo coordinate',async()=>{

@@ -12,6 +12,7 @@ import hashlib
 import io
 import importlib.util
 import json
+import math
 from pathlib import Path
 import re
 from typing import NamedTuple
@@ -29,6 +30,9 @@ _reference_spec.loader.exec_module(references)
 _publication_spec = importlib.util.spec_from_file_location('frequency_publication', Path(__file__).with_name('frequency_publication.py'))
 publication = importlib.util.module_from_spec(_publication_spec)
 _publication_spec.loader.exec_module(publication)
+_regional_spec = importlib.util.spec_from_file_location('frequency_regional', Path(__file__).with_name('frequency_regional.py'))
+regional = importlib.util.module_from_spec(_regional_spec)
+_regional_spec.loader.exec_module(regional)
 
 
 def access_review_url(url):
@@ -384,9 +388,13 @@ def build_catalogue(licences, feed_sources, mobility_rows, transitous_ref=None, 
             continue
         direct = item.get("url") or ""
         mdb = str(item.get("mdb-id") or "")
+        # A retained definition has its own immutable source. A current
+        # licence entry, if present, keeps its own separate authority.
+        pinned = re.fullmatch(r'https://github\.com/public-transport/transitous/blob/([a-f0-9]{40})/feeds/[^/]+\.json', source_list_url)
+        definition_url = catalogue_sources(pinned[1])[1] if pinned else feeds_url
         row = rows.setdefault(filename, {
             "filename": filename, "human_name": name, "country_code": region.split("-")[0].upper(),
-            "source": direct, "delivery": "transitous", "catalogue_url": feeds_url,
+            "source": direct, "delivery": "transitous", "catalogue_url": definition_url,
             "lineage": [], "rights_evidence": []})
         if not row.get("source") and direct:
             row["source"] = direct
@@ -500,28 +508,53 @@ def reviewed_sources(data, filename, digest):
     return sources if hashlib.sha256(canonical).hexdigest() == proof.sources_sha256 else None
 
 
+class InvalidRegionalDocument(ValueError):
+    """Document errors only. Resource and file checks must still fail closed."""
+
+
 def read_source_list(data, ref, filename, digest):
     """Identify a rejected revision without including registry text or local paths."""
     safe_name = filename if re.fullmatch(r'[A-Za-z0-9_.-]{1,96}\.json', filename) else '[unnamed]'
     source = f'Invalid Transitous source list {ref}/feeds/{safe_name} SHA-256 {digest}'
+    def unique_fields(entries):
+        obj = dict(entries)
+        if len(obj) != len(entries):
+            raise InvalidRegionalDocument(f'{source} duplicate JSON field')
+        return obj
+
+    def invalid_number(_):
+        raise InvalidRegionalDocument(f'{source} invalid JSON number')
+
+    def finite_number(value):
+        number = float(value)
+        if not math.isfinite(number):
+            invalid_number(value)
+        return number
+
     try:
-        obj = json.loads(data)
+        obj = json.loads(data, object_pairs_hook=unique_fields, parse_constant=invalid_number,
+                         parse_float=finite_number)
+    except InvalidRegionalDocument:
+        raise
     except json.JSONDecodeError as error:
         entries = reviewed_sources(data, filename, digest)
         if entries is not None:
             return entries
-        raise ValueError(f'{source} invalid JSON at line {error.lineno} column {error.colno}') from None
+        raise InvalidRegionalDocument(f'{source} invalid JSON at line {error.lineno} column {error.colno}') from None
     except UnicodeDecodeError as error:
-        raise ValueError(f'{source} invalid encoding at byte offset {error.start}') from None
+        raise InvalidRegionalDocument(f'{source} invalid encoding at byte offset {error.start}') from None
     except (ValueError, RecursionError):
         raise ValueError(f'{source} JSON decoder limit') from None
-    if not isinstance(obj, dict) or not isinstance(obj.get("sources"), list):
-        raise ValueError(f'{source} expected an array of sources')
+    if (not isinstance(obj, dict) or not isinstance(obj.get("sources"), list)
+            or not all(isinstance(item, dict) for item in obj['sources'])):
+        raise InvalidRegionalDocument(f'{source} expected an array of sources')
     return obj['sources']
 
 
-def read_transitous(directory, ref, input_hashes=None, definition_metadata=None):
-    catalogue_sources(ref)
+def regional_files(directory):
+    """Bound each checkout, including any previous publication, before use."""
+    if Path(directory).is_symlink() or not Path(directory).is_dir():
+        raise ValueError('Invalid Transitous regional directory')
     paths = []
     for scanned, path in enumerate(Path(directory).iterdir(), 1):
         if scanned > references.MAX_FILES:
@@ -529,9 +562,8 @@ def read_transitous(directory, ref, input_hashes=None, definition_metadata=None)
         if path.suffix == '.json':
             paths.append(path)
     paths.sort()
-    total, records = 0, 0
+    total = 0
     for path in paths:
-        region = path.stem
         if path.is_symlink() or not path.is_file():
             raise ValueError('Invalid Transitous metadata file')
         with path.open('rb') as stream:
@@ -539,11 +571,39 @@ def read_transitous(directory, ref, input_hashes=None, definition_metadata=None)
         total += len(data)
         if len(data) > references.MAX_FILE_BYTES or total > references.MAX_TOTAL_BYTES:
             raise ValueError('Transitous metadata byte limit')
-        digest = hashlib.sha256(data).hexdigest()
-        entries = read_source_list(data, ref, path.name, digest)
+        yield path.name, data
+
+
+def read_transitous(directory, ref, input_hashes=None, definition_metadata=None, recovery=None):
+    catalogue_sources(ref)
+    files = dict(regional_files(directory))
+    if not files:
+        raise ValueError('Missing Transitous regional definitions')
+    rejected, selected = {}, {}
+    if recovery is not None:
+        for name, data in files.items():
+            digest = regional.sha(data)
+            try:
+                read_source_list(data, ref, name, digest)
+            except InvalidRegionalDocument as error:
+                print(error)
+                rejected[name] = digest
+        if rejected:
+            selected, receipt = regional.replacements(rejected, ref, read_files=regional_files,
+                parse=publication.parsed, sources=catalogue_sources)
+            recovery.update(receipt)
+    total, records = 0, 0
+    for name, current in files.items():
+        revision, data = selected.get(name, (ref, current))
+        total += len(data)
+        if total > references.MAX_TOTAL_BYTES:
+            raise ValueError('Transitous metadata byte limit')
+        region = Path(name).stem
+        digest = regional.sha(data)
+        entries = read_source_list(data, revision, name, digest)
         if input_hashes is not None:
-            input_hashes[path.name] = digest
-        url = "https://github.com/public-transport/transitous/blob/" + ref + "/feeds/" + path.name
+            input_hashes[name] = digest
+        url = "https://github.com/public-transport/transitous/blob/" + revision + "/feeds/" + name
         if definition_metadata is not None:
             definition_metadata[url] = {'file_sha256': digest,
                 'blob_sha': hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()}
@@ -559,6 +619,8 @@ def main():
     parser.add_argument("--licences", type=Path, required=True)
     parser.add_argument("--feeds-directory", type=Path, required=True)
     parser.add_argument("--transitous-ref", required=True)
+    parser.add_argument("--recover-published-regions", action="store_true",
+                        help="Recover malformed files only from the last verified main publication")
     parser.add_argument("--mobility-csv", type=Path, required=True)
     parser.add_argument("--gtfs-jp-feeds", type=Path, help="Public /v2/feeds response for feed-specific terms")
     parser.add_argument("--transitland-feeds-directory", type=Path)
@@ -587,15 +649,17 @@ def main():
     mobility_data = args.mobility_csv.read_bytes()
     mobility = list(csv.DictReader(io.StringIO(mobility_data.decode("utf-8-sig"), newline="")))
     feed_hashes, definition_metadata = {}, {}
+    recovery = {} if args.recover_published_regions else None
     rows, counts = build_catalogue(json.loads(licence_data),
-        read_transitous(args.feeds_directory, args.transitous_ref, feed_hashes, definition_metadata), mobility, args.transitous_ref, reference_index, definition_metadata, publication_context)
+        read_transitous(args.feeds_directory, args.transitous_ref, feed_hashes, definition_metadata, recovery),
+        mobility, args.transitous_ref, reference_index, definition_metadata, publication_context)
     extra_hashes = {}
     if args.gtfs_jp_feeds:
         sources.append(GTFS_JP_FEEDS)
         extra_hashes['gtfs_jp_feeds'] = add_gtfs_jp_terms(rows, args.gtfs_jp_feeds, counts)
     # Exact parsed feed files: SHA-256 of the sorted compact filename -> SHA-256
     # JSON map (UTF-8 with JSON's default ASCII escaping), not the mutable branch.
-    feeds_digest = hashlib.sha256(json.dumps(feed_hashes, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    feeds_digest = regional.feeds_digest(feed_hashes)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     data = (json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
     args.output.write_bytes(data)
@@ -613,6 +677,10 @@ def main():
                          "transitland_feeds": reference_index["sha256"], **extra_hashes},
         "counts": counts,
         "note": "Metadata and overlaps only; legal eligibility and rail schedules are assessed downstream."}
+    if recovery:
+        report['regional_recovery'] = recovery
+        for item in recovery['regions']:
+            print(f"Retained {item['file']} from {item['retained_ref']} ({item['age_seconds']} seconds old).")
     proof = REVIEWED_INSERT
     if feed_hashes.get(proof.filename) == proof.file_sha256:
         notice = (f'Reviewed Transitous insert in {proof.filename} SHA-256 {proof.file_sha256}, '

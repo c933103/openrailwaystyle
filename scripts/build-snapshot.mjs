@@ -1,6 +1,6 @@
 // Maintenance build only. Visitors never query Overpass.
 import {readFile, writeFile, mkdir, unlink, rename} from 'node:fs/promises';
-import {STATES, toGeoJSON} from './lifecycle.mjs';
+import {STATES, TRACKS, UNTYPED_VALUES, MODE_PLACEHOLDER, ALIGNMENT_PREFIXES, ALIGNMENT_VALUES, toGeoJSON} from './lifecycle.mjs';
 import {lifecycleRegression, stateCounts, writeLifecycleSnapshot} from './lifecycle-files.mjs';
 import {DELTA_FILE, applyDelta, recordChanges} from './snapshot-delta.mjs';
 import {updateElements} from './overpass-adiff.mjs';
@@ -71,7 +71,8 @@ async function fetchOverpass(query, timeout, phase) {
     throw new Error('Overpass transport request failed');
   }
 }
-const tracks = 'rail|narrow_gauge|light_rail|subway|tram|monorail|funicular';
+// Augmented diffs must keep the geometry and flag selection of the cached response.
+const legacyTracks = 'rail|narrow_gauge|light_rail|subway|tram|monorail|funicular';
 await mkdir('.snapshot-cache', {recursive:true});
 await mkdir('snapshot', {recursive:true});
 const features = new Map(), base = new Map(), parts = [];
@@ -121,9 +122,20 @@ async function readRegion(file, minimum) {
   return json;
 }
 // The planned, construction and former ways of one region.
-function regionQuery(box, includeFlags = true) {
+function regionQuery(box, includeFlags = true, tracks = TRACKS.join('|')) {
+  return lineQuery(box, includeFlags, tracks, true, {untyped:true, placeholders:true});
+}
+function lineQuery(box, includeFlags, tracks, alignments, {untyped, placeholders} = {}) {
   const selectors = [`way[railway~"^(${STATES.join('|')})$"](${box});`, ...STATES.map(s => `way["${s}:railway"~"^(${tracks})$"](${box});`)];
   if (includeFlags) selectors.push(...STATES.map(s => `way[railway~"^(${tracks})$"][${s}=yes](${box});`));
+  if (alignments) {
+    selectors.push(`way[railway~"^(${ALIGNMENT_VALUES.join('|')})$"](${box});`,
+      ...ALIGNMENT_PREFIXES.map(s => `way["${s}:railway"~"^(${tracks})$"](${box});`));
+  }
+  if (untyped) selectors.push(...STATES.map(key =>
+    `way["${key}:railway"~"^(${UNTYPED_VALUES.join('|')})$"](${box});`));
+  if (placeholders) selectors.push(...STATES.map(key =>
+    `way["${key}:railway"="${MODE_PLACEHOLDER}"](${box});`));
   return `[out:json][timeout:90][maxsize:134217728];(${selectors.join('')});out tags geom qt;`;
 }
 // A region downloaded again in full keeps its earlier data (`.previous`)
@@ -256,8 +268,12 @@ async function updateRegion(box, minimum=-Infinity) {
   changeLog=await reconcile(box,[{box,elements:json.elements,time:json.osm3s?.timestamp_osm_base}],changeLog);
   // Adiffs must use exactly the selectors of the cached full response.
   // Only a new full download can discover older, unchanged flagged ways.
-  const legacy = regionQuery(box, false);
-  const query = !json.query || json.query === legacy ? legacy : regionQuery(box);
+  const legacy = lineQuery(box, false, legacyTracks, false);
+  const prior = [legacy, lineQuery(box, true, legacyTracks, false),
+    lineQuery(box, true, TRACKS.join('|'), false), lineQuery(box, true, legacyTracks, true),
+    lineQuery(box, true, TRACKS.join('|'), true), lineQuery(box, true, legacyTracks, true, {untyped:true}),
+    lineQuery(box, true, TRACKS.join('|'), true, {untyped:true}), regionQuery(box, true, legacyTracks)];
+  const query = !json.query ? legacy : prior.includes(json.query) ? json.query : regionQuery(box);
   let failure;
   const update=await updateElements({elements:json.elements,since:json.osm3s?.timestamp_osm_base,
     previousQuery:json.query||legacy,query,pick,warn:(...args)=>console.warn(String(box),...args),

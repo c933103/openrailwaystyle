@@ -11,6 +11,19 @@ function paintExpression(layer, name) {
   return normalizePropertyExpression(layer.paint?.[name] ?? spec.default, spec);
 }
 
+// A full opaque first layer is itself the replacement for the previous
+// frame. Clearing and then immediately overwriting the whole surface can
+// leave the old frame visible on accelerated Canvas when no geometry follows.
+// Never use this shortcut for a partial, filtered or translucent backdrop.
+function replacesSurface(context,camera,color,opacity) {
+  if (opacity!==1 || color.a!==1 || context.globalAlpha!==1 ||
+      context.globalCompositeOperation!=='source-over' ||
+      (context.filter!=null && context.filter!=='none')) return false;
+  const t=context.getTransform?.();
+  return t && t.b===0 && t.c===0 && t.e===0 && t.f===0 &&
+    t.a*camera.width>=context.canvas.width && t.d*camera.height>=context.canvas.height;
+}
+
 // Prepare one ordered style for repeat frames. The application owns data
 // loading, permissions, style mutations and the lifetime of decoded tiles.
 // Recompile after style changes. Unsupported visible layers are surfaced,
@@ -46,7 +59,13 @@ export function compileFlatFrame(layers, {compileGeometry = compileFlatGeometryS
     sortCounts.set(key,(sortCounts.get(key)??0)+1);
   }
   const sharedSortKeys=new Set([...sortCounts].filter(([,count])=>count>1).map(([key])=>key));
-  let priorDensity;
+  let priorDensity, priorCandidates;
+  // Geometry membership at a fixed style zoom depends on the decoded tile
+  // and compiled layer, not on camera translation. Keep one bounded plan
+  // of tile-relative points; fallback masks remain live per frame.
+  const DENSITY_CANDIDATE_LIMIT=16384;
+  const sameSignature=(a,b)=>a&&b&&a.length===b.length&&a.every((v,i)=>v===b[i]);
+
   return function draw(context, camera, exactSources, {featureState = () => undefined,getIcon,getMongolianFont,getCjkFont,overviewLanguage,onSymbol,allowFeature,layerClip,legendLayers,onLegendFeature,prepareSources,onDecodedFrame,stationPaint,stationCoverage,stationLayerSelected,stationGrowthFrame,styleZoom=camera.zoom} = {}) {
     const unsupported = [];
     // Keep paint and layout sizes on the ground camera. A style filter
@@ -84,32 +103,74 @@ export function compileFlatFrame(layers, {compileGeometry = compileFlatGeometryS
           && signature.every((value,i)=>value===old.signature[i]))stationGrowth=old.stationGrowth;
         else {
           const points=[];
-          scan: for(const l of expected)for(const {tile,vector} of sources.get(l.source)??[]){
-            if(!vector)continue;
-            const canonical={z:tile.z,x:tile.x,y:tile.y};
-            const [a,b,c,d,tx,ty]=camera.tileTransform(tile);
-            const candidates=decodedLayer(vector,l.geometry.sourceLayer);
-            for(const f of candidates){
-              if(f.type!==1||allowFeature&&!allowFeature(l.id,f,tile))continue;
-              if(!l.geometry.includes(filterGlobal,f,canonical))continue;
-              for(const path of f.paths)for(const p of path){
-                const u=p.x/f.extent,v=p.y/f.extent;
+          // A stable signature includes world-copy identity and actual vector
+          // objects, plus exact style zoom. Never reuse a failed/incomplete
+          // source, changed style, source generation or wrap.
+          if(!cacheable||priorCandidates?.styleZoom!==styleZoom||
+              !sameSignature(priorCandidates?.signature,signature))priorCandidates=undefined;
+          if(priorCandidates?.groups){
+            scan: for(const {id,tile,rows} of priorCandidates.groups){
+              const [a,b,c,d,tx,ty]=camera.tileTransform(tile);
+              for(const row of rows){
+                const {f,source,u,v}=row;
+                if(allowFeature&&!allowFeature(id,f,tile))continue;
                 const x=a*u+c*v+tx,y=b*u+d*v+ty;
                 if(x < -GROWTH_HALO||x>camera.width+GROWTH_HALO||y < -GROWTH_HALO||y>camera.height+GROWTH_HALO)continue;
-                points.push({id:stationGrowthIdentity({...f,source:l.source},x,y),x,y});
+                if(row.typedId===undefined){
+                  const identity=stationGrowthIdentity({...f,source},x,y);
+                  row.typedId=identity.startsWith('untyped/')?null:identity;
+                  points.push({id:identity,x,y});
+                }else points.push({id:row.typedId??'untyped/'+x+'/'+y,x,y});
                 if(points.length>4096)break scan;
               }
             }
+          }else{
+            // Build the bounded reusable plan while performing the original
+            // exact first-frame scan. No second decode/geometry/filter pass.
+            // If the exact scan stops early, the partial plan MUST be discarded.
+            let groups=cacheable&&!priorCandidates?[]:null,count=0,finished=true;
+            scan: for(const l of expected)for(const {tile,vector} of sources.get(l.source)??[]){
+              if(!vector)continue;
+              const canonical={z:tile.z,x:tile.x,y:tile.y};
+              const [a,b,c,d,tx,ty]=camera.tileTransform(tile);
+              const group=groups?{id:l.id,tile,rows:[]}:null;
+              const candidates=decodedLayer(vector,l.geometry.sourceLayer);
+              for(const f of candidates){
+                if(f.type!==1)continue;
+                const allowed=!allowFeature||allowFeature(l.id,f,tile);
+                if(!allowed&&!groups)continue;
+                if(!l.geometry.includes(filterGlobal,f,canonical))continue;
+                for(const path of f.paths)for(const p of path){
+                  const u=p.x/f.extent,v=p.y/f.extent;
+                  const row=groups?{f,source:l.source,u,v,typedId:undefined}:null;
+                  if(row){
+                    if(++count>DENSITY_CANDIDATE_LIMIT)groups=null;
+                    else group.rows.push(row);
+                  }
+                  if(!allowed)continue;
+                  const x=a*u+c*v+tx,y=b*u+d*v+ty;
+                  if(x < -GROWTH_HALO||x>camera.width+GROWTH_HALO||y < -GROWTH_HALO||y>camera.height+GROWTH_HALO)continue;
+                  const id=stationGrowthIdentity({...f,source:l.source},x,y);
+                  if(row)row.typedId=id.startsWith('untyped/')?null:id;
+                  points.push({id,x,y});
+                  if(points.length>4096){finished=false;break scan;}
+                }
+              }
+              if(groups)groups.push(group);
+            }
+            if(cacheable&&!priorCandidates)priorCandidates={styleZoom,signature,groups:finished?groups:null};
           }
           stationGrowth=viewportStationGrowth(points,camera.width,camera.height);
           priorDensity=cacheable?{camera,styleZoom,signature,stationGrowth}:undefined;
         }
-      } else priorDensity=undefined;
+      } else {priorDensity=undefined;priorCandidates=undefined;}
     }
     if(stationGrowthFrame)stationGrowth=stationGrowthFrame(stationGrowth);
     context.save();
     try {
-      context.clearRect(0,0,camera.width,camera.height);
+      const first=ordered[0];
+      const startsWithBackground=first?.type==='background' && first.visibleAt(styleZoom);
+      if (!startsWithBackground) context.clearRect(0,0,camera.width,camera.height);
       for (const layer of ordered) {
         if (!layer.visibleAt(styleZoom)) continue;
         const {id,type,source,geometry} = layer;
@@ -118,8 +179,12 @@ export function compileFlatFrame(layers, {compileGeometry = compileFlatGeometryS
         if (type === 'background') {
           context.save();
           try {
-            context.globalAlpha *= layer.opacity.evaluate(global);
-            context.fillStyle = layer.color.evaluate(global).toString();
+            const opacity=layer.opacity.evaluate(global), color=layer.color.evaluate(global);
+            if (layer===first && !replacesSurface(context,camera,color,opacity)) {
+              context.clearRect(0,0,camera.width,camera.height);
+            }
+            context.globalAlpha *= opacity;
+            context.fillStyle = color.toString();
             context.fillRect(0,0,camera.width,camera.height);
           } finally { context.restore(); }
           draws = 1;

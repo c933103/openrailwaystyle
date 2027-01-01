@@ -180,5 +180,8 @@ export function createRequestPool({fetcher = fetch, concurrency = 6, perOrigin =
     disposed = true; clearTimeout(wakeTimer);
     for (const entry of [...entries.values()]) { entry.controller?.abort(abortError()); finish(entry, abortError()); }
   }
-  return {get, retainActive, dispose, originPaused: address => !disposed && (blocked.get(new URL(address).origin) || 0) > now(), stats: () => ({...stats, active: running, queued: [...entries.values()].filter(e => !e.running).length})};
+  // A recovered local lookup can change an already visible tile. Only
+  // consult bytes still held by the bounded cache. This never starts a read.
+  const cachedBytes = url => disposed ? undefined : cache.get(keyFor(url, false));
+  return {get, cachedBytes, retainActive, dispose, originPaused: address => !disposed && (blocked.get(new URL(address).origin) || 0) > now(), stats: () => ({...stats, active: running, queued: [...entries.values()].filter(e => !e.running).length})};
 }

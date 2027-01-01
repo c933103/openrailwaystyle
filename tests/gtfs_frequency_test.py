@@ -1,6 +1,7 @@
 from collections import defaultdict
 import csv
 import gzip
+import hashlib
 import importlib.util
 import io
 import json
@@ -543,6 +544,81 @@ sys.exit(module.compile_one(sys.argv[2], sys.argv[3]))
         self.assertIsNotNone(paths.patterns[paths.pattern_key(trips['north'],times['north'])])
         self.assertIsNone(paths.patterns[paths.pattern_key(trips['equator'],times['equator'])])
         self.assertAlmostEqual(paths.distance((0,80),(.01,80)),193.305,places=2)
+
+    def test_spatial_candidate_bounds_skip_remote_points_but_preserve_small_gaps(self):
+        spec = importlib.util.spec_from_file_location('shape_paths', Path(compiler.__file__).with_name('gtfs-shapes.py'))
+        shapes = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(shapes)
+
+        class Observed(shapes.ShapePaths):
+            def project_segment(self, p, a, b):
+                if getattr(self, 'distant', None) == p:
+                    self.probes += 1
+                return super().project_segment(p, a, b)
+
+        for a, b, near, distant, expected in [
+            # About 11 cm off the segment, versus a vertex inside the same
+            # 100 m grid cell but several metres too far away.
+            ((0., 0.), (.004, 0.), (.002, .000001), (.002, .00008), (.002, 0.)),
+            # A short edge in one cell, then a split just across each grid axis.
+            ((.0001, .0001), (.0003, .0001), (.0002, .000101), (.0002, .0002), (.0002, .0001)),
+            ((.0001, -.000001), (.0003, -.000001), (.0002, 0.), (.0002, .00008), (.0002, -.000001)),
+            ((-.000001, .0001), (-.000001, .0003), (0., .0002), (.00008, .0002), (-.000001, .0002)),
+            # A long diagonal still uses the line walk.
+            ((-.01, -.01), (.01, .01), (0., 0.), (.00999, .01005), (0., 0.)),
+            # About 12 cm apart, across the date line at high latitude.
+            ((179.9999, 89.899), (179.9999, 89.901), (-179.9995, 89.9),
+             (179.9999, 89.90108), (179.9999, 89.9)),
+        ]:
+            with self.subTest(a=a):
+                paths = Observed([], {}, {}, {}, {})
+                paths.distant, paths.probes = distant, 0
+                support = (('shape', 1), (a, b))
+                other = (('shape', 2), (near, distant))
+
+                def path():
+                    yield a, b, 0, support
+
+                result, ambiguous = paths.reconcile({'main': path}, {near: {other}, distant: {other}})
+                self.assertEqual(ambiguous, set())
+                self.assertEqual([(p, q) for p, q, *_ in result['main']()], [(a, expected), (expected, b)])
+                self.assertEqual(paths.probes, 0)
+
+    def test_replaying_precomputed_splits_releases_projection_topology(self):
+        import gc
+        import weakref
+        from collections import defaultdict
+        spec = importlib.util.spec_from_file_location('shape_paths', Path(compiler.__file__).with_name('gtfs-shapes.py'))
+        shapes = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(shapes)
+
+        class Boundaries(defaultdict):
+            pass
+
+        paths = shapes.ShapePaths([], {}, {}, {}, {})
+        a, b, middle = (179.999, 0.), (180.001, 0.), (-180., 0.)
+        support = (('shape', 1), (paths.canonical(a), paths.canonical(b)))
+        other = (('shape', 2), (middle, paths.canonical(b)))
+        extra = Boundaries(set, {middle: {other}})
+        ref = weakref.ref(extra)
+
+        def forward():
+            yield a, b, 0, support
+
+        def backward():
+            yield b, a, 3, support
+
+        resolved, ambiguous = paths.reconcile({'out': forward, 'back': backward}, extra)
+        del extra
+        gc.collect()
+        self.assertIsNone(ref(), 'a returned edge reader still owns the spatial reconciliation indexes')
+        self.assertEqual(ambiguous, set())
+        for _ in range(2):
+            outward, inbound = list(resolved['out']()), list(resolved['back']())
+            self.assertEqual(len(outward), 2)
+            self.assertEqual([(u, v) for u, v, *_ in outward], [(v, u) for u, v, *_ in reversed(inbound)])
+            self.assertEqual([anchor for _, _, anchor, _ in inbound], [3, 3])
+            self.assertEqual(outward[0][1], (180., 0.))
 
     def test_repeated_shapes_bind_each_train_to_its_own_calls_even_after_eviction(self):
         from unittest.mock import patch
@@ -1237,6 +1313,43 @@ sys.exit(module.compile_one(sys.argv[2], sys.argv[3]))
         self.assertEqual(result['source']['geometry_audit']['routes_with_incomplete_active_geometry'], ['R'])
         self.assertEqual([s['geometry'] for s in result['segments']], [[e, f]])
         self.assertIsNone(result['segments'][0]['profiles']['am']['display_tph'])
+
+    def test_rail_shape_budget_counts_each_selected_point_once_even_with_shared_or_mixed_shapes(self):
+        path = self.shape_feed()
+        before = compiler.compile_feed(path, CONFIG, '2026-10-05', geometry=True)
+        self.assertTrue(before['segments'])
+        with zipfile.ZipFile(path) as z:
+            files = {n:z.read(n) for n in z.namelist()}
+        header, *points = files['shapes.txt'].splitlines()
+        self.assertEqual(len(points), 16)  # 'c' is shared by local and express trips
+        unrelated = [b'bus,0,30,55', b'bus,1,30,56', b'unused,0,55,19']
+        def replace(rows):
+            files['shapes.txt'] = b'\n'.join([header, *rows]) + b'\n'
+            with zipfile.ZipFile(path, 'w') as z:
+                for name, data in files.items():
+                    z.writestr(name, data)
+        with patch.object(compiler, 'MAX_TABLE_ROWS', len(points)):
+            for label, rows in [('first', unrelated + points), ('last', points + unrelated),
+                                ('interleaved', points[:3] + unrelated + points[3:])]:
+                with self.subTest(order=label):
+                    replace(rows)
+                    with zipfile.ZipFile(path) as z, self.assertRaisesRegex(ValueError,'shapes.txt exceeds row budget'):
+                        list(compiler.read(z, 'shapes.txt'))
+                    after = compiler.compile_feed(path, CONFIG, '2026-10-05', geometry=True)
+                    digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                    self.assertNotEqual(digest, before['source']['sha256'])
+                    self.assertEqual(after, {**before, 'source':{**before['source'], 'sha256':digest}})
+            # The entire input still counts toward the expanded table limit.
+            replace(points + unrelated * 200)
+            with patch.object(compiler, 'MAX_TABLE_BYTES', len(files['shapes.txt']) - 1):
+                with self.assertRaisesRegex(ValueError, 'shapes.txt exceeds expanded byte budget'):
+                    compiler.compile_feed(path, CONFIG, '2026-10-05', geometry=True)
+            # A repeated point cannot disappear before the retained row check.
+            replace(points + unrelated + points[:1])
+            with self.assertRaisesRegex(ValueError, 'shapes.txt exceeds .*row budget'):
+                compiler.compile_feed(path, CONFIG, '2026-10-05', geometry=True)
+        with self.assertRaisesRegex(ValueError, 'Duplicate shape sequence'):
+            compiler.compile_feed(path, CONFIG, '2026-10-05', geometry=True)
 
     def test_shape_geometry_branches_express_and_reverse_density(self):
         result=compiler.compile_feed(self.shape_feed(),CONFIG,'2026-10-05',geometry=True)

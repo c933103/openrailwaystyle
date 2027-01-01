@@ -229,3 +229,21 @@ test('canonical handoff pins only an active transport; aborts when last owner de
   assert.equal(aborts,1,'abandon the transport if the replacement leaves before joining');
   pool.dispose();
 });
+
+test('optional retained evidence can only inspect resident bytes and never restarts a provider read',async()=>{
+  const {ByteCache}=await import('../styles/byte-cache.mjs');
+  let calls=0;
+  const pool=createRequestPool({cache:new ByteCache({maxEntries:1}),fetcher:async()=>ok(++calls)});
+  const first='https://tiles.example/old',other='https://tiles.example/new';
+  const signal=new AbortController().signal;
+  assert.equal(pool.cachedBytes(first),undefined);
+  await pool.get(first,signal,{json:true});
+  assert.equal(pool.cachedBytes(first),undefined);
+  const firstBytes=await pool.get(first,signal);
+  assert.equal(pool.cachedBytes(first),firstBytes);
+  await pool.get(other,signal);
+  assert.equal(pool.cachedBytes(first),undefined);
+  assert.equal(calls,3);
+  pool.dispose();
+  assert.equal(pool.cachedBytes(other),undefined);
+});

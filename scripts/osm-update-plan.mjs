@@ -14,6 +14,8 @@ import {fileURLToPath} from 'node:url';
 import {appendFile, readFile} from 'node:fs/promises';
 import {parseConfig, parseFile, settings, SOURCES_FILE} from './data-source.mjs';
 import {execFileSync} from 'node:child_process';
+import {load as loadExtract} from './extract-release.mjs';
+import {gapCycle, gapRetryDue, gapRetryInput, refreshRecord} from './gap-refresh.mjs';
 
 // Order is the run order. `every` runs on each scheduler run (every 6 hours);
 // `weekly` on the given UTC weekdays (0 = Sunday) from the given hour;
@@ -58,7 +60,7 @@ export const OSM_UPDATES = Object.freeze([
   {id:'service-routes', workflow:'service-routes.yml', due:{every:true},
     paths:[...STAGED_FALLBACK, ...STAGES, 'scripts/maintain-data-workflows.mjs', 'scripts/timetable-frequency.mjs', 'scripts/timetable-frequency-version.mjs',
       'scripts/timetable-operator-bindings.mjs', 'scripts/timetable-operator-bindings.json', 'scripts/timetable-feed-bindings.mjs', 'scripts/timetable-feed-bindings.json', 'scripts/service-acquisition-trigger.mjs',
-      '.github/workflows/service-frequency.yml', 'scripts/frequency_catalogue.py', 'scripts/build-service-routes.mjs', 'scripts/service-routes.mjs', 'scripts/service-selection.mjs', 'scripts/service-line-index.json', 'scripts/service-line-pairs.mjs',
+      '.github/workflows/service-frequency.yml', 'scripts/frequency_catalogue.py', 'scripts/frequency_regional.py', 'scripts/build-service-routes.mjs', 'scripts/service-routes.mjs', 'scripts/service-selection.mjs', 'scripts/service-line-index.json', 'scripts/service-line-pairs.mjs',
       'scripts/service-geometry.mjs', 'scripts/service-geometry-health.mjs', 'scripts/branch-lines.mjs', 'styles/pbf-utf8.mjs', ...RAILWAY_WAYS]},
   // Energy supplies, means of power delivery and signals. Its builders keep
   // completed region responses and bring each up to date with its changes
@@ -79,7 +81,7 @@ export const OSM_UPDATES = Object.freeze([
   // 2 unanswered tiles a run.
   {id:'gap-tiles', workflow:'osm-extract.yml', inputs:{gaps_only:'true'}, due:{weekly:[3], hour:3},
     counts: run => run.event !== 'schedule' && !/^Geofabrik region extracts: regions /.test(run.display_title || ''),
-    paths:[...PROVIDER_DATES, 'scripts/gap-tiles.mjs', 'scripts/acquire-gap-tiles.mjs', 'scripts/overpass-errors.mjs', 'scripts/overpass/overpass-errors.mjs']},
+    paths:[...PROVIDER_DATES, 'scripts/gap-refresh.mjs', 'scripts/gap-tiles.mjs', 'scripts/acquire-gap-tiles.mjs', 'scripts/overpass-errors.mjs', 'scripts/overpass/overpass-errors.mjs']},
 ].map(entry => Object.freeze({...entry, paths:Object.freeze(entry.paths)})));
 // Every builder path, for the scheduler's push filter.
 export const OSM_UPDATE_PATHS = Object.freeze([...new Set(OSM_UPDATES.flatMap(entry => entry.paths))].sort());
@@ -106,9 +108,15 @@ export function lastDueTime(due, now) {
 
 // Keep the held Overpass snapshot as a manual fallback; no automatic
 // network work is needed once these datasets use independently published extracts.
-const EXTRACT_ONLY_AUTOMATIC = new Set(['crossings', 'traction', 'station-points']);
+const EXTRACT_ONLY_AUTOMATIC = new Set(['crossings', 'traction', 'station-points', 'service-routes']);
 function skipAutomaticOverpass(id, only, sources) {
   return only === 'due' && EXTRACT_ONLY_AUTOMATIC.has(id) && sources[id]?.source === 'extract';
+}
+
+// The normal Service workflow also checks the published timetable revision.
+// When acquisition is off, keep only that main-only check in the scheduler.
+export function serviceMaintenanceOnly(only, sources) {
+  return skipAutomaticOverpass('service-routes', only, sources);
 }
 
 // lastRuns: id -> {started: ISO start time, sha: commit} of the latest
@@ -130,13 +138,18 @@ export function dueUpdates(now, lastRuns, {only = 'due', rebuilt = [], sources =
   }).map(({id, workflow, inputs = {}}) => ({id, workflow, inputs: Object.entries(inputs).map(([k, v]) => `${k}=${v}`).join(' ')}));
 }
 
-export async function latestRun(repo, token, workflow, {counts = () => true, fetcher = fetch} = {}) {
-  const url = `https://api.github.com/repos/${repo}/actions/workflows/${workflow}/runs?branch=main&status=success&per_page=30`;
+async function workflowHistory(repo, token, workflow, filter, fetcher) {
+  const url = `https://api.github.com/repos/${repo}/actions/workflows/${workflow}/runs?branch=main&${filter}&per_page=30`;
   const response = await fetcher(url, {redirect: 'error', signal: AbortSignal.timeout(30000),
     headers: {authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28'}});
   if (!response.ok) throw new Error(`${workflow}: HTTP ${response.status}`);
   const {workflow_runs: runs} = await response.json();
   if (!Array.isArray(runs)) throw new Error(`${workflow}: invalid run list`);
+  return runs;
+}
+
+export async function latestRun(repo, token, workflow, {counts = () => true, fetcher = fetch} = {}) {
+  const runs = await workflowHistory(repo, token, workflow, 'status=success', fetcher);
   // Any successful run counts, including one started by a builder change on
   // main: it refreshed the data too, so it should not trigger another download.
   // An entry may count only some runs of its workflow (`counts`).
@@ -149,8 +162,8 @@ export async function latestRun(repo, token, workflow, {counts = () => true, fet
 // cache key on the helper import cannot affect those outputs.
 const browserImports = new Map([
   ['styles/bathymetry.mjs', "import {waitForViewport} from './viewport-settle.mjs?v="],
-  ['styles/tile-bundles.mjs', "import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v="],
-  ['styles/power-facilities.mjs', "import {withAssetDeadline} from './asset-request.mjs?v="],
+  ['styles/tile-bundles.mjs', "import {createAssetBudget, createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v="],
+  ['styles/power-facilities.mjs', "export {createPowerFacilityLoader,readGzipJson} from './power-snapshot.mjs?v="],
 ]);
 
 // Compare the entire blob. Only an exact leading import following optional
@@ -238,19 +251,47 @@ export function versionPushRuns(plan, git) {
   return canSkipVersionPush(rest, git) ? retries : runs;
 }
 
+// Leave manual requests and the full weekly/build refresh in place. An
+// automatic retry only joins the existing serial queue in its normal slot.
+export async function withGapRetry(runs, {index, now, event, only, repo, token, fetcher = fetch}) {
+  if (!index || only !== 'due') return runs;
+  if (refreshRecord(index)?.retryAfter > +now) return runs.filter(run => run.id !== 'gap-tiles');
+  if (event !== 'schedule' || runs.some(run => run.id === 'gap-tiles') || !gapRetryDue(index, +now)) return runs;
+  const {id, workflow} = OSM_UPDATES.find(entry => entry.id === 'gap-tiles');
+  const recent = await workflowHistory(repo, token, workflow, 'event=workflow_dispatch', fetcher);
+  const inputs = gapRetryInput(index, +now, recent);
+  return inputs ? [...runs, {id, workflow, inputs}] : runs;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const {GITHUB_REPOSITORY: repo, GH_TOKEN: token, GITHUB_OUTPUT: output, GITHUB_SHA: head} = process.env;
   const only = process.env.DATASET || 'due';
   if (!repo || !token || !output || !head) throw new Error('Missing repository, token, commit or output');
   const sources = settings(parseFile(await readFile(SOURCES_FILE, 'utf8')), parseConfig(process.env.DATA_SOURCES));
   const lastRuns = {}, rebuilt = [];
+  const event = process.env.GITHUB_EVENT_NAME;
+  let index;
   for (const entry of OSM_UPDATES) {
     if ((entry.pilot && only !== entry.id) || skipAutomaticOverpass(entry.id, only, sources)) continue;
     lastRuns[entry.id] = await latestRun(repo, token, entry.workflow, entry.counts ? {counts: entry.counts} : {});
+    if (entry.id === 'gap-tiles' && only === 'due' && event) {
+      try {
+        const selected = loadExtract()?.index;
+        lastRuns[entry.id] = gapCycle(selected, lastRuns[entry.id]);
+        index = selected;
+      } catch {
+        console.warn('::warning::Cannot check published gap progress. Using the regular schedule only.');
+      }
+    }
     if (lastRuns[entry.id] && builderChanged(lastRuns[entry.id].sha, head, entry.paths)) rebuilt.push(entry.id);
   }
   const now = new Date();
   let runs = dueUpdates(now, lastRuns, {only, rebuilt, sources});
+  try {
+    runs = await withGapRetry(runs, {index, now, only, event, repo, token});
+  } catch {
+    console.warn('::warning::Cannot confirm the last gap attempt. No extra gap requests scheduled.');
+  }
   if (only === 'due' && process.env.GITHUB_EVENT_NAME === 'push' && process.env.GITHUB_EVENT_PATH) {
     // An unavailable push payload leaves the normal catch-up plan intact.
     const event = await readFile(process.env.GITHUB_EVENT_PATH, 'utf8').then(JSON.parse).catch(() => null);
@@ -269,5 +310,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const last = lastRuns[entry.id];
     console.log(`${entry.id}: last success ${last ? `${last.started} at ${last.sha.slice(0, 9)}` : 'none'}${rebuilt.includes(entry.id) ? ', builder changed since' : ''}; ${runs.some(r => r.id === entry.id) ? 'run' : 'not due'}`);
   }
-  await appendFile(output, `runs=${JSON.stringify(runs)}\n`);
+  await appendFile(output, `runs=${JSON.stringify(runs)}\nservice_maintenance=${serviceMaintenanceOnly(only, sources)}\n`);
 }

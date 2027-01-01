@@ -10,7 +10,7 @@ import {stageIdentity} from './station-stage.mjs';
 import {verifyServed} from './station-readback.mjs';
 import {bindReceipt,latestPublication,requireLegacyBootstrap,verifiedReceiptName} from './station-deployment-binding.mjs';
 import {recoverStationPublication} from './station-recovery.mjs';
-import {measureSite,siteSizeVerdict,LIMIT_BYTES} from './check-site-size.mjs';
+import {measureSite,siteSizeReport,siteSizeVerdict,LIMIT_BYTES} from './check-site-size.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const station='data/station-points';
 // Run once in the build job before packaging/browser tests. An already
@@ -21,7 +21,7 @@ export async function qualifyStationSite(siteRoot){
  const current=Object.hasOwn(m,'memberIdentity')?await generation(root,bytes):(await stageIdentity(root)).receipt;
  await verifyMissingStationIndex(root,current);
  const size=await measureSite(siteRoot);
- assert(siteSizeVerdict(size.total)!=='fail','Qualified station site exceeds budget');
+ if(siteSizeVerdict(size.total)==='fail')assert.fail('Qualified station site exceeds budget\n'+siteSizeReport(size));
  return current;
 }
 // Run before upload-pages-artifact, after all other site modifications.

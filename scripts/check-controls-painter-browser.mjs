@@ -26,7 +26,7 @@ const save=()=>writeFile('browser-review/controls-painter-comparison.json',JSON.
 const deadline=setTimeout(()=>{void save().finally(()=>process.exit(1));},12*60*1000);deadline.unref();
 async function boundedRead(page,fn,timeout=2000){let timer;try{return await Promise.race([page.evaluate(fn).catch(()=>({unavailable:true})),new Promise(resolve=>{timer=setTimeout(()=>resolve({unavailable:true,timeout}),timeout);})]);}finally{clearTimeout(timer);}}
 async function idle(page){return waitUntil(page,controlsMapIdle,undefined,{timeout:60000});}
-async function attachMap(page){await page.evaluate(async()=>{globalThis.controlsMap=(await import(document.querySelector('script[type="module"]').src)).map;});}
+async function attachMap(page){await page.evaluate(async()=>{globalThis.controlsMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;});}
 async function ready(page){await page.waitForSelector('body[data-map-ready="true"]');await page.locator('.maplibregl-ctrl-scale').waitFor();await attachMap(page);await idle(page);}
 async function installProbe(page,guard){return page.evaluate(async({base,guard})=>{
  const {installControlsPainterProbe}=await import(base+'__controls-painter-probe.mjs');

@@ -7,12 +7,12 @@ const way = (id, role, points) => ({type:'way',id,role,tags:{historic:'district'
 const outer = way(1,'outer',[[0,0],[2,0],[2,2],[0,2],[0,0]]);
 const gap = way(2,'inner',[[0.1,0.1],[0.4,0.3],[1,1]]);
 const stray = way(3,'inner',[[4,0],[6,0],[6,2],[4,2],[4,0]]);
-const rel = (id,...members)=>({type:'relation',id,tags:{heritage:'1'},members});
+const rel = (id,...members)=>({type:'relation',id,tags:{type:'multipolygon',heritage:'1'},members});
 
 test('a closed non-area is not a site but can still bound a separately tagged site', () => {
   const wall = {...outer,tags:{...outer.tags,barrier:'wall',area:'no'}};
   const boundary = rel(12,wall);
-  const refused = {...rel(13,outer),tags:{heritage:'1',area:'no'}};
+  const refused = {...rel(13,outer),tags:{type:'boundary',heritage:'1',area:'no'}};
   const allowed = {...outer,id:21,tags:{...outer.tags,area:'yes'}};
   assert.equal(heritageGeometry(wall),null);
   assert.equal(heritageGeometry(refused),null);

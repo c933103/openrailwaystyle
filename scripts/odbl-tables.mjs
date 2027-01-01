@@ -111,6 +111,17 @@ function siteGeneration(tables) {
   return {manifest, bytes, pointer: `${sha256(bytes)}-${siteFile}`};
 }
 
+// Rebuild the frequency fixtures from the exact validated input even if the
+// data branch advanced. Never substitute a branch tip or an empty fixture.
+export async function restoreFrequency(directory, tables, run = git) {
+  const entry = siteGeneration(tables).manifest.tables.find(item => item.file === SERVICE_FILE);
+  const table = {file: SERVICE_FILE, branch: entry.branch};
+  const source = readTable(table, run, entry.commit);
+  if (source.bytes.length !== entry.bytes || sha256(source.bytes) !== entry.sha256)
+    throw new Error('Selected service table changed');
+  await writeFile(join(directory, SERVICE_FILE), source.bytes, {flag: 'wx'});
+}
+
 // Bind the actual selected inputs while they still exist in the read-only
 // validation job. Only four validated descriptors cross the job boundary.
 export async function selectedTables(root, env) {
@@ -304,6 +315,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
     }
     const {upload} = await stage(directory, previous);
     process.stdout.write(upload.map(file => `${file}\n`).join(''));
+  } else if (command === 'restore-frequency' && directory) {
+    await restoreFrequency(directory, JSON.parse(process.env.EXPECTED_SITE_TABLES));
   } else if (command === 'select' && process.env.GITHUB_OUTPUT) {
     const tables = await selectedTables('.', process.env);
     await appendFile(process.env.GITHUB_OUTPUT, `tables=${JSON.stringify(tables)}\n`);
@@ -315,5 +328,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
       selection === undefined ? undefined : JSON.parse(selection)) :
       command === 'publish-site' ? await publishSite(directory, client, JSON.parse(selection)) : await publish(directory, client);
     console.log(`Verified ODbL generation: ${current.pointer}`);
-  } else throw new Error('Usage: odbl-tables.mjs stage <dir> [previous] | select | publish <dir> | publish-site <dir> | pin <index.html> <scratch-dir>');
+  } else throw new Error('Usage: odbl-tables.mjs stage <dir> [previous] | select | restore-frequency <dir> | publish <dir> | publish-site <dir> | pin <index.html> <scratch-dir>');
 }

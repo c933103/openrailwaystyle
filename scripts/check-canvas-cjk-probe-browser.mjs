@@ -1,3 +1,4 @@
+import {styleFixture} from './checks/style-fixture.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -6,6 +7,7 @@ import {createHash} from 'node:crypto';
 import geojsonvt from 'geojson-vt';
 import {launchBrowser} from './browser.mjs';
 import {createPreviewServer} from './serve.mjs';
+import {observeFlatFrames} from './checks/flat-frame-observer.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 import {ormVectorFixture} from './orm-vector-fixture.mjs';
 import {flatCamera} from '../styles/flat-camera.mjs';
@@ -25,13 +27,8 @@ const preview=createPreviewServer({root:join(root,'styles')});
 const events=[];
 const server=createServer((req,res)=>{
  const u=new URL(req.url,origin),p=u.pathname;
- if(p==='/world.style.json'){
-  const style=structuredClone(rawStyle);
-  for(const [name,layer] of [['stations',station],['railway',tracks]]){
-   style.sources[name]={type:'vector',url:origin+'/fixture-meta/'+layer};
-  }
-  return res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify(style));
- }
+ if(p==='/')return res.writeHead(200,{'content-type':'text/html; charset=utf-8'}).end(fixture.html);
+ if(p==='/world.style.json')return res.writeHead(200,{'content-type':'application/json'}).end(fixture.body);
  if(p.startsWith('/fixture-meta/'))return res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify({tilejson:'3.0.0',tiles:[origin+'/'+p.split('/').at(-1)+'/{z}/{x}/{y}'],minzoom:12,maxzoom:16}));
  if(p.startsWith('/'+station+'/')||p.startsWith('/'+tracks+'/')){
   const tile=ormVectorFixture(p,{[station]:a,[tracks]:b});
@@ -46,6 +43,10 @@ const server=createServer((req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
+for(const [name,layer] of [['stations',station],['railway',tracks]]){
+ rawStyle.sources[name]={type:'vector',url:origin+'/fixture-meta/'+layer};
+}
+const fixture=styleFixture(origin,await readFile(join(root,'styles/index.html'),'utf8'),rawStyle);
 const launch=()=>launchBrowser({engine,executablePath:engine==='firefox'?process.env.FIREFOX_EXECUTABLE:process.env.CHROMIUM_EXECUTABLE,...(engine==='chromium'&&process.env.ATLAS_LOCAL_CHROMIUM?{args:['--no-zygote','--single-process','--in-process-gpu']}: {})});
 const results=[];let browser,version;
 try{
@@ -54,6 +55,7 @@ try{
   const first=events.length;
   const ctx=await browser.newContext({viewport,deviceScaleFactor:2,serviceWorkers:'block',locale:language});
   await installEmptyMapProviders(ctx,origin+'/',{firstParty:'network'});
+  await ctx.addInitScript(observeFlatFrames);
   await ctx.addInitScript(({caseName,wording})=>{
    if(!/^https?:$/.test(location.protocol))return;
    localStorage.setItem('atlas_disable_webgl','1');
@@ -78,11 +80,12 @@ try{
     return this.family.replaceAll('"','')==='Atlas Probe'?call.then(x=>gate.then(()=>x)):call;
    };
    window.realFrames=[];
-   const proto=CanvasRenderingContext2D.prototype,clear=proto.clearRect,fill=proto.fillText,stroke=proto.stroke;
+   const proto=CanvasRenderingContext2D.prototype;
+   const {fillText,stroke}=proto;
    const begin=proto.beginPath,move=proto.moveTo,line=proto.lineTo;
    const map=ctx=>ctx.canvas.classList.contains('atlas-flat-preview');
-   proto.clearRect=function(...args){if(map(this))realFrames.push({t:performance.now(),text:[],strokes:0,lines:[]});return clear.apply(this,args)};
-   proto.fillText=function(s,x,y,...args){if(map(this)&&realFrames.length&&[wording,'Atlas Fixture'].includes(s))realFrames.at(-1).text.push([s,x,y,this.font,this.measureText(s).width]);return fill.call(this,s,x,y,...args)};
+   window.onAtlasFixtureFrame=()=>{realFrames.push({t:performance.now(),text:[],strokes:0,lines:[]});};
+   proto.fillText=function(s,x,y,...args){if(map(this)&&realFrames.length&&[wording,'Atlas Fixture'].includes(s))realFrames.at(-1).text.push([s,x,y,this.font,this.measureText(s).width]);return fillText.call(this,s,x,y,...args)};
    proto.beginPath=function(...args){if(map(this))this.fixturePath=[];return begin.apply(this,args)};
    proto.moveTo=function(...args){if(map(this))this.fixturePath?.push(['move',...args]);return move.apply(this,args)};
    proto.lineTo=function(...args){if(map(this))this.fixturePath?.push(['line',...args]);return line.apply(this,args)};

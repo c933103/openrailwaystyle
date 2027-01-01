@@ -1,3 +1,4 @@
+import {styleFixture} from './checks/style-fixture.mjs';
 // Fast, repeatable UI integration checks: actual app, MapLibre, CSS and DOM;
 // empty provider responses isolate layout/state from live tile availability.
 // The existing live WebGL suite still checks real map data without overrides.
@@ -16,6 +17,7 @@ import {createControlsSettlementTrace,armControlsSettlementProbe,readControlsSet
 const base=(process.env.MAP_BASE_URL||'http://127.0.0.1:4173/').replace(/\/?$/,'/');
 const style=JSON.parse(await readFile('styles/world.style.json','utf8'));
 style.sources.stationMajor.data={type:'FeatureCollection',features:[]};
+const fixture=styleFixture(base,await readFile('styles/index.html','utf8'),style);
 const renderer=await rendererFixture(base);
 const painterProbeSource=await readFile(new URL('./diagnostics/controls-painter-probe.mjs',import.meta.url));
 const browser=await launchBrowser({headless:true,...(process.env.BROWSER_PATH?{executablePath:process.env.BROWSER_PATH}:{}),args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
@@ -56,7 +58,8 @@ await context.route('**/*',async route=>{
   if(url.href.startsWith(base)){
     if(url.href===base+'__controls-painter-probe.mjs')return fulfill({contentType:'text/javascript',body:painterProbeSource});
     if(path.endsWith('/major-stations.geojson'))return fulfill({json:{type:'FeatureCollection',features:[]}});
-    if(path.endsWith('/world.style.json'))return fulfill({json:style});
+    if(path===new URL(base).pathname)return fulfill({contentType:'text/html; charset=utf-8',body:fixture.html});
+    if(path.endsWith('/world.style.json'))return fulfill({contentType:'application/json',body:fixture.body});
     const reference=emptyReferenceFixture(path);if(reference)return fulfill(reference);
     if(path.includes('/data/polar/'))return fulfill({status:404,body:''});
     if(path.includes('/data/'))return fulfill({json:{tiles:[],features:[],countries:{}}});
@@ -79,7 +82,7 @@ async function waitForMapIdle(){
   const start=Date.now();
   try{
   await settlementTrace.observe('idle-acceptance',()=>waitUntil(page,async()=>{
-    const{map}=await import(document.querySelector('script[type="module"]').src);
+    const{map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     await new Promise(resolve=>{map.once('idle',()=>resolve());map.triggerRepaint();});
     const canvas=map.getCanvas(),container=map.getContainer(),ratio=map.getPixelRatio();
     return map.loaded()&&map.areTilesLoaded()&&!map.isMoving()
@@ -224,7 +227,7 @@ try{
   // Preserve the original failing final sequence: south-pole globe, negative
   // zoom, then resize from desktop to phone. No jump to an easier location.
   await page.setViewportSize({width:1365,height:900});
-  await page.evaluate(async()=>{const{map}=await import(document.querySelector('script[type="module"]').src);map.setProjection({type:'globe'});map.jumpTo({center:[0,-89.5],zoom:6+Math.log2(Math.cos(89.5*Math.PI/180)),bearing:0});});
+  await page.evaluate(async()=>{const{map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);map.setProjection({type:'globe'});map.jumpTo({center:[0,-89.5],zoom:6+Math.log2(Math.cos(89.5*Math.PI/180)),bearing:0});});
   await page.setViewportSize({width:412,height:915});await check('original polar-to-phone regression');
   await mkdir('browser-review',{recursive:true});
   await page.screenshot({path:'browser-review/map-controls-mobile.png'});

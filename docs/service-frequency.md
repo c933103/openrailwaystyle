@@ -197,6 +197,15 @@ independently available departure board does not establish frequency coverage.
 A measured zero remains an available profile and is drawn as a thin, subdued
 line; unknown is not zero.
 
+Departure boards keep the supplied `tripShortName` distinct from the route
+name and the ID used to load the itinerary. A missing long route name cannot
+promote an unqualified numeric route label. A numeric trip label that repeats
+the short or display label is suppressed, as are apparent long numeric IDs
+matching the route ID suffix. A trip ID may contain the train number. Where
+trip labels differ, a shared destination and departure time are insufficient
+to transfer cancellations or live platform changes. Normalization preserves
+leading zeros and suffixes. Expired observations contribute no new labels.
+
 Each departure expands its complete trip using the opaque Transitous `tripId`
 retained through within-list and cross-feed reconciliation. Its selected stop
 uses that trip observation's own scheduled arrival or departure, including
@@ -244,9 +253,26 @@ provider requests are introduced.
 
 Service details distinguish an available profile (including a measured zero),
 expired evidence, an explicitly recorded unmatched reason, and an unknown reason.
-An absent binding alone stays unknown: matching may have been unavailable, or a
-previous match may have been withheld for conflict or stale identity. No negative
-matching conclusion is inferred from the current producer's missing rows. Expiry updates an already-open detail panel. Legacy absent fields
+Matcher revision 12 records which OSM service groups had no identity
+candidate, unconfirmed candidates, multiple corroborated OSM alternatives
+or a verified route match in the compiled inputs. A verified match takes
+precedence over other rejected candidates for that group. An empty run
+cannot establish any of these outcomes. Failed or uncompiled sources are
+outside this comparison. See the source inventory for their separate status.
+
+For a matched service, an individual OSM edge can still have competing
+routes in one feed, independently sourced counts without proof of duplication
+or inconsistent measured profiles. Each withheld edge records only its OSM
+key, reason and earliest expiry. It supplies no rates or coordinates and
+contributes no applied source, width or train count. An independent published
+headway may remain usable. After expiry, only the historical group match is
+shown. The two clocks stay independent, including in an open detail panel.
+
+All explanations require the original complete OSM table digest. A new
+competing service can change the match even when this one did not change.
+A table change suppresses explanations until the next match. Positive rates
+still follow the separate section and stop-group binding checks. An absent
+binding alone stays unknown. Legacy absent fields
 remain unknown instead of being retroactively labelled unmatched. A missing
 period on an otherwise matched profile also remains unknown. Discarded expired
 evidence is recorded per period; AM-only evidence never certifies PM expiry.
@@ -340,12 +366,34 @@ docs/test-only changes can trigger PR fixtures but not the frequency push
 workflow; ordinary site/unit CI is unchanged. Scheduled and explicitly requested
 refreshes retain the eight-shard pipeline, budgets and inventory gates.
 
-The main-only Service maintenance job separately requests one production refresh
-when the aggregate's matcher revision predates the deployed matching semantics.
-It retains active-run deduplication and stops requesting refreshes once the new
-revision is published. Invalid or unsupported future revision metadata fails
-before dispatch. The revision is bound to the compressed profile aggregate at
-artifact staging; legacy aggregates remain readable during the refresh.
+With regional Service selected, the existing OSM scheduler runs the main-only
+maintenance job directly and skips the Overpass Service workflow. Explicit
+Service or all-dataset refreshes still include the fallback workflow and its
+maintenance job. A repository override to Overpass restores normal scheduling.
+Both maintenance paths resolve the configured Service source and any repository
+override just as the worldwide matching job does. They read the selected, pinned
+table including all parts, with no Overpass requests. A read-only step computes
+the matcher digest over decoded rows. Recompression alone cannot change it.
+A missing, empty or unreadable selection fails the check.
+
+On main, maintenance requests a production refresh when the aggregate is
+missing, its matcher revision is old or its OSM digest differs from that table.
+The jobs share one queue and skip dispatch if a production run is active.
+For a changed table, allow six hours from the start of the last successful
+dispatch or a day after the start of an unsuccessful one before trying again.
+A later maintenance pass rechecks the then-current selection. Scheduled and
+manual refreshes remain independent. Invalid metadata or a future matcher
+revision fails before dispatch.
+
+During a mismatch, each section still requires its original binding.
+Table-wide match explanations are withheld. The coverage manifest reports
+both normalized digests and their agreement in the top-level `matcherAlignment`
+field. It is null without a bound timetable snapshot. `osmSnapshotSha256`
+identifies the compressed table. These input identities are separate from the
+`matching` results, which include the number of changed bindings. The credits
+explain any mismatch, including when no individual section changed. Staging
+binds the revision to the compressed profile aggregate. Older aggregates remain
+readable during the refresh.
 Processing keeps raw GTFS ZIPs in runner caches. Assembled snapshots publish OSM-bound section-count aggregates, manifest and
 inventory rather than per-feed derived archives. Further source/station
 reconciliation and coverage remain tracked in #111. Site maps draw only OSM
@@ -450,13 +498,42 @@ grace. Mobility CSV retrieval has a 300-second per-transfer timeout, three
 retries and a 900-second retry window. Failure stops dependent compilation,
 assembly and publication; it leaves the last valid published release intact.
 
-If a regional Transitous file cannot be decoded or has no source list,
-the catalogue error identifies the pinned revision, ordinary region filename
-and SHA-256 of the rejected bytes. JSON syntax errors include the line and
-column. An unusual filename is suppressed. To investigate, compare the
-digest with the file in that revision under `feeds/`. Retry the complete
-catalogue when a valid revision is available. Skipping a region or editing
-its bytes would break the link to the pinned snapshot.
+The catalogue checks each Transitous regional file before merging entries.
+A rejected document is identified by pinned revision, ordinary filename and
+SHA-256. JSON errors include the line and column. Unusual names and source
+text stay out of the diagnostic. Invalid encoding or syntax, duplicate
+fields, non-finite numbers and a missing or malformed list of objects are
+document failures. Resource limits and filesystem failures stop the build.
+
+The main catalogue job enables `--recover-published-regions`. The local
+reader still raises on rejected files by default. A valid checkout needs
+no release lookup. For a malformed region the main job takes these steps.
+
+1. Read the published `service-frequency-data` manifest by release asset ID
+   and check its size and SHA-256 against GitHub. Require a reconciled
+   catalogue and verified licence-index binding in that publication.
+2. Check out the previous pinned Transitous revision from the fixed
+   repository. Reproduce the digest of the full set of filenames and content
+   hashes, including previously retained files. A repeated retention must
+   still match the original commit date and exact file bytes.
+3. Use only the last verified definition for each rejected file. Keep
+   healthy files on the current revision and apply all current discovery,
+   licence membership, terms, reference and access checks. The older source
+   list supplies discovery metadata. It cannot release a hold. A valid
+   replacement, including an explicitly empty list, supersedes the older
+   definition automatically.
+4. Preserve each selected file's actual URL, blob and digest. The report,
+   shards and public inventory and manifest carry `regional_recovery` in
+   addition to the current licence and registry revision. It records the
+   earlier release, rejected and selected hashes, commit time and age in
+   seconds at recovery. Credits identify the retained regions and source
+   revision dates. These dates describe source definitions separately from
+   the timetable service date.
+
+Each history lookup has a 90-second timeout. Each Git command has a
+120-second timeout within the catalogue job's existing ceiling. Missing,
+unreadable or inconsistent evidence stops publication and leaves the prior
+release intact. No regional file is omitted or edited.
 
 There is one reviewed, byte-specific interpretation of a regional source
 list. [Transitous change 09e3a426](https://github.com/public-transport/transitous/commit/09e3a426098c6a39a5c635a8ccd972400b161601)
@@ -639,6 +716,19 @@ They retain the local label and the requested translation beside each source.
 An invalid, repeated or missing row disables this breakdown, leaving valid
 source links intact. Matching and group membership use the original records.
 
+If more than one service segment is hit, **Service segments here** keeps
+the first picked line selected and lists the other hit records. Select a
+record to see its own timetable evidence and source links. Two segments
+with the same service name or group can have different contributors or
+different frequency evidence. Only identical service attributes collapse
+across tile copies. The list describes what was picked on the map, so its
+length cannot give a count of routes using a physical track.
+
+When switching renderers, Atlas tries to find the same service group and
+the same contributing relations at the saved point. It reads names and
+timetables again from the newly drawn map. If these IDs are unavailable,
+have changed or refer to conflicting observations, select the line again.
+
 Service details link both sets separately and label the display identity.
 Legacy or malformed provenance falls back to the representative link with an
 explicit unknown-constituents explanation. These identities provide provenance,
@@ -742,8 +832,35 @@ records, shared strings, per-trip lists and dictionaries. A bounded pool
 reuses repeated text. The 10,000-stop limit per trip still applies. A limit
 failure rejects the feed for retry without silently truncating a trip.
 
-If geometry compilation exceeds its budget, a separately bounded timetable-only
-pass retains the source frequencies with an explicit geometry timeout audit.
+Revision 11 streams the complete `shapes.txt` under the same expanded byte,
+worker memory and time limits. The three million row budget for this index
+counts points whose shape ID is used by a retained rail trip. A shape used
+by several rail trips or by both a rail trip and a bus trip is read once.
+Points from an unrelated shape cannot exhaust that row budget. Every
+selected row counts before duplicate and coordinate checks. The index
+stores sequence, longitude, latitude and distance along the shape, then
+releases the source rows as it builds each path. Exceeding the retained
+point budget rejects the feed for retry. No partial path is published.
+
+The geometry matcher indexes the served edges of each route separately.
+It uses a conservative latitude and longitude envelope to reject distant
+points before checking the 15 cm tolerance. Short edges query just the
+cells intersecting that envelope. Long diagonals and date-line searches
+can still follow the edge through the grid. The longitude allowance
+increases towards the poles and uses the same world copy as the edge.
+Patterns that do not contribute to the selected window may supply extra
+interval boundaries. They cannot move a current working or create a
+competing-track ambiguity for it. After that decision the compiler keeps
+the split intervals for replay in either direction. It can release the
+temporary spatial indexes before processing the next group.
+
+If geometry compilation exceeds its time budget, a separately bounded
+timetable-only pass retains the source frequencies with an explicit geometry
+timeout audit. The worker leaves the timeout handler so its traceback can
+release the first pass’s trips, shapes and graph. It collects reference
+cycles within the second pass’s time budget. Both passes share the existing
+3 GB address-space limit. A second timeout or other failure stays in the
+retry inventory and produces no new feed.
 Unmatched routes retain their computed parent-station-pair frequency data and
 stops in the internal matching cache, with no map geometry. If any active trip in a
 route remains unmapped, the route's mapped frequency is unknown, avoiding an
