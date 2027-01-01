@@ -1,0 +1,206 @@
+{
+  "raw": "2c23fc992332cb6ca0b04a8820eaf571fe21e711ef3ba943cadb5392bf3ffedb",
+  "filtered": "ebe98d0e30ad2789b4fb9a6a586021e27983b8883e836fa810c0415ee6a97b47",
+  "sidecar": "8f97166116098241dc02ffee2ebd2d40abbe8a7769a971984b87fbaa7d0c5d7a",
+  "schema": 5,
+  "counts": {
+    "unverified": 109,
+    "explicit": 10,
+    "ambiguous": 3
+  },
+  "records": 122,
+  "stationHash": "50d6f5bbe537142777aa349c099ab78f75338e3a1119b33c9dfd049ba4cc36f8",
+  "outputHash": "864705a1f2d0b178b5c1b55c02dee28b5291f765c1b1ceb13e9d9b1b8fc0a96b",
+  "distancesMetres": {
+    "node-10073768618": 2.07,
+    "node-1317293828": 17.44
+  },
+  "capitalStopClaims": [
+    "node-10075834761",
+    "node-10075834762",
+    "node-10075834763"
+  ],
+  "proofStops": 12,
+  "missing": [
+    "n10074677642",
+    "n10074677643"
+  ],
+  "pixels": [
+    {
+      "id": "node-10073768618",
+      "zoom": 12.8,
+      "shift": 0.281,
+      "originalGap": 0.281,
+      "anchorGap": 0
+    },
+    {
+      "id": "node-10073768618",
+      "zoom": 17.3,
+      "shift": 6.369,
+      "originalGap": 6.366,
+      "anchorGap": 0
+    },
+    {
+      "id": "node-10073778042",
+      "zoom": 12.8,
+      "shift": 0.126,
+      "originalGap": 0.126,
+      "anchorGap": 0
+    },
+    {
+      "id": "node-10073778042",
+      "zoom": 17.3,
+      "shift": 2.843,
+      "originalGap": 2.843,
+      "anchorGap": 0
+    },
+    {
+      "id": "node-10073823020",
+      "zoom": 12.8,
+      "shift": 0.207,
+      "originalGap": 0.207,
+      "anchorGap": 0
+    },
+    {
+      "id": "node-10073823020",
+      "zoom": 17.3,
+      "shift": 4.674,
+      "originalGap": 4.674,
+      "anchorGap": 0
+    },
+    {
+      "id": "node-1317293828",
+      "zoom": 12.8,
+      "shift": 2.374,
+      "originalGap": 2.367,
+      "anchorGap": 0
+    },
+    {
+      "id": "node-1317293828",
+      "zoom": 17.3,
+      "shift": 53.709,
+      "originalGap": 53.556,
+      "anchorGap": 0
+    },
+    {
+      "id": "node-13773180596",
+      "zoom": 12.8,
+      "shift": 1.82,
+      "originalGap": 1.815,
+      "anchorGap": 0
+    },
+    {
+      "id": "node-13773180596",
+      "zoom": 17.3,
+      "shift": 41.182,
+      "originalGap": 41.058,
+      "anchorGap": 0
+    },
+    {
+      "id": "node-2472141881",
+      "zoom": 12.8,
+      "shift": 0.266,
+      "originalGap": 0.266,
+      "anchorGap": 0
+    },
+    {
+      "id": "node-2472141881",
+      "zoom": 17.3,
+      "shift": 6.025,
+      "originalGap": 6.025,
+      "anchorGap": 0
+    },
+    {
+      "id": "node-277598264",
+      "zoom": 12.8,
+      "shift": 2.361,
+      "originalGap": 2.359,
+      "anchorGap": 0
+    },
+    {
+      "id": "node-277598264",
+      "zoom": 17.3,
+      "shift": 53.433,
+      "originalGap": 53.377,
+      "anchorGap": 0
+    },
+    {
+      "id": "node-277600601",
+      "zoom": 12.8,
+      "shift": 3.31,
+      "originalGap": 3.242,
+      "anchorGap": 0
+    },
+    {
+      "id": "node-277600601",
+      "zoom": 17.3,
+      "shift": 74.902,
+      "originalGap": 73.369,
+      "anchorGap": 0
+    },
+    {
+      "id": "node-300430547",
+      "zoom": 12.8,
+      "shift": 4.969,
+      "originalGap": 3.008,
+      "anchorGap": 0
+    },
+    {
+      "id": "node-300430547",
+      "zoom": 17.3,
+      "shift": 112.427,
+      "originalGap": 68.068,
+      "anchorGap": 0
+    }
+  ],
+  "trials": {
+    "original": {
+      "count": 9,
+      "dundGol": "excluded-stop-not-proved-in-final-assembly"
+    },
+    "missingSidecar": {
+      "count": 0,
+      "dundGol": "no-evidence"
+    },
+    "changedSidecar": {
+      "count": 0,
+      "dundGol": "no-evidence"
+    },
+    "minusTavanShar": {
+      "count": 8,
+      "dundGol": "excluded-stop-not-proved-in-final-assembly"
+    },
+    "minusFirstTolgoit": {
+      "count": 9,
+      "dundGol": "excluded-stop-not-proved-in-final-assembly"
+    },
+    "minusSecondTolgoit": {
+      "count": 9,
+      "dundGol": "excluded-stop-not-proved-in-final-assembly"
+    },
+    "minusBothTolgoit": {
+      "count": 8,
+      "dundGol": "excluded-stop-not-proved-in-final-assembly"
+    },
+    "minusAllThree": {
+      "count": 7,
+      "dundGol": "excluded-stop-not-proved-in-final-assembly"
+    },
+    "oneBus": {
+      "count": 9,
+      "dundGol": "excluded-stop-not-proved-in-final-assembly"
+    },
+    "otherBus": {
+      "count": 9,
+      "dundGol": "excluded-stop-not-proved-in-final-assembly"
+    },
+    "bothBuses": {
+      "count": 10,
+      "dundGol": "accepted"
+    },
+    "railEligibleControl": {
+      "count": 9,
+      "dundGol": "excluded-stop-not-proved-in-final-assembly"
+    }
+  }
+}
