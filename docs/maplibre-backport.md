@@ -1,6 +1,6 @@
 # MapLibre bounded runtime repairs
 
-Atlas publishes `vendor/maplibre-gl-5.24.0-atlas.15.js` based on the official MapLibre GL
+Atlas publishes `vendor/maplibre-gl-5.24.0-atlas.16.js` based on the official MapLibre GL
 JS 5.24.0 distribution with renderer-managed track-count demand, the single-touch pan correction, [sequence-aware Han glyphs](../scripts/atlas-637-ivs/README.md), symbol retirement invalidation, ordered Atlas vector reads, the GeoJSON parse repair below, the Mongolian
 label shaping repair described below, and the attribution fix from upstream commit
 [`1da69f3cd913a39fa948708e01478663bf48bc27`](https://github.com/maplibre/maplibre-gl-js/commit/1da69f3cd913a39fa948708e01478663bf48bc27).
@@ -36,7 +36,7 @@ is installed by the application on its own painter instance. It does not change
 these bounded distribution repairs.
 
 The shared `backportMapLibre524` helper checks both hashes and the unique
-replacement count. Only the exact upstream, atlas.3–atlas.7, atlas.9–atlas.14 distributions are accepted. Unknown, altered, truncated, already-current or unexpected output fails closed. The result is deterministic and is not an opaque checked-in
+replacement count. Only the exact upstream, atlas.3–atlas.7, atlas.9–atlas.15 distributions are accepted. Unknown, altered, truncated, already-current or unexpected output fails closed. The result is deterministic and is not an opaque checked-in
 binary. Generated vendor files remain uncommitted. A successful build removes
 the obsolete original JavaScript artifact from reused output directories.
 
@@ -52,22 +52,47 @@ the obsolete original JavaScript artifact from reused output directories.
 | Previous atlas.12 JavaScript | `2c31b14c4accedfdc629ca6b0dd3cf0139cf8c6167cd6fec79beef27369a781c` |
 | Previous atlas.13 JavaScript | `eb719501406470a9ecc2c89b2bf6154696a7751307d7a778ef8d6d37e60e24a8` |
 | Previous atlas.14 JavaScript | `3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186` |
-| Current atlas.15 JavaScript | `ba27f88efdb4a3595a0c9c3025dd98b46db1735703e088bf2bdcf6d3e1827ee3` |
+| Previous atlas.15 JavaScript | `ba27f88efdb4a3595a0c9c3025dd98b46db1735703e088bf2bdcf6d3e1827ee3` |
+| Current atlas.16 JavaScript | `25ea90cbfef1cbfc8a1e124ba3d8625eba3bb65d83b6efe5f669218c3fa29c37` |
 | Original `src/source/geojson_worker_source.ts` | `ede54a37fe4e9a5ba5a80941127ed5942d0d9d77ad921af3138c46d488b3cb14` |
 | Original `src/util/dom.ts` | `185a0ae3e1f09e40d3cfa2b40fa863be7b814526cea45479e89e38545c932364` |
 | Original distribution source map | `a09ebdfe7d8a259b7c67a470caa2d4e57d31262bc99020ec41983d3325fa9901` |
 
 If an existing WebGL install goes offline just after worker activation,
-the staged Canvas-first shell may not have fetched atlas.15 yet. The
+the staged Canvas-first shell may not have fetched atlas.16 yet. The
 application looks for verified renderer inputs in its own committed
 scope and generation before older numeric shell caches. It upgrades
-the retained atlas.14 bytes locally and requires the exact atlas.15
+retained atlas.14 or .15 bytes locally and requires the exact atlas.16
 digest before running them. A new Canvas-only installation does not
 need to download either WebGL asset.
 
 The existing MapLibre licence file and distribution licence notices are retained.
 The attribution fix is by Salman Aljardan (@0xKirisame), via MapLibre GL JS
 upstream PR #8189. Map-data and application credits remain visible.
+
+## Stable globe measurement (atlas.16)
+
+An unmoving globe can schedule another identical latitude calibration
+whenever its GPU readback has been complete for six frames. In 5.24.0
+the readback itself waits at least four frames. At a steady cadence the
+new in-flight query can coincide with every placement commit. Between
+commits placement is stale, so neither condition has to be continuously
+true for the map to keep drawing and never reach idle.
+
+The local change remembers only the last completed input pair (Mercator
+Y and expected angle), on that renderer measurement object. Its value is
+the existing measured error, not a substitute. An identical input needs
+no new submission. The pair travels with the issued query, so a moving
+camera does not attach an old result to a newer latitude. A pending read
+still runs, a timed-out fence still waits and a failed fence does not
+record success. Context loss clears reuse; a new measurement object
+starts empty. No global cache, pole threshold, idle-event injection,
+change in fade duration, skipped terrain, or extended deadline.
+
+`tests/globe-query-settlement.test.mjs` runs the pinned distribution's
+actual loop and readback methods with a controlled graphics backend.
+The separate full renderer test requires native idle and checks cap
+pixels on both sides of the globe. Do not use a loaded flag as idle.
 
 ## Interrupted GeoJSON parses
 

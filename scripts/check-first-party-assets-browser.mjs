@@ -12,7 +12,7 @@ import {MAPLIBRE_BACKPORT, MAPLIBRE_SYMBOL_FADE_RELEASE_EDITS} from '../styles/m
 import {BROWSER_LIBRARIES} from './browser-libraries.mjs';
 import {buildAtlas3Text} from '../tests/fixtures/atlas3-maplibre.mjs';
 import {buildAtlas5Text} from '../tests/fixtures/atlas5-maplibre.mjs';
-import {restoreAtlas7,restoreAtlas9,restoreAtlas10,restoreAtlas11,restoreAtlas12,restoreAtlas13,restoreAtlas14,restoreOwnershipOnly} from '../tests/fixtures/maplibre-historical.mjs';
+import {restoreAtlas7,restoreAtlas9,restoreAtlas10,restoreAtlas11,restoreAtlas12,restoreAtlas13,restoreAtlas14,restoreAtlas15,restoreOwnershipOnly} from '../tests/fixtures/maplibre-historical.mjs';
 
 // Exercise the public attribution control with inert local markup. No event
 // handler is invoked. Assert the DOM before and after a real style reload.
@@ -55,7 +55,7 @@ const historicalCaches={
 };
 const intermediates = [
   [9,130,restoreAtlas9], [10,132,restoreAtlas10], [11,133,restoreAtlas11],
-  [12,134,restoreAtlas12], [13,136,restoreAtlas13], [14,245,restoreAtlas14],
+  [12,134,restoreAtlas12], [13,136,restoreAtlas13], [14,245,restoreAtlas14], [15,245,restoreAtlas15],
 ];
 for (const [version,generation,build] of intermediates) {
   const target=MAPLIBRE_BACKPORT['atlas'+version+'Target'];
