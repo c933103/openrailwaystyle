@@ -940,10 +940,17 @@ export function viewportStationGrowth(points,width,height,{complete=true}={}) {
 // a sudden tighter bound (e.g. a newly visible tile or incomplete coverage)
 // must constrain the entire viewport immediately. Ease only upward so
 // gaining room does not jump. The scalar is shared by every eligible dot.
-export function nextStationGrowth(value,target,elapsed) {
+export function nextStationGrowth(value,target,elapsed,previousTarget) {
   if(!Number.isFinite(value)||!Number.isFinite(target))return 1;
   if(value>=target||Math.abs(value-target)<.005)return target;
-  return value+(target-value)*(1-Math.exp(-Math.max(0,Math.min(50,elapsed))/55));
+  // A busy renderer can miss several frames. At a stable ceiling the
+  // exponential is composable: one 100 ms step is two 50 ms steps. Do not
+  // replay missed animation frames as more complete map draws. A new
+  // ceiling cannot inherit time from the previous view.
+  if(!Number.isFinite(elapsed)||elapsed<=0)return value;
+  const dt=previousTarget===target?elapsed:Math.min(50,elapsed);
+  const next=value+(target-value)*(1-Math.exp(-dt/55));
+  return target-next<.005?target:next;
 }
 
 export function stationMarkerDiameter(mode,zoom) {

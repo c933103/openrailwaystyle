@@ -3141,11 +3141,13 @@ async function initialize() {
       if(paint)for(const key of ['circle-radius','circle-stroke-width'])map.setPaintProperty(layer.id,key,paint[key]);
     }
   };
-  let stationGrowthFrame=0, stationTarget=1, lastStationFrame;
+  let stationGrowthFrame=0, stationTarget=1, lastStationFrame, lastStationTarget;
   const animateStationGrowth=now=>{
     stationGrowthFrame=0;
     if(!ready)return;
-    webglStationFactor=nextStationGrowth(webglStationFactor,stationTarget,lastStationFrame==null?16:now-lastStationFrame);
+    webglStationFactor=nextStationGrowth(webglStationFactor,stationTarget,
+      lastStationFrame==null?16:now-lastStationFrame,lastStationTarget);
+    lastStationTarget=stationTarget;
     lastStationFrame=now;
     updateStationMarkerSize();
     if(webglStationFactor!==stationTarget)stationGrowthFrame=requestAnimationFrame(animateStationGrowth);
@@ -3153,8 +3155,11 @@ async function initialize() {
   };
   const refreshStationGrowth=()=>{
     if(!ready)return;
-    stationTarget=settings.stations?measureWebglStationGrowth(map,
+    const target=settings.stations?measureWebglStationGrowth(map,
       liveLayersMatching(map, id=>id.startsWith('station-')),map.getZoom()):1;
+    // Even A -> B -> A between callbacks interrupts stable growth.
+    if(target!==stationTarget)lastStationTarget=undefined;
+    stationTarget=target;
     // A reduced density bound must be applied before the next paint, not
     // after an extra animation frame. Growth can still ease asynchronously.
     if(webglStationFactor>stationTarget){
