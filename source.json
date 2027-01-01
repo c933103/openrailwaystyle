@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "dataset": "station-points",
+  "source": "extract",
+  "complete": true,
+  "osmTimestamp": "2026-12-28T21:21:02Z",
+  "inputSha256": "957fe3b6c138e9bcdfdbfd05880910911f54f733d315c12356f43d68a88f9342",
+  "gapRefresh": {
+    "cycle": "20261231T183548Z-53011686637",
+    "generation": "20270101T115139Z-53133690862",
+    "statuses": {
+      "gap/-90_-180_-45_-135": "previously-fetched",
+      "gap/-90_-135_-45_-90": "previously-fetched",
+      "gap/-90_-45_-45_0": "previously-fetched",
+      "gap/-90_0_-45_45": "previously-fetched",
+      "gap/-90_45_-45_90": "previously-fetched",
+      "gap/-90_90_-45_135": "previously-fetched",
+      "gap/-90_135_-45_180": "previously-fetched",
+      "gap/-45_-180_0_-135": "previously-fetched",
+      "gap/-45_-135_0_-90": "previously-fetched",
+      "gap/-45_-45_0_0": "previously-fetched",
+      "gap/-45_45_0_90": "previously-fetched",
+      "gap/-45_90_0_135": "previously-fetched",
+      "gap/0_-180_45_-135": "previously-fetched",
+      "gap/0_-135_45_-90": "fetched",
+      "gap/0_-90_45_-45": "previously-fetched",
+      "gap/0_-45_45_0": "previously-fetched",
+      "gap/0_0_45_45": "previously-fetched",
+      "gap/0_45_45_90": "previously-fetched",
+      "gap/0_90_45_135": "previously-fetched",
+      "gap/0_135_45_180": "previously-fetched",
+      "gap/45_-180_90_-135": "previously-fetched",
+      "gap/45_-135_90_-90": "previously-fetched",
+      "gap/45_-90_90_-45": "previously-fetched",
+      "gap/45_-45_90_0": "previously-fetched",
+      "gap/45_0_90_45": "previously-fetched",
+      "gap/45_45_90_90": "previously-fetched",
+      "gap/45_90_90_135": "previously-fetched",
+      "gap/45_135_90_180": "previously-fetched"
+    },
+    "retained": {}
+  }
+}
