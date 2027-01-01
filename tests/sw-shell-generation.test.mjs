@@ -153,7 +153,16 @@ test('producer binds all staged shell assets; exact packaged bytes and no source
   assert.match(binding.version,/^release-1--g[a-f0-9]{64}$/);
   assert.deepEqual(binding.files,manifest('release-1').files);
   const final=await readFile(join(root,'index.html'),'utf8');
-  assert.equal(final.replace(/<script type="application\/json" id="atlas-shell-manifest">[^<]*<\/script>\n/,'').replaceAll(binding.version,'release-1'),raw);
+  const entryDigest='sha256-'+Buffer.from(binding.files['app.mjs'],'hex').toString('base64');
+  assert.ok(final.includes('integrity="'+entryDigest+'"'));
+  assert.ok(final.indexOf('type="importmap"')<final.indexOf('type="module"'));
+  assert.equal(final.replace(/<script type="application\/json" id="atlas-shell-manifest">[^<]*<\/script>\n/,'')
+    .replace(/\n<script type="importmap" id="atlas-shell-integrity">[^<]*<\/script>/,'')
+    .replace(/ integrity="sha256-[A-Za-z0-9+/=]+"/g,'').replaceAll(binding.version,'release-1'),raw);
+  assert.deepEqual(await verifyShellGeneration(root),binding);
+  await writeFile(join(root,'index.html'),final.replace(' integrity="'+entryDigest+'"',''));
+  await assert.rejects(verifyShellGeneration(root),/integrity metadata mismatch/);
+  await writeFile(join(root,'index.html'),final);
   await assert.rejects(bindShellGeneration(root),/already bound|Missing unbound worker/);
   await writeFile(join(root,'index.html'),raw);
   await writeFile(join(root,'sw.js'),worker);

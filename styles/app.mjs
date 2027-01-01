@@ -34,7 +34,7 @@ import {createRailRecovery, createSourceFailures} from './rail-provider-recovery
 import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20270101-webgl-display-density';
 import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20270101-webgl-display-density';
 import {createBundleReader} from './tile-bundles.mjs?v=20270101-webgl-display-density';
-import {withAssetDeadline} from './asset-request.mjs?v=20270101-webgl-display-density';
+import {withAssetDeadline,shellAssetIntegrity,preverifyShellModule} from './asset-request.mjs?v=20270101-webgl-display-density';
 import {createReferenceReader} from './mainline-reference.mjs?v=20270101-webgl-display-density';
 import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20270101-webgl-display-density';
 import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20270101-webgl-display-density';
@@ -162,6 +162,8 @@ async function appendLibraryScript(src, signal) {
       cancel = () => reject(signal.reason);
       if (signal.aborted) return cancel();
       signal.addEventListener('abort', cancel, {once:true});
+      const integrity=shellAssetIntegrity(src);
+      if(integrity)script.integrity=integrity;
       script.src = src;
       script.onload = resolve;
       script.onerror = () => reject(new Error('Map libraries could not load. Check your connection and reload.'));
@@ -307,7 +309,7 @@ const pmtilesLibrary=loadScript(new URL('vendor/pmtiles-4.2.1.js', import.meta.u
 // Resolve these URLs at runtime so a packaged entry still loads each
 // optional renderer only when selected. Canvas can start downloading as
 // soon as the probe decides, while the common style and libraries load.
-const loadModule = name => import(new URL(`vendor/${name}.js?v=${assetVersion}`, import.meta.url).href);
+const loadModule = async name => {const url=new URL(`vendor/${name}.js?v=${assetVersion}`, import.meta.url).href;await preverifyShellModule(url);return import(url);};
 const loadCanvas = () => startupFile(() => loadModule('flat-browser'));
 const canvasModule = useFlat ? loadCanvas() : undefined;
 // Await Canvas only at mount. An existing imagery session can restore its
@@ -2442,10 +2444,11 @@ function readMapStyle(url) {
   return withAssetDeadline(20000, async deadline => {
     const early = $('startup-style')?.takeStyle?.(url.href, deadline);
     const signal = early?.signal ?? deadline;
+    const integrity=shellAssetIntegrity(url);
     for (let attempt = 0; ; attempt++) {
       try {
-        const response = await (attempt ? fetch(url, {signal, cache:'reload'})
-          : early?.request ?? fetch(url, {signal}));
+        const response = await (attempt ? fetch(url, {signal, integrity, cache:'reload'})
+          : early?.request ?? fetch(url, {signal, integrity}));
         if (!response.ok) {
           response.body?.cancel().catch(() => {});
           throw new Error(`The map style could not load (HTTP ${response.status}). Reload to try again.`);
@@ -2465,6 +2468,12 @@ function readMapStyle(url) {
   }, 'The map style timed out. Reload to try again.');
 }
 async function initialize() {
+  if(document.getElementById('atlas-shell-manifest')){
+    for(const path of ['app.css','vendor/flat-controls.css']){
+      const link=[...document.querySelectorAll('link[rel="stylesheet"][href]')].find(l=>new URL(l.href).pathname.endsWith('/'+path));
+      if(!link?.integrity||!mapStyleReady(link))throw new Error('The map stylesheet did not match its generation. Reload to retry.');
+    }
+  }
   // First-party inputs do not depend on the rendering libraries. Fetch them
   // while those scripts and the label bundle load. Only dependencies needed
   // by both normal map renderers gate creation; optional imagery and admin

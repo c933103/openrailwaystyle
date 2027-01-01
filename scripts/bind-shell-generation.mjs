@@ -6,6 +6,40 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 
+// An HTML document can start before its service worker controls the page.
+// Bind DOM and early-fetch entry points to the same verified manifest. The
+// import-map integrity table also protects nested native imports on supporting
+// engines; app-owned lazy imports use an explicit SRI module load as well.
+export function bindEntryIntegrity(html, manifest) {
+  const sri = path => {
+    const digest=manifest.files[path];
+    assert.match(digest||'', /^[a-f0-9]{64}$/, 'Missing shell digest: '+path);
+    return 'sha256-'+Buffer.from(digest,'hex').toString('base64');
+  };
+  const integrity = {};
+  for(const path of Object.keys(manifest.files)) if(/\.(?:mjs|js)$/.test(path)) {
+    integrity['./'+path+'?v='+manifest.version]=sri(path);
+    integrity['./'+path]=sri(path);
+  }
+  // Insert before the first modulepreload or module script; relative URLs
+  // resolve against the actual document scope, not the origin root.
+  const map='<script type="importmap" id="atlas-shell-integrity">'+JSON.stringify({integrity})+'</script>';
+  html=/<meta charset="[^"]+">/i.test(html)
+    ? html.replace(/<meta charset="[^"]+">/i,match=>match+'\n'+map)
+    : html.replace('<head>','<head>\n'+map);
+  html=html.replace(/<(link|script)\b[^>]*>/g, tag => {
+    if(!/(?:rel="(?:modulepreload|preload|stylesheet)"|type="module")/.test(tag))return tag;
+    const uri=tag.match(/ (?:href|src|data-href)="([^"]+)"/)?.[1];
+    if(!uri||!Object.hasOwn(manifest.files,uri.split('?')[0]))return tag;
+    if(/ integrity="/.test(tag))throw new Error('Unexpected prior shell integrity');
+    return tag.slice(0,-1)+' integrity="'+sri(uri.split('?')[0])+'">';
+  });
+  // The style preload starts from markup before app.mjs. Its own fetch and
+  // both application attempts must use the same integrity bytes.
+  html=html.replace(/(<script id="startup-style" data-style-url="([^"]+)")/,(_,prefix,url)=>prefix+' data-style-integrity="'+sri(url.split('?')[0])+'"');
+  return html;
+}
+
 export async function bindShellGeneration(root) {
   const htmlPath = join(root, 'index.html');
   const [html, worker] = await Promise.all([
@@ -53,7 +87,7 @@ export async function bindShellGeneration(root) {
   const manifest = {version,files:Object.fromEntries(entries)};
   const tag = '<script type="application/json" id="atlas-shell-manifest">'+JSON.stringify(manifest)+'</script>';
   await writeFile(join(root,'sw.js'),worker.replace(workerMarker,'const BOUND_GENERATION = '+JSON.stringify(version)+';'));
-  await writeFile(htmlPath,bind(html).replace('</head>',tag+'\n</head>'));
+  await writeFile(htmlPath,bindEntryIntegrity(bind(html).replace('</head>',tag+'\n</head>'),manifest));
   return manifest;
 }
 export async function verifyShellGeneration(root) {
@@ -63,6 +97,11 @@ export async function verifyShellGeneration(root) {
   assert.ok(marker && /--g[a-f0-9]{64}$/.test(token||''),'Missing bound shell generation');
   const manifest=JSON.parse(marker[1]);
   assert.equal(manifest.version,token);
+  // Remove only the generated metadata and rebuild to check tampering with
+  // preload/script/CSS pins or the relative import-map integrity table.
+  const stripped=html.replace(/\n<script type="importmap" id="atlas-shell-integrity">[^<]*<\/script>/,'')
+    .replace(/ (?:integrity|data-style-integrity)="sha256-[A-Za-z0-9+/=]+"/g,'');
+  assert.equal(bindEntryIntegrity(stripped,manifest),html,'Shell entry integrity metadata mismatch');
   const worker=await readFile(join(root,'sw.js'),'utf8');
   assert.ok(worker.includes('const BOUND_GENERATION = '+JSON.stringify(token)+';'),'Worker generation mismatch');
   const list = worker.match(/const PRECACHE = \[(.*?)\];/s)?.[1];
