@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 import geojsonvt from 'geojson-vt';
 import {launchBrowser} from './browser.mjs';
 import {createPreviewServer} from './serve.mjs';
+import {observeFlatFrames} from './checks/flat-frame-observer.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 import {ormVectorFixture} from './orm-vector-fixture.mjs';
 import {flatCamera} from '../styles/flat-camera.mjs';
@@ -79,16 +80,12 @@ try{
   worldUnavailable++;
   return route.fulfill({json:{complete:false}});
  });
+ await ctx.addInitScript(observeFlatFrames);
  await ctx.addInitScript(useCanvas=>{
   if(useCanvas)localStorage.setItem('atlas_disable_webgl','1');
   const frames=[];window.stationDensityFrames=frames;
-  const p=CanvasRenderingContext2D.prototype,o={arc:p.arc,stroke:p.stroke,clearRect:p.clearRect};
-  p.clearRect=function(...v){
-   if(this.canvas.classList.contains('atlas-flat-preview')){
-    frames.push([]);if(frames.length>48)frames.shift();
-   }
-   return o.clearRect.apply(this,v);
-  };
+  const p=CanvasRenderingContext2D.prototype,o={arc:p.arc,stroke:p.stroke};
+  window.onAtlasFixtureFrame=()=>{frames.push([]);if(frames.length>48)frames.shift();};
   p.arc=function(...v){if(this.canvas.classList.contains('atlas-flat-preview'))this.__stationDensityArc=v;return o.arc.apply(this,v)};
   p.stroke=function(...v){
    if(this.canvas.classList.contains('atlas-flat-preview')&&this.__stationDensityArc){

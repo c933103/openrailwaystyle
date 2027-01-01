@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {firefox} from 'playwright';
 import geojsonvt from 'geojson-vt';
 import {createPreviewServer} from './serve.mjs';
+import {observeFlatFrames} from './checks/flat-frame-observer.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 import {ormVectorFixture} from './orm-vector-fixture.mjs';
 import {flatCamera} from '../styles/flat-camera.mjs';
@@ -69,6 +70,7 @@ try{
   await installEmptyMapProviders(browser,origin+'/',{firstParty:'network'});
   const page=await browser.newPage(), errors=[];
   page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(observeFlatFrames);
   await page.addInitScript(()=>{
     window.labels=[];window.webgl=[];
     localStorage.setItem('atlas_disable_webgl','1');
@@ -78,11 +80,7 @@ try{
       return context.call(this,type,...options);
     };
     const draw=CanvasRenderingContext2D.prototype.fillText;
-    const clear=CanvasRenderingContext2D.prototype.clearRect;
-    CanvasRenderingContext2D.prototype.clearRect=function(...args){
-      if(this.canvas.classList.contains('atlas-flat-preview'))window.labels=[];
-      return clear.apply(this,args);
-    };
+    window.onAtlasFixtureFrame=()=>{window.labels=[];};
     CanvasRenderingContext2D.prototype.fillText=function(text,x,y){
       if(this.canvas.classList.contains('atlas-flat-preview')&&this.fillStyle==='#27ff7a'){
         const transform=this.getTransform(),p=transform.transformPoint({x,y}),length=this.measureText(text).width;

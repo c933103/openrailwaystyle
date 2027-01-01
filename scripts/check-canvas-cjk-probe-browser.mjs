@@ -7,6 +7,7 @@ import {createHash} from 'node:crypto';
 import geojsonvt from 'geojson-vt';
 import {launchBrowser} from './browser.mjs';
 import {createPreviewServer} from './serve.mjs';
+import {observeFlatFrames} from './checks/flat-frame-observer.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 import {ormVectorFixture} from './orm-vector-fixture.mjs';
 import {flatCamera} from '../styles/flat-camera.mjs';
@@ -54,6 +55,7 @@ try{
   const first=events.length;
   const ctx=await browser.newContext({viewport,deviceScaleFactor:2,serviceWorkers:'block',locale:language});
   await installEmptyMapProviders(ctx,origin+'/',{firstParty:'network'});
+  await ctx.addInitScript(observeFlatFrames);
   await ctx.addInitScript(({caseName,wording})=>{
    if(!/^https?:$/.test(location.protocol))return;
    localStorage.setItem('atlas_disable_webgl','1');
@@ -78,10 +80,10 @@ try{
     return this.family.replaceAll('"','')==='Atlas Probe'?call.then(x=>gate.then(()=>x)):call;
    };
    window.realFrames=[];
-   const proto=CanvasRenderingContext2D.prototype,clear=proto.clearRect,fill=proto.fillText,stroke=proto.stroke;
+   const proto=CanvasRenderingContext2D.prototype,clear=proto.fill=proto.fillText,stroke=proto.stroke;
    const begin=proto.beginPath,move=proto.moveTo,line=proto.lineTo;
    const map=ctx=>ctx.canvas.classList.contains('atlas-flat-preview');
-   proto.clearRect=function(...args){if(map(this))realFrames.push({t:performance.now(),text:[],strokes:0,lines:[]});return clear.apply(this,args)};
+   window.onAtlasFixtureFrame=()=>{realFrames.push({t:performance.now(),text:[],strokes:0,lines:[]});};
    proto.fillText=function(s,x,y,...args){if(map(this)&&realFrames.length&&[wording,'Atlas Fixture'].includes(s))realFrames.at(-1).text.push([s,x,y,this.font,this.measureText(s).width]);return fill.call(this,s,x,y,...args)};
    proto.beginPath=function(...args){if(map(this))this.fixturePath=[];return begin.apply(this,args)};
    proto.moveTo=function(...args){if(map(this))this.fixturePath?.push(['move',...args]);return move.apply(this,args)};

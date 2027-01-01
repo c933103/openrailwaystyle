@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import geojsonvt from 'geojson-vt';
 import {launchBrowser} from './browser.mjs';
+import {observeFlatFrames} from './checks/flat-frame-observer.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 import {ormVectorFixture} from './orm-vector-fixture.mjs';
 import {createPreviewServer} from './serve.mjs';
@@ -33,15 +34,13 @@ try {
       if(path.includes('railway_signals/'))admitted.push(path);
       await route.fulfill(ormVectorFixture(path,vector,undefined,{emptyLayers:true})??{status:404,body:''});
     });
+    await ctx.addInitScript(observeFlatFrames);
     await ctx.addInitScript(()=>{
       localStorage.setItem('atlas_disable_webgl','1');
       window.detailFrame={painted:0,signal:false,station:false,handoff:false};
       const proto=CanvasRenderingContext2D.prototype, owns=c=>c.canvas.matches('canvas.atlas-flat-preview');
-      const {clearRect,fill,fillText}=proto;
-      proto.clearRect=function(...args){
-        if(owns(this)){++detailFrame.painted;detailFrame.signal=false;detailFrame.station=false;detailFrame.handoff=false;}
-        return clearRect.apply(this,args);
-      };
+      const {fill,fillText}=proto;
+      window.onAtlasFixtureFrame=()=>{++detailFrame.painted;detailFrame.signal=false;detailFrame.station=false;detailFrame.handoff=false;};
       proto.fill=function(...args){
         if(owns(this)&&this.fillStyle==='#765484')detailFrame.signal=true;
         return fill.apply(this,args);

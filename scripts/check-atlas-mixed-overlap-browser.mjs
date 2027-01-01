@@ -3,6 +3,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import geojsonvt from 'geojson-vt';
 import {launchBrowser} from './browser.mjs';
 import {createPreviewServer} from './serve.mjs';
+import {observeFlatFrames} from './checks/flat-frame-observer.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 import {ormVectorFixture} from './orm-vector-fixture.mjs';
 
@@ -39,12 +40,13 @@ async function open(renderer,viewport,holds=[]) {
   try {await route.fulfill(ormVectorFixture(path,vector,undefined,{emptyLayers:true})??{status:404,body:''});}
   catch(error){if(!gates[path])throw error;}
  });
+ await ctx.addInitScript(observeFlatFrames);
  await ctx.addInitScript(renderer=>{
   localStorage.setItem('atlas_disable_webgl',renderer==='canvas'?'1':'0');
   if(renderer!=='canvas')return;
-  const p=CanvasRenderingContext2D.prototype, stroke=p.stroke, clear=p.clearRect;
+  const p=CanvasRenderingContext2D.prototype, stroke=p.stroke;
   window.__atlasFrameRail=0;window.__atlasFrameTimes=[];
-  p.clearRect=function(...args){if(this.canvas.matches('canvas.atlas-flat-preview')){window.__atlasFrameRail=0;if(window.__atlasRecord)window.__atlasFrameTimes.push(performance.now());}return clear.apply(this,args);};
+  window.onAtlasFixtureFrame=()=>{window.__atlasFrameRail=0;if(window.__atlasRecord)window.__atlasFrameTimes.push(performance.now());};
   p.stroke=function(...args){if(this.canvas.matches('canvas.atlas-flat-preview')&&this.strokeStyle==='#2356b6')window.__atlasFrameRail++;return stroke.apply(this,args);};
  },renderer);
  const page=await ctx.newPage();
