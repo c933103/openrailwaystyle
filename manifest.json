@@ -1,0 +1,598 @@
+{
+  "version": 2,
+  "built": "2027-01-01T12:49:52.791Z",
+  "source": "OpenStreetMap via the Geofabrik extracts",
+  "license": "ODbL-1.0",
+  "complete": true,
+  "format": "atlas-tile-bundle-1",
+  "minzoom": 10,
+  "maxzoom": 18,
+  "bundleZoom": 8,
+  "areas": 316187,
+  "counts": {
+    "archaeological_site": 64975,
+    "designated_heritage": 244518,
+    "world_heritage": 2385,
+    "cultural_protected_area": 3125,
+    "historic_district": 831,
+    "battlefield": 353
+  },
+  "unassignedInnerRings": 10,
+  "precision": {
+    "zoom": 12,
+    "extent": 8192,
+    "recoveredAreas": 140,
+    "unresolvedAreas": 30,
+    "detail": {
+      "zoom": 18,
+      "extent": 8192,
+      "recoveredAreas": 30,
+      "unresolvedAreas": 0
+    }
+  },
+  "tiles": 187824,
+  "bundles": 3735,
+  "bytes": 33219751,
+  "coverage": [
+    {
+      "bbox": [
+        -90,
+        -180,
+        -45,
+        -135
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -90,
+        -135,
+        -45,
+        -90
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -90,
+        -90,
+        -45,
+        -45
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 10
+    },
+    {
+      "bbox": [
+        -90,
+        -45,
+        -45,
+        0
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -90,
+        0,
+        -45,
+        45
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -90,
+        45,
+        -45,
+        90
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 3
+    },
+    {
+      "bbox": [
+        -90,
+        90,
+        -45,
+        135
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -90,
+        135,
+        -45,
+        180
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 9
+    },
+    {
+      "bbox": [
+        -45,
+        -180,
+        0,
+        -135
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 55
+    },
+    {
+      "bbox": [
+        -45,
+        -135,
+        0,
+        -90
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 5
+    },
+    {
+      "bbox": [
+        -45,
+        -90,
+        0,
+        -45
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 2402
+    },
+    {
+      "bbox": [
+        -45,
+        -45,
+        0,
+        0
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 292
+    },
+    {
+      "bbox": [
+        -45,
+        0,
+        0,
+        45
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 104
+    },
+    {
+      "bbox": [
+        -45,
+        45,
+        0,
+        90
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 174
+    },
+    {
+      "bbox": [
+        -45,
+        90,
+        0,
+        135
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 289
+    },
+    {
+      "bbox": [
+        -45,
+        135,
+        0,
+        180
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 818
+    },
+    {
+      "bbox": [
+        0,
+        -180,
+        45,
+        -135
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 467
+    },
+    {
+      "bbox": [
+        0,
+        -135,
+        45,
+        -90
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 4659
+    },
+    {
+      "bbox": [
+        0,
+        -90,
+        45,
+        -45
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 8051
+    },
+    {
+      "bbox": [
+        0,
+        -45,
+        45,
+        0
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 8917
+    },
+    {
+      "bbox": [
+        0,
+        0,
+        45,
+        45
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 22473
+    },
+    {
+      "bbox": [
+        0,
+        45,
+        45,
+        90
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 1852
+    },
+    {
+      "bbox": [
+        0,
+        90,
+        45,
+        135
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 4557
+    },
+    {
+      "bbox": [
+        0,
+        135,
+        45,
+        180
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 1708
+    },
+    {
+      "bbox": [
+        45,
+        -180,
+        90,
+        -135
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 275
+    },
+    {
+      "bbox": [
+        45,
+        -135,
+        90,
+        -90
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 1328
+    },
+    {
+      "bbox": [
+        45,
+        -90,
+        90,
+        -45
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 351
+    },
+    {
+      "bbox": [
+        45,
+        -45,
+        90,
+        0
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 58798
+    },
+    {
+      "bbox": [
+        45,
+        0,
+        90,
+        45
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 197549
+    },
+    {
+      "bbox": [
+        45,
+        45,
+        90,
+        90
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 928
+    },
+    {
+      "bbox": [
+        45,
+        90,
+        90,
+        135
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 107
+    },
+    {
+      "bbox": [
+        45,
+        135,
+        90,
+        180
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 27
+    }
+  ],
+  "geometryCoverage": {
+    "selected": 330437,
+    "areas": 316187,
+    "waysWithoutArea": 14228,
+    "relationsWithoutArea": 22,
+    "flaggedAreas": 23,
+    "relations": [
+      {
+        "id": "r3820186",
+        "area": false
+      },
+      {
+        "id": "r7554971",
+        "area": true,
+        "unjoinedInnerSegments": 13
+      },
+      {
+        "id": "r8524735",
+        "area": true,
+        "unjoinedOuterSegments": 223
+      },
+      {
+        "id": "r8894659",
+        "area": false
+      },
+      {
+        "id": "r9319495",
+        "area": true,
+        "nestedBoundaries": 14
+      },
+      {
+        "id": "r9329984",
+        "area": true,
+        "nestedBoundaries": 1,
+        "unassignedInnerRings": 1
+      },
+      {
+        "id": "r9442691",
+        "area": false,
+        "unjoinedOuterSegments": 1734
+      },
+      {
+        "id": "r9818049",
+        "area": true,
+        "unassignedInnerRings": 2
+      },
+      {
+        "id": "r10633396",
+        "area": true,
+        "unjoinedOuterSegments": 59
+      },
+      {
+        "id": "r11279244",
+        "area": true,
+        "nestedBoundaries": 1
+      },
+      {
+        "id": "r11510726",
+        "area": true,
+        "nestedBoundaries": 2
+      },
+      {
+        "id": "r12214216",
+        "area": true,
+        "nestedBoundaries": 1
+      },
+      {
+        "id": "r13094316",
+        "area": false
+      },
+      {
+        "id": "r13686803",
+        "area": true,
+        "nestedBoundaries": 4
+      },
+      {
+        "id": "r14110436",
+        "area": false,
+        "nestedBoundaries": 1
+      },
+      {
+        "id": "r14144546",
+        "area": true,
+        "unassignedInnerRings": 1
+      },
+      {
+        "id": "r15879442",
+        "area": false,
+        "unjoinedOuterSegments": 92,
+        "unjoinedInnerSegments": 5
+      },
+      {
+        "id": "r15982377",
+        "area": true,
+        "nestedBoundaries": 1
+      },
+      {
+        "id": "r16142482",
+        "area": true,
+        "nestedBoundaries": 1
+      },
+      {
+        "id": "r16158928",
+        "area": true,
+        "unjoinedOuterSegments": 33,
+        "unjoinedInnerSegments": 3,
+        "unassignedInnerRings": 1
+      },
+      {
+        "id": "r16538454",
+        "area": false
+      },
+      {
+        "id": "r16568933",
+        "area": false
+      },
+      {
+        "id": "r16692800",
+        "area": false
+      },
+      {
+        "id": "r16694222",
+        "area": false
+      },
+      {
+        "id": "r16795941",
+        "area": true,
+        "unassignedInnerRings": 2
+      },
+      {
+        "id": "r17883868",
+        "area": true,
+        "unassignedInnerRings": 1
+      },
+      {
+        "id": "r18766993",
+        "area": true,
+        "nestedBoundaries": 2
+      },
+      {
+        "id": "r18766994",
+        "area": true,
+        "nestedBoundaries": 1
+      },
+      {
+        "id": "r19023033",
+        "area": true,
+        "nestedBoundaries": 1
+      },
+      {
+        "id": "r19074618",
+        "area": false
+      },
+      {
+        "id": "r19416213",
+        "area": false
+      },
+      {
+        "id": "r19474631",
+        "area": false
+      },
+      {
+        "id": "r19484633",
+        "area": true,
+        "unjoinedOuterSegments": 1
+      },
+      {
+        "id": "r19528448",
+        "area": false
+      },
+      {
+        "id": "r20131477",
+        "area": true,
+        "nestedBoundaries": 2,
+        "unassignedInnerRings": 1
+      },
+      {
+        "id": "r20198065",
+        "area": false
+      },
+      {
+        "id": "r20321052",
+        "area": false
+      },
+      {
+        "id": "r20321154",
+        "area": false
+      },
+      {
+        "id": "r20326302",
+        "area": false
+      },
+      {
+        "id": "r20980486",
+        "area": true,
+        "unassignedInnerRings": 1
+      },
+      {
+        "id": "r21270114",
+        "area": false,
+        "nestedBoundaries": 4
+      },
+      {
+        "id": "r21359536",
+        "area": false
+      },
+      {
+        "id": "r21815980",
+        "area": true,
+        "nestedBoundaries": 1
+      },
+      {
+        "id": "r21816572",
+        "area": false
+      },
+      {
+        "id": "r23117543",
+        "area": false,
+        "nestedBoundaries": 1
+      }
+    ],
+    "linearWays": 11575,
+    "explicitNonAreas": 199
+  },
+  "downloadedBytes": 0,
+  "selection": "Historic districts, battlefields, archaeological sites, cultural protected areas (protect_class=22) and designated areas (heritage=yes or levels 1–10).",
+  "oldestSource": "2026-12-28T21:21:02Z",
+  "newestSource": "2027-01-01T11:49:50Z",
+  "extract": {
+    "index": "20270101T115139Z-53133690862",
+    "regions": 175,
+    "missingRegions": [],
+    "read": 67098932,
+    "kept": 330437,
+    "relations": 9477,
+    "memberNodes": 196,
+    "memberWays": 45801,
+    "membersRead": 45997,
+    "waysWithoutGeometry": 0
+  }
+}
