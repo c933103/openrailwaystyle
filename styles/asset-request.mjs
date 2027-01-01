@@ -164,7 +164,12 @@ export async function preverifyShellModule(input, doc=globalThis.document) {
       const script=doc.createElement('script');
       script.type='module';script.integrity=integrity;
       script.onload=()=>{script.remove();resolve();};
-      script.onerror=()=>{script.remove();reject(new Error('Map shell module did not match its generation. Reload to retry.'));};
+      script.onerror=()=>{
+        script.remove();
+        const error=new Error('Map shell module did not match its generation. Reload to retry.');
+        error.failedShellModule=url;
+        reject(error);
+      };
       script.src=url;doc.head.append(script);
     });
     verifiedModules.set(url,ready);

@@ -4213,6 +4213,7 @@ initialize().catch(error => {
   status.textContent = /WebGL|webglcontext/i.test(error.message)
     ? 'This browser could not start WebGL. Enable graphics acceleration in your browser settings, then reload the map.'
     : error.message;
+  if (error.failedShellModule) $('startup-load-status')?.offerRetry?.(error.failedShellModule);
   // Keep Help and installation reachable if startup stopped before the
   // renderer installed its control layout.
   controlLayout ??= installControlLayout({frame: $('map-frame'), mapElement: $('map'),
