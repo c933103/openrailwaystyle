@@ -57,7 +57,10 @@ export function createTrackCounter(load, createWorker, {maxResults=64}={}) {
     return load(x,y,current.controller.signal);
    }).then(input=>{
     const atlasCoverage=input.atlasCoverage ?? (input.cacheable===false ? 'partial' : 'complete');
-    return count(input,current.controller.signal).then(result=>{
+    // Settle proven empty views without loading or queueing a worker. Keep
+    // the same shared completion, cancellation check and bounded result cache.
+    const work=input.emptyRailHalo ? Promise.resolve({extent:4096,points:[]}) : count(input,current.controller.signal);
+    return work.then(result=>{
      if(current.controller.signal.aborted)throw aborted();
      // Return best-effort output to current readers, but only reuse complete
      // input sets on the next request. The raw cache still shares good bytes.

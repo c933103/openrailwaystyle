@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import encode from 'vt-pbf';
 import {waitForViewport} from '../styles/viewport-settle.mjs';
 import {installLabelProtocols} from '../styles/tile-labels.mjs';
 import {installBathymetry} from '../styles/bathymetry.mjs';
@@ -24,14 +25,18 @@ test('cancellation during the gate prevents later work', async t => {
   c.abort(); await rejected; t.mock.timers.tick(1000); assert.equal(done,false);
   assert.throws(() => waitForViewport(c.signal), {name:'AbortError'});
 });
-test('moving track requests share the gate; primary vectors stay immediate', async t => {
+for (const hasPayload of [false,true]) test('moving track requests share the gate; primary vectors stay immediate, payload: '+hasPayload, async t => {
   t.mock.timers.enable({apis:['setTimeout']});
   let requests=0, workers=0, moving=true;
   const previous=globalThis.Worker;
   globalThis.Worker=class { constructor(){workers++;} terminate(){} postMessage(message){queueMicrotask(()=>this.onmessage({data:{id:message.id,result:{extent:4096,points:[]}}}));} };
   t.after(()=>{globalThis.Worker=previous;});
   const protocols={};
-  const adapter=installLabelProtocols({addProtocol:(id,fn)=>protocols[id]=fn},{},async()=>{requests++;return {ok:true,status:200,arrayBuffer:async()=>new ArrayBuffer(0)};},{isMoving:()=>moving});
+  const rail=encode.fromGeojsonVt({railway_line_high:{features:[]}},{version:2,extent:4096});
+  const adapter=installLabelProtocols({addProtocol:(id,fn)=>protocols[id]=fn},{},async url=>{
+    requests++;
+    return new Response(hasPayload&&url.includes('railway_line_high')?rail:new ArrayBuffer(0));
+  },{isMoving:()=>moving});
   t.after(()=>adapter.dispose());
   const a=new AbortController(), b=new AbortController();
   const first=protocols.atlastracks({url:'atlastracks://14/8192/8192'},a);
@@ -42,7 +47,8 @@ test('moving track requests share the gate; primary vectors stay immediate', asy
   assert.equal(requests,1,'ordinary vector load bypasses optional gate');
   a.abort(); await rejected; assert.equal(requests,1);
   moving=false; t.mock.timers.tick(120); await second;
-  assert.equal(requests,10,'all nine track neighbors are retained'); assert.equal(workers,1);
+  assert.equal(requests,hasPayload?19:10,'all nine rail inputs; station inputs only for nonzero bytes');
+  assert.equal(workers,hasPayload?1:0);
 });
 test('cancelled moving bathymetry creates no worker and fetches nothing', async t => {
   t.mock.timers.enable({apis:['setTimeout']});
