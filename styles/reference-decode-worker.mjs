@@ -1,4 +1,4 @@
-import {decompressReference} from './vendor/reference-gzip.js?v=20261231-link-indicators';
+import {decompressReference} from './vendor/reference-gzip.js?v=20270101-canvas-range-snapshots';
 self.onmessage=async ({data})=>{
  try{
   if(!Number.isSafeInteger(data?.id)||!(data.bytes instanceof ArrayBuffer)||data.bytes.byteLength>2*1024**2||

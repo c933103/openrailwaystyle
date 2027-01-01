@@ -237,3 +237,109 @@ test('a generation digest timeout or mismatch never admits unverified bytes',asy
   await first;assert.equal(oldSignal.aborted,true);
   await assert.rejects(tile(),/selected release/);assert.deepEqual([...new Uint8Array(await tile())],[7]);release(hash);await new Promise(setImmediate);assert.deepEqual([...new Uint8Array(await tile())],[7]);assert.equal(attempt,3);
 });
+
+test('decoded snapshot budgets are shared by readers, not a per-folder cache count',async()=>{
+  const {createAssetBudget} = await import('../styles/asset-request.mjs');
+  const tile=['10/544/380',new Uint8Array(4 * 1024 * 1024)];
+  tile[1].fill(77);
+  const body=encodeBundle([tile]);
+  const budget=createAssetBudget(body.byteLength*2);
+  const reads=[];
+  const make=folder=>createBundleReader({root:'https://atlas.example/'+folder+'/',cacheBudget:budget,
+    validatedBundleIndex:{zoom:8,bundles:['136/95']},
+    fetcher:async url=>{reads.push(url);return {ok:true,arrayBuffer:async()=>body.slice().buffer}},decompress:data=>data});
+  const a=make('a'),b=make('b'),c=make('c'); const get=r=>r.tile(10,544,380);
+  const a1=await get(a);await get(b);await get(a);await get(c);
+  assert.equal(budget.retainedBytes,body.byteLength*2);
+  assert.equal(new Uint8Array(a1)[0],77);
+  assert.deepEqual(new Uint8Array(await get(a)),tile[1]);
+  assert.equal(reads.length,3,'retained A is still cached after C displaces B');
+  await get(b);
+  assert.equal(reads.length,4,'global least-recently-used B is reloaded');
+  assert.equal(budget.retainedBytes,body.byteLength*2);
+});
+
+test('a bundle larger than byte budget stays usable without evicting small decoded bundles',async()=>{
+  const {createAssetBudget}=await import('../styles/asset-request.mjs');
+  const small=encodeBundle([['10/544/380',bytes(7)]]);
+  const large=encodeBundle([['10/548/380',new Uint8Array(8192).fill(6)]]);
+  const budget=createAssetBudget(small.byteLength*2),reads=[];
+  let release;const gate=new Promise(resolve=>release=resolve);
+  const r=createBundleReader({root,cacheBudget:budget,validatedBundleIndex:{zoom:8,bundles:['136/95','137/95']},
+    decompress:data=>data,fetcher:async url=>{reads.push(url);if(url.includes('/137/'))await gate;return{ok:true,arrayBuffer:async()=>url.includes('/137/')?large:small}}});
+  assert.deepEqual([...new Uint8Array(await r.tile(10,544,380))],[7]);
+  const a=r.tile(10,548,380),b=r.tile(10,548,380);await new Promise(setImmediate);assert.equal(reads.length,2);release();
+  let [x,y]=await Promise.all([a,b]);assert.deepEqual(new Uint8Array(x),new Uint8Array(y));assert.equal(new Uint8Array(x)[0],6);
+  assert.equal(budget.retainedBytes,small.byteLength);
+  await r.tile(10,544,380);assert.equal(reads.length,2,'oversized archive did not displace small cache');
+  await r.tile(10,548,380);assert.equal(reads.length,3,'oversized archive is not retained');
+});
+
+test('deduplicated tile aliases are charged for one complete backing buffer', async()=>{
+ const {createAssetBudget}=await import('../styles/asset-request.mjs');
+ const value=new Uint8Array(8192).fill(42), body=encodeBundle([['10/544/380',value],['10/545/380',value]]);
+ const budget=createAssetBudget(body.byteLength);let reads=0;
+ const r=createBundleReader({root,cacheBudget:budget,validatedBundleIndex:{zoom:8,bundles:['136/95']},decompress:x=>x,
+ fetcher:async()=>{reads++;return{ok:true,arrayBuffer:async()=>body.buffer}}});
+ const [a,b]=await Promise.all([r.tile(10,544,380),r.tile(10,545,380)]);
+ assert.equal(budget.retainedBytes,body.byteLength);assert.equal(reads,1);
+ new Uint8Array(a)[0]=1;assert.equal(new Uint8Array(b)[0],42);assert.equal(new Uint8Array(await r.tile(10,544,380))[0],42);
+});
+
+for(const stage of ['headers','body','decompress']) test(`legacy snapshot ${stage} timeout settles a stationary tile; retry remains independent`,async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});let release,attempt=0,firstSignal;
+ const old=bytes(1).buffer,fresh=bytes(9).buffer;
+ const reader=createBundleReader({root,timeout:20,
+   fetcher:async(url,{signal}={})=>{
+     if(url.endsWith('index.json'))return {ok:true,json:async()=>({tiles:['10/544/380']})};
+     ++attempt;if(attempt===1){firstSignal=signal;if(stage==='headers')return new Promise(r=>release=()=>r({ok:true,arrayBuffer:async()=>old}));
+      if(stage==='body')return {ok:true,arrayBuffer:()=>new Promise(r=>release=()=>r(old))};}
+     return {ok:true,arrayBuffer:async()=>attempt===1?old:fresh};
+   },
+   decompress:data=>attempt===1&&stage==='decompress'?new Promise(r=>release=()=>r(old)):data});
+ let outcome='pending';const first=reader.tile(10,544,380).then(v=>outcome='resolved',e=>outcome=e.name);
+ await new Promise(setImmediate);assert.equal(typeof release,'function');
+ t.mock.timers.tick(20);await new Promise(setImmediate);
+ const observed=outcome,aborted=firstSignal?.aborted;
+ if(observed==='pending') {release();await first;assert.equal(observed,'TimeoutError','legacy tile remained pending past deadline');}
+ await first;assert.equal(observed,'TimeoutError');assert.equal(aborted,true);
+ assert.deepEqual([...new Uint8Array(await reader.tile(10,544,380))],[9]);
+ release();await new Promise(setImmediate);assert.deepEqual([...new Uint8Array(await reader.tile(10,544,380))],[9]);
+});
+
+test('aborting a legacy tile settles even if the provider body ignores signal',async()=>{
+ let started,release;const gate=new Promise(r=>started=r);
+ const reader=createBundleReader({root,fetcher:async url=>url.endsWith('index.json')
+  ?{ok:true,json:async()=>({tiles:['10/544/380']})}
+  :{ok:true,arrayBuffer:()=>{started();return new Promise(r=>release=r)}},decompress:data=>data});
+ const controller=new AbortController();let outcome='pending';
+ const first=reader.tile(10,544,380,controller.signal).then(()=>outcome='resolved',e=>outcome=e.name);
+ await gate;controller.abort();await new Promise(setImmediate);const observed=outcome;
+ release(bytes(1).buffer);await first;assert.equal(observed,'AbortError');
+});
+
+test('variable-depth and fixed indexes compete for the same decoded budget without changing lookup paths', async () => {
+  const {createAssetBudget} = await import('../styles/asset-request.mjs');
+  const body = encodeBundle([['10/544/380', bytes(17, 83)]]);
+  const cacheBudget = createAssetBudget(body.byteLength);
+  const paths = [];
+  const options = {
+    cacheBudget, root: 'https://atlas.example/',
+    fetcher: async url => {
+      paths.push(new URL(url).pathname);
+      if (url.endsWith('index.json')) return Response.json({leaf: '9/272/190'});
+      return new Response(body);
+    },
+  };
+  const variable = createBundleReader({...options, bundleLookup: index =>
+    (z, x, y) => z === 10 && x === 544 && y === 380 ? index.leaf : null});
+  const fixed = createBundleReader({...options, validatedBundleIndex: {zoom: 8, bundles: ['136/95']}});
+  assert.equal(await variable.tile(10, 545, 380), null);
+  for (const reader of [variable, variable, fixed, variable]) {
+    const copy = await reader.tile(10, 544, 380);
+    assert.deepEqual(new Uint8Array(copy), bytes(17, 83));
+    structuredClone(copy, {transfer: [copy]});
+    assert.equal(cacheBudget.retainedBytes, body.byteLength);
+  }
+  assert.deepEqual(paths, ['/index.json', '/9/272/190.bundle.gz', '/8/136/95.bundle.gz', '/9/272/190.bundle.gz']);
+});

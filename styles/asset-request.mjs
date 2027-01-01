@@ -69,26 +69,59 @@ export function waitForSignal(work, signal) {
   });
 }
 
+// A byte budget may be shared by independent asset caches. It holds only
+// completed values; large individual values remain usable by their readers
+// but cannot evict everything else or grow the retained payload budget.
+export function createAssetBudget(maxBytes, maxEntries = Infinity) {
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 0 || !(maxEntries===Infinity || Number.isSafeInteger(maxEntries)&&maxEntries>0)) throw new RangeError('Invalid asset cache byte budget');
+  const entries = new Map(); let bytes = 0;
+  function remove(entry) {
+    if (!entries.has(entry)) return;
+    bytes -= entries.get(entry); entries.delete(entry);
+  }
+  return {
+    get retainedBytes() { return bytes; },
+    get retainedEntries() { return entries.size; },
+    remove,
+    touch(entry) {
+      if (!entries.has(entry)) return;
+      const weight = entries.get(entry); entries.delete(entry); entries.set(entry,weight);
+    },
+    admit(entry, weight) {
+      if (!Number.isSafeInteger(weight) || weight < 0 || weight > maxBytes) return false;
+      remove(entry);
+      while ((bytes + weight > maxBytes || entries.size >= maxEntries) && entries.size) {
+        const victim = entries.keys().next().value; remove(victim); victim.evict();
+      }
+      entries.set(entry,weight); bytes += weight; return true;
+    }
+  };
+}
+
 // Keep active reads shareable until they settle, even if another view fills
 // the cache. Only completed values count against the limit. Callers give
 // shared loads their own deadline, independent of individual consumers.
-export function createAssetCache(limit) {
+export function createAssetCache(limit, {budget, weight = () => 0} = {}) {
   const pending = new Map(), completed = new Map();
   return (key, load) => {
     if (completed.has(key)) {
       const hit = completed.get(key);
-      completed.delete(key);
-      completed.set(key, hit);
-      return hit;
+      completed.delete(key); completed.set(key, hit);
+      budget?.touch(hit); return hit.read;
     }
     if (pending.has(key)) return pending.get(key);
     const read = load();
     pending.set(key, read);
-    read.then(() => {
+    read.then(value => {
       pending.delete(key);
       if (limit > 0) {
-        completed.set(key, read);
-        if (completed.size > limit) completed.delete(completed.keys().next().value);
+        const entry = {read, evict: () => {
+          if (completed.get(key) === entry) completed.delete(key);
+          budget?.remove(entry);
+        }};
+        if (budget && !budget.admit(entry, weight(value))) return;
+        completed.set(key, entry);
+        if (completed.size > limit) completed.get(completed.keys().next().value).evict();
       }
     }, () => pending.delete(key));
     return read;
