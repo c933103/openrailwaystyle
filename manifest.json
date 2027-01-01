@@ -1,0 +1,27 @@
+{
+  "generated": "2027-01-01T12:41:23.581Z",
+  "osmBase": "2026-12-28T21:21:02Z",
+  "update": "full",
+  "features": 24163,
+  "kinds": {
+    "cableway": 3308,
+    "lift": 20855
+  },
+  "zoom": 12,
+  "tiles": 8532,
+  "source": "OpenStreetMap via the Geofabrik extracts",
+  "query": "[out:json][timeout:900][maxsize:1073741824];way[aerialway~\"^(cable_car|gondola|mixed_lift|chair_lift|drag_lift|t-bar|j-bar|platter)$\"];out tags geom;",
+  "license": "ODbL-1.0",
+  "description": "Every OSM aerial cableway and lift way (cable car, gondola, mixed lift, chair, drag, T-bar, J-bar and platter lifts), with names, owner and maxspeed.",
+  "complete": true,
+  "oldestSource": "2026-12-28T21:21:02Z",
+  "newestSource": "2027-01-01T11:49:50Z",
+  "extract": {
+    "index": "20270101T115139Z-53133690862",
+    "regions": 175,
+    "missingRegions": [],
+    "read": 67098932,
+    "kept": 69526,
+    "waysWithoutGeometry": 0
+  }
+}
