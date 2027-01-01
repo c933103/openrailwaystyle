@@ -962,7 +962,7 @@ export function createMapLibreTileDemand(){
   }
   function evict(tile){evictedTiles.add(tile);return retire(tile);}
   function evicted(tile){return evictedTiles.has(tile);}
-  function tracks(url){return url.startsWith('atlasrail://')||url.startsWith('atlastext://');}
+  function tracks(url){return url.startsWith('atlasrail://')||url.startsWith('atlastext://')||url.startsWith('atlastracks://');}
   // The provider never sees an already-obsolete renderer lease. A worker
   // cancelling one of its reads does not retire the whole tile generation.
   async function read(params,workerController,delegate){
@@ -981,7 +981,12 @@ export function createMapLibreTileDemand(){
   return {tracks,read,enter,release,entryCurrent,begin,attach,current,finish,retire,evict,evicted};
 }
 
-const demandSource = import.meta.atlasDemandSource ?? createMapLibreTileDemand.toString();
+// Build the older, pinned intermediate generations from their original
+// selector. Only the final .14 -> .15 step enables count-tile leases.
+const priorSelector = "url.startsWith('atlastext://')";
+const countSelector = priorSelector+"||url.startsWith('atlastracks://')";
+const demandSource = (import.meta.atlasDemandSource ?? createMapLibreTileDemand.toString())
+  .replace(countSelector,priorSelector);
 const MAPLIBRE_DEMAND_EDITS = [
   ['function B(){return L||(L=new k(F(),t.M),L.registerMessageHandler("GR",((e,i,o)=>t.m(i,o)))),L}',
     `const atlasTileDemand=(${demandSource})();function B(){return L||(L=new k(F(),t.M),L.registerMessageHandler("GR",((e,i,o)=>atlasTileDemand.read(i,o,t.m)))),L}`],
@@ -1141,14 +1146,25 @@ export const MAPLIBRE_BACKPORT = Object.freeze({
   atlas12Target: 'vendor/maplibre-gl-5.24.0-atlas.12.js',
   atlas13Target: 'vendor/maplibre-gl-5.24.0-atlas.13.js',
   atlas13Sha256: 'eb719501406470a9ecc2c89b2bf6154696a7751307d7a778ef8d6d37e60e24a8',
-  sha256: '3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186',
-  target: 'vendor/maplibre-gl-5.24.0-atlas.14.js',
+  atlas14Target: 'vendor/maplibre-gl-5.24.0-atlas.14.js',
+  atlas14Sha256: '3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186',
+  sha256: 'ba27f88efdb4a3595a0c9c3025dd98b46db1735703e088bf2bdcf6d3e1827ee3',
+  target: 'vendor/maplibre-gl-5.24.0-atlas.15.js',
 });
 export async function backportMapLibre524(bytes, subtle) {
   if (!subtle) throw new Error('MapLibre backport requires integrity verification');
   const digest = async value => [...new Uint8Array(await subtle.digest('SHA-256', value))]
     .map(byte => byte.toString(16).padStart(2, '0')).join('');
   const inputHash = await digest(bytes);
+  const addCountDemand = async atlas14 => {
+    if (await digest(atlas14) !== MAPLIBRE_BACKPORT.atlas14Sha256) throw new Error('Unexpected MapLibre output (atlas.14 intermediate)');
+    const raw = new TextDecoder('utf-8', {fatal:true}).decode(atlas14);
+    if (raw.split(priorSelector).length !== 2) throw new Error('Unexpected MapLibre tile lease selector');
+    const out = new TextEncoder().encode(raw.replace(priorSelector,countSelector));
+    if (await digest(out) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
+    return out;
+  };
+  if (inputHash === MAPLIBRE_BACKPORT.atlas14Sha256) return addCountDemand(bytes);
   // Move the click dead-zone test from every delta to single-touch activation.
   // Use any second contact (including a stationary one) as a hard boundary.
   const repairTouchPan = async atlas13 => {
@@ -1168,8 +1184,7 @@ export async function backportMapLibre524(bytes, subtle) {
       handler = handler.replace(before, () => after);
     }
     const out = new TextEncoder().encode(raw.slice(0,start) + handler + raw.slice(end));
-    if (await digest(out) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
-    return out;
+    return addCountDemand(out);
   };
   if (inputHash === MAPLIBRE_BACKPORT.atlas13Sha256) return repairTouchPan(bytes);
   const repairIvs = async atlas12 => {

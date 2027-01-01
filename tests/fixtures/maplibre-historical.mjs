@@ -53,8 +53,13 @@ const ivsReversals = [
   [335798, 67, "for(const t of v.sections)if(t.image)f[t.image.name]"],
   [307631, 1611, "class Vh{constructor(t=\"\",e=[],n=[])"]
 ];
+export function restoreAtlas14(current) {
+  const text = pin(Buffer.from(current), 'ba27f88efdb4a3595a0c9c3025dd98b46db1735703e088bf2bdcf6d3e1827ee3').toString('utf8');
+  const prior = replaceOnce(text,"url.startsWith('atlastext://')||url.startsWith('atlastracks://')","url.startsWith('atlastext://')");
+  return pin(Buffer.from(prior),'3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186');
+}
 export function restoreAtlas13(current) {
-  let text = pin(Buffer.from(current), '3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186').toString('utf8');
+  let text = restoreAtlas14(current).toString('utf8');
   const at = text.indexOf('_shouldBePrevented(e){return e<(this._map.cooperativeGestures.isEnabled()?2:1)}');
   assert.ok(at > 0);
   const start = text.lastIndexOf('class ',at), end = text.indexOf('class ',at);

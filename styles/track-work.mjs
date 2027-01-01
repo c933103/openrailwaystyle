@@ -44,7 +44,21 @@ export function createTrackCounter(load, createWorker, {maxResults=64}={}) {
    signal.addEventListener('abort',job.cancel,{once:true});queue.push(job);schedule();
   });
  }
- return function request(x,y,signal){
+ // Keep only pending counts, scoped to this counter. An announcement
+ // does not create transport, worker work or a reusable partial result.
+ function releaseUser(key,entry){
+  entry.users--;
+  if(!entry.users&&pending.get(key)===entry){pending.delete(key);entry.controller.abort();}
+ }
+ request.retainPending=(x,y)=>{
+  const key=`${x}/${y}`,entry=pending.get(key);
+  if(!entry||entry.controller.signal.aborted)return;
+  entry.users++;
+  let live=true;
+  return ()=>{if(live){live=false;releaseUser(key,entry);}};
+ };
+ return request;
+ function request(x,y,signal){
   if(signal.aborted)return Promise.reject(aborted());
   const key=`${x}/${y}`;
   if(results.has(key)){const result=results.get(key);results.delete(key);results.set(key,result);return Promise.resolve(result);}
@@ -76,8 +90,7 @@ export function createTrackCounter(load, createWorker, {maxResults=64}={}) {
   return new Promise((resolve,reject)=>{
    let done=false;
    const complete=(error,result)=>{
-    if(done)return;done=true;signal.removeEventListener('abort',cancel);current.users--;
-    if(!current.users&&pending.get(key)===current){pending.delete(key);current.controller.abort();}
+    if(done)return;done=true;signal.removeEventListener('abort',cancel);releaseUser(key,current);
     error?reject(error):resolve(result);
    };
    const cancel=()=>complete(aborted());
