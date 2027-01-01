@@ -771,6 +771,11 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     return {data:await withGlyphs(await stationTile(url,lang,controller.signal,found),found,controller.signal)};
   });
   function retainTileRead(protocolURL) {
+    if(protocolURL.startsWith('atlastracks://')){
+      const tile=tileCoordinates(protocolURL);
+      if(tile?.z===14)return countZoom14.retainPending(tile.x,tile.y);
+      return;
+    }
     const [,url] = /^(?:atlasrail|atlastext):\/\/(https?:\/\/.+)$/i.exec(protocolURL) || [];
     if (!url || !tileCoordinates(url)) return;
     return pool.retainActive(railProviderTileURL(url, ORM));

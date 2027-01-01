@@ -53,8 +53,20 @@ const ivsReversals = [
   [335798, 67, "for(const t of v.sections)if(t.image)f[t.image.name]"],
   [307631, 1611, "class Vh{constructor(t=\"\",e=[],n=[])"]
 ];
+export function restoreAtlas15(current) {
+  let text = pin(Buffer.from(current), '25ea90cbfef1cbfc8a1e124ba3d8625eba3bb65d83b6efe5f669218c3fa29c37').toString('utf8');
+  text = replaceOnce(text,"updateErrorLoop(e,t){const i=this._updateCount;if(this._cachedRenderContext.context.gl.isContextLost())this._atlasMeasured=null;return this._readbackQueue?","updateErrorLoop(e,t){const i=this._updateCount;return this._readbackQueue?");
+  text = replaceOnce(text,"i>=this._lastReadbackFrame+this._measureWaitFrames&&(!this._atlasMeasured||!Object.is(e,this._atlasMeasured[0])||!Object.is(t,this._atlasMeasured[1]))&&(this._renderErrorTexture(e,t),this._readbackQueue.atlasInput=[e,t]),this._updateCount++","i>=this._lastReadbackFrame+this._measureWaitFrames&&this._renderErrorTexture(e,t),this._updateCount++");
+  text = replaceOnce(text,"this._atlasMeasured=e.isContextLost()?null:this._readbackQueue.atlasInput,this._readbackQueue=null,this._measuredError=ni._parseRGBA8float(this._resultBuffer)","this._readbackQueue=null,this._measuredError=ni._parseRGBA8float(this._resultBuffer)");
+  return pin(Buffer.from(text),'ba27f88efdb4a3595a0c9c3025dd98b46db1735703e088bf2bdcf6d3e1827ee3');
+}
+export function restoreAtlas14(current) {
+  const text = restoreAtlas15(current).toString('utf8');
+  const prior = replaceOnce(text,"url.startsWith('atlastext://')||url.startsWith('atlastracks://')","url.startsWith('atlastext://')");
+  return pin(Buffer.from(prior),'3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186');
+}
 export function restoreAtlas13(current) {
-  let text = pin(Buffer.from(current), '3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186').toString('utf8');
+  let text = restoreAtlas14(current).toString('utf8');
   const at = text.indexOf('_shouldBePrevented(e){return e<(this._map.cooperativeGestures.isEnabled()?2:1)}');
   assert.ok(at > 0);
   const start = text.lastIndexOf('class ',at), end = text.indexOf('class ',at);
