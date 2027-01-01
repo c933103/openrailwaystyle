@@ -1,0 +1,100 @@
+{
+  "coverage": "world",
+  "built": "2027-01-01T12:59:21.720Z",
+  "source": "OpenStreetMap via the Geofabrik extracts",
+  "licence": "ODbL-1.0",
+  "parts": [
+    {
+      "bbox": [
+        -90,
+        -180,
+        90,
+        180
+      ],
+      "timestamp": "2026-12-28T21:21:02Z",
+      "features": 789604
+    }
+  ],
+  "features": 789604,
+  "states": {
+    "proposed": 20156,
+    "construction": 41992,
+    "disused": 198766,
+    "abandoned": 448340,
+    "razed": 73489,
+    "demolished": 562,
+    "removed": 628,
+    "former": 5671
+  },
+  "regression": {
+    "name": "남부내륙선",
+    "ways": 6,
+    "bbox": [
+      128.0459527,
+      34.8708296,
+      128.5578981,
+      36.1354894
+    ],
+    "ids": [
+      1555331998,
+      1555332000,
+      1555332004,
+      1555332005,
+      1555332006,
+      1575985429
+    ]
+  },
+  "loadingGauges": 218692,
+  "loadingGaugeQualifications": 15311,
+  "speedTags": {
+    "schema": 1,
+    "parts": 64,
+    "ways": 3208296,
+    "withSpeedKeys": 1245551
+  },
+  "stageGauges": {
+    "schema": 1,
+    "parts": 64,
+    "ways": 789604,
+    "withGaugeKeys": 351561,
+    "withAxleKeys": 11272
+  },
+  "controlTags": {
+    "schema": 1,
+    "parts": 64,
+    "ways": 3997202,
+    "withControlKeys": 1046198
+  },
+  "ownerTags": {
+    "schema": 1,
+    "parts": 64,
+    "ways": 3997202,
+    "withOwner": 170381,
+    "relations": 908,
+    "memberships": 103864
+  },
+  "complete": true,
+  "oldestSource": "2026-12-28T21:21:02Z",
+  "newestSource": "2027-01-01T11:49:50Z",
+  "extract": {
+    "index": "20270101T115139Z-53133690862",
+    "regions": 175,
+    "missingRegions": [],
+    "read": 67098932,
+    "kept": 1017829,
+    "waysWithoutGeometry": 0,
+    "flaggedTracks": 713,
+    "ambiguousFlags": 15
+  },
+  "polar": {
+    "from": "rail-data",
+    "commit": "3d683eaccbd6fb5aaf7e10557ab2d183b36a689c",
+    "files": 101,
+    "copied": "2027-01-01T12:59:22.054Z"
+  },
+  "regionalPrecision": {
+    "zoom": 10,
+    "finePaths": 3150,
+    "collapsedPaths": 375
+  }
+}
