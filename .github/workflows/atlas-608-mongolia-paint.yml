@@ -1,0 +1,299 @@
+name: Atlas 608 Mongolia raster and name controls
+on:
+  push:
+    branches: [evidence/atlas-608-webkit-20270101]
+    paths: ['.github/workflows/atlas-608-mongolia-paint.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit, firefox]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 69207b39ae3bcd5d5071f625bb57013d13ebe1fe
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Build exact product renderer modules
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 69207b39ae3bcd5d5071f625bb57013d13ebe1fe
+          node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);if(a!==26||b<12||(b===12&&c<1))throw Error("Node 26.12.1+ required")'
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+      - name: Restore world font slices (same key as Pages)
+        id: world-fonts
+        uses: actions/cache@v4
+        with:
+          path: styles/fonts/world-v1
+          key: world-fonts-${{ hashFiles('scripts/build-world-fonts.py') }}
+      - name: Build world font slices exactly as Pages when cache unavailable
+        if: steps.world-fonts.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y fonts-noto-core fonts-noto-extra
+          pip install fonttools==4.66.1 brotli==1.2.0
+          python scripts/build-world-fonts.py
+      - name: Verify the exact previous input and graph receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p renderer-review
+          gh api repos/c933103/openrailwaystyle/actions/artifacts/18408435710/zip >"$RUNNER_TEMP/input.zip"
+          test "$(wc -c <"$RUNNER_TEMP/input.zip")" = 17291
+          echo "fd192d6142fbfa0c581437680bbf84cd94a10fffc09b8d9c0e73b5fbc568f674  $RUNNER_TEMP/input.zip" | sha256sum -c
+          python3 - "$RUNNER_TEMP/input.zip" <<'PY'
+          import zipfile,stat,pathlib,sys,json,hashlib
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              fs=z.infolist()
+              assert len(fs)==4 and sum(f.file_size for f in fs)<1000000
+              assert all(not f.filename.startswith('/') and '..' not in f.filename.split('/') and not stat.S_ISLNK(f.external_attr>>16) for f in fs)
+              assert z.testzip() is None
+              raw=z.read('input.json')
+              proof=z.read('proof-report.json')
+          assert hashlib.sha256(raw).hexdigest()=='2ce201352a46b334035568a07e3ec54176ff9eb46d18aa1c1f0be2e2f9a56efc'
+          assert hashlib.sha256(proof).hexdigest()=='cacabf24aa826a656288498d1034218bbae0be8ad2c92bdc0d263d8ef60cabda'
+          d=json.loads(raw)
+          assert d['candidate']=='69207b39ae3bcd5d5071f625bb57013d13ebe1fe' and len(d['changed'])==9
+          pathlib.Path('renderer-review/input.json').write_bytes(raw)
+          pathlib.Path('renderer-review/proof-report.json').write_bytes(proof)
+          PY
+      - run: npx playwright install --with-deps chromium webkit firefox
+      - name: Observe exact app marker and source-dependent label paint
+        env:
+          TEST_ENGINE: ${{ matrix.engine }}
+        run: |
+          set -euo pipefail
+          sha256sum styles/fonts/world-v1/index.json styles/fonts/world-v1/mongolian-400-018.woff2 >renderer-review/font-sha256.txt
+          cat >scripts/anchor-paint-608.mjs <<'MODULE'
+          import assert from 'node:assert/strict';
+          import {createServer} from 'node:http';
+          import {readFile,writeFile,mkdir} from 'node:fs/promises';
+          import {createPreviewServer} from './serve.mjs';
+          import {installEmptyMapProviders,emptyReferenceFixture} from './browser-renderer-fixture.mjs';
+          import {ormVectorFixture} from './orm-vector-fixture.mjs';
+          import {launchBrowser} from './browser.mjs';
+          import geojsonvt from 'geojson-vt';
+          const input=JSON.parse(await readFile('renderer-review/input.json','utf8'));
+          const sourceGroups=['standard_railway_text_stations','standard_railway_text_stations_low','standard_railway_text_stations_med'];
+          const app=await readFile('styles/app.mjs','utf8');
+          assert.equal(app.match(/export \{map\};/g)?.length,1);
+          // This one read-only export is test instrumentation; no production behavior changes.
+          const probeApp=app+'\nexport {flatSourceContext};\n';
+          const preview=createPreviewServer({root:'styles'});
+          const server=createServer((req,res)=>{
+           const p=new URL(req.url,'http://localhost').pathname;
+           if(p==='/app.mjs')return res.writeHead(200,{'content-type':'text/javascript'}).end(probeApp);
+           const reference=emptyReferenceFixture(p);
+           if(reference)return res.writeHead(200,{'content-type':reference.contentType||'application/json'}).end(reference.body||JSON.stringify(reference.json));
+           preview.emit('request',req,res);
+          });
+          await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
+          const origin='http://127.0.0.1:'+server.address().port;
+          const reports=[],failures=[];
+          const dist=(a,b)=>6371008.8*Math.PI/180*Math.hypot((a[0]-b[0])*Math.cos((a[1]+b[1])*Math.PI/360),a[1]-b[1]);
+          const wanted=['node-10073768618','node-1317293828'];
+          const rows=wanted.map(id=>input.changed.find(r=>r.id===id));
+          assert(rows.every(Boolean));
+          const variants=['canonical','precise','blank','cyrillic','mongolian'];
+          await mkdir('renderer-review/paint',{recursive:true});
+          try {
+           for(const mode of [process.env.TEST_ENGINE]) {
+            let browser;
+            try {
+             browser=await launchBrowser(mode==='firefox'?{engine:mode,firefoxUserPrefs:{'webgl.disabled':true}}:{engine:mode});
+             for(const variant of variants) {
+              const report={mode,variant,browser:browser.version(),requests:[],errors:[],obs:[]}; reports.push(report);
+              let context;
+              try {
+               const collection=structuredClone(variant==='canonical'?input.original:input.display);
+               for(const f of collection.features) if(wanted.includes(f.id)) {
+                const n=f.properties.name;
+                const pos=n.search(/[\u1800-\u18af]/u); assert(pos>0);
+                if(variant==='blank')f.properties.name='';
+                if(variant==='cyrillic')f.properties.name=n.slice(0,pos).trim();
+                if(variant==='mongolian')f.properties.name=n.slice(pos).trim();
+               }
+               const numeric={...collection,features:collection.features.map((f,i)=>({...f,id:i+1}))};
+               const index=geojsonvt(numeric,{extent:4096,indexMaxZoom:3,maxZoom:16,indexMaxPoints:0,tolerance:0,buffer:128});
+               const indexes=Object.fromEntries(sourceGroups.map(g=>[g,index]));
+               context=await browser.newContext({viewport:{width:1000,height:680},deviceScaleFactor:1});
+               if(mode==='firefox')await context.addInitScript(()=>localStorage.setItem('atlas_disable_webgl','1'));
+               await installEmptyMapProviders(context,origin+'/',{firstParty:'network'});
+               await context.route(u=>u.protocol==='blob:'&&u.origin===origin&&
+                 /^\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(new URL(u.pathname).pathname)&&!u.search&&!u.hash,
+                 route=>route.continue());
+               await context.route(u=>u.hostname==='openrailwaymap.app'&&sourceGroups.some(g=>u.pathname.slice(1).split('/')[0].split(',').includes(g)),async route=>{
+                const u=new URL(route.request().url()),p=u.pathname,group=p.slice(1);
+                if(sourceGroups.includes(group)){
+                 const minzoom=group.endsWith('_low')?4:group.endsWith('_med')?6:8,maxzoom=group.endsWith('_low')?6:group.endsWith('_med')?7:16;
+                 return route.fulfill({json:{tilejson:'3.0.0',tiles:['https://openrailwaymap.app/'+group+'/{z}/{x}/{y}'],minzoom,maxzoom,vector_layers:[{id:group,fields:{id:'String',name:'String'}}]}});
+                }
+                const tile=ormVectorFixture(p,indexes,t=>report.requests.push(t));
+                if(!tile)return route.fallback();
+                return route.fulfill({contentType:tile.contentType,body:tile.body});
+               });
+               const page=await context.newPage();page.on('pageerror',e=>report.errors.push(String(e.stack??e.message)));
+               const center=rows[0].source;
+               await page.goto(origin+'/?mode=infrastructure&background=plain&relief=0&names=1&stations=1&trackCounts=0&transport=0&destinations=0&constraints=0#17.3/'+center[1]+'/'+center[0]);
+               await page.evaluate(async()=>{window.probe=await import(document.querySelector('script[type="module"]').src);});
+               await page.waitForFunction(mode=>mode==='firefox'?!!window.probe?.flatSourceContext:!!window.probe?.map?.getStyle(),mode,{timeout:45000});
+               if(await page.locator('#collapse').isVisible())await page.locator('#collapse').click();
+               for(const row of rows) {
+                const ll=variant==='canonical'?row.source:row.anchor;
+                const name=collection.features.find(f=>f.id===row.id).properties.name;
+                const result=await page.evaluate(async({row,ll,mode,name,variant})=>{
+                 const native=mode==='firefox',m=native?window.probe.flatSourceContext:window.probe.map;
+                 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+                 const layers=()=>native?null:m.getStyle().layers.filter(l=>l.source==='stations'&&(l.id==='station-stations-dots'||l.id==='station-provider-dots'||/^station-detail-.+-names$/.test(l.id))).map(l=>l.id);
+                 const project=ll=>native?m.platformProjection.project(ll):m.project(ll);
+                 const hits=p=>{if(!native)return m.queryRenderedFeatures([p.x,p.y],{layers:layers()});const q=m.platformProjection.unproject([p.x,p.y]);return m.inspectionAt([q.lng,q.lat]);};
+                 const go=(ll,z)=>native?m.moveTo({center:ll,zoom:z,bearing:0,reason:'link'}):m.jumpTo({center:ll,zoom:z,bearing:0,pitch:0});
+                 const middle=[(row.source[0]+row.anchor[0])/2,(row.source[1]+row.anchor[1])/2];
+                 go(middle,17.3);
+                 let marker,label;
+                 const normalize=f=>f?{id:f.properties.id,layer:f.layer.id,name:f.properties.name,localized:f.properties.atlas_name,geometry:f.geometry}:null;
+                 for(let j=0;j<100;j++){
+                  const p=project(ll);marker=hits(p).find(f=>f.layer.id==='station-stations-dots'&&f.properties.id===row.id);
+                  label=null;
+                  if(marker){
+                   if(!native)label=m.queryRenderedFeatures({layers:layers()}).find(f=>/^station-detail-.+-names$/.test(f.layer.id)&&f.properties.id===row.id);
+                   else for(let dy=-140;dy<=140&&!label;dy+=10)for(let dx=-200;dx<=200;dx+=10){
+                    label=hits({x:p.x+dx,y:p.y+dy}).find(f=>/^station-detail-.+-names$/.test(f.layer.id)&&f.properties.id===row.id);
+                    if(label)break;
+                   }
+                   if(!name||label)break;
+                  }
+                  await wait(120);
+                 }
+                 await document.fonts.ready;await wait(700);
+                 const box=document.querySelector('#map').getBoundingClientRect();
+                 const absolute=coord=>{const v=project(coord);return [box.left+v.x,box.top+v.y]};
+                 return {id:row.id,name,zoom:m.getZoom(),expected:absolute(ll),source:absolute(row.source),anchor:absolute(row.anchor),marker:normalize(marker),label:normalize(label),mapBox:[box.left,box.top,box.width,box.height],viewport:[innerWidth,innerHeight]};
+                },{row,ll,mode,name,variant});
+                assert.equal(result.zoom,17.3);assert.equal(result.marker?.id,row.id);
+                if(name)assert.equal(result.label?.name,name);
+                const base='renderer-review/paint/'+variant+'-'+row.id;
+                await page.screenshot({path:base+'-a.png',animations:'disabled'});
+                await page.waitForTimeout(300);
+                await page.screenshot({path:base+'-b.png',animations:'disabled'});
+                report.obs.push(result);
+               }
+               // Exercise the same full regional inventory through an overview-detail-overview transition.
+               if(variant==='canonical'||variant==='precise') {
+                report.transition=await page.evaluate(async({row,mode,variant})=>{
+                 const native=mode==='firefox',m=native?window.probe.flatSourceContext:window.probe.map;
+                 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+                 const ll=variant==='canonical'?row.source:row.anchor;
+                 const project=ll=>native?m.platformProjection.project(ll):m.project(ll);
+                 const hits=p=>{if(!native){const layers=m.getStyle().layers.filter(l=>['station-provider-dots','station-stations-dots'].includes(l.id)).map(l=>l.id);return m.queryRenderedFeatures([p.x,p.y],{layers});}const q=m.platformProjection.unproject([p.x,p.y]);return m.inspectionAt([q.lng,q.lat]);};
+                 const go=(p,z)=>native?m.moveTo({center:p,zoom:z,bearing:0,reason:'link'}):m.jumpTo({center:p,zoom:z,bearing:0,pitch:0});
+                 const out=[];
+                 for(const z of [10,12.6,17.3,12.6,10]){
+                  go(ll,z);let v=[];
+                  for(let i=0;i<100;i++){v=hits(project(ll)).filter(f=>['station-provider-dots','station-stations-dots'].includes(f.layer.id)&&f.properties.id===row.id);if(v.length)break;await wait(120);}
+                  out.push({zoom:m.getZoom(),count:v.length,layers:v.map(f=>f.layer.id),names:v.map(f=>f.properties.name)});
+                 }
+                 return out;
+                },{row:rows[1],mode,variant});
+                assert(report.transition.every(r=>r.count===1&&r.names.every(n=>n===rows[1].name)));
+               }
+               assert(report.requests.length>0);assert.deepEqual(report.errors,[]);
+              }catch(e){failures.push({mode,variant,error:String(e.stack??e)});console.error(e);}
+              finally{await context?.close();}
+             }
+            }catch(e){failures.push({mode,error:String(e.stack??e)});console.error(e);}
+            finally{await browser?.close();}
+           }
+          }finally{server.closeAllConnections();server.close();}
+          await writeFile('renderer-review/paint-result.json',JSON.stringify({scope:'Full exact app, controlled regional provider-shaped MVT; actual raster plus source-name controls; no provider or live acceptance',candidate:input.candidate,reports,failures},null,2)+'\n');
+          assert.equal(failures.length,0);
+          MODULE
+          node --check scripts/anchor-paint-608.mjs
+          node scripts/anchor-paint-608.mjs
+      - name: Independently compare screenshot masks and controls
+        run: |
+          set -euo pipefail
+          python3 -m pip install pillow==11.3.0
+          cat >renderer-review/paint-check.py <<'PY'
+          import json, pathlib, math
+          from PIL import Image
+          from PIL import ImageChops
+          p=pathlib.Path('renderer-review')
+          d=json.loads((p/'paint-result.json').read_text())
+          r={(x['variant'],o['id']): o for x in d['reports'] for o in x['obs']}
+          assert len(r)==10 and not d['failures'],d['failures']
+          ids=['node-10073768618','node-1317293828']
+          variants=['canonical','precise','blank','cyrillic','mongolian']
+          def img(v,i,frame='a'):
+              with Image.open(p/'paint'/f'{v}-{i}-{frame}.png') as a:
+                  assert a.size==(1000,680)
+                  return a.convert('RGB')
+          def amber(im,center,rad=14):
+              x,y=center
+              pts=[]
+              for yy in range(round(y-rad),round(y+rad)+1):
+                  for xx in range(round(x-rad),round(x+rad)+1):
+                      rr,gg,bb=im.getpixel((xx,yy))
+                      if math.hypot(xx+.5-x,yy+.5-y)<=rad and rr>=230 and 130<=gg<=190 and bb<=80:
+                          pts.append((xx+.5,yy+.5))
+              if not pts:return {'pixels':0,'centroid':None}
+              return {'pixels':len(pts),'centroid':[sum(x for x,y in pts)/len(pts),sum(y for x,y in pts)/len(pts)]}
+          def dist(a,b):return math.hypot(a[0]-b[0],a[1]-b[1])
+          def countdiff(a,b,center):
+              x,y=center
+              bb=(round(x-240),round(y-145),round(x+240),round(y+145))
+              A=a.crop(bb); B=b.crop(bb)
+              return sum(max(abs(x-y) for x,y in zip(u,v))>24 and math.hypot((n%A.width)+bb[0]+.5-x,(n//A.width)+bb[1]+.5-y)>14 for n,(u,v) in enumerate(zip(A.getdata(),B.getdata())))
+          out={}; failures=[]
+          for i in ids:
+              centers={}; ink={}; paints={}
+              for v in variants:
+                  rec=r[v,i]; center=rec['expected']; centers[v]=center
+                  a=img(v,i); b=img(v,i,'b')
+                  aa=amber(a,center); ab=amber(b,center)
+                  paints[v]={'a':aa,'b':ab,'target':center,'stableDiff':countdiff(a,b,center)}
+                  if min(aa['pixels'],ab['pixels'])<12 or not aa['centroid'] or not ab['centroid'] or dist(aa['centroid'],center)>2 or dist(ab['centroid'],center)>2:
+                      failures.append([i,v,'marker paint',paints[v]])
+                  if aa['centroid'] and ab['centroid'] and dist(aa['centroid'],ab['centroid'])>0.8:
+                      failures.append([i,v,'unstable marker'])
+                  if paints[v]['stableDiff']>10: failures.append([i,v,'unstable name paint',paints[v]['stableDiff']])
+              ca=paints['canonical']['a']['centroid']; pr=paints['precise']['a']['centroid']
+              expected=[centers['precise'][k]-centers['canonical'][k] for k in [0,1]]
+              actual=[pr[k]-ca[k] for k in [0,1]] if ca and pr else None
+              if not actual or dist(actual,expected)>2: failures.append([i,'marker shift',actual,expected])
+              # The separated Tolgoit points must not both have a marker.
+              if dist(centers['canonical'],centers['precise'])>30:
+                  for v,op in [('canonical','precise'),('precise','canonical')]:
+                      n=amber(img(v,i),centers[op],rad=9)['pixels']
+                      paints[v]['wrongMarkerPixels']=n
+                      if n:failures.append([i,v,'wrong position marker',n])
+              blank=img('blank',i); full=img('precise',i)
+              for v in ['precise','cyrillic','mongolian']:
+                  ink[v]=countdiff(img(v,i),blank,centers['precise'])
+                  if ink[v]<12:failures.append([i,v,'no source-dependent name paint',ink[v]])
+              for v in ['cyrillic','mongolian']:
+                  ink['full_vs_'+v]=countdiff(full,img(v,i),centers['precise'])
+                  if ink['full_vs_'+v]<12:failures.append([i,v,'full paint indistinguishable from single-script control',ink['full_vs_'+v]])
+              out[i]={'markerPaint':paints,'projectedShift':expected,'rasterShift':actual,'nameControlChangedPixels':ink}
+          (p/'raster-result.json').write_text(json.dumps({'scope':'Amber marker core pixels and source-name dependent raster differences; does not establish per-character font correctness or public provider behavior. Repeated stable-frame controls.','candidate':d['candidate'],'mode':d['reports'][0]['mode'],'results':out,'failures':failures},indent=2)+'\n')
+          print(json.dumps({'results':out,'failures':failures}))
+          assert not failures,failures
+          PY
+          python3 renderer-review/paint-check.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-608-mongolia-paint-${{ matrix.engine }}
+          path: renderer-review/
+          if-no-files-found: error
+          retention-days: 14
