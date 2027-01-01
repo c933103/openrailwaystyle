@@ -1,0 +1,4972 @@
+{
+  "geometry": {
+    "schema": 2,
+    "waysWithoutGeometry": [],
+    "waysWithPartialGeometry": [],
+    "waysWithConflicts": [],
+    "waysWithUnknownProvenance": [],
+    "waysWithPendingEvidence": [],
+    "routeRelationsWithoutGeometry": [
+      331250,
+      331251,
+      331252,
+      377470,
+      1722440,
+      1722441,
+      1783279,
+      1849754,
+      2230605,
+      2453918,
+      2453919,
+      2561864,
+      2581270,
+      2581271,
+      2703073,
+      2815040,
+      2954026,
+      3068672,
+      3517270,
+      3555581,
+      3555582,
+      3788350,
+      3871378,
+      3871379,
+      3871380,
+      3871381,
+      6504062,
+      6616903,
+      6730491,
+      6800211,
+      7409680,
+      7409686,
+      7409709,
+      7702519,
+      7702520,
+      7898732,
+      8032733,
+      8312413,
+      8312414,
+      8312415,
+      8312416,
+      8312417,
+      8764536,
+      8764537,
+      9181537,
+      9204860,
+      9206064,
+      9283743,
+      9357512,
+      9600511,
+      9600551,
+      9600552,
+      9736634,
+      10003054,
+      10003055,
+      11294195,
+      11368834,
+      11379809,
+      11929616,
+      12271401,
+      12316476,
+      12322082,
+      12322083,
+      12824257,
+      12828618,
+      12888045,
+      12940681,
+      12940682,
+      13064486,
+      13587912,
+      14103507,
+      14623682,
+      15775740,
+      15951675,
+      15978126,
+      16244036,
+      16244037,
+      16358830,
+      16644113,
+      17001642,
+      17075185,
+      17486839,
+      17504372,
+      17581553,
+      17739982,
+      17739983,
+      17787820,
+      17787821,
+      18054722,
+      18058146,
+      18251231,
+      18251232,
+      18621862,
+      18622253,
+      18624687,
+      18624725,
+      18649601,
+      18649602,
+      18651301,
+      18651302,
+      18663751,
+      18663752,
+      18737250,
+      18740721,
+      18788174,
+      18846885,
+      18846886,
+      18846887,
+      18846888,
+      18850076,
+      19013016,
+      19053681,
+      19064976,
+      19131817,
+      19206257,
+      19233909,
+      19427410,
+      19427411,
+      19659733,
+      19905908,
+      19905909,
+      19925415,
+      19984887,
+      20007415,
+      20007508,
+      20040971,
+      20042681,
+      20085036,
+      20140335,
+      21038854,
+      21104772,
+      21208926,
+      21208991,
+      21234053,
+      21234870,
+      21239293,
+      21239294,
+      21285833,
+      21454852,
+      21609019,
+      21650667,
+      21824713,
+      21824785,
+      21943687,
+      21956098,
+      22366340,
+      22782380,
+      22782381,
+      23144729,
+      23172574,
+      23172634
+    ],
+    "routeRelationsWithPartialGeometry": [],
+    "details": [],
+    "relations": {
+      "schema": 1,
+      "relationsWithConflicts": [],
+      "relationsWithUnknownProvenance": [],
+      "relationsWithUnresolvedMembers": [
+        11004,
+        23294,
+        30895,
+        66639,
+        67556,
+        68241,
+        76902,
+        83279,
+        84470,
+        85355,
+        86510,
+        105884,
+        110418,
+        138744,
+        163022,
+        178795,
+        207814,
+        226696,
+        241602,
+        251489,
+        253334,
+        271401,
+        289331,
+        294915,
+        331250,
+        331251,
+        331252,
+        331253,
+        331254,
+        331279,
+        331281,
+        331282,
+        331283,
+        331284,
+        331285,
+        358087,
+        358088,
+        371336,
+        371337,
+        377470,
+        380381,
+        383717,
+        385215,
+        385217,
+        399971,
+        443140,
+        443307,
+        572526,
+        917552,
+        939199,
+        952470,
+        953269,
+        953278,
+        953303,
+        953317,
+        962919,
+        1024053,
+        1112285,
+        1112288,
+        1112289,
+        1112307,
+        1112313,
+        1112479,
+        1112480,
+        1112482,
+        1112508,
+        1112509,
+        1112787,
+        1133381,
+        1133383,
+        1133422,
+        1171503,
+        1221336,
+        1221337,
+        1271500,
+        1275400,
+        1278220,
+        1279256,
+        1279393,
+        1282338,
+        1282341,
+        1311850,
+        1323255,
+        1354958,
+        1377998,
+        1377999,
+        1390151,
+        1405182,
+        1405558,
+        1452689,
+        1525348,
+        1525349,
+        1536164,
+        1536165,
+        1570939,
+        1570940,
+        1674700,
+        1674754,
+        1722440,
+        1722441,
+        1761541,
+        1769489,
+        1769490,
+        1783279,
+        1809688,
+        1830049,
+        1849754,
+        1860361,
+        1860557,
+        1862834,
+        1876844,
+        1896055,
+        1940503,
+        1942963,
+        1955836,
+        1955837,
+        1955937,
+        1955989,
+        1956961,
+        1956963,
+        1956975,
+        1956976,
+        1957029,
+        1957030,
+        1964714,
+        1964715,
+        2077160,
+        2077161,
+        2077162,
+        2077163,
+        2077646,
+        2077647,
+        2077981,
+        2077982,
+        2078078,
+        2078079,
+        2080356,
+        2080358,
+        2084094,
+        2084109,
+        2084110,
+        2084473,
+        2084474,
+        2084497,
+        2084498,
+        2124054,
+        2125143,
+        2125292,
+        2125311,
+        2125368,
+        2127397,
+        2152511,
+        2168775,
+        2168776,
+        2168849,
+        2168850,
+        2170197,
+        2170198,
+        2171615,
+        2176340,
+        2176341,
+        2198036,
+        2202118,
+        2202704,
+        2203209,
+        2205365,
+        2206780,
+        2208754,
+        2210741,
+        2211465,
+        2216344,
+        2224312,
+        2230605,
+        2256413,
+        2278669,
+        2305003,
+        2313358,
+        2343466,
+        2345032,
+        2345102,
+        2345103,
+        2345104,
+        2431321,
+        2446258,
+        2446259,
+        2453918,
+        2453919,
+        2468614,
+        2468633,
+        2468634,
+        2548727,
+        2575578,
+        2575601,
+        2575608,
+        2575679,
+        2575704,
+        2576323,
+        2581270,
+        2581271,
+        2653189,
+        2653190,
+        2653193,
+        2653194,
+        2653205,
+        2653206,
+        2703073,
+        2705956,
+        2706181,
+        2732604,
+        2753056,
+        2753085,
+        2753154,
+        2753158,
+        2800693,
+        2804168,
+        2810536,
+        2860815,
+        2860816,
+        2897488,
+        2901596,
+        2901597,
+        2954026,
+        3140019,
+        3152800,
+        3201249,
+        3218722,
+        3218723,
+        3264047,
+        3287304,
+        3304344,
+        3309806,
+        3309807,
+        3338455,
+        3347914,
+        3407929,
+        3409484,
+        3517270,
+        3555581,
+        3555582,
+        3774038,
+        3774039,
+        3788350,
+        3871378,
+        3871379,
+        3871380,
+        3871381,
+        3939084,
+        3969571,
+        3984434,
+        4110002,
+        4139149,
+        4217834,
+        4500369,
+        4500371,
+        4522472,
+        4591086,
+        4621819,
+        4631288,
+        4631289,
+        4633529,
+        4657180,
+        4665783,
+        4665784,
+        4665785,
+        4665786,
+        4749874,
+        4763597,
+        4763625,
+        4786115,
+        5189455,
+        5189456,
+        5189500,
+        5189501,
+        5189572,
+        5263977,
+        5376382,
+        5424493,
+        5424495,
+        5462884,
+        5486023,
+        5587308,
+        5587309,
+        5587310,
+        5587311,
+        5587312,
+        5587340,
+        5594066,
+        5617782,
+        5648273,
+        5648274,
+        5661082,
+        5661083,
+        5692274,
+        5742828,
+        5752351,
+        5977060,
+        6054170,
+        6171130,
+        6171164,
+        6171175,
+        6171193,
+        6171263,
+        6171283,
+        6171284,
+        6172444,
+        6183627,
+        6286479,
+        6286481,
+        6323706,
+        6323707,
+        6336541,
+        6504062,
+        6545466,
+        6582965,
+        6582966,
+        6604729,
+        6616903,
+        6679980,
+        6730491,
+        6749430,
+        6789381,
+        6812078,
+        6812439,
+        6814586,
+        7006047,
+        7023559,
+        7023560,
+        7130264,
+        7130265,
+        7393405,
+        7409680,
+        7409686,
+        7409703,
+        7409709,
+        7410761,
+        7668928,
+        7702519,
+        7702520,
+        7705632,
+        7705668,
+        7832324,
+        7833970,
+        7898732,
+        7913721,
+        7921989,
+        8021091,
+        8021102,
+        8021103,
+        8021104,
+        8021105,
+        8032733,
+        8059889,
+        8210886,
+        8210887,
+        8300862,
+        8312413,
+        8312414,
+        8312415,
+        8312416,
+        8312417,
+        8343623,
+        8467441,
+        8467446,
+        8467514,
+        8545505,
+        8764536,
+        8764537,
+        8841286,
+        9082107,
+        9165727,
+        9165728,
+        9181537,
+        9204860,
+        9206064,
+        9217292,
+        9234914,
+        9255286,
+        9283014,
+        9283743,
+        9326127,
+        9357512,
+        9434100,
+        9523910,
+        9584649,
+        9584650,
+        9600511,
+        9600551,
+        9725779,
+        9726752,
+        9726760,
+        9736634,
+        9795464,
+        9940825,
+        9985624,
+        10003054,
+        10003055,
+        10015475,
+        10068521,
+        10090426,
+        10103679,
+        10103680,
+        10249807,
+        10249814,
+        10379599,
+        10379600,
+        10406565,
+        10406566,
+        10528828,
+        10584860,
+        10609778,
+        10609779,
+        10609786,
+        10646253,
+        10670932,
+        10670934,
+        10670937,
+        10670955,
+        10671053,
+        10671054,
+        10671137,
+        10671153,
+        10671154,
+        10671155,
+        10672955,
+        10693446,
+        10807449,
+        10865338,
+        10968836,
+        11156730,
+        11255325,
+        11289867,
+        11294195,
+        11379809,
+        11529447,
+        11529448,
+        11561062,
+        11593003,
+        11607962,
+        11607963,
+        11644048,
+        11755131,
+        11758730,
+        11758731,
+        11813041,
+        11843781,
+        11917777,
+        11917778,
+        11929616,
+        11983207,
+        12222275,
+        12226153,
+        12226278,
+        12229163,
+        12229164,
+        12242584,
+        12271401,
+        12316476,
+        12322082,
+        12322083,
+        12332840,
+        12332843,
+        12520016,
+        12695832,
+        12695833,
+        12696013,
+        12696014,
+        12712444,
+        12824257,
+        12828618,
+        12893893,
+        12896377,
+        12915366,
+        12940681,
+        12940682,
+        12946823,
+        13035324,
+        13046189,
+        13046198,
+        13064486,
+        13199266,
+        13199267,
+        13305613,
+        13315887,
+        13350006,
+        13350007,
+        13364068,
+        13408068,
+        13879319,
+        13882494,
+        13883770,
+        14001352,
+        14001353,
+        14004562,
+        14004563,
+        14048876,
+        14103507,
+        14112553,
+        14163716,
+        14282759,
+        14290082,
+        14337418,
+        14337419,
+        14337420,
+        14337421,
+        14412290,
+        14412291,
+        14457151,
+        14460895,
+        14614365,
+        14614366,
+        14623682,
+        14978347,
+        14978348,
+        15052604,
+        15052605,
+        15062140,
+        15066305,
+        15066514,
+        15545705,
+        15589445,
+        15617757,
+        15711260,
+        15775740,
+        15816038,
+        15824023,
+        15858526,
+        15874031,
+        15874032,
+        15926646,
+        15926647,
+        15951675,
+        15978126,
+        16124964,
+        16133673,
+        16172603,
+        16318123,
+        16318124,
+        16337327,
+        16337536,
+        16337799,
+        16337930,
+        16358830,
+        16675536,
+        16694211,
+        16705283,
+        16705284,
+        16795899,
+        16795900,
+        16805930,
+        16828138,
+        16828139,
+        16997911,
+        16997912,
+        17001642,
+        17053870,
+        17075185,
+        17135614,
+        17135615,
+        17186141,
+        17186142,
+        17186143,
+        17186144,
+        17186145,
+        17186146,
+        17186147,
+        17248967,
+        17259487,
+        17259488,
+        17331422,
+        17331423,
+        17504372,
+        17526384,
+        17581553,
+        17598687,
+        17739982,
+        17739983,
+        17775265,
+        17787820,
+        17787821,
+        17852991,
+        17883966,
+        17942353,
+        17986413,
+        17987362,
+        17987364,
+        18046491,
+        18046492,
+        18052921,
+        18052943,
+        18052944,
+        18054722,
+        18058146,
+        18251231,
+        18251232,
+        18354063,
+        18451721,
+        18451722,
+        18451828,
+        18451829,
+        18451830,
+        18451832,
+        18523160,
+        18523161,
+        18586107,
+        18586108,
+        18586117,
+        18586118,
+        18621862,
+        18622253,
+        18624687,
+        18624725,
+        18649601,
+        18649602,
+        18651301,
+        18651302,
+        18663751,
+        18663752,
+        18788174,
+        18846885,
+        18846886,
+        18846887,
+        18846888,
+        18850076,
+        19013016,
+        19053681,
+        19064976,
+        19122006,
+        19122007,
+        19131817,
+        19161636,
+        19206257,
+        19233909,
+        19341552,
+        19341553,
+        19416960,
+        19427410,
+        19427411,
+        19446267,
+        19566688,
+        19659733,
+        19807284,
+        19807285,
+        19835432,
+        19893121,
+        19893122,
+        19905908,
+        19905909,
+        19925415,
+        19937258,
+        19974771,
+        19980660,
+        19983333,
+        20040971,
+        20042681,
+        20085036,
+        20140335,
+        20141427,
+        20141428,
+        20185321,
+        20185322,
+        20273516,
+        20273517,
+        20387725,
+        20387726,
+        20667461,
+        20667462,
+        20669138,
+        20669139,
+        20736865,
+        20804494,
+        20804495,
+        20957385,
+        20961430,
+        21038854,
+        21104772,
+        21208926,
+        21208991,
+        21234053,
+        21239293,
+        21239294,
+        21285833,
+        21454852,
+        21457251,
+        21609019,
+        21650667,
+        21824713,
+        21824785,
+        21943687,
+        21956098,
+        22366340,
+        22782377,
+        22782378,
+        22782380,
+        22782381,
+        22782383,
+        22782384,
+        23092214,
+        23144729,
+        23151865,
+        23151866,
+        23151867,
+        23151868,
+        23151869,
+        23151870,
+        23151871,
+        23151872,
+        23172574,
+        23172634
+      ],
+      "relationsWithUnavailableMemberships": [],
+      "relationsWithPendingEvidence": [],
+      "details": [
+        {
+          "relation": 10003054,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 1,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            722211886
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "679fb664f9472d2ddfb16da5a4952fa1079c63cc9e1ef2f85a1a2964af97bdf4",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10003055,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 1,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            722211885
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "3b29a9108b81998ed6f287c15b112d72d825dcc532ce21bf2bbe5b3e48375690",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10015475,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 16,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            369113036,
+            369113038,
+            370439166,
+            370439167,
+            370439168,
+            370439169,
+            370439170,
+            370439172,
+            370439173,
+            370439174,
+            370443331,
+            370443332,
+            409911220,
+            450780837,
+            450780838,
+            469390757,
+            469390758,
+            575775258,
+            575775262,
+            575775272
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 31,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "5a13a45581f99af4334ccc9818cf4d5cf161731a689f222c103485fa9d92e4f3",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10068521,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 17,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            727606094
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "663308a9f24542974f9ce343bbe68eacda34c76599ab1a7cc7a363dbefa22243",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10090426,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 40,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            128213289,
+            1164799779
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "b59a74abb182cef6b9879b77e7fa127dcc458781f92ab81543edfc69916dbb33",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10103679,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 44,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            380978531,
+            380978540,
+            380978559,
+            381205032
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 4,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "ea9d88430034286e98a4d2d02fed3aeddefc3a3b8aa85643f2432c3d165a134b",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10103680,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 44,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            380978532,
+            380978557,
+            381205033,
+            1303881780
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 4,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "3cbc94520ca90840122a3065f2af63a87792f16deda7165cefb1cb993a4889be",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1024053,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 49,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            35415043,
+            35415044
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "5e1af091ab76e101428d2b0f319f8ca9da77079d10153460185d3c0d48d53cb7",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10249807,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 26,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            8498868,
+            11262910,
+            25051791,
+            25051792,
+            25670947,
+            25670948,
+            25713723,
+            25713724,
+            25817669,
+            25817671,
+            25976770,
+            25976771,
+            25976774,
+            25976775,
+            26660275,
+            26660276,
+            27205530,
+            27205531,
+            27205532,
+            28155946
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 133,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "4bb346681b744433428d40077e4a3ae64fbd9f8b39403aaa5644ebc7a87add17",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10249814,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 23,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            30708659,
+            30885970,
+            30887103,
+            31913009,
+            33074559,
+            33074560,
+            68303598,
+            115428373,
+            115428389,
+            115428397,
+            115428436,
+            116616202,
+            116616205,
+            116616208,
+            116616213,
+            116616218,
+            116616221,
+            116617257,
+            116617259,
+            116617260
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 123,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "9efdb1fa3b83b0e6e379aa66acdc9aa9e9e9b330e81e468dff2253f2f95d8ff8",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10379599,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 10,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            547647492
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "d0c0f3e877ef62cf3c665bd1e4eddfee819ab521c2a0b977248a177c42ef8976",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10379600,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 10,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            547647492
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "a5d5a242bd7b316fad9ed57a02d769a2f10f35d6eaedc1d0f14b94fbceb1e8a8",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10406565,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 18,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            1178578086
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "1933326d34ad69fa7640c4fae5c5578890cd1a81ba19155ca902d0633962d499",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10406566,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 20,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            1178578087
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "37aa663cd3b06f187bda461b8045be65c58fef2b14b1d1cafe381ae92a022d67",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10528828,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 77,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            1579404892
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "23136ff852d4f7c9b419bf6b1846906bc9546a9aa87b6aaf8de00179063613d7",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10584860,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 3,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            685773859,
+            762993700
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "a9e2c59c77e84ef6385b32794cf7c2eb37895e0832e18f7509e2567e7c91a160",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 105884,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 44,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            227487146,
+            727606093
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "3d8ddd8ea0fcc41af959d9ab59fc66747ce1de3188d4a61c55c310d707699004",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10609778,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 28,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            8049433,
+            17044237,
+            17044241,
+            931327752,
+            1544110203
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 5,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "cda408bf9ab02947a5c6edd12721d4439a47bc5493a49bcaa1e256ac00047700",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10609779,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 55,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            8049433,
+            17044237,
+            17044241,
+            931327752,
+            1544110203
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 5,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "fc6db7b5ae3065e5b16b1506d349ad25ec96ce67e1d84b5b5766df9143c604b3",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10609786,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 87,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            8049433,
+            17044237,
+            17044241,
+            931327752,
+            1544110203
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 5,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "fa7376131cd70434f6d7d02195f2dab340d7280c0def971375a0d691cf4ea884",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10646253,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 25,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            31334234,
+            31334235,
+            31334236,
+            31334237,
+            31334238,
+            31335979,
+            45094588,
+            45094652,
+            71189710,
+            71189714,
+            71189722,
+            71189743,
+            71189752,
+            71189758,
+            71189784,
+            71189790,
+            71189800,
+            71189803,
+            71189823,
+            71189835
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 33,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "f61ebc58af6c4f7e9af0859d2f144c60f0cfaed6e3423f292c2512c561bb9328",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10670932,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 18,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            158307131,
+            239895477,
+            276068000,
+            435208705,
+            435208715,
+            435208721,
+            435208724,
+            435288797,
+            435288804,
+            435288813,
+            435288816,
+            769726358,
+            835077555,
+            879049095,
+            879049096,
+            992143410,
+            1558151148,
+            1582178423
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 18,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "3165a5c6c682d82af6cd38df398c2b3075da44d9c3fd8ab3f502c0b3879907b1",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10670934,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 21,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            35415043,
+            35415044
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "6501a307885c67808825ee5ca14badbb26ba9c3d82d40f88a67b8af6c0a6e0e1",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10670937,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 26,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            35415043,
+            35415044
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "4bf960de40eeb6dd97cc37ffa6be0c7f484c246d1391d9c3dfd9bd919a22cfff",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10670955,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 9,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            38107792,
+            38107795,
+            38384361,
+            65683860,
+            71145375,
+            239895477,
+            435208705,
+            435208715,
+            435208721,
+            435208724,
+            435288797,
+            435288804,
+            435288813,
+            435288816,
+            767034100,
+            767034101,
+            769726358,
+            781334662,
+            835077555,
+            879049095
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 24,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "50ae0b4952feb76b363eeeeb40da10c0e6b450ba4ea45cae44aa425a61c40978",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10671053,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 8,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            65230298,
+            239895473,
+            239895476,
+            435186931,
+            435186935,
+            435186941,
+            435208703,
+            435208711,
+            435208716,
+            435208719,
+            435208725,
+            435208730,
+            435288790,
+            992143411,
+            1582178424
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 15,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "642234db8b0ba23d8e3b20ecf22c30911ec90a4c9eb24872fa29b4ac9348c099",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10671054,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 10,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            71145362,
+            239895477,
+            435208705,
+            435208715,
+            435208721,
+            435208724,
+            435288797,
+            435288804,
+            435288806,
+            435288807,
+            435288813,
+            435288816,
+            769726358,
+            879049095,
+            879049096,
+            992143410,
+            1270615890,
+            1582178423
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 18,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "03805a4c31aa0b8de1b9eedbcaaad460307fbdf4caff5ae5ef494d6322534325",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10671137,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 21,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            22778977,
+            23060517,
+            38107793,
+            38107796,
+            65683859,
+            65683873,
+            123744006,
+            142214525,
+            201012082,
+            201012083,
+            239895475,
+            435183055,
+            435208709,
+            435208713,
+            435208718,
+            435208723,
+            435288791,
+            435288795,
+            435288796,
+            435288815
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 42,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "517bb981cb71af949156f43844b58813936f6241ce50d32aa7cceeffe9deceb5",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10671153,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 22,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            759161715
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "999a836749e256ee1972013240ecb5ca6d6576a88d41b111d0bc6ba0e0901bd6",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10671154,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 20,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            759161715
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "a620667d9b22f7d18cc87bbf03bb93039ae7f331d296b36a9c942999e11ed0ab",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10671155,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 24,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            759161715
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "97240a9123bcf3566b64ec8aea553fc52d8c3500cf3d0277a313cf6a1ff11b80",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10672955,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 16,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            276068000,
+            1558151148
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "8e1e7c3d9c2e1abd57a7fea8c19928911c069239150449c3b5ef57c37df9a572",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10693446,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 65,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            33868762,
+            42365343,
+            58261572,
+            58390438,
+            146120377,
+            161866000,
+            161883762,
+            183876156,
+            197450373,
+            251979085,
+            362661832,
+            362661840,
+            481369213,
+            517016345,
+            566753856,
+            640145102,
+            672014057,
+            698887334,
+            965353311,
+            965703642
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 20,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "6d6f46b0b931fdf86e8926edbe36a3ee311f2a4075463aaf74171fbb85f6798e",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10807449,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 7,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            1299128356
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "82cfcd2559a99f172e321f9c1f927a14d0eabdee5073748f46882300d82c2d17",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10865338,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 38,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            5940205
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "4b314aa7166bd5f115b550e921c5fecb75cc75b1d9ea05d509099bc559457548",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 10968836,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 13,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            1588840978
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "74d50e8da691a284f6bf2e619bc198405fa9ae0fea2999942ca93672555cbe7f",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11004,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 151,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            225995355,
+            242811794,
+            258905746,
+            306741493,
+            306752157,
+            306815172,
+            532294655,
+            532294661,
+            536061053,
+            631299842,
+            633348760,
+            633644699
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 12,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "a580eb04eaf4721caa881265e7ac6c8ad34bce269f6d2d541e64369dc6a87d6d",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 110418,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 82,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            559135465,
+            1119540253
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "08fd8b0c19cb98a3050f18dd4c2a9f43b50045ce24372a0268357a5607e5181e",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1112285,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 27,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            71145362,
+            239895477,
+            435208705,
+            435208715,
+            435208721,
+            435208724,
+            435288797,
+            435288804,
+            435288806,
+            435288807,
+            435288813,
+            435288816,
+            769726358,
+            879049095,
+            879049096,
+            992143410,
+            1270615890,
+            1582178423
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 18,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "c552d9de4df19513aa6302eff5041a7c9b873a15f10415620e23e6f4cddcfda1",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1112288,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 27,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            65230298,
+            239895473,
+            239895476,
+            435186931,
+            435186935,
+            435186941,
+            435208703,
+            435208711,
+            435208716,
+            435208719,
+            435208725,
+            435208730,
+            435288790,
+            992143411,
+            1582178424
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 15,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "28b3af31f6649ddeedd17e535e7c8c16ece44727050c50b345fd328a6ce08593",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1112289,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 30,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            38107792,
+            38107795,
+            38384361,
+            65683860,
+            71145375,
+            239895477,
+            435208705,
+            435208715,
+            435208721,
+            435208724,
+            435288798,
+            435288802,
+            435288811,
+            435288817,
+            767034100,
+            767034101,
+            835077554,
+            879049097,
+            879049098,
+            879049099
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 23,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "891d74d2c32faa979dd0b101d48899422d386c4ad9895ba975ef22dd78c0f521",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1112307,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 30,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            276068000,
+            1558151148
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "5dbf36ee8d0064cfdeef2ebb2f8ca2ccdf9fe727c4121b1f2e06c07e9953f34e",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1112313,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 43,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            158307131,
+            239895477,
+            276068000,
+            435208705,
+            435208715,
+            435208721,
+            435208724,
+            435288797,
+            435288804,
+            435288813,
+            435288816,
+            769726358,
+            835077555,
+            879049095,
+            879049096,
+            992143410,
+            1558151148,
+            1582178423
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 18,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "71bbe6bea8ff64f02a92bb85eeb62f3a2d0143560532351ecaf39e106291edc4",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1112479,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 51,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            22778977,
+            38107792,
+            38107795,
+            38384361,
+            65683860,
+            71145375,
+            123744006,
+            142214525,
+            201012082,
+            201012083,
+            239895477,
+            435208705,
+            435208715,
+            435208721,
+            435208724,
+            435288797,
+            435288804,
+            435288813,
+            435288816,
+            767034100
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 45,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "5770777ba58f8ed1a54f29928b3b3c477e748c0d84eba05466c8022702ed7ebf",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1112480,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 48,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            1580180343,
+            1580180344
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "57d0f8ef720ea594b2e6856b40e128da08a56733460c0b72191f87956bf114c7",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1112482,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 47,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            22778977,
+            123744006,
+            142214525,
+            201012082,
+            201012083,
+            815070222,
+            875576222,
+            875576223,
+            875576224,
+            875576225,
+            875576226,
+            875576227,
+            875576228,
+            958979924,
+            958979942,
+            958979943,
+            959669041,
+            1589219547,
+            1589219552,
+            1589219554
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 21,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "c9a8998c23ca8b50a77e37efe73f55ad1265c5aa267f592a7be7ee7ee1c6b39f",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1112508,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 46,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            759161715
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "7137214e068c0bdb65930c25cf6ced10dae92d77856e5023ff27cce753434e36",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1112509,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 37,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            759161715
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "220264be9ad193634b6f95ea5a214dd82ba65e754c2581c16b14617baa215936",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1112787,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 45,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            31334234,
+            31334235,
+            31334236,
+            31334237,
+            31334238,
+            31335979,
+            45094588,
+            45094652,
+            71189710,
+            71189714,
+            71189722,
+            71189743,
+            71189752,
+            71189758,
+            71189784,
+            71189790,
+            71189800,
+            71189803,
+            71189823,
+            71189835
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 33,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "e0ad5ccb17ff69b04d74ea055618301111f8433b9df9f350ecdc015a98c0cbf4",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11156730,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 30,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            103820572,
+            111582580,
+            158020721,
+            192507467,
+            197450307,
+            197451447,
+            197593955,
+            208407886,
+            217682305,
+            217682306,
+            229985276,
+            591655480,
+            591655483,
+            591655484,
+            591655485,
+            591655487,
+            591655488,
+            591655490,
+            804205494,
+            808916385
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 47,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "257f8fcea087c3aeb27cd5ae8382e38d39ace8e6a093c4c853bcc1cb4b4f31b7",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11255325,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 20,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            235751336,
+            1186866085
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "7bc9476a8a689002a9379b566540445f2bd2069650640007c074bd73e9c522cd",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11289867,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 26,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            1461310090
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "90fc6c210aff8a2fb97c9a1819ff525b1f36187294fe17d3512c273de73144be",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11294195,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 5,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            82741491,
+            82741493,
+            82741494,
+            82741495,
+            82741497,
+            82741498,
+            82741499,
+            760905062,
+            825351231,
+            825351232,
+            825351233,
+            825351234,
+            1064565174,
+            1502524175,
+            1502524178,
+            1502524179,
+            1502524180
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 17,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "2bb905da0445d7d6f989708993d328b87ed28ee6922a811e3cb4b582829adc58",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1133381,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 59,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            251979085,
+            965353311,
+            1292365689
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 3,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "98633d1fc0caf1ab370d218157d6c84693c21b96cdd4ace190c060cce80b793c",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1133383,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 104,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            33868762
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "15288ef952907042abfecc6bb2428e689c86e5cfcce762284b6e9a0ded178873",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1133422,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 109,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            4774489,
+            24286478,
+            39823559,
+            58261572,
+            73173002,
+            87379473,
+            87379478,
+            150812648,
+            152451714,
+            160089162,
+            161883762,
+            179642055,
+            179642056,
+            183876156,
+            197450373,
+            251655316,
+            253498832,
+            338164688,
+            338164693,
+            384069947
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 36,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "4668e866d187dee8391207660663403dfa552f63dac4864af0770b91499313f5",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11379809,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 14,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            29025995,
+            52007995,
+            52007998,
+            129311547,
+            260816366,
+            337937052,
+            468561746,
+            468561751,
+            468561752,
+            468561755,
+            468561756,
+            833905133,
+            918329797,
+            918329798,
+            941111968,
+            968013648,
+            1018546552,
+            1018546553,
+            1018546554,
+            1018548151
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 46,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "f5241592358712a205b57150c1e7a6b3a819d4e91852a59186fe7b843e3893b2",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11529447,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 5,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            82379964,
+            199832657,
+            839629296,
+            1180493153,
+            1193126008,
+            1193126009,
+            1487168351,
+            1487168352
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 8,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "3760afa5cc0dd75215a6e611539eb5db287adc73834fcf4389b4dd34d8ba39da",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11529448,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 5,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            1180493153
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "9b2d1a317fc632d167f71ed598f2f1b2b2c97a64baf822952784bf84d9b90a5a",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11561062,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 39,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            189714095,
+            1009214534,
+            1009214677,
+            1009214774,
+            1566392247
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 5,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "54bf06520676a300a0d2fe64a9a9036bfef97a8fb32d9fb4aec4508d5092300e",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11593003,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 85,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            102734815,
+            183052570,
+            335121465,
+            335121467,
+            839286654
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 5,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "c765c8d788a15a853adfc14a1b2b8266f1d622562c2cf173c14244ed40e35ac9",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11607962,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 12,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            182133117,
+            1378163306
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "85a4102defdcc40afee53e6aafb23750938cabcc1fb85bf0710c08e44343e31b",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11607963,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 12,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            182133117,
+            1378163306
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "df9fa97f615cec5d950d69f78a2b7b64b226cc2ced0f630480307c9f1aa0a2af",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11644048,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 23,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            848874515
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "fb81844789596c19cdb575cc0c40f63d0052cd9ae1e5788d2fb377433bb7ea60",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1171503,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 51,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            153930401
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "cc1d8b682fd5662e4c5b829ac5d8365f5ba0b80a10d0ab823cb8d4fcec002251",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11755131,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 9,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            1204580481
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "6ab51b7f146b578bd1b47d72a6d5ec35575c065782ea004264aaca3498704e23",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11758730,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 20,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            1500143425
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "a4f74972baaae468084dc0b774db094c1eefc1413e87be3d741a0bfab5a8cc36",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11758731,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 21,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            1581228778
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "f2262cd705cdf780deeb5cdb41e9a64e313b25bd402fda8de407203bbb839926",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11813041,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 17,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            28383284,
+            159992690,
+            221715017,
+            1021732349,
+            1021732350,
+            1147597781,
+            1189601751,
+            1493355706,
+            1493355707
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 9,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "371085a74f8d83359a7891a0e090d790e6e953dac24ce705f8a93a18e5efe8ad",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11843781,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 120,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            32337502,
+            204708558,
+            1507150354,
+            1595240170,
+            1596009495
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 5,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "97d69edee1ee4285c1fa5d8588a91b9a50d8c3bc0cc9c381cbc4708c9e5d9398",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11917777,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 17,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            874734450,
+            875277082,
+            875311769,
+            1159027772,
+            1159027774,
+            1159027775,
+            1159027778,
+            1523633972
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 8,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "b3a9abeed3cac7896424d06d80e09f3f63bdc0f50616a69def2d8e0947bae30a",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11917778,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 14,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            23695424,
+            229679623,
+            875311767,
+            1159027771,
+            1159027773,
+            1159027776,
+            1159027777,
+            1480451137,
+            1523633971,
+            1523633973
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 10,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "4772ab53d4323e872cd0e406c9ee70fb7050e0941711dec92844c5d2e0ca419a",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11929616,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 1,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            876145443
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "5d40adeab4cd1315ad71f922e10ae922f645f9cacdef1bea7b768bbe6bb2f011",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 11983207,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 66,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            42420796,
+            60434538,
+            60434539,
+            60434540,
+            60434541,
+            60434543,
+            60434544,
+            60434545,
+            60434547,
+            60434548,
+            1013205575,
+            1530213689,
+            1544110205,
+            1544110210,
+            1548024193,
+            1548492719,
+            1548492723
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 17,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "2bdeda6d6434b97da3fb6b7114f23da751a9f0bc5379c761e340d22771ac8344",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1221336,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 89,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            149459699,
+            936244440,
+            965144568,
+            965144569,
+            965144573,
+            1456450900,
+            1506104725,
+            1596143785
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 8,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "fa66d652623fd3cf4144739d86642963d5725d9304e3926db61c47314458ea81",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1221337,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 83,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            936244438,
+            965144567,
+            965144570,
+            965144571,
+            965144572,
+            1506104724
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 6,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "de7cda0f3f651e0bdba87f872df419cf5c6ff3f373a7bb0cd64e00fec8831533",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 12222275,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 20,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            27011093,
+            85514874,
+            205077351,
+            289213552,
+            289213562,
+            669189552,
+            875361577,
+            875361590,
+            875361597,
+            893583691,
+            898553673,
+            920117623,
+            1460913162,
+            1523633966,
+            1550349460,
+            1551449350,
+            1574732615
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 17,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "778fc4a3574de6dd806cd69187b01fe588251c82e55814eb71cf936c183b1bce",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 12226153,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 25,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            27014637,
+            85248656,
+            314463965,
+            893583709,
+            893583719,
+            899302225,
+            948710665,
+            1484394060,
+            1507114219
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 9,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "2d0c5698422fa5b674c578232ef1ece3479826b248833cf64ad32e9128f63c3e",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 12226278,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 22,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            23708476,
+            85220813,
+            892445519,
+            899293867,
+            899302221,
+            899302222,
+            948710668,
+            1484394059,
+            1507114221
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 9,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "7192a2e31e08a5c538dd6075983ec5622cbd6da271c8d0dfc9673f059b421437",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 12229163,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 19,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            893402878,
+            893402880,
+            893402883,
+            899609681,
+            1225079597,
+            1225079614,
+            1225088965,
+            1225436849,
+            1225436854,
+            1225436860
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 10,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "68973d6fecfe686cae6f269aedd87028420232810651292ca17aa4f36dc00a4b",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 12229164,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 23,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            3039872,
+            27844758,
+            893402881,
+            1069516665,
+            1225079609,
+            1225088967,
+            1225436851,
+            1225436859,
+            1225436861,
+            1564643337
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 10,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "c4b6e80ea780a608c9775f798be9b41bf6f7054334779adb4ce78f851174f913",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 12242584,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 10,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            1497591964
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 1,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "c614be98dc6b52425413530e488be747914a4e45b1edec629820c6589d11a937",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 12271401,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 2,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            344843994,
+            344843997,
+            344846039,
+            393614894,
+            393615508,
+            437109389,
+            901708831
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 7,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "79f2a7be737b343e0f0944530b6c2ee0bfc605cbe50e11701e0555012fa2c9db",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 12316476,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 6,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            96708002,
+            96711154,
+            96711155,
+            96847170,
+            96847175,
+            96945649,
+            106846299,
+            106846310,
+            106922845,
+            106922853,
+            106922857,
+            106922906,
+            243119878,
+            243119879,
+            335699212,
+            335699213,
+            587354183,
+            587354184,
+            620995129,
+            907143086
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 33,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "df328500b49f01ccaad697461e990cda21e6946fe65b114311bbae4ae37997ae",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 12322082,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 6,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            47703714,
+            47703749,
+            47703751,
+            47703752,
+            47703754,
+            47703763,
+            589853416,
+            589853423,
+            661038650,
+            907569769,
+            907569771,
+            907569783,
+            907569796,
+            907569801,
+            907569802,
+            907569806,
+            907569807,
+            907569808,
+            907569809,
+            907569813
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 23,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "e72a717ffae1ba3900a0815c7a5faf0533817e5f837e46851be785580e3f365e",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 12322083,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 4,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            47703714,
+            47703749,
+            661038650,
+            780407291,
+            780407292,
+            907569780,
+            907569783,
+            907569790,
+            907569791,
+            907569808,
+            907569809,
+            907569813,
+            907569814,
+            907569815
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 14,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "0ac3f81060fb63644fd9cf7b22433034ac6f373cc1f003294cfbd8da5a9ff9cc",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 12332840,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 8,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            908328202,
+            1594228028
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "c029e2ef28753e900d9d0f56492c725fbaae63a79400439adf6dd4b0b99628c2",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 12332843,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 10,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            312674310,
+            908328203,
+            1594228028
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 3,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "38416a1676c309492e0133b3da7a2587941869248215f422c8ca09b8f364cfd9",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 12520016,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 26,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            87217542,
+            87217543,
+            90551786,
+            90551787,
+            90551788,
+            90551790,
+            90551791,
+            90551792,
+            90551793,
+            90564055,
+            90564056,
+            91415153,
+            91415155,
+            91415164,
+            92832831,
+            93684565,
+            110617710,
+            134990108,
+            134990109,
+            137620687
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 89,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "326f08dcdb5e0074d9e82e6c8ee268f84d27ec8c67eea5a1c8a19d49d238a6e0",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 12695832,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 20,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            23062705,
+            96493806
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "afc14aa7469bccef72a00bbafdd6f61dc16617ba499aa1c0921977741971780f",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 12695833,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 18,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            96478611,
+            96493805
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "1138d67282be91f19fc1e180f2af35718e8b594cf17bf619e72a73f9912f7959",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 12696013,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 25,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            23062705,
+            96493806
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "04e0ade7d65b0179653c4b4d1b12dc626ebdcf43a9180ef01e4691deb8aa0c87",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 12696014,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 23,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            96478611,
+            96493805
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "ad2c728cb9df488dd691231c02edd1d75e5d754119003ed5bfac7e429b107721",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 12712444,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 11,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            871265526,
+            871265527
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 2,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "17c0812fa1720d0c7e523bc5c865f58260b263802d68a8ebd2146bca541a2783",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1271500,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 62,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            23708476,
+            85248023,
+            1587339080,
+            1587339082
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 4,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "26cd6b7e9406e5a33dc083ff819e77b5fac147ddc8bd49cfe2ead8ab4dda2b4b",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1275400,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 57,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            23705325,
+            23708476,
+            85514874,
+            893402881,
+            893583690,
+            893583710,
+            899293866,
+            899293867,
+            982306346,
+            1069516665,
+            1225079609,
+            1225079613,
+            1478790133,
+            1564643337
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 14,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "3f614cfa0723c659753ac54b425e5b87a83dd00efcefa83f66405ef24c84d5ae",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1278220,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 70,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            27009771,
+            27809524,
+            27844758,
+            893402881,
+            1069516665,
+            1126350846,
+            1225079609,
+            1225088967,
+            1225416894,
+            1225436841,
+            1225436847,
+            1493496937,
+            1564643337
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 13,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "7f1d62a3fedce907575c49d8e99ea16b4dad326d59633f9202c78b055cde6dd8",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1279256,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 61,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            23583767,
+            23732224,
+            27015521,
+            27015573,
+            893402881,
+            902027546,
+            902027553,
+            1000059014,
+            1069516665,
+            1224993958,
+            1224993974,
+            1224993997,
+            1225324650,
+            1491895033,
+            1498214322,
+            1530972306,
+            1530972310,
+            1530972313,
+            1564643337
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 19,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "518b82bad883114ab3d2e064967f1b3b490937b6933625a94ee584f575a31f48",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1279393,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 58,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            27009771,
+            27011093,
+            27015903,
+            85514874,
+            205077351,
+            764577781,
+            893583691,
+            902027550,
+            902027551,
+            1224993990,
+            1224993994,
+            1224994006,
+            1224994009,
+            1225048271,
+            1225416887,
+            1225416890,
+            1225416906,
+            1498214321,
+            1498214323,
+            1530971102
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 21,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "229da0ebfd7f5369aa7b22a6d2344e9ffcdf2c207537f657673f4063da24aa8e",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        },
+        {
+          "relation": 1282338,
+          "status": "partial",
+          "snapshot": "2026-12-28T21:21:02Z",
+          "version": 58,
+          "complete": true,
+          "reasons": [
+            "unresolved_member_eligibility"
+          ],
+          "unresolved": [
+            23489764,
+            23489782,
+            23489786,
+            28775182,
+            85855073,
+            231253176,
+            256343304,
+            267004741,
+            875311769,
+            875326500,
+            875352044,
+            875361577,
+            875361587,
+            902455845,
+            902455850,
+            982234610,
+            1076398535,
+            1159027772,
+            1159027774,
+            1159027775
+          ],
+          "unavailableMemberships": [],
+          "unresolvedCount": 28,
+          "unavailableMembershipCount": 0,
+          "sources": [
+            {
+              "observation": "113421c95400e885512275ebf60849522d74f379c07dca4c2a22400a6bf3bcd4",
+              "dataset": "openstreetmap",
+              "endpoint": "osm-extract",
+              "acquired": "20270101T115139Z-53133690862",
+              "stage": "extract",
+              "pass": "20270101T115139Z-53133690862"
+            }
+          ]
+        }
+      ]
+    },
+    "noDrawableClassification": {
+      "schema": 1,
+      "counts": {
+        "direct_track_undrawn": 133,
+        "represented_by_children": 5,
+        "no_track_members": 11,
+        "nested_unresolved": 2
+      },
+      "records": [
+        {
+          "relation": 331250,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 331251,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 331252,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 377470,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 1722440,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 1722441,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 1783279,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 1849754,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 2230605,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 2453918,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 2453919,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 2561864,
+          "status": "represented_by_children",
+          "nestedChildren": [
+            1622358,
+            2561858
+          ],
+          "drawableChildren": [
+            1622358,
+            2561858
+          ],
+          "missingChildren": [],
+          "undrawableChildren": [],
+          "coverageGapChildren": [],
+          "provenanceUnknown": [],
+          "cycle": false,
+          "truncated": false
+        },
+        {
+          "relation": 2581270,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 2581271,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 2703073,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 2815040,
+          "status": "no_track_members"
+        },
+        {
+          "relation": 2954026,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 3068672,
+          "status": "no_track_members"
+        },
+        {
+          "relation": 3517270,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 3555581,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 3555582,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 3788350,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 3871378,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 3871379,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 3871380,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 3871381,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 6504062,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 6616903,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 6730491,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 6800211,
+          "status": "represented_by_children",
+          "nestedChildren": [
+            199200,
+            6800210,
+            14974356,
+            14974357
+          ],
+          "drawableChildren": [
+            199200,
+            6800210,
+            14974356,
+            14974357
+          ],
+          "missingChildren": [],
+          "undrawableChildren": [],
+          "coverageGapChildren": [],
+          "provenanceUnknown": [],
+          "cycle": false,
+          "truncated": false
+        },
+        {
+          "relation": 7409680,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 7409686,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 7409709,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 7702519,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 7702520,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 7898732,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 8032733,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 8312413,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 8312414,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 8312415,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 8312416,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 8312417,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 8764536,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 8764537,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 9181537,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 9204860,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 9206064,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 9283743,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 9357512,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 9600511,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 9600551,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 9600552,
+          "status": "nested_unresolved",
+          "nestedChildren": [
+            9600511,
+            9600551
+          ],
+          "drawableChildren": [],
+          "missingChildren": [],
+          "undrawableChildren": [
+            9600511,
+            9600551
+          ],
+          "coverageGapChildren": [
+            9600511,
+            9600551
+          ],
+          "provenanceUnknown": [],
+          "cycle": false,
+          "truncated": false
+        },
+        {
+          "relation": 9736634,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 10003054,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 10003055,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 11294195,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 11368834,
+          "status": "no_track_members"
+        },
+        {
+          "relation": 11379809,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 11929616,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 12271401,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 12316476,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 12322082,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 12322083,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 12824257,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 12828618,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 12888045,
+          "status": "no_track_members"
+        },
+        {
+          "relation": 12940681,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 12940682,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 13064486,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 13587912,
+          "status": "nested_unresolved",
+          "nestedChildren": [
+            9830319,
+            9830320,
+            9844144
+          ],
+          "drawableChildren": [],
+          "missingChildren": [
+            9830319,
+            9830320,
+            9844144
+          ],
+          "undrawableChildren": [],
+          "coverageGapChildren": [],
+          "provenanceUnknown": [],
+          "cycle": false,
+          "truncated": false
+        },
+        {
+          "relation": 14103507,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 14623682,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 15775740,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 15951675,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 15978126,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 16244036,
+          "status": "no_track_members"
+        },
+        {
+          "relation": 16244037,
+          "status": "no_track_members"
+        },
+        {
+          "relation": 16358830,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 16644113,
+          "status": "no_track_members"
+        },
+        {
+          "relation": 17001642,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 17075185,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 17486839,
+          "status": "no_track_members"
+        },
+        {
+          "relation": 17504372,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 17581553,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 17739982,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 17739983,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 17787820,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 17787821,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18054722,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18058146,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18251231,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18251232,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18621862,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18622253,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18624687,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18624725,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18649601,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18649602,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18651301,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18651302,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18663751,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18663752,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18737250,
+          "status": "no_track_members"
+        },
+        {
+          "relation": 18740721,
+          "status": "no_track_members"
+        },
+        {
+          "relation": 18788174,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18846885,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18846886,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18846887,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18846888,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 18850076,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 19013016,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 19053681,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 19064976,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 19131817,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 19206257,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 19233909,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 19427410,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 19427411,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 19659733,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 19905908,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 19905909,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 19925415,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 19984887,
+          "status": "represented_by_children",
+          "nestedChildren": [
+            19861701,
+            19984886
+          ],
+          "drawableChildren": [
+            19861701,
+            19984886
+          ],
+          "missingChildren": [],
+          "undrawableChildren": [],
+          "coverageGapChildren": [],
+          "provenanceUnknown": [],
+          "cycle": false,
+          "truncated": false
+        },
+        {
+          "relation": 20007415,
+          "status": "represented_by_children",
+          "nestedChildren": [
+            20007413,
+            20007414
+          ],
+          "drawableChildren": [
+            20007413,
+            20007414
+          ],
+          "missingChildren": [],
+          "undrawableChildren": [],
+          "coverageGapChildren": [],
+          "provenanceUnknown": [],
+          "cycle": false,
+          "truncated": false
+        },
+        {
+          "relation": 20007508,
+          "status": "represented_by_children",
+          "nestedChildren": [
+            19855632,
+            19856172
+          ],
+          "drawableChildren": [
+            19855632,
+            19856172
+          ],
+          "missingChildren": [],
+          "undrawableChildren": [],
+          "coverageGapChildren": [],
+          "provenanceUnknown": [],
+          "cycle": false,
+          "truncated": false
+        },
+        {
+          "relation": 20040971,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 20042681,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 20085036,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 20140335,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 21038854,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 21104772,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 21208926,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 21208991,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 21234053,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 21234870,
+          "status": "no_track_members"
+        },
+        {
+          "relation": 21239293,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 21239294,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 21285833,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 21454852,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 21609019,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 21650667,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 21824713,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 21824785,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 21943687,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 21956098,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 22366340,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 22782380,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 22782381,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 23144729,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 23172574,
+          "status": "direct_track_undrawn"
+        },
+        {
+          "relation": 23172634,
+          "status": "direct_track_undrawn"
+        }
+      ]
+    }
+  },
+  "generated": "2027-01-01T12:13:16.526Z",
+  "oldestSource": "2026-12-28T21:21:02Z",
+  "newestSource": "2027-01-01T11:49:50Z",
+  "routes": 13944,
+  "retainedRelations": 15043,
+  "ways": 491171,
+  "tiles": 30447,
+  "tileBytes": 30062976,
+  "zooms": [
+    7,
+    12
+  ],
+  "source": "extract",
+  "complete": true,
+  "extract": {
+    "index": "20270101T115139Z-53133690862",
+    "regions": 175,
+    "missingRegions": [],
+    "relations": 15043,
+    "memberWays": 554580,
+    "ways": 491176,
+    "waysWithoutGeometry": 0
+  },
+  "selection": {
+    "version": "passenger-lines-v4-1a4c5348532b",
+    "states": {
+      "included": 13944,
+      "excluded": 0,
+      "unresolved": 1099,
+      "unassessed": 0
+    },
+    "reasons": {
+      "reciprocal_line_code": 1107,
+      "urban_mode": 9024,
+      "urban_service": 2811,
+      "unconfirmed_line_code": 605,
+      "urban_use": 619,
+      "no_passenger_itinerary": 86,
+      "public_funicular": 119,
+      "metro_line_code": 154,
+      "unknown_passenger_line": 93,
+      "named_passenger_line": 102,
+      "unknown_funicular": 153,
+      "infrastructure_or_line": 37,
+      "tourist_operation": 6,
+      "unnamed": 45,
+      "branded_high_speed_itinerary": 4,
+      "possible_train_number": 74,
+      "reciprocal_commuter_code": 2,
+      "reciprocal_urban_route": 2
+    }
+  },
+  "query": "Assembled Geofabrik extracts. OSM urban rail and named passenger lines on their member tracks. Candidates include metro, light rail, tram, monorail, funicular, urban, line-linked or directionally paired train routes and public transport railway relations. Some stages can still have older selections.",
+  "license": "ODbL-1.0",
+  "description": "OpenStreetMap urban rail services and named passenger lines for the Service view."
+}
