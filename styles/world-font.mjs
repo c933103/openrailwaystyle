@@ -1,4 +1,4 @@
-import {createFontSlices} from './font-slices.mjs?v=20270101-canvas-range-snapshots';
+import {createFontSlices} from './font-slices.mjs?v=20270101-webgl-display-density';
 
 // Packaged fonts for the local scripts of common languages
 // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the

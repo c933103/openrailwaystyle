@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20270101-canvas-range-snapshots';
+import {SEARCH_API} from './map-model.mjs?v=20270101-webgl-display-density';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

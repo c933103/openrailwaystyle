@@ -1,16 +1,16 @@
-export {stageGaugeLookup, stageWay} from './stage-gauges.mjs?v=20270101-canvas-range-snapshots';
-export {ownerLookup, ownerWay} from './owner-tags.mjs?v=20270101-canvas-range-snapshots';
-export {controlLookup, controlWay} from './control-tags.mjs?v=20270101-canvas-range-snapshots';
-export {speedLookup, speedWay} from './speed-tags.mjs?v=20270101-canvas-range-snapshots';
-import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20270101-canvas-range-snapshots';
+export {stageGaugeLookup, stageWay} from './stage-gauges.mjs?v=20270101-webgl-display-density';
+export {ownerLookup, ownerWay} from './owner-tags.mjs?v=20270101-webgl-display-density';
+export {controlLookup, controlWay} from './control-tags.mjs?v=20270101-webgl-display-density';
+export {speedLookup, speedWay} from './speed-tags.mjs?v=20270101-webgl-display-density';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20270101-webgl-display-density';
 export {groupedRailwayLine};
-import {protectionDeclaration, resolveProtectionCodes, operatingMethods, protectionDetails, protectionStageEntries, protectionStages} from './control-evidence.mjs?v=20270101-canvas-range-snapshots';
-import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20270101-canvas-range-snapshots';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20270101-canvas-range-snapshots';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20270101-canvas-range-snapshots';
+import {protectionDeclaration, resolveProtectionCodes, operatingMethods, protectionDetails, protectionStageEntries, protectionStages} from './control-evidence.mjs?v=20270101-webgl-display-density';
+import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20270101-webgl-display-density';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20270101-webgl-display-density';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20270101-webgl-display-density';
 
-export {providerAxleProperties,axleClassConflict,axleFieldRows,axleLoad,formatAxleLoad,axlePaint,axleLabel,sharedAxleHighway} from './axle-load.mjs?v=20270101-canvas-range-snapshots';
-import {standardServiceWidth} from './service-frequency.mjs?v=20270101-canvas-range-snapshots';
+export {providerAxleProperties,axleClassConflict,axleFieldRows,axleLoad,formatAxleLoad,axlePaint,axleLabel,sharedAxleHighway} from './axle-load.mjs?v=20270101-webgl-display-density';
+import {standardServiceWidth} from './service-frequency.mjs?v=20270101-webgl-display-density';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -825,7 +825,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // can share a colour, so keep the original strings in the legend.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20270101-canvas-range-snapshots';
+export {ownerColor} from './owner-color.mjs?v=20270101-webgl-display-density';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
