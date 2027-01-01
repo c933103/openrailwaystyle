@@ -1,3 +1,4 @@
+import {installStyleFixture} from './checks/style-fixture.mjs';
 // Actual app, generated MVTs and MapLibre picking; synthetic map providers only.
 import assert from 'node:assert/strict';
 import {readFile, mkdir} from 'node:fs/promises';
@@ -18,7 +19,7 @@ try {
   const style = JSON.parse(await readFile(new URL('../styles/world.style.json', import.meta.url), 'utf8'));
   style.sources.stationMajor.data = {type: 'FeatureCollection', features: []};
   style.sources.serviceRoutes = {type: 'vector', tiles: [base + 'provenance-tiles/{z}/{x}/{y}'], minzoom: 7, maxzoom: 12};
-  await context.route('**/world.style.json*', route => route.fulfill({json: style}));
+  await installStyleFixture(context,base,style);
   await context.route('**/provenance-tiles/**', route => {
     const key = new URL(route.request().url()).pathname.split('/provenance-tiles/')[1];
     return route.fulfill({contentType: 'application/x-protobuf', body: Buffer.from(tiles.get(key) || [])});

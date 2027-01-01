@@ -1,3 +1,4 @@
+import {styleFixture} from '../checks/style-fixture.mjs';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
@@ -56,6 +57,7 @@ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4n
 export async function installControlsPainterFixtures(context,base,lifecycle){
  const style=JSON.parse(await readFile('styles/world.style.json','utf8'));
  style.sources.stationMajor.data={type:'FeatureCollection',features:[]};
+ const fixture=styleFixture(await readFile('styles/index.html','utf8'),style);
  const renderer=await rendererFixture(base),probe=await readFile(new URL('./controls-painter-probe.mjs',import.meta.url));
  await context.addInitScript(()=>{window.pmtiles={Protocol:class{tiles=new Map();tile=async params=>({data:params.type==='json'?{tilejson:'3.0.0',minzoom:0,maxzoom:14,tiles:['pmtiles://fixture/{z}/{x}/{y}']}:new ArrayBuffer(0)});},FetchSource:class{getKey(){return 'fixture';}},PMTiles:class{}};});
  const counts={provider:0,nonempty:0,dem:0,unknown:0};
@@ -69,7 +71,8 @@ export async function installControlsPainterFixtures(context,base,lifecycle){
    if(path.includes('/__controls-mask-tiles/')){counts.nonempty++;return fulfill({contentType:'application/x-protobuf',body:nonemptyMaskTile});}
    if(path.includes('/__controls-mask-dem/')){counts.dem++;const match=/\/(\d+)\/(\d+)\/\d+\.png$/.exec(path);assert.ok(match);return fulfill({contentType:'image/png',body:depthFixturePng(+match[1],+match[2])});}
    if(path.endsWith('/major-stations.geojson'))return fulfill({json:{type:'FeatureCollection',features:[]}});
-   if(path.endsWith('/world.style.json'))return fulfill({json:style});
+   if(path===new URL(base).pathname)return fulfill({contentType:'text/html; charset=utf-8',body:fixture.html});
+   if(path.endsWith('/world.style.json'))return fulfill({contentType:'application/json',body:fixture.body});
    const reference=emptyReferenceFixture(path);if(reference)return fulfill(reference);
    if(path.includes('/data/polar/'))return fulfill({status:404,body:''});
    if(path.includes('/data/'))return fulfill({json:{tiles:[],features:[],countries:{}}});

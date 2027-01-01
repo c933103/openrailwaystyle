@@ -1,3 +1,4 @@
+import {installStyleFixture} from './checks/style-fixture.mjs';
 // Real Atlas/MapLibre, controlled Paris station tiles. The shared browser guard
 // blocks all unmocked provider egress; no live station inventory is downloaded.
 import assert from 'node:assert/strict';
@@ -49,7 +50,7 @@ try{
  page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
  const style=JSON.parse(await readFile(new URL('../styles/world.style.json',import.meta.url)));
  style.sources.stationMajor.data=hubs;
- await page.route('**/world.style.json*',route=>route.fulfill({json:style}));
+ await installStyleFixture(page,base,style);
  await page.route('**/major-stations.geojson*',route=>route.fulfill({json:hubs}));
  await page.route('**/data/station-points/manifest.json',route=>route.fulfill({json:{complete:false}}));
  await page.route('https://openrailwaymap.app/**',route=>{

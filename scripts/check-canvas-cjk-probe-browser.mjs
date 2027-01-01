@@ -1,3 +1,4 @@
+import {styleFixture} from './checks/style-fixture.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -25,13 +26,8 @@ const preview=createPreviewServer({root:join(root,'styles')});
 const events=[];
 const server=createServer((req,res)=>{
  const u=new URL(req.url,origin),p=u.pathname;
- if(p==='/world.style.json'){
-  const style=structuredClone(rawStyle);
-  for(const [name,layer] of [['stations',station],['railway',tracks]]){
-   style.sources[name]={type:'vector',url:origin+'/fixture-meta/'+layer};
-  }
-  return res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify(style));
- }
+ if(p==='/')return res.writeHead(200,{'content-type':'text/html; charset=utf-8'}).end(fixture.html);
+ if(p==='/world.style.json')return res.writeHead(200,{'content-type':'application/json'}).end(fixture.body);
  if(p.startsWith('/fixture-meta/'))return res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify({tilejson:'3.0.0',tiles:[origin+'/'+p.split('/').at(-1)+'/{z}/{x}/{y}'],minzoom:12,maxzoom:16}));
  if(p.startsWith('/'+station+'/')||p.startsWith('/'+tracks+'/')){
   const tile=ormVectorFixture(p,{[station]:a,[tracks]:b});
@@ -46,6 +42,10 @@ const server=createServer((req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
+for(const [name,layer] of [['stations',station],['railway',tracks]]){
+ rawStyle.sources[name]={type:'vector',url:origin+'/fixture-meta/'+layer};
+}
+const fixture=styleFixture(await readFile(join(root,'styles/index.html'),'utf8'),rawStyle);
 const launch=()=>launchBrowser({engine,executablePath:engine==='firefox'?process.env.FIREFOX_EXECUTABLE:process.env.CHROMIUM_EXECUTABLE,...(engine==='chromium'&&process.env.ATLAS_LOCAL_CHROMIUM?{args:['--no-zygote','--single-process','--in-process-gpu']}: {})});
 const results=[];let browser,version;
 try{

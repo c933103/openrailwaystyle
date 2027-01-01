@@ -1,3 +1,4 @@
+import {styleFixture} from './checks/style-fixture.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {mkdir,readFile} from 'node:fs/promises';
@@ -34,11 +35,8 @@ const layer=({role,color})=>({type:'symbol',id:'route-fixture-'+role,source:'rou
   filter:['==',['get','role'],role],paint:{'text-color':color}});
 const server=createServer((req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
-  if(path==='/')return res.writeHead(200,{'content-type':'text/html'}).end(html);
-  if(path==='/world.style.json')return res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify({
-    ...base,sources:{...base.sources,routeFixture:{type:'vector',url:origin+'/route_fixture.json'}},
-    layers:[...base.layers,...allRecords.map(layer)],
-  }));
+  if(path==='/')return res.writeHead(200,{'content-type':'text/html; charset=utf-8'}).end(fixture.html);
+  if(path==='/world.style.json')return res.writeHead(200,{'content-type':'application/json'}).end(fixture.body);
   if(path==='/route_fixture.json')return res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify({
     tilejson:'3.0.0',tiles:[origin+'/route_fixture/{z}/{x}/{y}'],minzoom:10,maxzoom:10,
     vector_layers:[{id:'route_fixture',fields:{name:'String',role:'String'}}],
@@ -53,6 +51,10 @@ const server=createServer((req,res)=>{
 });
 await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
+const fixture=styleFixture(html,{
+  ...base,sources:{...base.sources,routeFixture:{type:'vector',url:origin+'/route_fixture.json'}},
+  layers:[...base.layers,...allRecords.map(layer)],
+});
 const readInk=async(page,png)=>page.evaluate(async({png,width,height})=>{
   const img=new Image(); img.src=png;await img.decode();
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;

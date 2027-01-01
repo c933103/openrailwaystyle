@@ -1,3 +1,4 @@
+import {installStyleFixture} from './checks/style-fixture.mjs';
 // Real renderer, synthetic Shanghai geometry; all external traffic is fixtured.
 import assert from 'node:assert/strict';
 import {readFile, mkdir, writeFile} from 'node:fs/promises';
@@ -59,7 +60,7 @@ try{
  page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
  const style=JSON.parse(await readFile('styles/world.style.json','utf8'));
  style.sources.stationMajor.data={type:'FeatureCollection',features:[]};
- await page.route('**/world.style.json*',route=>route.fulfill({json:style}));
+ await installStyleFixture(page,base,style);
  await page.route('https://openrailwaymap.app/**',route=>{
   const m=/^\/([^/]+)\/(\d+)\/(\d+)\/(\d+)$/.exec(new URL(route.request().url()).pathname);
   if(!m)return route.fallback();

@@ -1,3 +1,5 @@
+import {styleFixture} from './style-fixture.mjs';
+import {isLoopbackHttp} from './browser-policy.mjs';
 import {pmtilesFixtureResponse} from '../pmtiles-browser-fixture.mjs';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -46,6 +48,8 @@ export async function installEmptyMapProviders(context, base, {firstParty = 'fix
   if (!['fixture', 'network'].includes(firstParty)) throw new Error(`Unknown first-party fixture mode: ${firstParty}`);
   const style = firstParty === 'fixture' ? JSON.parse(await readFile('styles/world.style.json','utf8')) : null;
   if (style) style.sources.stationMajor.data={type:'FeatureCollection',features:[]};
+  const fixture = style && styleFixture(await readFile('styles/index.html','utf8'),style);
+  if (fixture) assert.ok(isLoopbackHttp(base),'Synthetic styles require a loopback origin');
   const renderer = firstParty === 'network' ? new Map() : rendererAssets ?? await rendererFixture(base);
   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==','base64');
   if (firstParty === 'fixture') {
@@ -61,8 +65,9 @@ export async function installEmptyMapProviders(context, base, {firstParty = 'fix
       // A deployment smoke test must exercise the published style, PMTiles
       // client and first-party /data/ responses instead of checkout copies.
       if(firstParty === 'network') return route.continue();
+      if(path===new URL(base).pathname)return route.fulfill({contentType:'text/html; charset=utf-8',body:fixture.html});
+      if(path.endsWith('/world.style.json'))return route.fulfill({contentType:'application/json',body:fixture.body});
       if(path.endsWith('/major-stations.geojson'))return route.fulfill({json:{type:'FeatureCollection',features:[]}});
-      if(path.endsWith('/world.style.json'))return route.fulfill({json:style});
       const reference=emptyReferenceFixture(path);if(reference)return route.fulfill(reference);
       if(path.includes('/data/polar/'))return route.fulfill({status:404,body:''});
       if(path.includes('/data/'))return route.fulfill({json:{tiles:[],features:[],countries:{}}});

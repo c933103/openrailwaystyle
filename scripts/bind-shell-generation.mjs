@@ -37,6 +37,10 @@ export function bindEntryIntegrity(html, manifest) {
   // The style preload starts from markup before app.mjs. Its own fetch and
   // both application attempts must use the same integrity bytes.
   html=html.replace(/(<script id="startup-style" data-style-url="([^"]+)")/,(_,prefix,url)=>prefix+' data-style-integrity="'+sri(url.split('?')[0])+'"');
+  // A preload without the integrity metadata of the eventual script
+  // cannot be reused by the browser. Preserve the conditional discovery.
+  html=html.replace(/(<script id="startup-(?:terrain|renderer)-preload" data-href="([^"]+)")/g,
+    (_,prefix,url)=>prefix+' data-preload-integrity="'+sri(url.split('?')[0])+'"');
   return html;
 }
 
@@ -100,7 +104,7 @@ export async function verifyShellGeneration(root) {
   // Remove only the generated metadata and rebuild to check tampering with
   // preload/script/CSS pins or the relative import-map integrity table.
   const stripped=html.replace(/\n<script type="importmap" id="atlas-shell-integrity">[^<]*<\/script>/,'')
-    .replace(/ (?:integrity|data-style-integrity)="sha256-[A-Za-z0-9+/=]+"/g,'');
+    .replace(/ (?:integrity|data-style-integrity|data-preload-integrity)="sha256-[A-Za-z0-9+/=]+"/g,'');
   assert.equal(bindEntryIntegrity(stripped,manifest),html,'Shell entry integrity metadata mismatch');
   const worker=await readFile(join(root,'sw.js'),'utf8');
   assert.ok(worker.includes('const BOUND_GENERATION = '+JSON.stringify(token)+';'),'Worker generation mismatch');

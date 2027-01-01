@@ -1,3 +1,4 @@
+import {styleFixture} from './checks/style-fixture.mjs';
 // Fast, repeatable UI integration checks: actual app, MapLibre, CSS and DOM;
 // empty provider responses isolate layout/state from live tile availability.
 // The existing live WebGL suite still checks real map data without overrides.
@@ -16,6 +17,7 @@ import {createControlsSettlementTrace,armControlsSettlementProbe,readControlsSet
 const base=(process.env.MAP_BASE_URL||'http://127.0.0.1:4173/').replace(/\/?$/,'/');
 const style=JSON.parse(await readFile('styles/world.style.json','utf8'));
 style.sources.stationMajor.data={type:'FeatureCollection',features:[]};
+const fixture=styleFixture(await readFile('styles/index.html','utf8'),style);
 const renderer=await rendererFixture(base);
 const painterProbeSource=await readFile(new URL('./diagnostics/controls-painter-probe.mjs',import.meta.url));
 const browser=await launchBrowser({headless:true,...(process.env.BROWSER_PATH?{executablePath:process.env.BROWSER_PATH}:{}),args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
@@ -56,7 +58,8 @@ await context.route('**/*',async route=>{
   if(url.href.startsWith(base)){
     if(url.href===base+'__controls-painter-probe.mjs')return fulfill({contentType:'text/javascript',body:painterProbeSource});
     if(path.endsWith('/major-stations.geojson'))return fulfill({json:{type:'FeatureCollection',features:[]}});
-    if(path.endsWith('/world.style.json'))return fulfill({json:style});
+    if(path===new URL(base).pathname)return fulfill({contentType:'text/html; charset=utf-8',body:fixture.html});
+    if(path.endsWith('/world.style.json'))return fulfill({contentType:'application/json',body:fixture.body});
     const reference=emptyReferenceFixture(path);if(reference)return fulfill(reference);
     if(path.includes('/data/polar/'))return fulfill({status:404,body:''});
     if(path.includes('/data/'))return fulfill({json:{tiles:[],features:[],countries:{}}});

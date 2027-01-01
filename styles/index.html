@@ -75,15 +75,18 @@
       }
       if (relief) document.head.append(Object.assign(document.createElement('link'), {
         rel:'preload', as:'script', href:document.getElementById('startup-terrain-preload').dataset.href,
+        integrity:document.getElementById('startup-terrain-preload').dataset.preloadIntegrity || '',
       }));
     })();
   </script>
-  <script id="startup-renderer-preload">
+  <script id="startup-renderer-preload" data-href="vendor/maplibre-gl-5.24.0-atlas.14.js">
     // Only preload MapLibre for the legacy entry. The normal entry waits for
     // renderer selection so WebGL-disabled browsers never download it.
     if (document.documentElement.dataset.flatEntry !== 'staged') {
+      const rendererHint = document.getElementById('startup-renderer-preload');
       document.head.append(Object.assign(document.createElement('link'), {
-        rel:'preload', as:'script', href:'vendor/maplibre-gl-5.24.0-atlas.14.js',
+        rel:'preload', as:'script', href:rendererHint.dataset.href,
+        integrity:rendererHint.dataset.preloadIntegrity || '',
       }));
     }
   </script>

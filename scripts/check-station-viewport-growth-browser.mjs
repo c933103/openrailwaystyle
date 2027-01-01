@@ -1,3 +1,4 @@
+import {styleFixture} from './checks/style-fixture.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -46,11 +47,8 @@ style.layers.find(l=>l.id===label).source=source;
 let failureCount=0;
 const server=createServer((req,res)=>{
  const path=new URL(req.url,'http://127.0.0.1/').pathname;
- if(path==='/world.style.json'){
-  if(provider)style.sources[source].url=origin+'/station-med-fixture.json';
-  else style.sources[source]={type:'vector',tiles:[origin+'/'+layer+'/{z}/{x}/{y}'],minzoom:12,maxzoom:16};
-  return res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify(style));
- }
+ if(path==='/')return res.writeHead(200,{'content-type':'text/html; charset=utf-8'}).end(fixture.html);
+ if(path==='/world.style.json')return res.writeHead(200,{'content-type':'application/json'}).end(fixture.body);
  if(path==='/station-med-fixture.json')return res.writeHead(200,{'content-type':'application/json'}).end(
   JSON.stringify({tilejson:'3.0.0',minzoom:6,maxzoom:8,tiles:[origin+'/'+layer+'/{z}/{x}/{y}']}));
  if(path.startsWith('/'+layer+'/')){
@@ -66,6 +64,9 @@ const server=createServer((req,res)=>{
 });
 await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
+if(provider)style.sources[source].url=origin+'/station-med-fixture.json';
+else style.sources[source]={type:'vector',tiles:[origin+'/'+layer+'/{z}/{x}/{y}'],minzoom:12,maxzoom:16};
+const fixture=styleFixture(await readFile(root+'/index.html','utf8'),style);
 let browser;
 const results=[];
 try{
