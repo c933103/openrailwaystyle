@@ -1,0 +1,23 @@
+{
+  "generated": "2027-01-01T12:04:17.171Z",
+  "oldestSource": "2026-12-28T21:21:02Z",
+  "newestSource": "2027-01-01T11:49:50Z",
+  "lines": 290804,
+  "tiles": 1540,
+  "tileBytes": 12014340,
+  "zooms": [
+    4,
+    9
+  ],
+  "source": "extract",
+  "complete": true,
+  "extract": {
+    "index": "20270101T115139Z-53133690862",
+    "regions": 175,
+    "missingRegions": [],
+    "waysWithoutGeometry": 0
+  },
+  "query": "way[railway~\"^(rail|narrow_gauge)$\"][usage=branch][!service] and way[railway=subway][!service], from the assembled Geofabrik extracts",
+  "license": "ODbL-1.0",
+  "description": "OpenStreetMap operating branch lines (usage=branch) for zooms 4–6 and metro lines (railway=subway) for zooms 7–9, excluding tracks with explicit positive lifecycle flags."
+}
