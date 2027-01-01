@@ -1,6 +1,7 @@
 // Actual WebGL Atlas entry and rail fixture. No requests reach public map providers.
 import assert from 'node:assert/strict';
-import {launchBrowser,isLoopbackHttp} from './browser.mjs';
+import {launchBrowser} from './browser.mjs';
+import {isLoopbackHttp} from './browser-policy.mjs';
 import {installEmptyMapProviders,emptyReferenceFixture} from './browser-renderer-fixture.mjs';
 import {center,linePoint,railwayFixture} from './checks/rail-snapshot-fixture.mjs';
 import {createServer} from 'node:http';
