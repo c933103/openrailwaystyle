@@ -80,11 +80,12 @@ try{
     return this.family.replaceAll('"','')==='Atlas Probe'?call.then(x=>gate.then(()=>x)):call;
    };
    window.realFrames=[];
-   const proto=CanvasRenderingContext2D.prototype,clear=proto.fill=proto.fillText,stroke=proto.stroke;
+   const proto=CanvasRenderingContext2D.prototype;
+   const {fillText,stroke}=proto;
    const begin=proto.beginPath,move=proto.moveTo,line=proto.lineTo;
    const map=ctx=>ctx.canvas.classList.contains('atlas-flat-preview');
    window.onAtlasFixtureFrame=()=>{realFrames.push({t:performance.now(),text:[],strokes:0,lines:[]});};
-   proto.fillText=function(s,x,y,...args){if(map(this)&&realFrames.length&&[wording,'Atlas Fixture'].includes(s))realFrames.at(-1).text.push([s,x,y,this.font,this.measureText(s).width]);return fill.call(this,s,x,y,...args)};
+   proto.fillText=function(s,x,y,...args){if(map(this)&&realFrames.length&&[wording,'Atlas Fixture'].includes(s))realFrames.at(-1).text.push([s,x,y,this.font,this.measureText(s).width]);return fillText.call(this,s,x,y,...args)};
    proto.beginPath=function(...args){if(map(this))this.fixturePath=[];return begin.apply(this,args)};
    proto.moveTo=function(...args){if(map(this))this.fixturePath?.push(['move',...args]);return move.apply(this,args)};
    proto.lineTo=function(...args){if(map(this))this.fixturePath?.push(['line',...args]);return line.apply(this,args)};
