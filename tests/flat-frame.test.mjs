@@ -77,3 +77,39 @@ test('station growth counts only selected layers and distinguishes complete-empt
   assert.equal(measure({selected:[med,curated],complete:['stationMed','stationMajor'],allowFeature:mask}),1.8);
   assert.equal(measure({selected:[med],complete:[],allowFeature:mask}),1);
 });
+
+test('each full opaque background replaces the frame once, even on return to an empty view',()=>{
+  const camera={width:800,height:640,zoom:15};
+  const draw=compileFlatFrame([{id:'paper',type:'background',paint:{'background-color':'#f2f1e9'}}]);
+  for (const scale of [1,1.25,2,3]){
+    const calls=[];
+    const ctx={canvas:{width:800*scale,height:640*scale},globalAlpha:1,globalCompositeOperation:'source-over',filter:'none',
+      getTransform:()=>({a:scale,b:0,c:0,d:scale,e:0,f:0}),save(){},restore(){},
+      clearRect(){calls.push('clear');},fillRect(){calls.push('fill');}};
+    for(const zoom of [15,12.5,6]){
+      draw(ctx,{...camera,zoom},new Map());
+      assert.deepEqual(calls.splice(0),['fill']);
+    }
+  }
+});
+
+test('uncovered, translucent and filtered frames still clear before painting',()=>{
+  const camera={width:96,height:72,zoom:14};
+  const bg={id:'any',type:'background',paint:{'background-color':'#335577'}};
+  for(const [layers,state,expected] of [
+    [[],{},0],[[{...bg,layout:{visibility:'none'}}],{},0],[[{...bg,minzoom:15}],{},0],
+    [[{...bg,paint:{'background-pattern':'x'}}],{},0],
+    [[{...bg,paint:{'background-color':'rgba(50,50,50,.4)'}}],{},1],
+    [[{...bg,paint:{...bg.paint,'background-opacity':.6}}],{},1],
+    [[bg],{globalAlpha:.8},1],[[bg],{globalCompositeOperation:'lighter'},1],
+    [[bg],{filter:'blur(2px)'},1],[[bg],{canvas:{width:120,height:120}},1],
+    [[bg],{getTransform:()=>({a:1,b:0,c:0,d:1,e:1,f:1})},1],
+  ]){
+    const calls=[];
+    const ctx={canvas:{width:96,height:72},globalAlpha:1,globalCompositeOperation:'source-over',filter:'none',
+      getTransform:()=>({a:1,b:0,c:0,d:1,e:0,f:0}),save(){},restore(){},
+      clearRect(){calls.push('clear');},fillRect(){calls.push('fill');},...state};
+    compileFlatFrame(layers)(ctx,camera,new Map());
+    assert.deepEqual(calls,expected?['clear','fill']:['clear']);
+  }
+});

@@ -73,6 +73,37 @@ async function check(flat, interruptAtlas=false) {
       });
       await page.waitForFunction(()=>!document.querySelector('#map-status').classList.contains('error'));
     }
+    if(flat){
+      // Observe the compositor, not drawing callbacks. Reading the live 2D
+      // context can itself clear the stale frame on affected Chromium builds.
+      const railPixels=async()=>{
+        const {x,y,width,height}=await canvas.boundingBox();
+        const image=await page.screenshot({clip:{x:Math.round(x+width/2)-12,
+          y:Math.round(y+height/2)-100,width:24,height:64}});
+        return page.evaluate(async raw=>{
+          const bmp=await createImageBitmap(new Blob([Uint8Array.from(raw)],{type:'image/png'}));
+          const target=document.createElement('canvas');
+          target.width=bmp.width;target.height=bmp.height;
+          const ctx=target.getContext('2d');ctx.drawImage(bmp,0,0);bmp.close();
+          const p=ctx.getImageData(0,0,target.width,target.height).data;
+          let n=0;
+          for(let i=0;i<p.length;i+=4)if(p[i+2]-p[i]>90&&p[i+2]-p[i+1]>45)n++;
+          return n;
+        },[...image]);
+      };
+      const move=async c=>{
+        await page.evaluate(([lng,lat])=>{location.hash='15/'+lat+'/'+lng;},c);
+        await page.waitForFunction(lng=>Math.abs(Number(document.querySelector('#map').dataset.flatCenter?.split(',')[0])-lng)<1e-6,c[0]);
+        await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true)))));
+      };
+      assert.ok(await railPixels()>140,'fixture tracks must be visible before leaving');
+      await move([center[0]-.12,center[1]]);
+      assert.equal(await railPixels(),0,'no previous rail pixels in an empty view');
+      await page.evaluate(()=>{window.railLabels.clear();window.railBadge=false;});
+      await move(center);
+      await page.waitForFunction(()=>window.railBadge&&window.railLabels.has('Atlas Test Station'));
+      assert.ok(await railPixels()>140,'rail pixels must return with their features');
+    }
     const box=await canvas.boundingBox();
     for (const [coordinate,object] of [[center,'node/1'],[linePoint,'way/10']]){
       const [x,y]=flat?flatCamera({center,zoom:15,width:box.width,height:box.height}).project(coordinate):

@@ -11,6 +11,19 @@ function paintExpression(layer, name) {
   return normalizePropertyExpression(layer.paint?.[name] ?? spec.default, spec);
 }
 
+// A full opaque first layer is itself the replacement for the previous
+// frame. Clearing and then immediately overwriting the whole surface can
+// leave the old frame visible on accelerated Canvas when no geometry follows.
+// Never use this shortcut for a partial, filtered or translucent backdrop.
+function replacesSurface(context,camera,color,opacity) {
+  if (opacity!==1 || color.a!==1 || context.globalAlpha!==1 ||
+      context.globalCompositeOperation!=='source-over' ||
+      (context.filter!=null && context.filter!=='none')) return false;
+  const t=context.getTransform?.();
+  return t && t.b===0 && t.c===0 && t.e===0 && t.f===0 &&
+    t.a*camera.width>=context.canvas.width && t.d*camera.height>=context.canvas.height;
+}
+
 // Prepare one ordered style for repeat frames. The application owns data
 // loading, permissions, style mutations and the lifetime of decoded tiles.
 // Recompile after style changes. Unsupported visible layers are surfaced,
@@ -155,7 +168,9 @@ export function compileFlatFrame(layers, {compileGeometry = compileFlatGeometryS
     if(stationGrowthFrame)stationGrowth=stationGrowthFrame(stationGrowth);
     context.save();
     try {
-      context.clearRect(0,0,camera.width,camera.height);
+      const first=ordered[0];
+      const startsWithBackground=first?.type==='background' && first.visibleAt(styleZoom);
+      if (!startsWithBackground) context.clearRect(0,0,camera.width,camera.height);
       for (const layer of ordered) {
         if (!layer.visibleAt(styleZoom)) continue;
         const {id,type,source,geometry} = layer;
@@ -164,8 +179,12 @@ export function compileFlatFrame(layers, {compileGeometry = compileFlatGeometryS
         if (type === 'background') {
           context.save();
           try {
-            context.globalAlpha *= layer.opacity.evaluate(global);
-            context.fillStyle = layer.color.evaluate(global).toString();
+            const opacity=layer.opacity.evaluate(global), color=layer.color.evaluate(global);
+            if (layer===first && !replacesSurface(context,camera,color,opacity)) {
+              context.clearRect(0,0,camera.width,camera.height);
+            }
+            context.globalAlpha *= opacity;
+            context.fillStyle = color.toString();
             context.fillRect(0,0,camera.width,camera.height);
           } finally { context.restore(); }
           draws = 1;
