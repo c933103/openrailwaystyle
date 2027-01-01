@@ -1,0 +1,37 @@
+{
+  "generated": "2027-01-01T12:20:53.563Z",
+  "complete": true,
+  "tags": true,
+  "crossings": 1445632,
+  "road": 1112895,
+  "pedestrian": 332737,
+  "onMinorTracksOnly": 695581,
+  "tramCrossings": {
+    "road": 104774,
+    "pedestrian": 102368
+  },
+  "trackLinks": {
+    "track": 1326270,
+    "mixed": 1910,
+    "other": 103206,
+    "unlinked": 14246,
+    "unknown": 0
+  },
+  "tiles": 27014,
+  "tileBytes": 22999860,
+  "oldestSource": "2026-12-28T21:21:02Z",
+  "newestSource": "2027-01-01T11:49:50Z",
+  "source": "OpenStreetMap via the Geofabrik extracts",
+  "query": "railway nodes tagged level_crossing, crossing, tram_level_crossing or tram_crossing; minor: only on tram, light rail, funicular, miniature, service or street-running tracks",
+  "license": "ODbL-1.0",
+  "description": "OpenStreetMap railway and tram crossings at grade. Road and pedestrian totals include tram-specific tags. A marker does not establish access or operation.",
+  "extract": {
+    "index": "20270101T115139Z-53133690862",
+    "regions": 175,
+    "missingRegions": [],
+    "read": 5669000,
+    "railwayWays": 4223368,
+    "crossings": 1445632,
+    "outsideWorldBoxes": 0
+  }
+}
