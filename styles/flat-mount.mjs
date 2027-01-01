@@ -243,10 +243,12 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     recoveryWake=Boolean(recoveryWake||reconnect);
     schedule();
   }
-  let paintedStationGrowth=1,previousGrowthAt;
+  let paintedStationGrowth=1,previousGrowthAt,previousGrowthTarget;
   function animateStationGrowth(target){
     const now=performance.now();
-    paintedStationGrowth=nextStationGrowth(paintedStationGrowth,target,previousGrowthAt==null?16:now-previousGrowthAt);
+    paintedStationGrowth=nextStationGrowth(paintedStationGrowth,target,
+      previousGrowthAt==null?16:now-previousGrowthAt,previousGrowthTarget);
+    previousGrowthTarget=target;
     if(paintedStationGrowth!==target){previousGrowthAt=now;schedule();}
     else previousGrowthAt=undefined;
     return paintedStationGrowth;
