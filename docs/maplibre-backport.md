@@ -36,7 +36,7 @@ is installed by the application on its own painter instance. It does not change
 these bounded distribution repairs.
 
 The shared `backportMapLibre524` helper checks both hashes and the unique
-replacement count. Only the exact upstream, atlas.3–atlas.7, atlas.9–atlas.13 distributions are accepted. Unknown, altered, truncated, already-current or unexpected output fails closed. The result is deterministic and is not an opaque checked-in
+replacement count. Only the exact upstream, atlas.3–atlas.7, atlas.9–atlas.14 distributions are accepted. Unknown, altered, truncated, already-current or unexpected output fails closed. The result is deterministic and is not an opaque checked-in
 binary. Generated vendor files remain uncommitted. A successful build removes
 the obsolete original JavaScript artifact from reused output directories.
 
@@ -56,6 +56,14 @@ the obsolete original JavaScript artifact from reused output directories.
 | Original `src/source/geojson_worker_source.ts` | `ede54a37fe4e9a5ba5a80941127ed5942d0d9d77ad921af3138c46d488b3cb14` |
 | Original `src/util/dom.ts` | `185a0ae3e1f09e40d3cfa2b40fa863be7b814526cea45479e89e38545c932364` |
 | Original distribution source map | `a09ebdfe7d8a259b7c67a470caa2d4e57d31262bc99020ec41983d3325fa9901` |
+
+If an existing WebGL install goes offline just after worker activation,
+the staged Canvas-first shell may not have fetched atlas.15 yet. The
+application looks for verified renderer inputs in its own committed
+scope and generation before older numeric shell caches. It upgrades
+the retained atlas.14 bytes locally and requires the exact atlas.15
+digest before running them. A new Canvas-only installation does not
+need to download either WebGL asset.
 
 The existing MapLibre licence file and distribution licence notices are retained.
 The attribution fix is by Salman Aljardan (@0xKirisame), via MapLibre GL JS

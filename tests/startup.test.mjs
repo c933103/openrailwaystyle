@@ -588,22 +588,29 @@ for (const tampered of [false,true]) test(`an interrupted update ${tampered?'rej
   } finally {result.dom.window.close();}
 });
 
-for (const tampered of [false,true]) test(`an interrupted update ${tampered?'rejects altered':'upgrades genuine'} cached atlas.14`,async()=>{
+for (const bound of [false,true]) for (const tampered of [false,true]) test(`an interrupted ${bound?"bound":"numeric"} update ${tampered?'rejects altered':'upgrades genuine'} cached atlas.14`,async()=>{
   const scope='https://example.org/openrailwaystyle/';
   const genuine=restoreAtlas14(legacyDistributions.find(library=>library.sourceSha256).patchedBody);
   const previous=tampered?Buffer.concat([genuine,Buffer.from(' ')]):genuine;
   const requests=[];
-  const caches={keys:async()=>['atlas-shell-136'],open:async()=>({match:async url=>{
-    if(url===scope)return new Response(html,{headers:{'content-type':'text/html'}});
-    requests.push(url);
-    if(url===scope+'vendor/maplibre-gl-5.24.0-atlas.14.js')
-      return new Response(previous,{headers:{'content-type':'text/javascript'}});
-    const library=legacyDistributions.find(library=>!library.sourceSha256&&new URL(library.target,scope).href===url);
-    return library?new Response(library.body,{headers:{'content-type':library.target.endsWith('.css')?'text/css':'text/javascript'}}):undefined;
-  }})};
-  const result=await start({cacheOnlyLibraries:caches});
+  const version='startup--g'+'1'.repeat(64),key=base=>'atlas-bound-shell-v1:'+encodeURIComponent(base)+':'+version;
+  const own=bound?key(scope):'atlas-shell-136';
+  const opened=[];
+  const caches={keys:async()=>[key(scope+'other/'),key(scope).replace(/1$/,'2'),own],open:async name=>{
+    opened.push(name);
+    return {match:async url=>{
+      if(url===scope)return new Response(html,{headers:{'content-type':'text/html'}});
+      requests.push(url);
+      if(url===scope+'vendor/maplibre-gl-5.24.0-atlas.14.js')
+        return new Response(previous,{headers:{'content-type':'text/javascript'}});
+      const library=legacyDistributions.find(library=>!library.sourceSha256&&new URL(library.target,scope).href===url);
+      return library?new Response(library.body,{headers:{'content-type':library.target.endsWith('.css')?'text/css':'text/javascript'}}):undefined;
+    }};
+  }};
+  const result=await start({cacheOnlyLibraries:caches,assetQuery:bound?'?v='+version:''});
   try {
     assert.equal(result.maps.length,tampered?0:1);
+    assert.deepEqual([...new Set(opened)],[own],'only the correct scope and generation is consulted');
     assert.ok(requests.includes(scope+'vendor/maplibre-gl-5.24.0-atlas.14.js'),'previous first-party URL was looked up');
     if(!tampered)assert.deepEqual(result.errors,[]);
     assert.equal(result.scriptLoads.filter(url=>url.startsWith('blob:')).length,tampered?1:2);

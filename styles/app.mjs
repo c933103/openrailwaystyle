@@ -125,11 +125,20 @@ async function cachedLegacyLibrary(name) {
   }[name];
   if (!library || !window.caches || !window.crypto?.subtle) return null;
   try {
-    const names = (await window.caches.keys()).filter(key => /^atlas-shell-\d+$/.test(key));
+    const scope = new URL('./', import.meta.url).href;
+    const keys = await window.caches.keys();
+    const names = keys.filter(key => /^atlas-shell-\d+$/.test(key));
     names.sort((a,b) => Number(b.split('-').at(-1)) - Number(a.split('-').at(-1)));
+    // A Canvas-first worker can activate before this page ever fetches
+    // the new optional renderer. It migrates verified older inputs into
+    // this scope's bound cache and removes the old cache on activation.
+    // Check that committed generation first, never one from another tab,
+    // subpath or pending update. Still verify every input and output below.
+    const bound = 'atlas-bound-shell-v1:' + encodeURIComponent(scope) + ':' + assetVersion;
+    if (/--g[a-f0-9]{64}$/.test(assetVersion) && keys.includes(bound)) names.unshift(bound);
     for (const key of names) {
       const cache = await window.caches.open(key);
-      if (!await cache.match(new URL('./', import.meta.url).href)) continue;
+      if (!await cache.match(scope)) continue;
       const urls = [...(name === 'maplibre-js' ? [new URL(MAPLIBRE_BACKPORT.target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas14Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas13Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas12Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas11Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas10Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas9Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas7Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas6Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas5Target, import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.4.js', import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.3.js', import.meta.url).href] : []),
         new URL(library.local, import.meta.url).href, library.url];
       for (const url of urls) {
