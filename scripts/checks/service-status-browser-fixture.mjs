@@ -35,7 +35,7 @@ export async function checkServiceStatusBrowser(browser,root) {
   const open=async()=>{
    await page.goto(base+'?mode=service&relief=0&serviceWidth=frequency&frequencyPeriod=peak&peakPhase=am#12/0/0',{waitUntil:'domcontentloaded'});
    await page.waitForSelector('body[data-map-ready="true"]');
-   await page.evaluate(async()=>window.statusMap=(await import(document.querySelector('script[type="module"]').src)).map);
+   await page.evaluate(async()=>window.statusMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map);
    await page.locator('#service-data-status summary').click();
   };
   await open();

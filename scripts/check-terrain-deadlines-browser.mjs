@@ -40,7 +40,7 @@ try {
   });
   await page.goto(base + '?relief=0&inactive=0&transport=0#13/0.55/0', {waitUntil: 'domcontentloaded'});
   await page.waitForFunction(() => document.body.dataset.mapReady === 'true', null, {timeout: 60000});
-  await page.evaluate(async () => {window.testMap = (await import(document.querySelector('script[type="module"]').src)).map;});
+  await page.evaluate(async () => {window.testMap = (await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;});
   const draw = async lat => {
     await page.evaluate(lat => {
       document.querySelector('[data-draw="line"]').click();

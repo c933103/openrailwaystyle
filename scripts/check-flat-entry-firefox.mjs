@@ -782,7 +782,7 @@ try {
         const tap=async()=>{await send('touchStart',[pt]);await send('touchEnd');};
         const read=async()=>page.evaluate(async ({off,box,pt})=>{
           if(!off){
-            const {map}=await import(document.querySelector('script[type=module]').src);
+            const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
             const anchor=map.unproject([pt.x-box.x,pt.y-box.y]);
             return {z:map.getZoom(),anchor:[anchor.lng,anchor.lat],moving:map.isMoving()};
           }
@@ -815,7 +815,7 @@ try {
         assert.equal((await read()).z,after.z,'touch hold must not zoom');
         const bearing=() => page.evaluate(async off=>{
           if(off)return JSON.parse(localStorage.getItem('atlas_view')).b;
-          const {map}=await import(document.querySelector('script[type=module]').src);
+          const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
           return map.getBearing();
         },off);
         const b0=await bearing(), twist=(angle)=>Array.from({length:2},(_,i)=>{
@@ -990,7 +990,7 @@ try {
         await page.waitForSelector('body[data-map-ready=true]',{timeout:20000,state:'attached'});
         assert.equal(await page.locator('#map').evaluate(el=>el.classList.contains('detail-2')),true);
         const restored=await page.evaluate(async()=>{
-          const {map}=await import(document.querySelector('script[type=module]').src);
+          const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
           return {zoom:map.getZoom(),lng:map.getCenter().lng,lat:map.getCenter().lat};
         });
         assert.ok(Math.abs(restored.zoom-10)<0.02&&Math.abs(restored.lng-121.56)<0.002&&Math.abs(restored.lat-25.04)<0.002);
@@ -1197,7 +1197,7 @@ try {
       for(const group of standardControls.groups.slice(0,3))for(const button of group.buttons)assert.notEqual(button.icon,'none');
       const stationLink=id=>page.locator(`#detail-content a[href="https://www.openstreetmap.org/node/${id}"]`);
       const originalStationPoint=await waitUntil(page,async()=>{
-        const {map}=await import(document.querySelector('script[type=module]').src);
+        const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
         const features=map.queryRenderedFeatures().filter(f=>f.layer?.id==='station-fixture-dots');
         const match=features.find(f=>f.id===7), neighbour=features.find(f=>f.id===8);
         if(!match||neighbour?.properties.name!==match.properties.name)return null;
@@ -1231,7 +1231,7 @@ try {
       const decoy=await page.evaluate(async location=>{
         const c=document.querySelector('canvas.atlas-flat-preview'),r=c.getBoundingClientRect();
         const v=JSON.parse(localStorage.getItem('atlas_view'));
-        const {flatCamera}=await import(new URL('flat-camera.mjs',document.querySelector('script[type=module]').src));
+        const {flatCamera}=await import(new URL('flat-camera.mjs',document.querySelector('script[type="module"][src^="app.mjs?"]').src));
         const [x,y]=flatCamera({center:v.c,zoom:v.z,width:r.width,height:r.height,bearing:v.b??0}).project(location);
         const spot=[r.left+x,r.top+y];
         if(document.elementFromPoint(...spot)!==c)throw new Error('Neighbour click is not over the Canvas');

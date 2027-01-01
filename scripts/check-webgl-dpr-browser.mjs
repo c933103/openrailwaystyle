@@ -44,7 +44,7 @@ try{
   });
   await page.goto(base+'?mode=infrastructure&language=en&detail=0&relief=0&inactive=0&transport=0&destinations=0&constraints=0#15/'+center[1]+'/'+center[0]);
   await page.waitForSelector('body[data-map-ready="true"]');
-  await page.evaluate(async()=>{window.testMap=(await import(document.querySelector('script[type="module"]').src)).map;});
+  await page.evaluate(async()=>{window.testMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;});
   await page.waitForFunction(()=>testMap.queryRenderedFeatures({layers:['infrastructure-tracks']}).some(f=>f.properties.id==='10-0'));
   await page.evaluate(()=>{window.dprCalls=0;const set=testMap.setPixelRatio.bind(testMap);testMap.setPixelRatio=v=>{dprCalls++;return set(v)};});
   if(await page.locator('#controls').isVisible())await page.locator('#collapse').click();
@@ -54,7 +54,7 @@ try{
     return{scale:map.getPixelRatio(),dpr:devicePixelRatio,width:innerWidth,css:[m.clientWidth,m.clientHeight],backing:[c.width,c.height],
       center:map.getCenter().toArray(),zoom:map.getZoom(),bearing:map.getBearing(),pitch:map.getPitch(),calls:dprCalls,
       tracks:map.queryRenderedFeatures({layers:['infrastructure-tracks']}).map(f=>f.properties.id),
-      version:document.querySelector('script[type="module"]').src.match(/\?v=(.*)$/)?.[1]};
+      version:document.querySelector('script[type="module"][src^="app.mjs?"]').src.match(/\?v=(.*)$/)?.[1]};
   });
   const settled=async (name,detail,dpr,prior)=>{
     try{

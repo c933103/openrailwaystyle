@@ -58,7 +58,7 @@ async function open(renderer,viewport,holds=[]) {
  const pane=page.locator(selector);
  await pane.waitFor({timeout:12000});
  if(renderer==='webgl')await page.evaluate(async()=>{
-  window.fixtureMap=(await import(document.querySelector('script[type="module"]').src)).map;
+  window.fixtureMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;
   window.__atlasFrameTimes=[];
   window.fixtureMap.on('render',()=>{if(window.__atlasRecord)window.__atlasFrameTimes.push(performance.now());});
  });

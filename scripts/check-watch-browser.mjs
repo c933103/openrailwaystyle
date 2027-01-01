@@ -10,7 +10,7 @@ try {
   await installEmptyMapProviders(context,root+'/');
   await page.goto(root+'/?ui=watch&mode=service&relief=0#15/22.405/113.98',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.body.dataset.mapReady==='true',{},{timeout:60000});
-  await page.evaluate(async()=>{window.testMap=(await import(document.querySelector('script[type="module"]').src)).map;});
+  await page.evaluate(async()=>{window.testMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;});
   await mkdir('browser-review',{recursive:true});
   for(const size of [192,240,280]){
     await page.setViewportSize({width:size,height:size});
@@ -64,7 +64,7 @@ try {
   assert.equal(await page.locator('.maplibregl-ctrl-scale').isVisible(),true,'ordinary phones retain their visible scale');
   for(const selector of ['[data-draw="line"]','[data-measure="distance"]']){
     const state=await page.evaluate(async selector=>{
-      const map=(await import(document.querySelector('script[type="module"]').src)).map;
+      const map=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;
       document.querySelector(selector).click();const before=map.doubleClickZoom.isEnabled();
       const watch=document.getElementById('watch-layout');watch.checked=true;watch.dispatchEvent(new Event('change'));
       const after=map.doubleClickZoom.isEnabled(),pressed=document.querySelector(selector).getAttribute('aria-pressed');

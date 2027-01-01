@@ -99,7 +99,7 @@ try{
   currentCase={provider,zoom,background,action:'cold load'};
   await page.goto(`${base}?mode=infrastructure&background=${background}&language=en&detail=${detail}&stations=1&relief=0&inactive=0&trackCounts=0&transport=0&destinations=0&constraints=0#${zoom}/${position[1]}/${position[0]}`);
   await page.waitForSelector('body[data-map-ready="true"]',{timeout:60000});
-  await page.evaluate(async()=>{window.stationMap=(await import(document.querySelector('script[type="module"]').src)).map});
+  await page.evaluate(async()=>{window.stationMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map});
  };
  const check=async()=>{
   const report=await ready();

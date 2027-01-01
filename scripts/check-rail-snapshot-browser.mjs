@@ -64,7 +64,7 @@ async function check(flat, interruptAtlas=false) {
       await page.waitForFunction(()=>window.railBadge&&[...window.railLabels].join(' ').includes('Atlas Test Station'));
     } else {
       await page.waitForSelector('body[data-map-ready="true"]');
-      await page.evaluate(async()=>{window.railMap=(await import(document.querySelector('script[type="module"]').src)).map;});
+      await page.evaluate(async()=>{window.railMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;});
       await page.waitForFunction(()=>{
         const map=window.railMap;
         return map.queryRenderedFeatures().some(f=>f.source==='stations'&&f.layer.type==='symbol'&&f.properties.atlas_name==='Atlas Test Station') &&

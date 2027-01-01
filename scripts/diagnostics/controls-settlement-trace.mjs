@@ -42,7 +42,7 @@ export function armControlsSettlementProbe(page, base, timeout = 2000) {
   const deadline = Date.now() + timeout;
   return boundedRead(() => page.evaluate(async ({base, deadline}) => {
     const {installControlsPainterProbe} = await import(base + '__controls-painter-probe.mjs');
-    const {map} = await import(document.querySelector('script[type="module"]').src);
+    const {map} = await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     if (Date.now() >= deadline) return {unavailable: true, reason: 'late-probe-setup'};
     const probe = installControlsPainterProbe(map, {guard: false});
     globalThis.__atlasControlsSettlementProbe = probe;

@@ -45,7 +45,7 @@ async function checkNamedEmptyTiles(){
     });
     await page.goto(base+'?mode=infrastructure&language=en&relief=0&inactive=0&transport=0&destinations=0&constraints=0#7/30.55/114.4',{waitUntil:'domcontentloaded'});
     await page.waitForSelector('body[data-map-ready="true"]',{timeout:90000});
-    await page.evaluate(async()=>{const map=(await import(document.querySelector('script[type="module"]').src)).map;
+    await page.evaluate(async()=>{const map=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;
       await Promise.race([new Promise(resolve=>map.loaded()?resolve():map.once('idle',resolve)),new Promise(resolve=>setTimeout(resolve,30000))]);});
     // Longer than the first provider retry delay: a rejected tile would repeat.
     await page.waitForTimeout(7000);
@@ -144,7 +144,7 @@ try {
   // MapLibre can initialize even when its stylesheet failed. Validate only
   // required library responses now, before unrelated z14/recovery checks.
   const libraryAssets=await requiredLibraries?.assertReady();
-  await page.evaluate(async()=>{window.fixtureMap=(await import(document.querySelector('script[type="module"]').src)).map;});
+  await page.evaluate(async()=>{window.fixtureMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;});
   // Negative control: the former generic TileJSON fallback must fail in the
   // real client. This archive is not attached to the map or its error state.
   if(process.env.MAP_BASE_URL)await page.route('https://fixture.invalid/invalid.pmtiles',route=>route.fulfill({json:{tilejson:'3.0.0',minzoom:0,maxzoom:16,tiles:['https://fixture.invalid/{z}/{x}/{y}']}}));
@@ -197,7 +197,7 @@ try {
   requests.trackDependencies.length=0;
   await page.goto(base+'?mode=infrastructure&language=en&relief=0&inactive=0&transport=0&destinations=0&constraints=0#14/30.55/114.4',{waitUntil:'domcontentloaded'});
   await page.waitForSelector('body[data-map-ready="true"]',{timeout:90000});
-  await page.evaluate(async()=>{window.fixtureMap=(await import(document.querySelector('script[type="module"]').src)).map;});
+  await page.evaluate(async()=>{window.fixtureMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;});
   await page.waitForFunction(()=>window.fixtureMap.loaded(),null,{timeout:60000});
   const dependencySnapshot=()=>{
     const urls=[...requests.trackDependencies],byDataset={};

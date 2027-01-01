@@ -239,7 +239,7 @@ try{
  const start=worlds[0];
  await page.goto(origin+'/?mode=infrastructure&relief=0&inactive=0&labels=0&trackCounts=0&destinations=0&constraints=0#'+z+'/'+start.center[1]+'/'+start.center[0],{waitUntil:'domcontentloaded'});
  if(!canvas)await page.evaluate(async()=>{
-  const app=await import(document.querySelector('script[type="module"]').src);
+  const app=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
   Object.defineProperty(window,'densityFixtureMap',{get:()=>app.map});
  });
  for(const w of worlds){

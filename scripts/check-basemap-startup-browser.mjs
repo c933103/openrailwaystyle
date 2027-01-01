@@ -48,7 +48,7 @@ try {
       if(background==='map'){
         // Await the import once. Playwright polls the predicate's truthiness
         // and can accept a Promise that eventually resolves to false.
-        const entry=await page.evaluateHandle(()=>import(document.querySelector('script[type=module]').src));
+        const entry=await page.evaluateHandle(()=>import(document.querySelector('script[type="module"][src^="app.mjs?"]').src));
         try {
           await page.waitForFunction(({map})=>Boolean(map.style?.tileManagers?.openmaptiles?.getSource()?.loaded()),
             entry,{timeout:15000});

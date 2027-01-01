@@ -57,7 +57,7 @@ try {
       // Supply one mapped station to the actual production click handler.
       // All station-detail and departure rendering remains production code.
       const openStation = async (name = 'Suehirocho', properties = {}, source = 'stationMajor') => page.evaluate(async ({name, properties, source})=>{
-        const {map}=await import(document.querySelector('script[type="module"]').src);
+        const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
         const original=map.queryRenderedFeatures;
         map.queryRenderedFeatures=()=>[{source,kind:'station',layer:{id:'station-major'},
           properties:{name,station:'subway',station_size:'small',...properties},

@@ -156,7 +156,7 @@ try {
   const probe = await open();
   await probe.expectProjection(true);
   const sampleMatrix = await probe.page.evaluate(async () => {
-    const {map} = await import(document.querySelector('script[type="module"]').src);
+    const {map} = await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     const sample = map.unproject;
     const cases = [
       {center:[9.837,46.805],zoom:12.3,pitch:60,bearing:0},   // ordinary terrain-entry camera
@@ -225,12 +225,26 @@ try {
   await other.waitForFunction(()=>document.body.dataset.mapReady === 'true');
   await other.waitForFunction(()=>document.querySelector('#globe-toggle').getAttribute('aria-pressed') === 'false');
   assert.deepEqual(polarRequests, [], 'a Mercator start defers the polar renderer');
-  await other.evaluate(()=>{location.hash='2/0/0';}); // B still auto-switches
-  await other.waitForFunction(()=>document.querySelector('#globe-toggle').getAttribute('aria-pressed') === 'true' &&
-    JSON.parse(localStorage.getItem('atlas_view')||'{}').g === true);
-  // Poll a Boolean. An asynchronous predicate can resolve to false
-  // after Playwright has already accepted the Promise as truthy.
-  const entry = await other.evaluateHandle(() => import(document.querySelector('script[type="module"]').src));
+  // Hold the real lazy import across the projection change. During a
+  // packaged load the temporary module in <head> can precede the entry.
+  // Reading the first module would then import polar-layer.js, not the app.
+  const polarURL = '**/vendor/polar-layer.js*';
+  let resume;
+  const hold = new Promise(resolve => { resume = resolve; });
+  await other.route(polarURL, async route => { await hold; await route.fallback(); });
+  let entryURL;
+  try {
+    await Promise.all([
+      other.waitForRequest(polarURL),
+      other.evaluate(()=>{location.hash='2/0/0';}), // B still auto-switches
+    ]);
+    await other.waitForFunction(()=>document.querySelector('#globe-toggle').getAttribute('aria-pressed') === 'true' &&
+      JSON.parse(localStorage.getItem('atlas_view')||'{}').g === true);
+    entryURL = await other.evaluate(()=>document.querySelector('script[type="module"][src^="app.mjs?"]').src);
+    assert.equal(new URL(entryURL).pathname, new URL('app.mjs',appUrl).pathname);
+  } finally { resume(); }
+  // Poll a Boolean rather than an asynchronous predicate.
+  const entry = await other.evaluateHandle(src => import(src), entryURL);
   try {
     await other.waitForFunction(({map}) => Boolean(map.getLayer('polar-caps')), entry);
   } finally { await entry.dispose(); }

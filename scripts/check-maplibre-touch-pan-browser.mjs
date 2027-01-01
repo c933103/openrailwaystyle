@@ -46,7 +46,7 @@ try {
       {waitUntil: 'domcontentloaded'});
       await page.locator('canvas.maplibregl-canvas').waitFor();
       await page.evaluate(async () => {
-        window.touchPanMap = (await import(document.querySelector('script[type="module"]').src)).map;
+        window.touchPanMap = (await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;
       });
       await page.waitForFunction(() => window.touchPanMap?.isStyleLoaded());
       if (previous) assert.equal(previousRequests, 1, 'must replace exactly one served renderer');

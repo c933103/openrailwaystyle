@@ -19,7 +19,7 @@ try {
   for(const example of examples)for(const width of ['equal','frequency']){
     await page.goto(`${root}/?mode=service&relief=0&serviceWidth=${width}&frequencyPeriod=peak&peakPhase=am#12/${example.lat}/${example.lon}`,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>document.body.dataset.mapReady==='true',{},{timeout:60000});
-    await page.evaluate(async()=>window.testMap=(await import(document.querySelector('script[type="module"]').src)).map);
+    await page.evaluate(async()=>window.testMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map);
     await page.waitForFunction(()=>testMap.areTilesLoaded()&&testMap.isSourceLoaded('serviceRoutes'),{},{timeout:60000});
     const drawn=await page.evaluate(()=>testMap.queryRenderedFeatures({layers:['service-routes']}).map(f=>String(f.properties.id)));
     assert.deepEqual(drawn.filter(id=>!id.startsWith('relation-')),[],`${example.id} (${width}): only OSM route relations are drawn`);

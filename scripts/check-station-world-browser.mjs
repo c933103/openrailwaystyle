@@ -204,7 +204,7 @@ console.log('PASS: Service route colours remain exact through eight overlapping 
 // language style retains runtime entries; a fresh replacement does not.
 await page.goto(`${base}?mode=infrastructure&language=en&stations=1&autoGlobe=0&relief=0&inactive=0&trackCounts=0&transport=0&destinations=0&constraints=0#7/15/15`);
 await page.waitForSelector('body[data-map-ready="true"]',{timeout:60000});
-await page.evaluate(async()=>{window.stationAppMap=(await import(document.querySelector('script[type="module"]').src)).map;});
+await page.evaluate(async()=>{window.stationAppMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;});
 const appReady=async()=>{
  await page.waitForFunction(()=>{
   const map=window.stationAppMap;
@@ -283,7 +283,7 @@ await page.route(root.href+'tiles/**',route=>{
 });
 await page.goto(base+'?mode=infrastructure&language=en&stations=1&autoGlobe=0&relief=0&inactive=0&trackCounts=0&transport=0&destinations=0&constraints=0#7/15/15');
 await page.waitForSelector('body[data-map-ready="true"]',{timeout:60000});
-await page.evaluate(async()=>{window.stationAppMap=(await import(document.querySelector('script[type="module"]').src)).map;});
+await page.evaluate(async()=>{window.stationAppMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;});
 await appReady();
 assert.equal(individual.filter(path=>path.includes('/digests/')).length,1,'one parent digest');
 assert.deepEqual(individual.filter(path=>path.endsWith('.pbf.gz')),[...direct.tiles.keys()].filter(path=>path.includes('/7/')&&path.endsWith('.pbf.gz')),'one visible z7 tile');

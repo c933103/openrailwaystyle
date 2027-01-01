@@ -48,7 +48,7 @@ try{for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]]){
  await page.route(base+'major-stations.geojson**',r=>r.abort());
  await page.goto(base+'?language=en&relief=0&names=0&inactive=0#3/35.681/125',{waitUntil:'domcontentloaded'});
  await page.waitForSelector('body[data-map-ready="true"]',{state:'attached',timeout:90000});
- await page.evaluate(async()=>{window.reviewMap=(await import(document.querySelector('script[type="module"]').src)).map;});
+ await page.evaluate(async()=>{window.reviewMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;});
  // Country labels keep their existing collision priority. Check Tokyo's
  // localized source data independently of placement. The globe band
  // must only place tier-3 candidates.
@@ -78,7 +78,7 @@ try{for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]]){
  }
  await baseline.goto(base+'?language=en&relief=0&names=0&inactive=0#3/35.681/125',{waitUntil:'domcontentloaded'});
  await baseline.waitForSelector('body[data-map-ready="true"]',{state:'attached',timeout:90000});
- await baseline.evaluate(async()=>{window.reviewMap=(await import(document.querySelector('script[type="module"]').src)).map;});
+ await baseline.evaluate(async()=>{window.reviewMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;});
  const count=async(p,center,zoom)=>{
   await p.bringToFront();
   const active=await p.evaluate(({center,zoom})=>{

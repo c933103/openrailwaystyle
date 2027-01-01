@@ -2,7 +2,7 @@
 // Self-contained so Playwright can serialize this function into the page;
 // tests can pass a map double without importing the browser application.
 export async function captureMapRenderState(map) {
-  if (!map) ({map} = await import(document.querySelector('script[type="module"]').src));
+  if (!map) ({map} = await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src));
   const unavailable = [];
   const read = (label, observe) => {
     try {

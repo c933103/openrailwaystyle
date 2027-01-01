@@ -76,7 +76,7 @@ async function load(page, zoom) {
   await page.goto(`${base}?background=satellite&relief=0&stations=0&names=0#${zoom}/35.68/139.76`, {waitUntil: 'domcontentloaded'});
   await page.waitForSelector('body[data-map-ready="true"]', {state: 'attached', timeout: 90000});
   await page.evaluate(async () => {
-    window.imageryMap = (await import(document.querySelector('script[type="module"]').src)).map;
+    window.imageryMap = (await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;
     await new Promise(resolve => { const map = window.imageryMap; if (map.areTilesLoaded()) resolve(); map.on('idle', resolve); setTimeout(resolve, 20000); });
   });
 }
@@ -111,7 +111,7 @@ try {
       },null,{timeout:15000});
       else {
         await page.evaluate(async()=>{
-          window.imageryMap=(await import(document.querySelector('script[type="module"]').src)).map;
+          window.imageryMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;
           const map=window.imageryMap;
           if(!map.areTilesLoaded())await new Promise(resolve=>map.once('idle',resolve));
         });

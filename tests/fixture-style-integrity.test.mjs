@@ -6,6 +6,9 @@ import {packagedMapLibreAssets} from '../scripts/packaged-maplibre-fixture.mjs';
 import {JSDOM} from 'jsdom';
 import {bindEntryIntegrity} from '../scripts/bind-shell-generation.mjs';
 import {styleFixture,installStyleFixture} from '../scripts/checks/style-fixture.mjs';
+import {atlas7ControlPage} from './fixtures/atlas7-control-page.mjs';
+import {restoreAtlas7} from './fixtures/maplibre-historical.mjs';
+import {MAPLIBRE_BACKPORT} from '../styles/map-controls.mjs';
 const local='http://127.0.0.1:4173/atlas/';
 const hash=body=>createHash('sha256').update(body).digest('hex');
 const sri=hex=>'sha256-'+Buffer.from(hex,'hex').toString('base64');
@@ -79,4 +82,23 @@ test('document generation itself requires an explicit loopback base before any o
   for(const base of [local,'http://localhost:8080/','http://[::1]/']){
     assert.ok(styleFixture(base,shell,{}).html.includes('data-style-integrity'));
   }
+});
+
+test('historical globe control pins only the known renderer, including both import URLs and its hint',async()=>{
+  const {target,sha256,atlas7Sha256}=MAPLIBRE_BACKPORT;
+  const current=await readFile(new URL('../styles/'+target,import.meta.url),'utf8');
+  const historical=restoreAtlas7(current);
+  const raw=await readFile(new URL('../styles/index.html',import.meta.url),'utf8');
+  assert.equal(atlas7ControlPage(local,raw,historical),raw);
+  const m={version:'release',files:{...files,[target]:sha256}};
+  const page=bindEntryIntegrity('<head><script id="startup-renderer-preload" data-href="'+target+'"></script>'+
+    '<script type="application/json" id="atlas-shell-manifest">'+JSON.stringify(m)+'</script></head>',m);
+  const old=atlas7ControlPage(local,page,historical);
+  assert.equal(old,page.replace(sha256,atlas7Sha256).replaceAll(sri(sha256),sri(atlas7Sha256)));
+  assert.equal(old.split(sri(atlas7Sha256)).length,4);
+  assert.throws(()=>atlas7ControlPage('https://example.org/',page,historical),/loopback/);
+  assert.throws(()=>atlas7ControlPage(local,page,current));
+  assert.throws(()=>atlas7ControlPage(local,page.replace(sha256,hash('wrong')),historical));
+  assert.throws(()=>atlas7ControlPage(local,page.replace(sri(sha256),sri(hash('other'))),historical));
+  assert.throws(()=>atlas7ControlPage(local,page.replace('atlas-shell-manifest','missing'),historical));
 });

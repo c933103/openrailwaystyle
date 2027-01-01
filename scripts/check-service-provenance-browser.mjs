@@ -28,7 +28,7 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(base + '?mode=service&relief=0&serviceWidth=equal#14/.04/.035', {waitUntil: 'domcontentloaded'});
   await page.waitForSelector('body[data-map-ready="true"]');
-  await page.evaluate(async () => window.provenanceMap = (await import(document.querySelector('script[type="module"]').src)).map);
+  await page.evaluate(async () => window.provenanceMap = (await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map);
   const links = scope => page.locator(`[data-relation-scope="${scope}"] a`).evaluateAll(items => items.map(item => item.href));
   const urls = ids => ids.map(id => `https://www.openstreetmap.org/relation/${id}`);
   const open = async (point, ref, segment) => {

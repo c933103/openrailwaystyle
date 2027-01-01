@@ -248,7 +248,7 @@ const latencies=samples.map(s=>s.latencyMs).sort((a,b)=>a-b);
  try{
   await page.goto(base+'?language=en&relief=0&inactive=0&transport=0&destinations=0&constraints=0#6/35.68/139.75');
   await page.waitForSelector('body[data-map-ready="true"]',{timeout:90000});
-  await evaluate(page,async()=>{window.atlasMap=(await import(document.querySelector('script[type="module"]').src)).map;});
+  await evaluate(page,async()=>{window.atlasMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;});
   for(const mode of ['infrastructure','speed','electrification','control','gauge','loading','axle','owner','service'])for(const zoom of [6,7]){
    checkpoint={phase:'actual Atlas mode',mode,zoom};
    await page.locator(`[data-mode="${mode}"]`).click();

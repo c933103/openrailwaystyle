@@ -77,7 +77,7 @@ try{
   currentCase={area,provider,mode,background,zoom};
   await page.goto(`${base}?fixture=${area}&mode=${mode}&background=${background}&language=en&relief=0&inactive=0&transport=0&destinations=0&constraints=0#${zoom}/${center[1]}/${center[0]}`);
   await page.waitForSelector('body[data-map-ready="true"]',{timeout:60000});
-  await page.evaluate(async()=>{window.referenceMap=(await import(document.querySelector('script[type="module"]').src)).map});
+  await page.evaluate(async()=>{window.referenceMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map});
   await waitUntil(page,railReferenceSettled,undefined,{timeout:60000});
   const report=await page.evaluate(mode=>{
    const map=window.referenceMap,referenceLayer=mode==='infrastructure'?'infrastructure-basemap-reference':'rail-basemap-reference';

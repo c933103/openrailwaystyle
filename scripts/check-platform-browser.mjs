@@ -91,7 +91,7 @@ try{for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]]){
  });
  await page.goto(base+'?mode=infrastructure&relief=0&stations=0&names=0&trackCounts=0&transport=0&destinations=0&constraints=0#18/35.6815/139.7664',{waitUntil:'domcontentloaded'});
  await page.waitForSelector('body[data-map-ready="true"]',{state:'attached',timeout:90000});
- await page.evaluate(async()=>{window.reviewMap=(await import(document.querySelector('script[type="module"]').src)).map;});
+ await page.evaluate(async()=>{window.reviewMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;});
  await settle(()=>window.reviewMap.queryRenderedFeatures({layers:['platform-lengths']}).some(f=>f.properties.ref==='1'));
  if(await page.locator('#controls').isVisible())await page.locator('#collapse').click();const first=await page.evaluate(()=>{const map=window.reviewMap,label=map.queryRenderedFeatures({layers:['platform-lengths']}).find(f=>f.properties.ref==='1'),p=map.project(label.geometry.coordinates);return {x:p.x,y:p.y};});await page.locator('#map canvas').click({position:first});await page.waitForSelector('#details:not([hidden])');assert.ok(!(await page.locator('#detail-content').innerText()).includes('Boarding edge length'));assert.equal(requests,0,'references appear before the length lookup threshold');await page.evaluate(()=>window.reviewMap.jumpTo({zoom:19}));await page.waitForFunction(expected=>document.querySelector('#detail-content').textContent.includes(expected),tileFallback?'≈247 m':'247 m',{timeout:45000});await page.locator('#details-close').click();
  const expectedDetails=tileFallback?'some(f=>f.properties.length_estimated&&Math.round(f.properties.platform_length)===247)':'some(f=>Math.abs(f.properties.platform_length-246.86183810409128)<.001)';
@@ -108,7 +108,7 @@ try{for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]]){
  await page.locator('#collapse').click();await page.screenshot({path:`browser-review/platform-${kind}-imperial.png`});
  if(await page.locator('#controls').isHidden())await page.locator('#controls-open').click();
  await page.evaluate(observePlatformThreshold);
- await page.selectOption('#units','metric');await page.evaluate(async()=>{const {map}=await import(document.querySelector('script[type="module"]').src);map.jumpTo({zoom:18});});
+ await page.selectOption('#units','metric');await page.evaluate(async()=>{const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);map.jumpTo({zoom:18});});
  try{
   await settle(()=>{const features=window.reviewMap.queryRenderedFeatures({layers:['platform-lengths']});return features.some(f=>f.properties.ref==='1')&&features.every(f=>!('platform_length' in f.properties));});
  }catch(error){

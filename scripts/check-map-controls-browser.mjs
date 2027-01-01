@@ -82,7 +82,7 @@ async function waitForMapIdle(){
   const start=Date.now();
   try{
   await settlementTrace.observe('idle-acceptance',()=>waitUntil(page,async()=>{
-    const{map}=await import(document.querySelector('script[type="module"]').src);
+    const{map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     await new Promise(resolve=>{map.once('idle',()=>resolve());map.triggerRepaint();});
     const canvas=map.getCanvas(),container=map.getContainer(),ratio=map.getPixelRatio();
     return map.loaded()&&map.areTilesLoaded()&&!map.isMoving()
@@ -227,7 +227,7 @@ try{
   // Preserve the original failing final sequence: south-pole globe, negative
   // zoom, then resize from desktop to phone. No jump to an easier location.
   await page.setViewportSize({width:1365,height:900});
-  await page.evaluate(async()=>{const{map}=await import(document.querySelector('script[type="module"]').src);map.setProjection({type:'globe'});map.jumpTo({center:[0,-89.5],zoom:6+Math.log2(Math.cos(89.5*Math.PI/180)),bearing:0});});
+  await page.evaluate(async()=>{const{map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);map.setProjection({type:'globe'});map.jumpTo({center:[0,-89.5],zoom:6+Math.log2(Math.cos(89.5*Math.PI/180)),bearing:0});});
   await page.setViewportSize({width:412,height:915});await check('original polar-to-phone regression');
   await mkdir('browser-review',{recursive:true});
   await page.screenshot({path:'browser-review/map-controls-mobile.png'});
