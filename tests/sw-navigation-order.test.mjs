@@ -9,7 +9,7 @@ const response = (token) => new Response(html(token));
 const token = async p => (await (await p).text()).match(/app\.mjs\?v=([\w.-]+)/)?.[1];
 const deferred = () => { let resolve; const promise = new Promise(done => resolve = done); return {promise,resolve}; };
 
-function setup(scope, {clock, asset} = {}) {
+function setup(scope, {clock, asset, observeMatch} = {}) {
   const actions = new Map(), fetches = [], puts = [], plans = [];
   let offline = false, failRequiredFor, failKey, failPrune = false;
   const saved = new Map([
@@ -18,7 +18,11 @@ function setup(scope, {clock, asset} = {}) {
     [scope + 'app.mjs?v=oldest', new Response('asset:oldest')],
   ]);
   const cache = {
-    match: async key => saved.get(String(key))?.clone(),
+    async match(key) {
+      const hit = saved.get(String(key))?.clone();
+      if (observeMatch) return observeMatch(String(key), hit);
+      return hit;
+    },
     put: async (key, res) => {
       key=String(key); puts.push(key);
       if (failKey === key) {
@@ -307,4 +311,67 @@ for (const scope of ['https://atlas.invalid/','https://atlas.invalid/maps/']) {
     assert.equal(await token(again.result),'new');
     assert.ok(!h.cached('app.mjs?v=oldest'));
   });
+}
+
+// Cache Storage preserves the fetch URL on an origin response, unlike a
+// synthetic Response. Model that only for assets from a completed navigation.
+for (const scope of ['https://atlas.invalid/', 'https://atlas.invalid/maps/']) {
+  for (const stop of ['deadline', 'cancel', 'repair']) {
+    test(`warm shell bounds independent alias reads: ${stop} at ${scope}`, async () => {
+      const {clock, timers, advance} = fakeClock();
+      const blocked = deferred(), late = deferred(), controller = new AbortController();
+      const seen = [];
+      let warm = false;
+      const h = setup(scope, {clock, async observeMatch(key, hit) {
+        if (!warm || !hit || key === scope || key === scope + '__versions') return hit;
+        const pin = key.includes('?') ? key : key + '?v=current';
+        Object.defineProperty(hit, 'url', {value:pin});
+        if (key === pin) return hit;
+        seen.push(key);
+        if (seen.length === 1) {
+          blocked.resolve();
+          await late.promise;
+          return undefined;
+        }
+        if (seen.length === 2) return new Response('stale');
+        return hit;
+      }});
+      const first = h.navigation();
+      first.next.resolve(response('current'));
+      assert.equal(await token(first.result), 'current');
+      h.puts.length = h.fetches.length = 0;
+      warm = true;
+      const repeat = h.navigation('./', controller.signal);
+      await repeat.entered.promise;
+      advance(7000);
+      repeat.next.resolve(response('current'));
+      await blocked.promise;
+      await new Promise(resolve => setImmediate(resolve));
+      const overlapping = seen.length > 1;
+      const guarded = timers.size === 1;
+      assert.deepEqual(h.puts, []);
+      if (stop === 'cancel') controller.abort();
+      if (stop === 'deadline') advance(13000);
+      // Always release an unguarded implementation, even on a failed control.
+      if (stop === 'repair' || !guarded) late.resolve();
+      assert.equal(await token(repeat.result), 'current');
+      assert.ok(guarded, 'a held alias escaped the original navigation deadline');
+      assert.ok(overlapping, 'each alias was waiting for the preceding lookup');
+      assert.deepEqual(h.fetches, [scope]);
+      assert.equal(timers.size, 0);
+      if (stop === 'repair') {
+        assert.deepEqual(h.puts, [seen[0], seen[1], scope]);
+      } else {
+        assert.deepEqual(h.puts, []);
+        const retry = h.navigation();
+        retry.next.resolve(response('fresh'));
+        assert.equal(await token(retry.result), 'fresh');
+        const writes = h.puts.length;
+        late.resolve();
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(h.puts.length, writes);
+        assert.deepEqual(await h.versions(), ['fresh', 'current']);
+      }
+    });
+  }
 }

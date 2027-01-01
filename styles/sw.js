@@ -474,9 +474,17 @@ async function writeShellVersion(cache, version, page, needed, {deadline, signal
     throw new Error('Retained shell generation manifest changed');
   const readAsset = async (path, signal) => {
     const url = new URL(path, self.registration.scope), key = url.origin + url.pathname;
-    const saved = await cache.match(versioned(key, version));
+    const pinned = versioned(key, version);
+    const saved = await cache.match(pinned);
     if (saved) {
-      if (!manifest || await matchesShellDigest(saved,manifest[path])) return [key,saved,true];
+      if (!manifest || await matchesShellDigest(saved,manifest[path])) {
+        // A return visit can reuse the current verified pin. Check its plain
+        // alias in this same bounded read, not serially between writes. A
+        // late Cache.match cannot publish repairs after a fallback or abort.
+        const keepPin = current && saved.url === pinned;
+        const keepAlias = keepPin && !signal.aborted && (await cache.match(key))?.url === pinned;
+        return {key, pinned, response: saved, keepPin, keepAlias};
+      }
       if (retained&&!priorManifest) throw new Error('Retained shell version has different bytes: '+path);
     }
     const response = await fetch(versioned(key, version), {cache: 'no-cache', signal});
@@ -489,17 +497,14 @@ async function writeShellVersion(cache, version, page, needed, {deadline, signal
     if (manifest) {
       if (!await matchesShellDigest(response,manifest[path])) throw new Error('Shell generation mismatch: '+path);
     } else await response.clone().arrayBuffer();
-    return [key, response, false];
+    return {key, pinned, response, keepPin: false, keepAlias: false};
   };
   const files = await readShellBefore(deadline, signal => Promise.all(needed.map(path => readAsset(path, signal))), parent);
-  for (const [key, response, alreadyVersioned] of files) {
-    const pinned = versioned(key, version);
-    // A repeat visit should not copy identical shell bytes to storage. Only
-    // the current snapshot may reuse its aliases; transitions and cache misses
-    // still write both names. Unknown/migrated origins still take the safe path.
-    const unchanged = current && alreadyVersioned && response.url === pinned;
-    if (!unchanged) await putRequiredShell(cache, pinned, response, deadline);
-    if (!unchanged || (await cache.match(key))?.url !== pinned) await putRequiredShell(cache, key, response, deadline);
+  // Only reads overlap. Preserve ordered pin/alias writes, quota recovery
+  // and the final navigation commit. New generations still write both names.
+  for (const {key, pinned, response, keepPin, keepAlias} of files) {
+    if (!keepPin) await putRequiredShell(cache, pinned, response, deadline);
+    if (!keepAlias) await putRequiredShell(cache, key, response, deadline);
   }
   // Stage current assets before importing earlier generations. An older
   // cache must not fill an exact current pin before the origin does.
