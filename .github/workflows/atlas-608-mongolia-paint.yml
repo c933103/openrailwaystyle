@@ -238,16 +238,28 @@ jobs:
               with Image.open(p/'paint'/f'{v}-{i}-{frame}.png') as a:
                   assert a.size==(1000,680)
                   return a.convert('RGB')
-          def amber(im,center,rad=14):
+          def marker_ring(im,center,rad=8):
+              # Exact product station-world.mjs:createStationViewPaint(): transparent
+              # centre, #657571 rim, alpha .88 on the fixture plain fill #f2f1e9.
+              # Anti-aliased pixels lie on this foreground/background blend line.
               x,y=center
               pts=[]
+              bg=(242,241,233); fg=(101,117,113)
+              delta=tuple(a-b for a,b in zip(bg,fg))
               for yy in range(round(y-rad),round(y+rad)+1):
                   for xx in range(round(x-rad),round(x+rad)+1):
-                      rr,gg,bb=im.getpixel((xx,yy))
-                      if math.hypot(xx+.5-x,yy+.5-y)<=rad and rr>=230 and 130<=gg<=190 and bb<=80:
-                          pts.append((xx+.5,yy+.5))
-              if not pts:return {'pixels':0,'centroid':None}
-              return {'pixels':len(pts),'centroid':[sum(x for x,y in pts)/len(pts),sum(y for x,y in pts)/len(pts)]}
+                      off=tuple(a-b for a,b in zip(bg,im.getpixel((xx,yy))))
+                      t=sum(a*b for a,b in zip(off,delta))/sum(v*v for v in delta)
+                      r=math.hypot(xx+.5-x,yy+.5-y)
+                      if r<=rad and .15<=t<=1 and max(abs(a-t*b) for a,b in zip(off,delta))<8:
+                          pts.append((xx+.5,yy+.5,r))
+              if not pts:return {'pixels':0,'centroid':None,'sectors':0,'inner':0,'radial':None}
+              cx=sum(a for a,b,r in pts)/len(pts);cy=sum(b for a,b,r in pts)/len(pts)
+              return {'pixels':len(pts),'centroid':[cx,cy],
+                      'sectors':len({int((math.atan2(b-cy,a-cx)+math.pi)*4/math.pi)%8 for a,b,r in pts}),
+                      'inner':sum(r<1.5 for a,b,r in pts),'radial':[min(r for a,b,r in pts),max(r for a,b,r in pts)]}
+          def valid_ring(p,center):
+              return p['pixels']>=24 and p['centroid'] and dist(p['centroid'],center)<=2 and p['sectors']==8 and not p['inner'] and p['radial'][0]>=2.5 and p['radial'][1]<=6.5
           def dist(a,b):return math.hypot(a[0]-b[0],a[1]-b[1])
           def countdiff(a,b,center):
               x,y=center
@@ -260,9 +272,9 @@ jobs:
               for v in variants:
                   rec=r[v,i]; center=rec['expected']; centers[v]=center
                   a=img(v,i); b=img(v,i,'b')
-                  aa=amber(a,center); ab=amber(b,center)
+                  aa=marker_ring(a,center); ab=marker_ring(b,center)
                   paints[v]={'a':aa,'b':ab,'target':center,'stableDiff':countdiff(a,b,center)}
-                  if min(aa['pixels'],ab['pixels'])<12 or not aa['centroid'] or not ab['centroid'] or dist(aa['centroid'],center)>2 or dist(ab['centroid'],center)>2:
+                  if not valid_ring(aa,center) or not valid_ring(ab,center):
                       failures.append([i,v,'marker paint',paints[v]])
                   if aa['centroid'] and ab['centroid'] and dist(aa['centroid'],ab['centroid'])>0.8:
                       failures.append([i,v,'unstable marker'])
@@ -274,7 +286,7 @@ jobs:
               # The separated Tolgoit points must not both have a marker.
               if dist(centers['canonical'],centers['precise'])>30:
                   for v,op in [('canonical','precise'),('precise','canonical')]:
-                      n=amber(img(v,i),centers[op],rad=9)['pixels']
+                      n=marker_ring(img(v,i),centers[op],rad=9)['pixels']
                       paints[v]['wrongMarkerPixels']=n
                       if n:failures.append([i,v,'wrong position marker',n])
               blank=img('blank',i); full=img('precise',i)
@@ -285,7 +297,7 @@ jobs:
                   ink['full_vs_'+v]=countdiff(full,img(v,i),centers['precise'])
                   if ink['full_vs_'+v]<12:failures.append([i,v,'full paint indistinguishable from single-script control',ink['full_vs_'+v]])
               out[i]={'markerPaint':paints,'projectedShift':expected,'rasterShift':actual,'nameControlChangedPixels':ink}
-          (p/'raster-result.json').write_text(json.dumps({'scope':'Amber marker core pixels and source-name dependent raster differences; does not establish per-character font correctness or public provider behavior. Repeated stable-frame controls.','candidate':d['candidate'],'mode':d['reports'][0]['mode'],'results':out,'failures':failures},indent=2)+'\n')
+          (p/'raster-result.json').write_text(json.dumps({'scope':'Exact product hollow grey marker ring pixels and source-name dependent raster differences; does not establish per-character font correctness or public provider behavior. Repeated stable-frame controls.','candidate':d['candidate'],'mode':d['reports'][0]['mode'],'results':out,'failures':failures},indent=2)+'\n')
           print(json.dumps({'results':out,'failures':failures}))
           assert not failures,failures
           PY
