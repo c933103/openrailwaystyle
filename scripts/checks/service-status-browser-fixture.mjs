@@ -1,3 +1,4 @@
+import {installStyleFixture} from './style-fixture.mjs';
 // Actual app/DOM/MapLibre with synthetic service data and no provider egress.
 import assert from 'node:assert/strict';
 import {readFile,mkdir} from 'node:fs/promises';
@@ -15,7 +16,7 @@ export async function checkServiceStatusBrowser(browser,root) {
   style.sources.stationMajor.data={type:'FeatureCollection',features:[]};
   style.sources.serviceRoutes={type:'geojson',data:{type:'FeatureCollection',features:[]}};
   for(const layer of style.layers)if(layer.source==='serviceRoutes')delete layer['source-layer'];
-  await context.route('**/world.style.json*',route=>route.fulfill({json:style}));
+  await installStyleFixture(context,base,style);
   const acquisition=JSON.parse(await readFile(new URL('../../tests/fixtures/service-status.json',import.meta.url),'utf8'));
   const sha=createHash('sha256').update('synthetic OSM snapshot').digest('hex');
   const manifest={schema:3,profiles:['am','pm','offpeak','overnight'],osmSnapshotSha256:sha,acquisition:summarizeServiceAcquisition(acquisition,sha)};
@@ -34,7 +35,7 @@ export async function checkServiceStatusBrowser(browser,root) {
   const open=async()=>{
    await page.goto(base+'?mode=service&relief=0&serviceWidth=frequency&frequencyPeriod=peak&peakPhase=am#12/0/0',{waitUntil:'domcontentloaded'});
    await page.waitForSelector('body[data-map-ready="true"]');
-   await page.evaluate(async()=>window.statusMap=(await import(document.querySelector('script[type="module"]').src)).map);
+   await page.evaluate(async()=>window.statusMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map);
    await page.locator('#service-data-status summary').click();
   };
   await open();

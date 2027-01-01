@@ -16,12 +16,12 @@ await page.addInitScript(()=>{
   HTMLCanvasElement.prototype.getContext=function(kind,options){return original.call(this,kind,/^webgl2?$/.test(kind)?{...options,preserveDrawingBuffer:true}:options);};
 });
 const evaluate=async(fn,arg)=>page.evaluate(async({source,arg})=>{
-  const {map}=await import(document.querySelector('script[type="module"]').src);
+  const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
   return await (0,eval)('('+source+')')(map,arg);
 },{source:fn.toString(),arg});
 async function waitContext(group) {
   await waitUntil(page,async group=>{
-    const {map}=await import(document.querySelector('script[type="module"]').src);
+    const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     return map.queryRenderedFeatures().some(f=>f.layer.id.startsWith('context-'+group+'-')&&f.layer.type==='symbol');
   },group,{timeout:90000});
 }
@@ -55,11 +55,11 @@ try {
     poiClasses:[...new Set(map.querySourceFeatures('openmaptiles',{sourceLayer:'poi'}).map(f=>f.properties.class+':'+f.properties.subclass))],
   }))));
   assert.ok(await evaluate(map=>map.queryRenderedFeatures().some(f=>f.layer.id.startsWith('context-destinations-')&&f.layer.type==='fill')),'destination areas render');
-  await waitUntil(page,async()=>{const {map}=await import(document.querySelector('script[type="module"]').src);return map.queryRenderedFeatures().some(f=>f.layer.id.startsWith('station-'));});
+  await waitUntil(page,async()=>{const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);return map.queryRenderedFeatures().some(f=>f.layer.id.startsWith('station-'));});
   await screenshot('hongkong');
   // A feature panel uses destination semantics, never railway speed/status.
   const point=await evaluate(async map=>{
-    const {contextLayerInteractive}=await import(new URL('./context.mjs',document.querySelector('script[type="module"]').src));
+    const {contextLayerInteractive}=await import(new URL('./context.mjs',document.querySelector('script[type="module"][src^="app.mjs?"]').src));
     const f=map.queryRenderedFeatures().find(f=>f.layer.id.startsWith('context-destinations-')&&contextLayerInteractive(f.layer.id)&&f.geometry.type==='Point'&&map.project(f.geometry.coordinates).x>430);
     if(!f)return null; const p=map.project(f.geometry.coordinates);return [p.x,p.y];
   });
@@ -68,7 +68,7 @@ try {
   assert.match(await page.locator('#detail-content').innerText(),/PASSENGER DESTINATION/);
   await page.locator('#details-close').click();
   const stationPoint=await evaluate(async map=>{
-    const {nearbyTransport}=await import(new URL('./context.mjs',document.querySelector('script[type="module"]').src));
+    const {nearbyTransport}=await import(new URL('./context.mjs',document.querySelector('script[type="module"][src^="app.mjs?"]').src));
     const facilities=map.querySourceFeatures('openmaptiles',{sourceLayer:'poi'}).map(f=>({id:f.id,properties:f.properties,geometry:f.geometry,sourceLayer:'poi'}));
     const station=map.queryRenderedFeatures().find(f=>f.layer.id.startsWith('station-')&&f.geometry.type==='Point'&&map.project(f.geometry.coordinates).x>430&&nearbyTransport(f.geometry.coordinates,facilities,500,map.getZoom()).length);
     if(!station)return null;const p=map.project(station.geometry.coordinates);return [p.x,p.y];
@@ -83,12 +83,12 @@ try {
   await page.locator('#settings-open').click();
   await page.locator('#transport').uncheck();await page.locator('#destinations').uncheck();await page.locator('#constraints').uncheck();
   assert.ok(await evaluate(map=>map.getStyle().layers.filter(l=>l.id.startsWith('context-')).every(l=>l.layout?.visibility==='none')),'both context groups are disabled');
-  await waitUntil(page,async()=>{const {map}=await import(document.querySelector('script[type="module"]').src);return !map.queryRenderedFeatures().some(f=>f.layer.id.startsWith('context-'));});
+  await waitUntil(page,async()=>{const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);return !map.queryRenderedFeatures().some(f=>f.layer.id.startsWith('context-'));});
   assert.ok(await evaluate(map=>map.queryRenderedFeatures({layers:['building-footprints']}).length>0),'ordinary buildings remain visible with destinations disabled');
   await page.locator('#transport').check();await page.locator('#destinations').check();await page.locator('#constraints').check();
   await page.locator('#settings-close').click();
   await page.locator('#language').selectOption('zh-Hant');
-  await waitUntil(page,async()=>{const {map}=await import(document.querySelector('script[type="module"]').src);return map.queryRenderedFeatures().some(f=>f.layer.id.startsWith('context-')&&f.properties.atlas_language==='zh-Hant');});
+  await waitUntil(page,async()=>{const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);return map.queryRenderedFeatures().some(f=>f.layer.id.startsWith('context-')&&f.properties.atlas_language==='zh-Hant');});
   await waitContext('transport');await settleContext();
   console.log('PASS: Hong Kong transport, destination labels/areas, shared language, toggles and inspection');
   // Discover and render every context layer from real worldwide basemap
@@ -153,7 +153,7 @@ try {
       await new Promise(resolve=>{map.once('render',resolve);map.jumpTo({center:s.center,zoom:s.zoom});map.triggerRepaint();});
     },sample);
     await waitUntil(page,async detail=>{
-      const {map}=await import(document.querySelector('script[type="module"]').src);
+      const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
       if(detail)return map.isSourceLoaded('heritageDetail')&&map.querySourceFeatures('heritageDetail',{sourceLayer:'heritage'}).length>0;
       return map.getSource('openmaptiles')&&map.isSourceLoaded('openmaptiles')&&['poi','landuse','aerodrome_label','aeroway','transportation','park','boundary'].some(sourceLayer=>map.querySourceFeatures('openmaptiles',{sourceLayer}).length>0);
     },!!sample.detail,{timeout:120000});
@@ -201,7 +201,7 @@ try {
       await evaluate(async(map,item)=>{await new Promise(resolve=>{map.once('render',resolve);map.jumpTo({center:item.center,zoom:item.zoom});map.triggerRepaint();});},{...candidate,id:target.id});
       try{
         await waitUntil(page,async item=>{
-          const {map}=await import(document.querySelector('script[type="module"]').src);
+          const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
           return map.getSource('openmaptiles')&&map.isSourceLoaded('openmaptiles')&&map.queryRenderedFeatures({layers:[item.id]}).length>0;
         },{id:target.id},{timeout:15000});
         result=await evaluate((map,item)=>({id:item.id,zoom:map.getZoom(),count:map.queryRenderedFeatures({layers:[item.id]}).length}),{id:target.id});

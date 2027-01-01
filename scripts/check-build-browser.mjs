@@ -35,7 +35,7 @@ try {
   await page.goto(base+'?relief=0&inactive=0#3/35/135',{waitUntil:'domcontentloaded'});
   await page.waitForSelector('body[data-map-ready="true"]',{state:'attached',timeout:90000});
   const expected=await page.evaluate(async()=>{
-   const src=document.querySelector('script[type="module"]').src,version=new URL(src).searchParams.get('v');
+   const src=document.querySelector('script[type="module"][src^="app.mjs?"]').src,version=new URL(src).searchParams.get('v');
    const {buildInfo}=await import(new URL(`vendor/tile-labels.js?v=${version}`,src));
    return {version,...buildInfo};
   });

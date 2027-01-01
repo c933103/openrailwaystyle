@@ -44,7 +44,7 @@
       const url = new URL(tag.dataset.styleUrl, document.baseURI);
       if (url.origin !== location.origin) return;
       const controller = new AbortController();
-      const request = Promise.resolve().then(() => fetch(url, {signal: controller.signal}));
+      const request = Promise.resolve().then(() => fetch(url, {signal: controller.signal, integrity: tag.dataset.styleIntegrity || undefined}));
       request.catch(() => {}); // A rejection may precede the entry module.
       const expiry = setTimeout(() => {
         delete tag.takeStyle;
@@ -75,15 +75,18 @@
       }
       if (relief) document.head.append(Object.assign(document.createElement('link'), {
         rel:'preload', as:'script', href:document.getElementById('startup-terrain-preload').dataset.href,
+        integrity:document.getElementById('startup-terrain-preload').dataset.preloadIntegrity || '',
       }));
     })();
   </script>
-  <script id="startup-renderer-preload">
+  <script id="startup-renderer-preload" data-href="vendor/maplibre-gl-5.24.0-atlas.14.js">
     // Only preload MapLibre for the legacy entry. The normal entry waits for
     // renderer selection so WebGL-disabled browsers never download it.
     if (document.documentElement.dataset.flatEntry !== 'staged') {
+      const rendererHint = document.getElementById('startup-renderer-preload');
       document.head.append(Object.assign(document.createElement('link'), {
-        rel:'preload', as:'script', href:'vendor/maplibre-gl-5.24.0-atlas.14.js',
+        rel:'preload', as:'script', href:rendererHint.dataset.href,
+        integrity:rendererHint.dataset.preloadIntegrity || '',
       }));
     }
   </script>
@@ -355,12 +358,56 @@
     {
       const status = document.getElementById('map-status'), loading = status.textContent;
       const message = 'The map could not load. Check your connection and reload the page.';
+      // A failed modulepreload can survive a normal reload,
+      // even when the origin is now serving the matching release. On an
+      // explicit retry refresh only the failed, pinned first-party module.
+      let entry;
+      const offerRetry = src => {
+        const tag = document.getElementById('atlas-shell-manifest');
+        if (!src || !tag || status.querySelector('button')) return;
+        const url = new URL(src, document.baseURI), base = new URL('./', document.baseURI);
+        const {version, files} = JSON.parse(tag.textContent);
+        const path = url.pathname.slice(base.pathname.length);
+        if (url.origin !== location.origin || !url.pathname.startsWith(base.pathname) ||
+            !Object.hasOwn(files,path) || !/\.m?js$/.test(path) ||
+            url.search !== '?v=' + version || url.hash || url.username || url.password) return;
+        const digest = files[path];
+        if (!/^[a-f0-9]{64}$/.test(digest)) return;
+        const integrity = 'sha256-' + btoa(digest.match(/../g).map(x=>String.fromCharCode(parseInt(x,16))).join(''));
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Retry download';
+        button.onclick = async () => {
+          if (button.disabled) return;
+          button.disabled = true;
+          const controller = new AbortController();
+          const deadline = setTimeout(() => controller.abort(), 20000);
+          try {
+            const response = await fetch(url, {cache:'reload', integrity, signal:controller.signal});
+            if (!response.ok) throw new Error('Unavailable');
+            await response.arrayBuffer();
+            if (button.isConnected && !document.body.dataset.mapReady) location.reload();
+          } catch {
+            button.disabled = false;
+            button.textContent = 'Download failed. Try again';
+          } finally { clearTimeout(deadline); }
+        };
+        // Plain reload can reuse the same bad response. Show the action
+        // that refreshes this file, even before the app sets its layout.
+        status.parentElement.dataset.startupRetry = 'true';
+        status.textContent = 'Map download failed. ';
+        status.append(button);
+      };
+      document.getElementById('startup-load-status').offerRetry = offerRetry;
       const report = () => {
         if (document.body.dataset.appStarted) return;
         status.classList.add('error');
+        if (status.querySelector('button')) return;
         status.textContent = message;
+        offerRetry(entry);
       };
       const failed = event => {
+        if (event.target instanceof HTMLScriptElement && event.target.type === 'module') entry = event.target.src;
         if (event instanceof ErrorEvent || event.target instanceof HTMLScriptElement) report();
       };
       const timer = setTimeout(report, 20000);

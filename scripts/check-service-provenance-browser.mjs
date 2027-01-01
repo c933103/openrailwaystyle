@@ -1,3 +1,4 @@
+import {installStyleFixture} from './checks/style-fixture.mjs';
 // Actual app, generated MVTs and MapLibre picking; synthetic map providers only.
 import assert from 'node:assert/strict';
 import {readFile, mkdir} from 'node:fs/promises';
@@ -18,7 +19,7 @@ try {
   const style = JSON.parse(await readFile(new URL('../styles/world.style.json', import.meta.url), 'utf8'));
   style.sources.stationMajor.data = {type: 'FeatureCollection', features: []};
   style.sources.serviceRoutes = {type: 'vector', tiles: [base + 'provenance-tiles/{z}/{x}/{y}'], minzoom: 7, maxzoom: 12};
-  await context.route('**/world.style.json*', route => route.fulfill({json: style}));
+  await installStyleFixture(context,base,style);
   await context.route('**/provenance-tiles/**', route => {
     const key = new URL(route.request().url()).pathname.split('/provenance-tiles/')[1];
     return route.fulfill({contentType: 'application/x-protobuf', body: Buffer.from(tiles.get(key) || [])});
@@ -27,7 +28,7 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(base + '?mode=service&relief=0&serviceWidth=equal#14/.04/.035', {waitUntil: 'domcontentloaded'});
   await page.waitForSelector('body[data-map-ready="true"]');
-  await page.evaluate(async () => window.provenanceMap = (await import(document.querySelector('script[type="module"]').src)).map);
+  await page.evaluate(async () => window.provenanceMap = (await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map);
   const links = scope => page.locator(`[data-relation-scope="${scope}"] a`).evaluateAll(items => items.map(item => item.href));
   const urls = ids => ids.map(id => `https://www.openstreetmap.org/relation/${id}`);
   const open = async (point, ref, segment) => {

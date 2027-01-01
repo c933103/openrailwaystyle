@@ -11,8 +11,8 @@ const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleF
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 page.on('console',m=>{if(m.type()==='error'){console.log('RESOURCE',m.text());if(/DataCloneError|already detached/.test(m.text())) errors.push(m.text());}});
 await page.addInitScript(()=>{const f=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,o){return f.call(this,k,/^webgl2?$/.test(k)?{...o,preserveDrawingBuffer:true}:o);};});
-const evaluate=(fn,arg)=>page.evaluate(async({fn,arg})=>{const {map}=await import(document.querySelector('script[type="module"]').src);return (0,eval)('('+fn+')')(map,arg);},{fn:fn.toString(),arg});
-async function waitLayer(id){await waitUntil(page,async id=>{const {map}=await import(document.querySelector('script[type="module"]').src);return map?.getLayer(id)&&map.queryRenderedFeatures({layers:[id]}).length>0;},id);}
+const evaluate=(fn,arg)=>page.evaluate(async({fn,arg})=>{const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);return (0,eval)('('+fn+')')(map,arg);},{fn:fn.toString(),arg});
+async function waitLayer(id){await waitUntil(page,async id=>{const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);return map?.getLayer(id)&&map.queryRenderedFeatures({layers:[id]}).length>0;},id);}
 async function move(center,zoom){await evaluate((map,{center,zoom})=>map.jumpTo({center,zoom}),{center,zoom});await page.waitForTimeout(1000);}
 async function settledFrame() {
   let stable=0;

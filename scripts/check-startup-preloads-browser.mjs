@@ -1,3 +1,4 @@
+import {styleFixture} from './checks/style-fixture.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -17,11 +18,10 @@ const types = {'.mjs':'text/javascript','.js':'text/javascript','.css':'text/css
 const pin = /\/vendor\/maplibre-gl-[\w.-]+\.js$/;
 const paths = {app:'/app.mjs', style:'/world.style.json', labels:'/vendor/tile-labels.js',
   contour:'/vendor/maplibre-contour.js', archive:'/vendor/pmtiles-4.2.1.js', canvas:'/vendor/flat-browser.js'};
-const hintLine = /  <link rel="(?:preload|modulepreload)"[^>]+href="[^"]+">\n/g;
-const rendererHint = /  <script id="startup-renderer-preload">[\s\S]*?<\/script>\n/g;
-const styleHint = /  <script id="startup-style" data-style-url="world\.style\.json\?v=[\w.-]+">[\s\S]*?<\/script>\n/g;
-const terrainHint = /  <script id="startup-terrain-preload" data-href="vendor\/maplibre-contour\.js\?v=[\w.-]+">[\s\S]*?<\/script>\n/g;
-const control = pageHtml.replace(hintLine,'').replace(rendererHint,'').replace(styleHint,'').replace(terrainHint,'');
+const hintLine = /  <link rel="(?:preload|modulepreload)"[^>]+href="[^"]+"(?: integrity="sha256-[A-Za-z0-9+/=]+")?>\n/g;
+const rendererHint = /  <script id="startup-renderer-preload" data-href="vendor\/maplibre-gl-[\w.-]+\.js"(?: data-preload-integrity="sha256-[A-Za-z0-9+/=]+")?>[\s\S]*?<\/script>\n/g;
+const styleHint = /  <script id="startup-style" data-style-url="world\.style\.json\?v=[\w.-]+"(?: data-style-integrity="sha256-[A-Za-z0-9+/=]+")?>[\s\S]*?<\/script>\n/g;
+const terrainHint = /  <script id="startup-terrain-preload" data-href="vendor\/maplibre-contour\.js\?v=[\w.-]+"(?: data-preload-integrity="sha256-[A-Za-z0-9+/=]+")?>[\s\S]*?<\/script>\n/g;
 assert.equal([...pageHtml.matchAll(styleHint)].length,1,'one early style request');
 assert.equal([...pageHtml.matchAll(hintLine), ...pageHtml.matchAll(styleHint), ...pageHtml.matchAll(terrainHint)].length,5,'keep the application and four common inputs discoverable');
 assert.equal([...pageHtml.matchAll(rendererHint)].length,1,'keep the conditional renderer hint');
@@ -37,15 +37,16 @@ const server = createServer(async (req,res) => {
     sample.push({path,search,stage:'request',at:performance.now()});
     let bytes, type = types[extname(path)];
     const base = `http://127.0.0.1:${server.address().port}/${mode}/`;
-    if(path === '/') {
-      bytes = mode==='control' ? control : pageHtml;
-      type = 'text/html';
-    } else if(path === paths.style) {
+    if(path === '/' || path === paths.style) {
       const data = structuredClone(style);
       const low = Object.values(data.sources).find(source => source.url?.includes('standard_railway_line_low'));
       assert.ok(low,'expected initial world railway source');
       low.url = base+'fixture-tilejson.json';
-      bytes = JSON.stringify(data);
+      const fixture = styleFixture(base,pageHtml,data);
+      if(path === '/') {
+        bytes = mode==='control' ? fixture.html.replace(hintLine,'').replace(rendererHint,'').replace(styleHint,'').replace(terrainHint,'') : fixture.html;
+        type = 'text/html';
+      } else bytes = fixture.body;
     } else if(path === '/fixture-tilejson.json') {
       bytes = JSON.stringify({tilejson:'3.0.0',minzoom:0,maxzoom:8,tiles:[base+'tiles/{z}/{x}/{y}.pbf']});
     } else if(path.startsWith('/tiles/')) {

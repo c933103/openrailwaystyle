@@ -333,7 +333,10 @@ const hasCanvasEntry = html => /<html\b[^>]*\bdata-flat-entry="staged"/i.test(ht
 // optional regional outlines remain a native import in the bundled entry.
 function shellFiles(html) {
   const canvas = hasCanvasEntry(html);
-  const bundled = /<script type="module" src="app\.mjs\?v=[\w.-]+" data-atlas-bundle="1">/.test(html);
+  // The final binder adds the entry digest after packaging. It changes
+  // neither the bundle format nor its native imports. Keep unknown markers
+  // and unrecognised metadata on the complete dependency path.
+  const bundled = /<script type="module" src="app\.mjs\?v=[\w.-]+" data-atlas-bundle="1"(?: integrity="sha256-[A-Za-z0-9+\/]{43}=")?>/.test(html);
   return PRECACHE.filter(path => path !== './' && !(canvas && GL_SHELL.has(path)) &&
     (path !== 'vendor/reference-gzip.js' || /<html\b[^>]*\bdata-atlas-worker-gzip="1"/i.test(html)) &&
     (!REFERENCE_WORKER_FILES.has(path) || hasReferenceWorker(html)) &&

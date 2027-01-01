@@ -18,7 +18,7 @@ import {restoreAtlas7,restoreAtlas9,restoreAtlas10,restoreAtlas11,restoreAtlas12
 // handler is invoked. Assert the DOM before and after a real style reload.
 async function checkAttribution(page) {
   const result = await page.evaluate(async () => {
-    const {map} = await import(document.querySelector('script[type="module"]').src);
+    const {map} = await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
     const control = new maplibregl.AttributionControl({customAttribution:
       '<a href="https://example.org/" onclick="void 0" onfocus="void 0" title="Fixture credit">Fixture credit</a>'});
     map.addControl(control);
@@ -95,7 +95,7 @@ try {
     await page.waitForSelector('body[data-map-ready="true"]',{timeout:60000});
     const libraryAssets=await requiredLibraries.assertReady();
     const actual=await page.evaluate(async()=>{
-      const {map}=await import(document.querySelector('script[type="module"]').src);
+      const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
       const archive=new pmtiles.PMTiles('https://fixture.invalid/test.pmtiles');
       const header=await archive.getHeader();
       return {version:maplibregl.getVersion(),realMap:map instanceof maplibregl.Map,

@@ -15,7 +15,7 @@ try {
     page.on('pageerror',err=>errors.push(err.message));
     await page.goto(base+'?language=ja&relief=0&inactive=0&transport=0&destinations=0&constraints=0#5/30/114');
     const draw=(src,replacement=false)=>page.evaluate(async ({src,replacement})=>{
-        const {map}=await import(document.querySelector('script[type="module"]').src);
+        const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);
         // Atlas can mark the UI ready before MapLibre allows style mutation.
         // Wait in this evaluation so the readiness check and addSource use the same style.
         const deadline=performance.now()+15000;

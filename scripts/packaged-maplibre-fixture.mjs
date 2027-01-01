@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
 export function packagedMapLibreAssets(html){
-  const scripts=[...html.matchAll(/\bhref\s*:\s*['"](vendor\/maplibre-gl-[\w.-]+\.js)['"]/g)];
+  // Current conditional preload and the prior inline literal are both
+  // test inputs. Still reject two competing declarations, even if equal.
+  const scripts=[...html.matchAll(/(?:\bdata-href=|\bhref\s*:\s*)['"](vendor\/maplibre-gl-[\w.-]+\.js)['"]/g)];
   const styles=[...html.matchAll(/\bdata-href=['"](vendor\/maplibre-gl-[\w.-]+\.css)['"]/g)];
   assert.equal(scripts.length,1,'packaged entry must advertise one MapLibre script');
   assert.equal(styles.length,1,'packaged entry must advertise one MapLibre stylesheet');

@@ -63,7 +63,7 @@ try{for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]]){
  try{
  await page.goto(base+'?mode=infrastructure&language=zh-Hant&background=plain&relief=0&stations=0&names=0&inactive=0&trackCounts=0&transport=0&destinations=0&constraints=0#19/35.1167/129.0440',{waitUntil:'domcontentloaded'});
  await waitForMapReady(page, errors);
- await page.evaluate(async platforms=>{window.reviewMap=(await import(document.querySelector('script[type="module"]').src)).map;window.platformGeometries=Object.fromEntries(platforms.map(f=>[f.properties.id,f]));window.platformScreenAnchor=(await import('./platform-length.mjs')).platformScreenAnchor;},platforms);
+ await page.evaluate(async platforms=>{window.reviewMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map;window.platformGeometries=Object.fromEntries(platforms.map(f=>[f.properties.id,f]));window.platformScreenAnchor=(await import('./platform-length.mjs')).platformScreenAnchor;},platforms);
   const requestError=await tcRequest;if(requestError)throw requestError;
   assert.equal(await page.evaluate(stationTcFontReady),false,'initial TC draw must wait for candidate selection, not only map startup');
  }finally{releaseTcFonts();await page.unroute(tcFont,holdTcFont);}

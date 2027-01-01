@@ -55,7 +55,7 @@ try{
    for(const [profile,query,rates] of ['operator-binding','overlap'].includes(variant)?profiles.slice(0,1):profiles){
     await page.goto(base+`?mode=service&serviceWidth=${profile==='equal'?'equal':'frequency'}&${query}&relief=0&transport=0#12/35.68/139.715`,{waitUntil:'domcontentloaded'});
     await page.waitForSelector('body[data-map-ready="true"]',{timeout:60000});
-    await page.evaluate(async()=>window.testMap=(await import(document.querySelector('script[type="module"]').src)).map);
+    await page.evaluate(async()=>window.testMap=(await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src)).map);
     await page.waitForFunction(()=>testMap.areTilesLoaded()&&testMap.queryRenderedFeatures({layers:['service-routes']}).length>0,{},{timeout:60000});
     const actual=await page.evaluate(profile=>testMap.queryRenderedFeatures({layers:['service-routes']}).map(f=>({id:f.properties.id,binding:f.properties.frequency_operator_binding,rate:f.properties['frequency_'+profile],expected:profile==='equal'?3.5:f.properties['frequency_width_'+profile],width:f.layer.paint['line-width']})),profile);
     assert.ok(actual.every(f=>f.id==='relation-10'),'timetable adds no route identity');

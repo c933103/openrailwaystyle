@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {launchBrowser} from './browser.mjs';
-import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
+import {emptyStyleFixture,installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 import {serveAtlasAppFixture} from './atlas-app-browser-fixture.mjs';
 import {MAPLIBRE_BACKPORT} from '../styles/map-controls.mjs';
 import {restoreAtlas7} from '../tests/fixtures/maplibre-historical.mjs';
+import {atlas7ControlPage} from '../tests/fixtures/atlas7-control-page.mjs';
 const digest = b => createHash('sha256').update(b).digest('hex');
 const body = (await readFile('styles/'+MAPLIBRE_BACKPORT.target)).toString('utf8');
 assert.equal(digest(body),MAPLIBRE_BACKPORT.sha256);
@@ -20,13 +21,21 @@ try {
     const ctx=await browser.newContext({viewport:{width:492,height:880},deviceScaleFactor:1,hasTouch:true,serviceWorkers:'block'});
     try {
       await installEmptyMapProviders(ctx,origin);
+      if (name==='released') {
+        // The control is a different build. Pair the pinned historical
+        // script with its own fixture page, never the deployed entry.
+        const {html}=await emptyStyleFixture(origin);
+        const page=atlas7ControlPage(origin,html,bytes);
+        await ctx.route(url=>url.origin===server.origin && url.pathname==='/',
+          r=>r.fulfill({contentType:'text/html; charset=utf-8',body:page}));
+      }
       let loaded=0;
       await ctx.route(origin+MAPLIBRE_BACKPORT.target+'*',r=>{loaded++;return r.fulfill({body:bytes,contentType:'text/javascript'})});
       const page=await ctx.newPage(),errors=[];
       page.on('pageerror',e=>errors.push(e.message));
       await page.goto(origin+'?background=plain&mode=infrastructure&relief=0&trackCounts=0&detail=0&stations=0&names=0&transport=0&destinations=0&constraints=0#4.2/20/20');
       await page.locator('canvas.maplibregl-canvas').waitFor();
-      await page.evaluate(async()=>{const {map}=await import(document.querySelector('script[type="module"]').src);window.motionMap=map;map.setProjection({type:'globe'});});
+      await page.evaluate(async()=>{const {map}=await import(document.querySelector('script[type="module"][src^="app.mjs?"]').src);window.motionMap=map;map.setProjection({type:'globe'});});
       await page.waitForFunction(()=>window.motionMap.isStyleLoaded()&&!window.motionMap.isMoving()&&window.motionMap.cameraHelper.useGlobeControls);
       const tracks=await page.evaluate(()=>{
         const {transform, cameraHelper}=window.motionMap;
