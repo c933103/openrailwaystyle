@@ -226,7 +226,7 @@ export function countTracks(lines, metres, {probe: measured = () => true, debug}
 // the most tracks one cross-section meets, at right angles to a counted
 // track (a siding too: some stations have only those) inside the area every STATION_STEP metres, smoothed over three such
 // sections so a single odd one (a turnout) does not set it, on every level
-// (underground platforms included). zones: [{inside(x, y), groups?}] (groups: the kinds of railway it serves, rail by default). Returns per zone and kind {x, y, tracks, group} at
+// (underground platforms included). zones: [{inside(x, y), groups?, bounds?}] (groups: the kinds of railway it serves, rail by default). Returns per zone and kind {x, y, tracks, group} at
 // the middle of the widest cross-section, or null; among equally wide ones,
 // one where prefer(x, y) holds.
 const STATION_STEP = 20;
@@ -238,9 +238,31 @@ function stationCandidate({service}) {
   if (NOT_AT_STATION.has(service)) return false;
   return !String(service).split(';').some(role => NOT_AT_STATION.has(role.trim().toLowerCase()));
 }
+// Conservative bounds in tile units; include every vertex of every part.
+export function trackBounds(parts) {
+  let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+  for (const part of parts) for (const [x, y] of part) {
+    left = Math.min(left, x); top = Math.min(top, y);
+    right = Math.max(right, x); bottom = Math.max(bottom, y);
+  }
+  return [left, top, right, bottom];
+}
+
 export function stationTracks(lines, zones, metres, {prefer = () => true} = {}) {
   const eligible = lines.map(line => line && stationCandidate(line));
   const probe = PROBE / metres, step = STATION_STEP / metres, cell = probe, samePlace = 0.8 / metres, grid = new Map();
+  // Optional inclusive [minX,minY,maxX,maxY] in the same tile units as
+  // inside(). Cache only within this count: parts can cross tile boundaries.
+  const partBounds = new Map();
+  function disjoint(part, bounds) {
+    if (!bounds) return false;
+    let box = partBounds.get(part);
+    if (!box) {
+      box = trackBounds([part]);
+      partBounds.set(part, box);
+    }
+    return box[2] < bounds[0] || box[3] < bounds[1] || box[0] > bounds[2] || box[1] > bounds[3];
+  }
   lines.forEach((line, index) => {
     if (!eligible[index]) return;
     for (const part of line.parts) for (let i = 1; i < part.length; i++) {
@@ -278,6 +300,9 @@ export function stationTracks(lines, zones, metres, {prefer = () => true} = {}) 
     for (const [index, line] of lines.entries()) {
       if (!eligible[index] || line.group !== group || (zone.takes && !zone.takes(index))) continue;
       for (const part of line.parts) {
+        // Skip whole disconnected parts only. Skipping individual segments
+        // would join non-adjacent probes in the three-section smoothing pass.
+        if (disjoint(part, zone.bounds)) continue;
         const sections = [];
         for (let i = 1; i < part.length; i++) {
           const [ax, ay] = part[i-1], [bx, by] = part[i], length = Math.hypot(bx - ax, by - ay);

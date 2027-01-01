@@ -19,7 +19,7 @@
 //   station has no area, BARE_STATION metres around its point are left.
 import {VectorTile} from '@mapbox/vector-tile';
 import Pbf from 'pbf';
-import {connectors, countTracks, shareLines, stationGroup, stationTracks, stubs, trackLines, unitMetres} from './track-count.mjs';
+import {connectors, countTracks, shareLines, stationGroup, stationTracks, stubs, trackBounds, trackLines, unitMetres} from './track-count.mjs';
 export const COUNT_LAYER = 'atlas_track_counts';
 export const COUNT_ZOOM = 14;
 const BARE_STATION = 100;   // metres around a station point with no area
@@ -99,7 +99,11 @@ function stationZones(areas, stations, extent, read) {
     }
   }
   for (const area of pieces.values()) {
-    const inside = (x, y) => area.some(rings => rings.reduce((n, ring) => n + (insideRing(x, y, ring) ? 1 : 0), 0) % 2 === 1);
+    // Bound every ring of every clipped piece, including neighbours.
+    // Only a rejection filter: holes and overlapping pieces still use parity.
+    const bounds = trackBounds(area.flat());
+    const inside = (x, y) => x >= bounds[0] && y >= bounds[1] && x <= bounds[2] && y <= bounds[3] &&
+      area.some(rings => rings.reduce((n, ring) => n + (insideRing(x, y, ring) ? 1 : 0), 0) % 2 === 1);
     const held = points.filter(p => inside(p.x, p.y));
     for (const p of held) p.inArea = true;
     // Without a station point in the tiles read, taken as holding a surface
@@ -117,7 +121,7 @@ function stationZones(areas, stations, extent, read) {
       for (const own of shared ? names.map(name => above.filter(p => p.name === name)) : [kind]) {
         // Named after its station where it has one name, so the same station
         // found through two overlapping areas still gives one badge.
-        const zone = {inside, surface, stations: own.filter(p => p.own).length, groups: first(own).own ? [group] : [], name: names.length <= 1 ? names[0] : own[0].name};
+        const zone = {inside, bounds, surface, stations: own.filter(p => p.own).length, groups: first(own).own ? [group] : [], name: names.length <= 1 ? names[0] : own[0].name};
         if (shared) shared.zones.push(Object.assign(zone, {shared}));
         zones.push(zone);
       }
@@ -168,7 +172,10 @@ export function countTile({tiles, areas = null, stations = null}, y) {
   const {zones, bare} = stationZones(areas, stations, extent, read), radius = BARE_STATION / metres, dominated = DOMINATED / metres, repeat = REPEAT / metres;
   shareLines(zones, lines, metres);
   // A station with no area: the tracks within BARE_STATION of its point.
-  const circles = bare.filter(st => st.own).map(st => ({inside: (x, y) => Math.hypot(x - st.x, y - st.y) <= radius, groups: [st.group]}));
+  const circles = bare.filter(st => st.own).map(st => ({
+    bounds: [st.x - radius, st.y - radius, st.x + radius, st.y + radius],
+    inside: (x, y) => Math.hypot(x - st.x, y - st.y) <= radius, groups: [st.group],
+  }));
   // The badge is drawn only inside the tile: a widest place inside is
   // preferred, else the badge sits on the tile's edge nearest it.
   const inTile = (x, y) => x >= 0 && y >= 0 && x < extent && y < extent, edge = v => Math.max(0, Math.min(extent - 1, v));
