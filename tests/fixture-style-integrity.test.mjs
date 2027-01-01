@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
+import {packagedMapLibreAssets} from '../scripts/packaged-maplibre-fixture.mjs';
 import {JSDOM} from 'jsdom';
 import {bindEntryIntegrity} from '../scripts/bind-shell-generation.mjs';
 import {styleFixture,installStyleFixture} from '../scripts/checks/style-fixture.mjs';
@@ -50,5 +51,20 @@ test('both conditional script hints carry exactly the eventual script digest',as
       assert.ok(link,key);
       assert.equal(link.integrity,sri(inputs[node.dataset.href.split('?')[0]]),key);
     }
+  }finally{doc.window.close();}
+});
+
+test('renderer discovery follows the conditional hint and rejects competing declarations',async()=>{
+  const html=await readFile(new URL('../styles/index.html',import.meta.url),'utf8');
+  const assets=packagedMapLibreAssets(html);
+  const doc=new JSDOM(html);
+  try{
+    assert.equal(assets.script,doc.window.document.getElementById('startup-renderer-preload').dataset.href);
+    assert.equal(assets.css,doc.window.document.getElementById('maplibre-css').dataset.href);
+    const literal="href:'"+assets.script+"'";
+    const prior=html.replace('data-href="'+assets.script+'"',literal);
+    assert.deepEqual(packagedMapLibreAssets(prior),assets);
+    assert.throws(()=>packagedMapLibreAssets(html+literal),/one MapLibre script/);
+    assert.throws(()=>packagedMapLibreAssets(html.replace(assets.script,'missing.js')),/one MapLibre script/);
   }finally{doc.window.close();}
 });
