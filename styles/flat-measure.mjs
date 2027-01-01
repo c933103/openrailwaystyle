@@ -83,5 +83,18 @@ export function flatMeasureAdapter(canvas, invalidate) {
     }
     ctx.restore();
   }
-  return {map,emit,draw,setCamera(next){camera=next;},marker(next){marker=next;invalidate();}};
+  function setMarker(next) {
+    // Closing any inspector clears the profile, even when there isn't one.
+    // Repaint the canvas only when the visible geographic point changes.
+    if (next == null) {
+      if (marker === null) return;
+      marker = null;
+    } else {
+      const [lng,lat] = next;
+      if (marker && marker[0] === lng && marker[1] === lat) return;
+      marker = [lng,lat];
+    }
+    invalidate();
+  }
+  return {map,emit,draw,setCamera(next){camera=next;},marker:setMarker};
 }

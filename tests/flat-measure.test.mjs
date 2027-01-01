@@ -46,3 +46,56 @@ test('profile marker is painted and clears without a WebGL renderer',()=>{
   adapter.marker(null);adapter.draw(context(out),camera);
   assert.ok(!out.some(([name])=>name==='arc'));
 });
+
+test('ordinary inspector opens and closes cannot repaint an absent profile marker',()=>{
+  let frames=0;
+  const adapter=flatMeasureAdapter(canvas,()=>frames++);
+  adapter.setCamera(camera);
+  for(let i=0;i<4;i++)adapter.marker(null);
+  assert.equal(frames,0);
+  adapter.marker([179.8,0]);
+  adapter.marker(null);
+  adapter.marker(null);
+  assert.equal(frames,2,'show and first clear still repaint');
+  const out=[];
+  adapter.draw(context(out),camera);
+  assert.ok(!out.some(([name])=>name==='arc'));
+});
+
+test('a profile sample is an independent position snapshot, not a pointer event',()=>{
+  let frames=0;
+  const adapter=flatMeasureAdapter(canvas,()=>frames++), point=[179.8,0];
+  adapter.marker(point);
+  point[0]=-179.9;
+  const out=[];
+  adapter.draw(context(out),camera);
+  assert.ok(Math.abs(out.find(([name])=>name==='arc')[1]-250)<1e-9);
+  adapter.marker(point);
+  adapter.marker([...point]);
+  adapter.marker(point);
+  assert.equal(frames,2);
+  point[1]=0.2;
+  adapter.marker(point);
+  assert.equal(frames,3);
+  out.length=0;
+  adapter.draw(context(out),camera);
+  assert.deepEqual(out.find(([name])=>name==='arc').slice(1,3),camera.project(point));
+  adapter.marker(null);
+  adapter.marker(point);
+  assert.equal(frames,5);
+});
+
+test('clearing one overlay does not swallow new measurement data or affect a second map',()=>{
+  let a=0,b=0;
+  const one=flatMeasureAdapter(canvas,()=>a++), two=flatMeasureAdapter(canvas,()=>b++);
+  one.marker([0,0]);
+  two.marker([0,0]);
+  two.marker([0,0]);
+  one.marker(null);
+  one.map.getSource('atlas-measure').setData({features:[]});
+  one.marker(null);
+  assert.deepEqual([a,b],[3,1]);
+  const out=[];
+  two.draw(context(out),camera);
+  assert.ok(out.some(([name])=>name==='arc'));
+});
