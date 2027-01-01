@@ -311,7 +311,10 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       // produce a track count on its own.
       const completeRailHalo = tiles.every(Boolean);
       if (!tiles.some(t => t && tileHasFeatures(t.data))) {
-        return {tiles,areas:[],stations:[],y,atlasCoverage:coverage(completeRailHalo)};
+        // countTile has no lines to count and uses its default extent here.
+        // A missing neighbour is not proof: keep the partial/retry path.
+        if (completeRailHalo) return {emptyRailHalo:true,atlasCoverage:'complete'};
+        return {tiles,areas:[],stations:[],y,atlasCoverage:coverage(false)};
       }
       // One unlocalized physical composite carries both logical layers.
       // Preserve raw names for counting (label-language variants are not

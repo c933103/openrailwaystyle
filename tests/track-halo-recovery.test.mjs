@@ -78,7 +78,7 @@ test('a missing railway neighbour is not proof of a permanently empty track halo
  const m=await measure('empty-rail-neighbour');
  assert.deepEqual([m.first,m.second,m.third],[[],[],[]]);
  assert.deepEqual([m.failed,m.firstCount,m.repeatCount,m.finalCount],[1,9,1,10]);
- assert.deepEqual(m.counts,[[8,0],[9,0]],'one missing input can recover as genuinely empty without fetching station halos');
+ assert.deepEqual(m.counts,[[8,0]],'only the incomplete halo goes to the worker; the successful retry proves emptiness');
 });
 
 test('complete occupied and legitimately empty results still cache without provider traffic',async()=>{
@@ -89,7 +89,7 @@ test('complete occupied and legitimately empty results still cache without provi
  assert.deepEqual(occupied.counts,[[9,9]]);
  assert.deepEqual(empty.first,[]);
  assert.equal(empty.repeatCount,0);
- assert.deepEqual(empty.counts,[[9,0]]);
+ assert.deepEqual(empty.counts,[],'the whole empty view skips worker dispatch');
 });
 
 test('an incomplete track count changes from provisional one to complete two after the neighbour returns',async()=>{
@@ -106,4 +106,60 @@ for(const status of [403,503])test('station counts mark a missing railway neighb
  assert.deepEqual(m.second,[{tracks:2,station:true}]);
  assert.deepEqual(m.third,m.second);
  assert.equal(m.failed,1);
+});
+
+test('a complete empty rail halo needs no worker, even if the worker asset is unavailable', async () => {
+ const protocols={}, requests=[], saved=globalThis.Worker;
+ let workers=0,adapters;
+ globalThis.Worker=class { constructor(){workers++;throw Error('unexpected worker on a blank view');} };
+ try {
+  adapters=installLabelProtocols({addProtocol:(n,fn)=>protocols[n]=fn},{},async url=>{
+   requests.push(new URL(url).pathname);
+   return new Response(new ArrayBuffer(0));
+  },{tileRetries:[]});
+  const load=(x,y,controller=new AbortController())=>protocols.atlastracks({url:`atlastracks://14/${x}/${y}`},controller);
+  const expected=bytes({atlas_track_counts:[]});
+  for (const [x,y] of [[7021,4000],[0,7777],[15612,13000]]) {
+   const start=requests.length;
+   const cancelled=new AbortController();
+   const aborted=assert.rejects(load(x,y,cancelled),{name:'AbortError'});
+   const first=load(x,y);
+   cancelled.abort();
+   await aborted;
+   for (const result of [await first,await load(x,y)]) {
+    assert.equal(result.atlasCoverage,'complete');
+    assert.deepEqual(result.data,expected);
+   }
+   assert.equal(requests.length-start,9);
+  }
+  assert.ok(requests.every(path=>path.includes(rail)));
+  assert.equal(workers,0);
+ }finally{adapters?.dispose();globalThis.Worker=saved;}
+});
+
+test('nonempty bytes only in a neighbour still require worker decoding and station inputs', async () => {
+ const protocols={},saved=globalThis.Worker;let workers=0,adapters,calls=0;
+ globalThis.Worker=class {
+  constructor(){workers++;}
+  terminate(){}
+  postMessage(message){
+   assert.equal(message.tiles.filter(t=>t.data.byteLength).length,1);
+   assert.equal(message.stations.length,9);
+   queueMicrotask(()=>this.onmessage({data:{id:message.id,result:countTile(message,message.y)}}));
+  }
+ };
+ try {
+  adapters=installLabelProtocols({addProtocol:(n,fn)=>protocols[n]=fn},{},async url=>{
+   calls++;
+   const path=new URL(url).pathname;
+   // Valid non-zero payload even though this layer contains no features.
+   const nonzero=bytes({[rail]:[]});
+   assert.ok(nonzero.byteLength>0);
+   return new Response(path.includes(rail)&&path.endsWith('/14/1/5000')?nonzero:new ArrayBuffer(0));
+  },{tileRetries:[]});
+  const out=await protocols.atlastracks({url:'atlastracks://14/0/5000'},new AbortController());
+  assert.equal(out.atlasCoverage,'complete');
+  assert.deepEqual([workers,calls],[1,18]);
+  assert.deepEqual(out.data,bytes({atlas_track_counts:[]}));
+ }finally{adapters?.dispose();globalThis.Worker=saved;}
 });
