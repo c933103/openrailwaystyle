@@ -11,7 +11,7 @@ export const isDeferredFlatTileSource=(_source, revision)=>revision?.tiles?.leng
 // Keep requests tied to the current Canvas viewport and source generation.
 // The caller owns source policy and decoding; an inactive/revoked source must
 // be omitted, and any change of URL, scope, or permissions gets a new revision.
-export function createFlatTileRequests({load, dispose = () => {}, changed = () => {}, concurrency = DEFAULT_FLAT_TILE_CONCURRENCY, now = Date.now, isAuxiliary = () => false}) {
+export function createFlatTileRequests({load, dispose = () => {}, changed = () => {}, concurrency = DEFAULT_FLAT_TILE_CONCURRENCY, now = Date.now, isAuxiliary = () => false, retainOnRevision = () => false}) {
   if (!Number.isInteger(concurrency) || concurrency < 1 || typeof load !== 'function')
     throw new TypeError('Invalid flat tile request options');
 
@@ -52,7 +52,7 @@ export function createFlatTileRequests({load, dispose = () => {}, changed = () =
         });
       } catch (error) {
         if (entry.active) {
-          if (entry.value !== undefined) entry.status='ready';
+          if (entry.value !== undefined&&!entry.variantRefresh) entry.status='ready';
           else {
             entry.failure = flatFailure(error,entry.retries??0,now());
             entry.status = 'failed';
@@ -66,10 +66,12 @@ export function createFlatTileRequests({load, dispose = () => {}, changed = () =
         // Keep drawing the prior bytes while rechecking. Swap only to a
         // complete result; a different or permanent gap must not
         // trade the first partial snapshot for another incomplete snapshot.
-        if(entry.value!==undefined&&value?.atlasCoverage!=='complete'){dispose(value);}
+        if(entry.value!==undefined&&!entry.variantRefresh&&value?.atlasCoverage!=='complete'){dispose(value);}
         else {
           if(entry.value!==undefined)dispose(entry.value);
           entry.value = value;
+          entry.valueRevision=entry.revision;
+          delete entry.variantRefresh;
         }
         delete entry.failure;
         if(!entry.partialRechecked){
@@ -110,12 +112,24 @@ export function createFlatTileRequests({load, dispose = () => {}, changed = () =
       const auxiliary=Boolean(isAuxiliary(source,revision));
       const previous = sources.get(source);
       const existing = previous?.revision === revision ? previous.entries : undefined;
+      const equivalent=previous&&previous.revision!==revision&&retainOnRevision(source,previous.revision,revision);
       const entries = new Map(), positions = new Map();
       for (const {key, canonical, copies} of tiles) {
         if (entries.has(key)) throw new Error('Duplicate flat canonical tile');
         const entry = existing?.get(key) ?? {
           source, revision, canonical, auxiliary, status: 'queued', active: true,
         };
+        // Explicit same-source image variants may display the still-valid
+        // older bitmap until their replacement is available. Never retain
+        // across a provider/revision/permission change. Move ownership so an
+        // obsolete loader cannot dispose the transferred bitmap.
+        const older=equivalent?previous.entries.get(key):null;
+        if(older?.value!==undefined){
+          entry.value=older.value;entry.valueRevision=older.valueRevision;
+          delete older.value;
+          if(entry.valueRevision===revision)entry.status='ready';
+          else entry.variantRefresh=true;
+        }
         entries.set(key, entry);
         positions.set(key, copies);
       }
@@ -136,7 +150,8 @@ export function createFlatTileRequests({load, dispose = () => {}, changed = () =
       for (const [key, entry] of entries) {
         if (entry.value !== undefined) {
           for (const tile of positions.get(key)) ready.push({...entry.value, tile});
-        } else if (entry.failure) failed.push({tile:entry.canonical, error:entry.failure.error});
+        }
+        if (entry.failure) failed.push({tile:entry.canonical, error:entry.failure.error});
       }
       frame.set(source, ready);
       if (failed.length) errors.set(source, failed);

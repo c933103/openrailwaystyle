@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import {FetchSource,EtagMismatch} from 'pmtiles';
 import {createBasemapSourceFactory} from '../styles/basemap-range-source.mjs';
 const namespace={FetchSource,EtagMismatch},signal=()=>new AbortController().signal;
-const response=(status,headers={},data=new ArrayBuffer(1))=>({status,headers:new Headers(headers),body:{cancel:async()=>{}},arrayBuffer:async()=>data});
+const response=(status,headers={},data=new ArrayBuffer(1))=>({status,headers:new Headers(headers),body:new ReadableStream({start(c){c.enqueue(new Uint8Array(data));c.close()}}),arrayBuffer:async()=>data});
 
 test('header-time pause survives body failure and archive replacement, consuming elapsed body time',async()=>{
  let elapsed=0,calls=0;const waits=[];
  const create=createBasemapSourceFactory(namespace,{now:()=>elapsed,wallNow:()=>0,delay:async ms=>{waits.push(ms);elapsed+=ms;},fetcher:async()=>{
-  calls++;if(calls===1)return {...response(206,{'retry-after':'2'}),arrayBuffer:async()=>{elapsed=1500;throw new Error('body failed');}};
+  calls++;if(calls===1)return {...response(206,{'retry-after':'2'}),body:new ReadableStream({pull(c){elapsed=1500;c.error(new Error('body failed'))}},{highWaterMark:0}),arrayBuffer:async()=>{elapsed=1500;throw new Error('body failed');}};
   return response(206);
  }});
  await assert.rejects(create('https://fixture.test/a').getBytes(0,1,signal()),/body failed/);

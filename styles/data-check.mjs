@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261231-link-indicators';
+import {SEARCH_API} from './map-model.mjs?v=20270101-canvas-range-snapshots';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

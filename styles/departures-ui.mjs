@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261231-link-indicators';
-import {withAssetDeadline} from './asset-request.mjs?v=20261231-link-indicators';
+import {clock, trainSchedule} from './departures.mjs?v=20270101-canvas-range-snapshots';
+import {withAssetDeadline} from './asset-request.mjs?v=20270101-canvas-range-snapshots';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

@@ -83,3 +83,12 @@ test('an abort from inside a synchronous read observes both failures and removes
   },undefined,parent.signal),{name:'AbortError'});
   assert.deepEqual(getEventListeners(parent.signal,'abort'),[]);
 });
+
+test('shared assets release the global entry on local eviction and bound zero-weight entries',async()=>{
+ const {createAssetBudget}=await import('../styles/asset-request.mjs');
+ const budget=createAssetBudget(10,2),a=createAssetCache(1,{budget,weight:v=>v}),b=createAssetCache(9,{budget,weight:v=>v});
+ let requests=0;const get=(cache,key,weight)=>cache(key,async()=>{requests++;return weight});
+ await get(a,'a',4);await get(a,'b',3);assert.equal(budget.retainedBytes,3);assert.equal(budget.retainedEntries,1);
+ await get(b,'c',0);await get(b,'d',0);assert.equal(budget.retainedEntries,2);assert.equal(budget.retainedBytes,0);
+ await get(a,'b',3);assert.equal(requests,5);assert.equal(budget.retainedEntries,2);
+});
