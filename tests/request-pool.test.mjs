@@ -247,3 +247,36 @@ test('optional retained evidence can only inspect resident bytes and never resta
   pool.dispose();
   assert.equal(pool.cachedBytes(other),undefined);
 });
+
+test('motion at admission pauses queued and retrying optional work, not a foreground join', async t=>{
+  t.mock.timers.enable({apis:['setTimeout','Date']});
+  const calls=[],start=deferred();let moving=false;
+  const addr=key=>'https://fixture.invalid/'+key;
+  const pool=createRequestPool({concurrency:1,timeout:50,retries:[10],
+    defer:priority=>priority===2&&moving,
+    fetcher:async url=>{
+      const name=url.split('/').at(-1);calls.push(name);
+      if(name==='occupied')return start.promise;
+      if(name==='retry'&&calls.filter(x=>x===name).length===1)return bad(500);
+      return ok(42);
+    }});
+  t.after(()=>pool.dispose());
+  const read=(key,who)=>pool.get(addr(key),who?.signal,{priority:2});
+  const first=read('occupied'),late=read('late'),join=read('shared');
+  const gone=new AbortController(),fg=new AbortController();
+  const drop=assert.rejects(read('gone',gone),{name:'AbortError'});
+  const demote=assert.rejects(pool.get(addr('late'),fg.signal),{name:'AbortError'});
+  moving=true;fg.abort();await demote;
+  start.resolve(ok(1));await first;await tick();
+  t.mock.timers.tick(12000);await tick();
+  assert.deepEqual(calls,['occupied'],'age cannot promote queued work past a current drag');
+  assert.equal(pool.stats().active,0);
+  const visible=pool.get(addr('shared'));
+  await Promise.all([join,visible]);await read('shared');
+  assert.deepEqual(calls,['occupied','shared'],'foreground admission should serve both readers');
+  gone.abort();await drop;moving=false;t.mock.timers.tick(120);await late;
+  const retry=read('retry');await tick();moving=true;t.mock.timers.tick(20);await tick();
+  assert.deepEqual(calls,['occupied','shared','late','retry']);
+  moving=false;t.mock.timers.tick(120);await retry;
+  assert.deepEqual(calls,['occupied','shared','late','retry','retry']);
+});
