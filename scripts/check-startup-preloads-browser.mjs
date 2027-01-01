@@ -42,7 +42,7 @@ const server = createServer(async (req,res) => {
       const low = Object.values(data.sources).find(source => source.url?.includes('standard_railway_line_low'));
       assert.ok(low,'expected initial world railway source');
       low.url = base+'fixture-tilejson.json';
-      const fixture = styleFixture(pageHtml,data);
+      const fixture = styleFixture(base,pageHtml,data);
       if(path === '/') {
         bytes = mode==='control' ? fixture.html.replace(hintLine,'').replace(rendererHint,'').replace(styleHint,'').replace(terrainHint,'') : fixture.html;
         type = 'text/html';

@@ -57,7 +57,7 @@ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4n
 export async function installControlsPainterFixtures(context,base,lifecycle){
  const style=JSON.parse(await readFile('styles/world.style.json','utf8'));
  style.sources.stationMajor.data={type:'FeatureCollection',features:[]};
- const fixture=styleFixture(await readFile('styles/index.html','utf8'),style);
+ const fixture=styleFixture(base,await readFile('styles/index.html','utf8'),style);
  const renderer=await rendererFixture(base),probe=await readFile(new URL('./controls-painter-probe.mjs',import.meta.url));
  await context.addInitScript(()=>{window.pmtiles={Protocol:class{tiles=new Map();tile=async params=>({data:params.type==='json'?{tilejson:'3.0.0',minzoom:0,maxzoom:14,tiles:['pmtiles://fixture/{z}/{x}/{y}']}:new ArrayBuffer(0)});},FetchSource:class{getKey(){return 'fixture';}},PMTiles:class{}};});
  const counts={provider:0,nonempty:0,dem:0,unknown:0};

@@ -1,5 +1,4 @@
 import {styleFixture} from './style-fixture.mjs';
-import {isLoopbackHttp} from './browser-policy.mjs';
 import {pmtilesFixtureResponse} from '../pmtiles-browser-fixture.mjs';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -48,8 +47,7 @@ export async function installEmptyMapProviders(context, base, {firstParty = 'fix
   if (!['fixture', 'network'].includes(firstParty)) throw new Error(`Unknown first-party fixture mode: ${firstParty}`);
   const style = firstParty === 'fixture' ? JSON.parse(await readFile('styles/world.style.json','utf8')) : null;
   if (style) style.sources.stationMajor.data={type:'FeatureCollection',features:[]};
-  const fixture = style && styleFixture(await readFile('styles/index.html','utf8'),style);
-  if (fixture) assert.ok(isLoopbackHttp(base),'Synthetic styles require a loopback origin');
+  const fixture = style && styleFixture(base,await readFile('styles/index.html','utf8'),style);
   const renderer = firstParty === 'network' ? new Map() : rendererAssets ?? await rendererFixture(base);
   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==','base64');
   if (firstParty === 'fixture') {

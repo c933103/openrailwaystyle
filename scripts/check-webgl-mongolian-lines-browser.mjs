@@ -51,7 +51,7 @@ const server=createServer((req,res)=>{
 });
 await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
-const fixture=styleFixture(html,{
+const fixture=styleFixture(origin,html,{
   ...base,sources:{...base.sources,routeFixture:{type:'vector',url:origin+'/route_fixture.json'}},
   layers:[...base.layers,...allRecords.map(layer)],
 });

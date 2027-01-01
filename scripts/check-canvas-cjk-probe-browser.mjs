@@ -45,7 +45,7 @@ const origin='http://127.0.0.1:'+server.address().port;
 for(const [name,layer] of [['stations',station],['railway',tracks]]){
  rawStyle.sources[name]={type:'vector',url:origin+'/fixture-meta/'+layer};
 }
-const fixture=styleFixture(await readFile(join(root,'styles/index.html'),'utf8'),rawStyle);
+const fixture=styleFixture(origin,await readFile(join(root,'styles/index.html'),'utf8'),rawStyle);
 const launch=()=>launchBrowser({engine,executablePath:engine==='firefox'?process.env.FIREFOX_EXECUTABLE:process.env.CHROMIUM_EXECUTABLE,...(engine==='chromium'&&process.env.ATLAS_LOCAL_CHROMIUM?{args:['--no-zygote','--single-process','--in-process-gpu']}: {})});
 const results=[];let browser,version;
 try{

@@ -66,7 +66,7 @@ await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.
 const origin='http://127.0.0.1:'+server.address().port;
 if(provider)style.sources[source].url=origin+'/station-med-fixture.json';
 else style.sources[source]={type:'vector',tiles:[origin+'/'+layer+'/{z}/{x}/{y}'],minzoom:12,maxzoom:16};
-const fixture=styleFixture(await readFile(root+'/index.html','utf8'),style);
+const fixture=styleFixture(origin,await readFile(root+'/index.html','utf8'),style);
 let browser;
 const results=[];
 try{

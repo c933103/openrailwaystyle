@@ -6,7 +6,8 @@ import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {isLoopbackHttp} from './browser-policy.mjs';
 
-export function styleFixture(html, style) {
+export function styleFixture(base, html, style) {
+  assert.ok(isLoopbackHttp(base), 'Synthetic styles require a loopback origin');
   const body = JSON.stringify(style);
   const manifestTag = /(<script type="application\/json" id="atlas-shell-manifest">)([^<]+)(<\/script>)/g;
   const tags = [...html.matchAll(manifestTag)];
@@ -35,7 +36,7 @@ export async function installStyleFixture(target, base, style) {
   const home = new URL(base);
   const file = new URL('world.style.json', home);
   const original = await readFile(new URL('../../styles/index.html', import.meta.url), 'utf8');
-  const {html, body} = styleFixture(original, style);
+  const {html, body} = styleFixture(base, original, style);
   if (html !== original) {
     await target.route(u => u.origin === home.origin && u.pathname === home.pathname,
       route => route.fulfill({contentType:'text/html; charset=utf-8',body:html}));

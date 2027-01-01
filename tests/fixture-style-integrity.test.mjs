@@ -6,6 +6,7 @@ import {packagedMapLibreAssets} from '../scripts/packaged-maplibre-fixture.mjs';
 import {JSDOM} from 'jsdom';
 import {bindEntryIntegrity} from '../scripts/bind-shell-generation.mjs';
 import {styleFixture,installStyleFixture} from '../scripts/checks/style-fixture.mjs';
+const local='http://127.0.0.1:4173/atlas/';
 const hash=body=>createHash('sha256').update(body).digest('hex');
 const sri=hex=>'sha256-'+Buffer.from(hex,'hex').toString('base64');
 const files={'world.style.json':hash('original'),'vendor/a.js':hash('a')};
@@ -15,18 +16,18 @@ const shell=bindEntryIntegrity('<head><script id="startup-style" data-style-url=
 
 test('synthetic style binds the exact response to both startup paths, not unrelated shell files',()=>{
   const style={name:'fixture 車站',sources:{}};
-  const {html,body}=styleFixture(shell,style);
+  const {html,body}=styleFixture(local,shell,style);
   const digest=hash(body);
   assert.deepEqual(JSON.parse(body),style);
   assert.equal(html,shell.replace(files['world.style.json'],digest)
     .replace(sri(files['world.style.json']),sri(digest)));
   assert.notEqual(hash(body+' '),digest);
-  assert.equal(styleFixture('<html></html>',style).html,'<html></html>');
+  assert.equal(styleFixture(local,'<html></html>',style).html,'<html></html>');
 });
 
 test('fixtures reject an inconsistent packaged page and cannot route deployed origins',async()=>{
-  assert.throws(()=>styleFixture(shell.replace('data-style-integrity','data-missing'),{}),/early style/);
-  assert.throws(()=>styleFixture(shell.replace('atlas-shell-manifest','other'),{}),/Missing fixture/);
+  assert.throws(()=>styleFixture(local,shell.replace('data-style-integrity','data-missing'),{}),/early style/);
+  assert.throws(()=>styleFixture(local,shell.replace('atlas-shell-manifest','other'),{}),/Missing fixture/);
   await assert.rejects(installStyleFixture({},'https://example.org/atlas/',{}),/loopback/);
 });
 
@@ -67,4 +68,15 @@ test('renderer discovery follows the conditional hint and rejects competing decl
     assert.throws(()=>packagedMapLibreAssets(html+literal),/one MapLibre script/);
     assert.throws(()=>packagedMapLibreAssets(html.replace(assets.script,'missing.js')),/one MapLibre script/);
   }finally{doc.window.close();}
+});
+
+test('document generation itself requires an explicit loopback base before any override',()=>{
+  for(const base of [undefined,'https://example.org/atlas/','http://example.org/','http://localhost.example.org/']){
+    for(const original of [shell,'<html></html>']){
+      assert.throws(()=>styleFixture(base,original,{}),/loopback origin/);
+    }
+  }
+  for(const base of [local,'http://localhost:8080/','http://[::1]/']){
+    assert.ok(styleFixture(base,shell,{}).html.includes('data-style-integrity'));
+  }
 });

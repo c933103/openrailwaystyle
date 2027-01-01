@@ -17,7 +17,7 @@ import {createControlsSettlementTrace,armControlsSettlementProbe,readControlsSet
 const base=(process.env.MAP_BASE_URL||'http://127.0.0.1:4173/').replace(/\/?$/,'/');
 const style=JSON.parse(await readFile('styles/world.style.json','utf8'));
 style.sources.stationMajor.data={type:'FeatureCollection',features:[]};
-const fixture=styleFixture(await readFile('styles/index.html','utf8'),style);
+const fixture=styleFixture(base,await readFile('styles/index.html','utf8'),style);
 const renderer=await rendererFixture(base);
 const painterProbeSource=await readFile(new URL('./diagnostics/controls-painter-probe.mjs',import.meta.url));
 const browser=await launchBrowser({headless:true,...(process.env.BROWSER_PATH?{executablePath:process.env.BROWSER_PATH}:{}),args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
