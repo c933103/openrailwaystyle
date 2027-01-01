@@ -18,7 +18,7 @@ const invalid = () => new Error('Invalid Atlas rail snapshot');
 // One release pointer on the project's data branch, pinned for this page.
 // Its regional directories and packs are immutable. No arbitrary hosts or tile coordinates in requests
 // to the archive. Verify compressed bytes before bounded decompression.
-export function createRailSnapshot({fetcher=fetch,timeout=12000,now=Date.now}) {
+export function createRailSnapshot({fetcher=fetch,timeout=12000,now=Date.now,defer}) {
   const root = SNAPSHOT_MANIFEST;
   const parents = new ByteCache({maxBytes:12*MiB,maxEntries:6});
   const slices = new ByteCache({maxBytes:8*MiB,maxEntries:128});
@@ -47,7 +47,7 @@ export function createRailSnapshot({fetcher=fetch,timeout=12000,now=Date.now}) {
       return (await readAssetBytes(decoded,16*MiB)).buffer;
     }};
   }
-  const pool = createRequestPool({timeout,now,retries:[],cache:new ByteCache({maxBytes:16*MiB,maxEntries:64}),
+  const pool = createRequestPool({timeout,now,defer,retries:[],cache:new ByteCache({maxBytes:16*MiB,maxEntries:64}),
     fetcher:download});
   let release, retryManifestAt = 0;
   // Derived tiles keep the original bytes until the bounded cache evicts
