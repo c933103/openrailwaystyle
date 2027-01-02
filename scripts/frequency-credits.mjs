@@ -27,6 +27,38 @@ const link=(url,label,rights)=>{
   if(target.unavailable)return escape(text)+' (link unavailable)'+additionalTerms(rights);
   return `<a href="${escape(target.href)}">${escape(text)}</a>`;
 };
+// Entry outcomes and reasons describe different levels of the same inventory.
+// A processed feed is not necessarily usable on any selected OSM section.
+export function describeFrequencyInventory({catalogue_entries:total,counts,reason_codes:reasons}){
+  const labels = new Map([
+    ['compiled','Compiled'], ['no_rail','No rail routes in the feed'],
+    ['non_timetable','Not a timetable'], ['source_alias','Duplicate source'],
+    ['retry_pending','Awaiting retry'], ['excluded','Excluded'], ['failed','Failed'],
+  ]);
+  const valid = n=>Number.isSafeInteger(n)&&n>=0;
+  const addsUp = (values,expected)=>values && typeof values==='object' && !Array.isArray(values)
+    && Object.values(values).every(valid) && Object.values(values).reduce((a,b)=>a+b,0)===expected;
+  if(!valid(total)||!addsUp(counts,total))return 'The catalogue breakdown is unavailable.';
+  const parts = [`Catalogue entries: ${total}. This is not a count of mapped routes.`];
+  for(const [key,label] of labels)if(counts[key])parts.push(`${label}: ${counts[key]}.`);
+  const other = Object.keys(counts).filter(key=>!labels.has(key)).reduce((n,key)=>n+counts[key],0);
+  if(other)parts.push(`Other outcomes: ${other}.`);
+  // Only the statuses counted in countOutcomeReasons have reasons. Earlier
+  // editions may have no breakdown or an obsolete blanket filter. Do not
+  // reinterpret their exclusions as findings about a publisher's terms.
+  const detail = ['excluded','failed','retry_pending','non_timetable','source_alias']
+    .reduce((n,key)=>n+(counts[key]??0),0);
+  if(detail && addsUp(reasons,detail)){
+    const {provider_policy:legacy=0,source_terms_prohibit_derived_use:terms=0,source_access_review:held=0}=reasons;
+    if(legacy+terms<=(counts.excluded??0) && held<=(counts.retry_pending??0)){
+      if(legacy)parts.push(`Earlier country or domain filter: ${legacy} of the exclusions.`);
+      if(terms)parts.push(`Source terms prohibit this use: ${terms} of the exclusions.`);
+      if(held)parts.push(`Access review pending: ${held} of the entries awaiting retry.`);
+    }
+  }
+  return parts.join(' ');
+}
+
 export async function writeFrequencyCredits(summary,gaps,headways,output='styles/frequency-credits.html',options={}){
   const sections=summary.map(f=>{
     const s=f.source;
@@ -35,7 +67,8 @@ export async function writeFrequencyCredits(summary,gaps,headways,output='styles
   const m=headways.source;
   // Timetable wording only while timetable profiles are actually applied.
   const intro=summary.length?`<p>Coverage is partial. The same AM peak, PM peak and off-peak width scale is used worldwide. These are dated weekday schedule/reference profiles, not live departures or a guarantee of service. Unknown and expired profiles are subdued; zero is retained separately. Where directions differ, width uses the lower available directional rate. Listed GTFS windows are configured in each agency's local timezone, not claimed operator peak definitions. Profiles expire at the earlier of feed validity and the 30-day source review interval.</p>`
-    :`<p>Coverage is partial. Route widths by frequency currently come only from the operator's published headways below, as estimates per direction, not live departures or a guarantee of service. No current timetable sections matched this OSM snapshot. Routes without a published headway are subdued.</p>`;
-  const text=`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Service frequency sources · Railway Atlas</title><link rel="icon" href="atlas-icon-192.png?rev=1b3a87900a12" type="image/png" sizes="192x192"><link rel="icon" href="atlas-icon.svg?rev=69d552ce10e7" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="atlas-icon-touch-180.png?rev=3d88aa125da7" sizes="180x180"><meta name="application-name" content="Railway Atlas"><style>body{font:16px/1.5 system-ui;max-width:52rem;margin:auto;padding:1rem;color:#172a35;background:#fafafa}code{overflow-wrap:anywhere}a{color:#005785}section{border-top:1px solid #ccd4d8;margin-top:1.5rem}table{border-collapse:collapse}td,th{padding:.5rem;text-align:left;border-bottom:1px solid #ccd4d8}</style><a href="index.html">Railway Atlas</a><h1>Service frequency sources</h1>${intro}<p>Matching covers the compiled timetable routes in this snapshot. Where the OSM data still match, service details can explain missing or ambiguous route matches and section conflicts. A confirmed route match does not imply an available count for every section and period. A separate published headway may still apply.</p>${sections.join('')}<section><h2>${escape(m.name)}</h2><p>${link(m.url,'Published average headways')}, checked ${escape(m.checked)}. Seventeen audited whole-route profiles on OSM geometry. Estimates from headway ranges; operator AM/PM/non-peak categories have no invented clock windows. Section-specific rows remain unmatched.</p></section><section><h2>Coverage gaps</h2><table><thead><tr><th>Region</th><th>Status</th><th>Reason</th></tr></thead><tbody>${gaps.map(g=>`<tr><td>${escape(g.region)}</td><td>${escape(g.status)}</td><td>${escape(g.reason)}</td></tr>`).join('')}</tbody></table></section></html>\n`;
+    :`<p>Coverage is partial. Route widths by frequency currently come only from the operator's published headways below, as estimates per direction, not live departures or a guarantee of service. No timetable rate is in use in this build. That does not mean trains are absent. Routes without a published headway are subdued.</p>`;
+  const gapsHtml=gaps.map(g=>`<h3>${escape(g.region)}</h3><p><strong>${escape(g.status)}</strong></p><p class="coverage-reason">${escape(g.reason)}</p>`).join('');
+  const text=`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Service frequency sources · Railway Atlas</title><link rel="icon" href="atlas-icon-192.png?rev=1b3a87900a12" type="image/png" sizes="192x192"><link rel="icon" href="atlas-icon.svg?rev=69d552ce10e7" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="atlas-icon-touch-180.png?rev=3d88aa125da7" sizes="180x180"><meta name="application-name" content="Railway Atlas"><style>body{font:16px/1.5 system-ui;max-width:52rem;margin:auto;padding:1rem;color:#172a35;background:#fafafa;overflow-wrap:anywhere}a{color:#005785}section{border-top:1px solid #ccd4d8;margin-top:1.5rem}</style><a href="index.html">Railway Atlas</a><h1>Service frequency sources</h1>${intro}<p>Matching covers the compiled timetable routes in this snapshot. Where the OSM data still match, service details can explain missing or ambiguous route matches and section conflicts. A confirmed route match does not imply an available count for every section and period. A separate published headway may still apply.</p>${sections.join('')}<section><h2>${escape(m.name)}</h2><p>${link(m.url,'Published average headways')}, checked ${escape(m.checked)}. Seventeen audited whole-route profiles on OSM geometry. Estimates from headway ranges; operator AM/PM/non-peak categories have no invented clock windows. Section-specific rows remain unmatched.</p></section><section><h2>Coverage gaps</h2>${gapsHtml}</section></html>\n`;
   await writeFile(output,text);
 }

@@ -414,6 +414,18 @@ inventory rather than per-feed derived archives. Further source/station
 reconciliation and coverage remain tracked in #111. Site maps draw only OSM
 routes, and never draw raw GTFS shape copies.
 
+The credits page and the Service manifest share a coverage explanation.
+Catalogue entries count source records, not routes. Compilation does not
+establish a match on the map. Even a section that still matches can lack
+a usable rate when its profile is missing or expired. A recorded zero
+is usable. The report describes the build, not a live train.
+
+The reason counts below the catalogue totals are subsets, not extra
+entries. They distinguish an older country or domain filter from
+source-specific prohibitions and from access reviews pending a retry.
+When no consistent breakdown is available, the report retains the
+status totals without guessing why a source was excluded.
+
 All entries have inspectable status and a reason code. `excluded` applies
 only to an independently verified ban on this particular application use.
 Website visitor terms do not filter timetable geography. Neither the service
