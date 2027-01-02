@@ -70,20 +70,76 @@ export function contextDescription(properties, sourceLayer) {
   if (sourceLayer === 'transportation' && properties.class === 'ferry') return {group:'transport',label:'Mapped ferry route'};
   return null;
 }
-export function nearbyTransport(origin, features, radius=500, zoom=20) {
-  const result = [], seen = new Set();
-  for (const f of features) {
-    const category = contextCategory(f.properties, f.sourceLayer);
-    if (f.geometry?.type !== 'Point' || category?.group !== 'transport' || category.id === 'port' || (category.local && zoom < category.zoom)) continue;
-    const distance = distanceMetres(origin,f.geometry.coordinates);
-    if (!withinRadius(distance, radius)) continue;
-    // Tile buffers repeat the same feature. Do not merge different terminals
-    // just because their name is identical.
-    const key = `${category.id}:${f.id ?? f.geometry.coordinates.map(n=>n.toFixed(5)).join(',')}`;
-    if (seen.has(key)) continue;
-    seen.add(key); result.push({feature:f,category,distance});
+// A point can be in several already-loaded vector tiles. Both readers
+// expose canonical (not display-world) tile coordinates. Use the half-open
+// tile that contains the point, tolerating roundoff at integral tile edges.
+function ownsPoint(tile,[lng,lat]) {
+  if(!tile)return false;
+  const n=2**tile.z;
+  const cell=t=>Math.floor((t+16*Number.EPSILON)*n);
+  const x=cell((lng+180)/360);
+  return ((x%n)+n)%n===tile.x &&
+    cell((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2)===tile.y;
+}
+
+function occurrenceKey(f,[lng,lat]) {
+  // A tile-local ID can be reused elsewhere, even within 500 m. Collapse
+  // only co-located copies. Without an ID do not infer that two different
+  // names at the same place represent a single facility.
+  const p=f.properties;
+  const id=f.id??[p.class,p.subclass,p.name,p.ref];
+  const x=Math.round(lng*1e8),world=360e8;
+  return JSON.stringify([f.sourceLayer,id,((x%world)+world)%world,Math.round(lat*1e8)]);
+}
+
+function sameProperties(a,b) {
+  if(a===b)return true;
+  const keys=Object.keys(a);
+  return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&a[k]===b[k]);
+}
+
+function eligible(f,zoom) {
+  const category=contextCategory(f.properties,f.sourceLayer);
+  if(category?.group==='transport'&&category.id!=='port'&&(!category.local||zoom>=category.zoom))return category;
+}
+
+export function nearbyTransportResult(origin, features, radius=500, zoom=20) {
+  const points=new Map();
+  for(const f of features){
+    if(f.geometry?.type!=='Point')continue;
+    const xy=f.geometry.coordinates;
+    const distance=distanceMetres(origin,xy);
+    if(!withinRadius(distance,radius))continue;
+    const key=occurrenceKey(f,xy);
+    // Use the most detailed owner. A buffer can fill a gap, but an
+    // arbitrary tile order cannot settle conflicting records of equal rank.
+    const rank=ownsPoint(f.tile,xy)?1+f.tile.z:0;
+    const previous=points.get(key);
+    if(!previous||rank>previous.rank){
+      points.set(key,{feature:f,distance,rank});
+    }else if(rank===previous.rank&&!sameProperties(previous.feature.properties,f.properties)){
+      previous.ambiguous=true;
+      if(eligible(f,zoom))previous.transport=true;
+    }
   }
-  return result.sort((a,b)=>Number(!!a.category.local)-Number(!!b.category.local)||a.distance-b.distance).slice(0,8);
+  const result=[];
+  let conflict=false;
+  for(const [key,{feature,distance,ambiguous,transport}] of points){
+    const category=eligible(feature,zoom);
+    if(ambiguous){
+      if(category||transport)conflict=true;
+      continue;
+    }
+    if(category)result.push({feature,category,distance,key});
+  }
+  const items=result.sort((a,b)=>Number(!!a.category.local)-Number(!!b.category.local)||
+    a.distance-b.distance||(a.key<b.key?-1:a.key>b.key?1:0))
+    .slice(0,8).map(({feature,category,distance})=>({feature,category,distance}));
+  return {items,conflict};
+}
+
+export function nearbyTransport(origin, features, radius=500, zoom=20) {
+  return nearbyTransportResult(origin,features,radius,zoom).items;
 }
 // Small, self-contained pictograms, drawn as vector paths on a 2× canvas.
 // No external sprite service or font glyphs are needed.

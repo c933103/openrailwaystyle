@@ -586,10 +586,13 @@ test('station inspection finds nearby interchanges and facility inspection avoid
     assert.deepEqual(errors,[]);const map=maps[0];map.handlers['style.load']();map.zoom=14;
     const station={source:'stations',sourceLayer:'standard_railway_text_stations',layer:{id:'station-detail-large-names'},properties:{name:'Central',station_size:'large',state:'present'},geometry:{type:'Point',coordinates:[0,0]}};
     const bus={id:123,source:'openmaptiles',sourceLayer:'poi',layer:{id:'context-transport-bus-label'},properties:{name:'Central Bus Interchange',class:'bus',subclass:'bus_station'},geometry:{type:'Point',coordinates:[0.001,0]}};
-    map.sourceFeatures=[bus,bus];map.rendered=[station];
+    const buffer={...bus,tile:{z:14,x:8191,y:8192},properties:{...bus.properties,name:'Buffer name'}};
+    const owner={...bus,tile:{z:14,x:8192,y:8192}};
+    map.sourceFeatures=[buffer,owner,owner];map.rendered=[station];
     map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
     const nearby=window.document.getElementById('nearby-transport');
     assert.match(nearby.textContent,/Central Bus Interchange/);
+    assert.doesNotMatch(nearby.textContent,/Buffer name/);
     assert.match(nearby.textContent,/110 m/);
     assert.match(nearby.textContent,/not verified/);
     assert.equal(nearby.querySelectorAll('li').length,1);
