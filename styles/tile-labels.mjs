@@ -778,7 +778,8 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     }
     const [,url] = /^(?:atlasrail|atlastext):\/\/(https?:\/\/.+)$/i.exec(protocolURL) || [];
     if (!url || !tileCoordinates(url)) return;
-    return pool.retainActive(railProviderTileURL(url, ORM));
+    const address=railProviderTileURL(url, ORM);
+    return snapshot?.retainActive(address) ?? pool.retainActive(address);
   }
   return {axleTile, stationTile, loadingEvidence, sharedSpeedCheck, matchesRecoveredSpeed, trackStage, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose(){snapshot?.dispose();pool.dispose();}};
 }

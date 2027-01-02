@@ -178,9 +178,12 @@ export function createRequestPool({fetcher = fetch, concurrency = 6, perOrigin =
   }
   // Pin an already running transport while an equivalent visible reader
   // enters asynchronously. Announcing work must never start a fetch.
-  function retainActive(url) {
+  function isActive(url) {
     const entry = entries.get(keyFor(url, false));
-    if (!entry?.running || !entry.controller || entry.controller.signal.aborted) return;
+    return Boolean(entry?.running && entry.controller && !entry.controller.signal.aborted);
+  }
+  function retainActive(url) {
+    if (!isActive(url)) return;
     const control = new AbortController();
     void get(url, control.signal).catch(() => {});
     return () => control.abort();
@@ -192,5 +195,5 @@ export function createRequestPool({fetcher = fetch, concurrency = 6, perOrigin =
   // A recovered local lookup can change an already visible tile. Only
   // consult bytes still held by the bounded cache. This never starts a read.
   const cachedBytes = url => disposed ? undefined : cache.get(keyFor(url, false));
-  return {get, cachedBytes, retainActive, dispose, originPaused: address => !disposed && (blocked.get(new URL(address).origin) || 0) > now(), stats: () => ({...stats, active: running, queued: [...entries.values()].filter(e => !e.running).length})};
+  return {get, cachedBytes, isActive, retainActive, dispose, originPaused: address => !disposed && (blocked.get(new URL(address).origin) || 0) > now(), stats: () => ({...stats, active: running, queued: [...entries.values()].filter(e => !e.running).length})};
 }

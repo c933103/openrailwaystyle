@@ -8,7 +8,7 @@ import {compileFlatFrame} from './flat-frame.mjs';
 import {flatReliefPaint,flatReliefPixels} from './flat-relief.mjs';
 import {flatFailure,flatRetryDue} from './flat-recovery.mjs';
 import {createFlatFramePlanner,flatStyleZoom,planFlatSourceTiles} from './flat-source-plan.mjs';
-import {createFlatSourceLoader} from './flat-source-loader.mjs';
+import {createFlatSourceLoader,flatTileURL} from './flat-source-loader.mjs';
 import {createStationInFlightCarry} from './flat-station-continuity.mjs';
 import {createFlatTileRequests,isDeferredFlatTileSource} from './flat-tile-requests.mjs';
 import {flatStationFallbackLayer,flatStationFallbackMask,compileFlatCuratedStations,compileFlatPointCollection} from './flat-station-fallback.mjs';
@@ -55,7 +55,7 @@ export function compileFlatScene(layers, {include, includeFill, localData} = {})
   return {enabled,draw,query,platformLayers};
 }
 
-export function mountFlatMap({mount, style, styleURL, protocols, requestedView, initialDetail=0, onNavigate, onStatus, interactiveLayer, onInspect, onInspectionFrame, onDrawingProfile, onReadout, onCamera, onCredits, imageryCredit, curatedStationData, onCuratedOverview, stationPaint, railTrackLayer, legendLayers, onLegendFrame, onPlatformFrame, getMongolianFont, getCjkFont, getOverviewLanguage, readDem, pointSources={}, shapeSources=[]}) {
+export function mountFlatMap({mount, style, styleURL, protocols, requestedView, initialDetail=0, retainTileRead, onNavigate, onStatus, interactiveLayer, onInspect, onInspectionFrame, onDrawingProfile, onReadout, onCamera, onCredits, imageryCredit, curatedStationData, onCuratedOverview, stationPaint, railTrackLayer, legendLayers, onLegendFrame, onPlatformFrame, getMongolianFont, getCjkFont, getOverviewLanguage, readDem, pointSources={}, shapeSources=[]}) {
   const document = mount.ownerDocument, window = document.defaultView;
   const canvas = document.createElement('canvas');
   canvas.className = 'atlas-flat-preview';
@@ -150,6 +150,11 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
   let tilesChanged = false;
   const queue = createFlatTileRequests({
     isAuxiliary:isDeferredFlatTileSource,
+    retain:retainTileRead && (({revision,canonical})=>{
+      if(revision.type!=='vector'||!revision.tiles.some(t=>/^atlas(rail|text):/.test(t)))return;
+      const url=flatTileURL(revision,canonical,{pixelRatio:revision.atlasPixelRatio??pixelRatio});
+      if(/^atlas(rail|text):/.test(url))return retainTileRead(url);
+    }),
     retainOnRevision:(_source,previous,next)=>previous.type==='raster'&&next.type==='raster'&&
       previous.atlasRatioBase!=null&&previous.atlasRatioBase===next.atlasRatioBase,
     async load({source,revision,canonical,controller}) {
