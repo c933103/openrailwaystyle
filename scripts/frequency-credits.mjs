@@ -2,7 +2,14 @@
 import {writeFile} from 'node:fs/promises';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link=(url,label)=>{
-  try {const parsed=new URL(url);if(['http:','https:'].includes(parsed.protocol))return `<a href="${escape(parsed.href)}">${escape(label)}</a>`;}catch{}
+  try {
+    const parsed=new URL(url);
+    if(['http:','https:'].includes(parsed.protocol)){
+      // A publisher may provide a link without an SPDX identifier.
+      const text=String(label??'').trim()?label:'Source details';
+      return `<a href="${escape(parsed.href)}">${escape(text)}</a>`;
+    }
+  }catch{}
   return escape(label);
 };
 export async function writeFrequencyCredits(summary,gaps,headways,output='styles/frequency-credits.html',options={}){
