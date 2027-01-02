@@ -139,10 +139,13 @@
       <div class="background-picker" role="group" aria-label="Background"><button data-background="map" aria-pressed="true">Map</button><button data-background="satellite" aria-pressed="false" title="Satellite imagery only">Satellite</button><button data-background="hybrid" aria-pressed="false" title="Satellite imagery under the railways">Hybrid</button><button data-background="carto" aria-pressed="false">Carto</button><button data-background="soviet" aria-pressed="false">Soviet topo</button></div>
       <div id="legend" aria-live="polite"></div>
       <details class="context-key"><summary>Transport &amp; planning key</summary>
-        <p class="small">Airports, bus/coach interchanges, ferry terminals and cable cars have framed symbols. Smaller symbols mark bus stops, taxi stands, bicycle rental and bicycle parking; hotels and other accommodation are marked as trip destinations. Roads remain subdued; blue-grey dashes indicate cycling paths and fine brown dots walking paths and trails.</p>
+        <p class="small">Airports, bus/coach interchanges, ferry terminals and cable cars have framed symbols. Smaller symbols mark bus stops, taxi stands, bicycle rental and bicycle parking; hotels and other accommodation are marked as trip destinations. These symbols do not show passenger counts. Roads remain subdued; blue-grey dashes indicate cycling paths and fine brown dots walking paths and trails.</p>
         <div class="context-legend"><span style="--c:#007b83">Transport grounds</span><span style="--c:#937ca2">Industrial / commercial</span><span style="--c:#bf985c">Retail</span><span style="--c:#c18188">Hospitals</span><span style="--c:#909ec5">Education / civic</span><span style="--c:#a1ad73">Stadiums / attractions</span></div>
         <div class="context-legend"><span style="--c:#59845b">Protected areas</span><span style="--c:#b36765">Military grounds</span><span style="--c:#956837">Heritage sites</span><span style="--c:#89705c">Religious sites</span><span style="--c:#91689b">Indigenous jurisdictions</span></div>
-        <p class="small">These are potential destinations, not passenger counts.</p>
+        <div class="context-line">
+          <svg width="38" height="12" viewBox="0 0 38 12" aria-hidden="true"><line x1="0" x2="38" y1="6" y2="6" stroke="#847b74" stroke-width="1.4" stroke-opacity="0.72" stroke-dasharray="4.2 4.2"/></svg>
+          Local administrative boundaries (from zoom 7 where mapped)
+        </div>
       </details>
       <div class="section-heading">LABEL LANGUAGE</div>
       <p id="language-source-note" class="small">Names use the selected language when available. Labels printed on background tiles do not change.</p>

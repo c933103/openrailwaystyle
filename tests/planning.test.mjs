@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {JSDOM} from 'jsdom';
+import {layerVisibility} from '../styles/layer-semantics.mjs';
 import {featureFilter} from '@maplibre/maplibre-gl-style-spec';
 import {streetRunning, INACTIVE_RAIL} from '../styles/street-running.mjs';
 import {STATES} from '../scripts/lifecycle.mjs';
@@ -46,6 +48,36 @@ test('local jurisdictions enter with the available detail and remain distinct fr
  assert.ok(match('regional-borders',{admin_level:4},5));
  assert.ok(!match('regional-borders',{admin_level:6},12));
  assert.ok(style.layers.indexOf(layer)<style.layers.findIndex(l=>l.id==='regional-borders'));
+});
+test('the planning key distinguishes local dashed lines from filled jurisdictions',async()=>{
+ const layer=style.layers.find(l=>l.id==='context-constraints-local-boundaries');
+ const dom=new JSDOM(await readFile(new URL('../styles/index.html',import.meta.url),'utf8'));
+ try{
+  const doc=dom.window.document;
+  const key=doc.querySelector('.context-key');
+  const sample=key.querySelector('.context-line');
+  assert.ok(sample,'missing local boundary sample');
+  assert.match(sample.textContent,/Local administrative boundaries/);
+  assert.match(sample.textContent,new RegExp('zoom '+layer.minzoom+'\\b'));
+  assert.ok([...key.querySelectorAll('.context-legend span')].some(s=>s.textContent==='Indigenous jurisdictions'));
+  const line=sample.querySelector('svg[aria-hidden="true"] line');
+  assert.ok(line,'a boundary is not an area swatch');
+  const width=Number(line.getAttribute('stroke-width'));
+  const paint=layer.paint;
+  assert.equal(width,paint['line-width'].at(-1));
+  assert.equal(line.getAttribute('stroke'),paint['line-color']);
+  assert.equal(Number(line.getAttribute('stroke-opacity')),paint['line-opacity']);
+  // MapLibre uses multiples of line width; SVG uses absolute units.
+  assert.deepEqual(line.getAttribute('stroke-dasharray').split(' ').map(Number),
+   paint['line-dasharray'].map(n=>Number((n*width).toFixed(6))));
+  const [setting]=layer.metadata['atlas:settings'];
+  assert.match(doc.getElementById(setting).labels[0].textContent,/jurisdictions/);
+  for(const on of [false,true]){
+   const settings={background:'map',mode:'infrastructure',[setting]:on};
+   assert.equal(layerVisibility(layer,settings),on);
+   assert.equal(layerVisibility(style.layers.find(l=>l.id==='regional-borders'),settings),true);
+  }
+ }finally{dom.window.close();}
 });
 test('Indigenous jurisdictions are separate from protection and administrative borders',()=>{
  assert.ok(match('context-constraints-indigenous-area',{class:'aboriginal_lands'},8,3));
