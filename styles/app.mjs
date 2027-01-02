@@ -2988,7 +2988,7 @@ async function initialize() {
       onInspect(hits,[lng,lat]) {
         if (settings.ui==='watch') return;
         const ordered=orderFlatHits(hits,(a,b)=>featurePickRank(a)-featurePickRank(b)||
-          stationRank(a.properties)-stationRank(b.properties));
+          stationRank(a.properties)-stationRank(b.properties), hit=>featurePickRank(hit)===0);
         if (!ordered.length) return;
         inspectHits(orderTrackHits(ordered, f => f),{lng,lat});
         void renameFlatSelection();

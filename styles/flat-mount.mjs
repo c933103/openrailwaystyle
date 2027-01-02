@@ -99,6 +99,14 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     schedule();
   };
   let visibleFrame=new Map();
+  // The dimensions actually drawn include the current density animation.
+  // Keep just one style per circle layer, never a list of station points.
+  const paintedStations=new Map();
+  const captureStationPaint=(layer,zoom,growth)=>{
+    const paint=stationPaint?.(layer,zoom,growth);
+    if(paint)paintedStations.set(layer.id,paint);
+    return paint;
+  };
   const loader = createFlatSourceLoader({protocols}), metadata = new Map();
   // Provider tiers can hand off within a source but not between sources.
   // Exact authority, fallback activation and density still use queue state.
@@ -332,14 +340,14 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     // stations. An unselected fallback does not create a source obligation.
     if(curatedSelected)sourceFrame.set('stationMajor',{tiles:curated,state:'ready'});
     for(const id of tiles.errors.keys()) errors.add(id);
-    paintedSymbols=[];
+    paintedSymbols=[];paintedStations.clear();
     const railClip=flatRailReferenceClip(camera,{metadataFailed:railError,failed:tiles.errors.get(railSource),planned:plans.get(railSource)?.tiles});
     const targets=legendLayers?.(), legendFeatures=[];
     const stationView=(id,read)=>({
       plan:plans.get(id),tiles:tiles.frame.get(id)??[],coverage:sourceFrame.get(id)?.state,
       errors:tiles.errors.get(id),read,
     });
-    const rendered=scene.draw(context,camera,tiles.frame,{styleZoom,getIcon,getMongolianFont,getCjkFont,overviewLanguage:getOverviewLanguage?.(),legendLayers:targets,stationPaint,
+    const rendered=scene.draw(context,camera,tiles.frame,{styleZoom,getIcon,getMongolianFont,getCjkFont,overviewLanguage:getOverviewLanguage?.(),legendLayers:targets,stationPaint:captureStationPaint,
       // For pending views, the painter's frame-local decoder is reused.
       // For ready views, sample only layers that actually painted, after the
       // draw; the retained snapshot causes no additional MVT layer reads.
@@ -432,7 +440,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
   const inspectionHits=point=>{
     const [x,y]=point;
     if(x<0||x>camera.width||y<0||y>camera.height)return [];
-    const hits=scene.query(camera,point,visibleFrame,allowFeature,flatStyleZoom(camera,tileDetail));
+    const hits=scene.query(camera,point,visibleFrame,allowFeature,flatStyleZoom(camera,tileDetail),paintedStations);
     for(const symbol of paintedSymbols){
       if(symbol.bounds.some(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom))
         hits.push({...symbol.hit,distance:Math.hypot(x-symbol.px,y-symbol.py)});

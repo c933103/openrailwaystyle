@@ -9,9 +9,23 @@ import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS}
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and
 // station priority still apply. A tolerance-only hit cannot displace it.
-export function orderFlatHits(hits, priority) {
+export function orderFlatHits(hits, priority, isStation) {
   const ordered=[...hits].sort((a,b)=>priority(a,b)||a.distance-b.distance);
   const first=ordered[0];
+  // A station name can be far from its anchor. A hit on its painted
+  // box beats another station's search padding, but not its marker.
+  // Keep the original source precedence and all alternate choices.
+  if(first && isStation?.(first)){
+    let exact, label;
+    for(const hit of ordered){
+      if(!isStation(hit))continue;
+      if(Number.isFinite(hit.markerDistance) && (!exact || hit.markerDistance<exact.markerDistance))exact=hit;
+      if(!label && hit.layer?.type==='symbol')label=hit;
+    }
+    const selected=exact??label;
+    if(selected && selected!==first)ordered.unshift(...ordered.splice(ordered.indexOf(selected),1));
+    return ordered;
+  }
   if (first?.layer?.type!=='fill') return ordered;
   let marker;
   for (const candidate of hits) {
