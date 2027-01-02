@@ -15,7 +15,7 @@ import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} f
 import {createWorldFonts} from './world-font.mjs?v=20270101-webgl-display-density';
 import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20270101-webgl-display-density';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20270101-webgl-display-density';
+import {contextIcon, contextLayerInteractive, nearbyTransportResult} from './context.mjs?v=20270101-webgl-display-density';
 import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, ownerLookup, ownerWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20270101-webgl-display-density';
 
 import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20270101-webgl-display-density';
@@ -1834,8 +1834,10 @@ function updateNearbyTransport() {
     features:sourceLayers.flatMap(sourceLayer=>map.querySourceFeatures('openmaptiles',{sourceLayer})
       .map(f=>({id:f.id,properties:f.properties,geometry:f.geometry,sourceLayer,tile:f.tile}))),
   };
-  const nearby=nearbyTransport(currentFeature.geometry.coordinates,context.features,500,zoom);
+  const {items:nearby,conflict}=nearbyTransportResult(currentFeature.geometry.coordinates,context.features,500,zoom);
+  if(conflict)target.append(textNode('p','Some facilities are omitted because the loaded map tiles disagree.','small'));
   if (!nearby.length) {
+    if(conflict&&context.state==='ready')return;
     const messages={
       inactive:'Nearby transport data is not loaded in this view.',
       failed:'Nearby transport data could not be loaded.',

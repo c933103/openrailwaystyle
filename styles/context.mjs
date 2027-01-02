@@ -92,15 +92,18 @@ function occurrenceKey(f,[lng,lat]) {
   return JSON.stringify([f.sourceLayer,id,((x%world)+world)%world,Math.round(lat*1e8)]);
 }
 
-function preferCopy(a,b) {
-  // Prefer a containing tile, then finer detail. If only buffers are
-  // available, keep the same source tile regardless of load or query order.
-  const at=a.feature.tile,bt=b.feature.tile;
-  return Number(b.owner)-Number(a.owner) ||
-    (bt?.z??-1)-(at?.z??-1) || (at?.y??0)-(bt?.y??0) || (at?.x??0)-(bt?.x??0);
+function sameProperties(a,b) {
+  if(a===b)return true;
+  const keys=Object.keys(a);
+  return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&a[k]===b[k]);
 }
 
-export function nearbyTransport(origin, features, radius=500, zoom=20) {
+function eligible(f,zoom) {
+  const category=contextCategory(f.properties,f.sourceLayer);
+  if(category?.group==='transport'&&category.id!=='port'&&(!category.local||zoom>=category.zoom))return category;
+}
+
+export function nearbyTransportResult(origin, features, radius=500, zoom=20) {
   const points=new Map();
   for(const f of features){
     if(f.geometry?.type!=='Point')continue;
@@ -108,20 +111,35 @@ export function nearbyTransport(origin, features, radius=500, zoom=20) {
     const distance=distanceMetres(origin,xy);
     if(!withinRadius(distance,radius))continue;
     const key=occurrenceKey(f,xy);
-    const next={feature:f,distance,owner:ownsPoint(f.tile,xy)};
+    // Use the most detailed owner. A buffer can fill a gap, but an
+    // arbitrary tile order cannot settle conflicting records of equal rank.
+    const rank=ownsPoint(f.tile,xy)?1+f.tile.z:0;
     const previous=points.get(key);
-    if(!previous||preferCopy(next,previous)<0)points.set(key,next);
+    if(!previous||rank>previous.rank){
+      points.set(key,{feature:f,distance,rank});
+    }else if(rank===previous.rank&&!sameProperties(previous.feature.properties,f.properties)){
+      previous.ambiguous=true;
+      if(eligible(f,zoom))previous.transport=true;
+    }
   }
-  // Qualify the selected source record, not an earlier buffer's class.
   const result=[];
-  for(const [key,{feature,distance}] of points){
-    const category=contextCategory(feature.properties,feature.sourceLayer);
-    if(category?.group!=='transport'||category.id==='port'||(category.local&&zoom<category.zoom))continue;
-    result.push({feature,category,distance,key});
+  let conflict=false;
+  for(const [key,{feature,distance,ambiguous,transport}] of points){
+    const category=eligible(feature,zoom);
+    if(ambiguous){
+      if(category||transport)conflict=true;
+      continue;
+    }
+    if(category)result.push({feature,category,distance,key});
   }
-  return result.sort((a,b)=>Number(!!a.category.local)-Number(!!b.category.local)||
+  const items=result.sort((a,b)=>Number(!!a.category.local)-Number(!!b.category.local)||
     a.distance-b.distance||(a.key<b.key?-1:a.key>b.key?1:0))
     .slice(0,8).map(({feature,category,distance})=>({feature,category,distance}));
+  return {items,conflict};
+}
+
+export function nearbyTransport(origin, features, radius=500, zoom=20) {
+  return nearbyTransportResult(origin,features,radius,zoom).items;
 }
 // Small, self-contained pictograms, drawn as vector paths on a 2× canvas.
 // No external sprite service or font glyphs are needed.

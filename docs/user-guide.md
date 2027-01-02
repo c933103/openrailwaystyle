@@ -105,7 +105,9 @@ Duplicate station-search results also use the short way across the date line.
 From zoom 14, nearby transport lists up to eight facilities within 500 m
 from the loaded map data. A facility just across a tile edge can appear
 if the loaded tile includes it. If the same point is also in its own tile,
-the list uses that tile's details. Panning can change the available data.
+the list uses that tile's details. If equally authoritative copies disagree,
+the panel flags the conflict instead of picking a name. Panning can
+change the available data.
 Interchanges take priority over local stops.
 The cutoff uses the distance before rounding. Points in a large station
 can be far from its entrances. Check actual walking routes separately.

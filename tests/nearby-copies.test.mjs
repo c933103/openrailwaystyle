@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {nearbyTransport} from '../styles/context.mjs';
+import {nearbyTransport,nearbyTransportResult} from '../styles/context.mjs';
 import {flatSourcePoints} from '../styles/flat-source-points.mjs';
 
 const point=(name,id,tile,coordinates=[0,0],properties={})=>({
@@ -66,12 +66,27 @@ test('an owning airport can be excluded; incomplete availability is not a persis
   }
 });
 
-test('buffer fallback and the eight-place cutoff do not depend on tile order',()=>{
-  const adjacent=point('West',0,west);
-  const north=point('North',0,{...east,y:8191});
-  const rows=[adjacent,north,...Array.from({length:12},(_,i)=>point('Terminal '+i,i+1,east))];
-  assert.deepEqual(names([adjacent,north]),names([north,adjacent]));
-  assert.equal(names([adjacent,north]).length,1);
+test('conflicting buffers stay unresolved until an owner loads, even across permutations',()=>{
+  const a=point('West',0,west), b=point('North',0,{...east,y:8191});
+  const owner=point('Owner',0,east);
+  for(const rows of [[a,b],[b,a],[a,b,a],[a,b,b]]){
+    const {items,conflict}=nearbyTransportResult([0,0],rows,500,14);
+    assert.equal(conflict,true);
+    assert.deepEqual(items,[]);
+    for(const order of [[...rows,owner],[owner,...rows],[rows[0],owner,...rows.slice(1)]]){
+      assert.deepEqual(names(order),['Owner']);
+      assert.equal(nearbyTransportResult([0,0],order).conflict,false);
+    }
+  }
+  const same={...b,properties:{name:'West',subclass:'bus_station'}};
+  assert.deepEqual(names([same,a]),['West']);
+  const hotel=tile=>point('Hotel',1,tile,[0,0],{subclass:'hotel'});
+  assert.equal(nearbyTransportResult([0,0],[hotel(west),{...hotel(east),properties:{subclass:'cafe'}}]).conflict,false);
+  assert.equal(nearbyTransportResult([0,0],[hotel(west),point('Cafe',1,b.tile,[0,0],{subclass:'cafe'})]).conflict,false);
+});
+
+test('the eight-place cutoff does not depend on tile order',()=>{
+  const rows=Array.from({length:12},(_,i)=>point('Terminal '+i,i+1,east));
   const a=names(rows);
   assert.equal(a.length,8);
   assert.deepEqual(names(rows.reverse()),a);
