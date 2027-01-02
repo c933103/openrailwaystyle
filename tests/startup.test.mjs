@@ -1080,12 +1080,26 @@ test('mixed timetable and headway details name each source, period definition an
   assert.match(panel.textContent,/Timetable operator/);
   assert.match(panel.textContent,/Full timetable · Morning peak/);
   assert.match(panel.textContent,/link unavailable/);
-  assert.equal(panel.querySelector('a[href="frequency-credits.html"]')?.textContent,'Service frequency credits');
+  const credits=()=>[...panel.querySelectorAll('a[href="frequency-credits.html"]')];
+  assert.equal(credits().length,1);
+  assert.match(credits()[0].textContent,/credits.*online/i);
+  assert.match(panel.textContent,/CC0/);
+  assert.match(panel.textContent,/checked 2026-10-05/);
+  // A second unavailable period does not duplicate the document link.
+  p.frequency_url_pm='https://example.test/other?key=[redacted]';
+  map.handlers.click({point:{x:550,y:400},lngLat:{lng:.5,lat:0}});
+  assert.equal(credits().length,1);
+  assert.match(panel.textContent,/Timetable operator/);
+  assert.match(panel.textContent,/MTR published average headways/);
+  assert.ok(sources().every(href=>!href.includes('redacted')));
   // Tiles without per-period fields still use the same rule.
   map.rendered[0].properties={id:p.id,ref:p.ref,kind:p.kind,i:0,n:1,frequency_source:'Archived feed',frequency_url:'https://example.test/?x=[redacted]'};
   map.handlers.click({point:{x:550,y:400},lngLat:{lng:.5,lat:0}});
   assert.deepEqual(sources(),[]);
   assert.match(panel.textContent,/Archived feed/);
+  assert.equal(credits().length,1);
+  assert.match(credits()[0].textContent,/credits.*online/i);
+  assert.doesNotMatch(panel.textContent,/Timetable operator/);
   assert.match(panel.textContent,/link unavailable/);
   assert.equal(errors.length,0);
  }finally{dom.window.close();}

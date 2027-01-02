@@ -1604,7 +1604,7 @@ function showServiceDetails(feature) {
     }
   }
   if(needsCredits){
-    const link=textNode('a','Service frequency credits');
+    const link=textNode('a','Service frequency credits (online)');
     link.href='frequency-credits.html';link.target='_blank';link.rel='noopener';panel.append(link);
   }
   row(dl,'Geometry',p.geometry_source);

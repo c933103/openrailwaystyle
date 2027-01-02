@@ -180,9 +180,22 @@ overlap and conflicting measurements stay unavailable.
 The pipeline retains its calendar, overnight, hourly and headway semantics.
 Usable timetable counts take precedence, including zero. Missing periods keep
 audited whole-route headways where available; empty or expired timetable
-records do not hide them. Mixed profiles retain each source's period definition,
-credit and terms link in the service details, and expire together at the
-earliest contributing source expiry.
+records do not hide them. Mixed profiles retain each source's period definition and credit in
+the service details, and expire together at the earliest contributing
+source expiry.
+
+The inspector reads attribution from the selected map feature. Where
+supplied, the source, check date, credit and licence remain readable if
+the connection drops while the section is loaded. A missing licence
+identifier does not mean the feed is unrestricted. The inspector links
+directly to usable HTTPS terms. A masked address gets a notice instead:
+the panel offers one link to the online credits page, even if several
+periods have unavailable links. Other periods keep their usable links.
+
+The credits page describes the published edition. It is not installed
+with the app shell and may need a connection. After a refresh, use the
+selected section's source and dates to identify the evidence behind
+the displayed rate; the current website can be newer than that map.
 Each section binds to its OSM coordinates, service identity and memberships;
 changed bindings are withheld at the site rebuild. Coverage and conflicts are
 reported in `frequency-manifest.json`.
