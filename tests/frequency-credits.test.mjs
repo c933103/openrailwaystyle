@@ -54,7 +54,8 @@ test('with no timetable applied, the credits describe published headways, not ti
   await writeFrequencyCredits([],[],{source:{url:'https://example.org/headways',name:'Operator headways'},routes:[]},file);
   const html=await readFile(file,'utf8');
   assert.match(html,/published headways/);assert.doesNotMatch(html,/schedule\/reference profiles/);
-  assert.match(html,/No current timetable sections matched this OSM snapshot\./);
+  assert.match(html,/No timetable rate is in use in this build\. That does not mean trains are absent\./);
+  assert.doesNotMatch(html,/No current timetable sections matched/);
  }finally{await rm(temp,{recursive:true,force:true});}
 });
 test('assembled timetable credits describe the profiles and applied sources',async()=>{
@@ -67,7 +68,7 @@ test('assembled timetable credits describe the profiles and applied sources',asy
   assert.match(html,/dated weekday schedule\/reference profiles/);
   assert.match(html,/2 mapped routes; 1 with available profiles at assembly/);
   assert.match(html,/href="data\/service-routes\/frequency-manifest\.json"/);
-  assert.doesNotMatch(html,/No current timetable sections matched|Timetable feeds are not applied|not yet matched/);
+  assert.doesNotMatch(html,/No timetable rate is in use|No current timetable sections matched|Timetable feeds are not applied|not yet matched/);
  }finally{await rm(temp,{recursive:true,force:true});}
 });
 test('checked-in fallback explains the matching mechanism without claiming an assembled result',async()=>{

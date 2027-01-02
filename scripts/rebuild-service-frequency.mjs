@@ -9,7 +9,7 @@ import {createTimetableMatcher,bindTimetableSections,summarizeBoundTimetableSect
 import {consumeFrequencyTiles} from './service-routes.mjs';
 import {readServiceTable} from './service-routes-files.mjs';
 import {loadTimetableServices} from './gtfs-service.mjs';
-import {writeFrequencyCredits} from './frequency-credits.mjs';
+import {describeFrequencyInventory,writeFrequencyCredits} from './frequency-credits.mjs';
 import {serviceAcquisitionForBuild} from './service-status-manifest.mjs';
 import {FREQUENCY_PROFILES} from '../styles/service-frequency.mjs';
 const directory=process.argv[2] || 'styles/data/service-routes';
@@ -70,7 +70,10 @@ const matchingNote=bound.alignment?.matches===false
   ? 'The timetable was matched to a different OSM route table. Only unchanged section bindings can be used. Route match explanations are withheld until the tables agree.'
   : bound.reasons ? 'Matching explanations cover compiled routes on the same OSM snapshot.'
   : 'No snapshot-bound route match explanations are available.';
-const gaps=global?[{region:'Worldwide',status:global.applied_profiles?(coverage.appliedWays?'Partial matched timetable coverage':'No currently applicable OSM timetable frequencies'):'Awaiting matched timetable snapshot',reason:`${global.catalogue_entries} catalogue entries. Outcomes: ${JSON.stringify(global.counts)}. ${coverage.appliedWays} OSM ways, ${coverage.appliedRelations} OSM route relations and ${coverage.appliedSections} section records have currently usable timetable-derived profiles; ${coverage.boundWays} OSM ways carry section evidence (including unavailable profiles). ${bound.staleSections} changed section bindings were withheld. Unmatched and conflicting timetable counts are withheld. ${matchingNote}${regionalNote} Details: data/service-frequency/inventory.json.`}]:registry.gaps;
+const availability=coverage.boundSections&&!coverage.appliedSections
+  ? `Section records that still match the map: ${coverage.boundSections}. None has a usable rate at build time. `
+  : '';
+const gaps=global?[{region:'Worldwide',status:global.applied_profiles?(coverage.appliedWays?'Partial matched timetable coverage':'No currently applicable OSM timetable frequencies'):'Awaiting matched timetable snapshot',reason:`${describeFrequencyInventory(global)} ${availability}${coverage.appliedWays} OSM ways, ${coverage.appliedRelations} OSM route relations and ${coverage.appliedSections} section records have currently usable timetable-derived profiles; ${coverage.boundWays} OSM ways carry section evidence (including unavailable profiles). ${bound.staleSections} changed section bindings were withheld. Unmatched and conflicting timetable counts are withheld. ${matchingNote}${regionalNote} Details: data/service-frequency/inventory.json.`}]:registry.gaps;
 // The periods some applied source covers; the viewer offers only these.
 const profiles=FREQUENCY_PROFILES.filter(p=>catalog.routes.some(r=>r.match&&r.profiles?.[p])||[...bound.sections.values()].some(rows=>rows.some(s=>s.record.properties.frequency_until*1000>=now&&usable(s.record,p))));
 await writeFile(`${directory}/frequency-manifest.json`,JSON.stringify({schema:3,...acquisition,matcherAlignment:bound.alignment,matching:{...applied.matching,staleSections:bound.staleSections,...coverage,...reasonCounts},geometry,profiles,worldwide:global?{catalogue_entries:global.catalogue_entries,countries_scanned:global.countries_scanned,counts:global.counts,catalogue_sha256:global.catalogue_sha256}:null,headways:{source:catalog.source,auditedWholeRouteProfiles:catalog.routes.filter(r=>r.match).length},feeds:timetable.summary,gaps,tiles:keys.length,tileBytes:bytes,scope:global?.scope||'Worldwide snapshot not assembled; other routes unknown. No new extraction.'},null,2)+'\n');
