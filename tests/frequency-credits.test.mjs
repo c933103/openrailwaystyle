@@ -155,3 +155,18 @@ test('no guessed links; ordinary URLs stay intact and the source credit survives
    ['data/service-routes/frequency-manifest.json',ordinary]);
  }finally{await rm(temp,{recursive:true,force:true});}
 });
+
+test('Service help distinguishes local evidence, an online list and a missing observation',async()=>{
+ const dom=new JSDOM(await readFile(new URL('../styles/index.html',import.meta.url),'utf8'));
+ try{
+  const doc=dom.window.document;
+  const source=doc.getElementById('help-sources').nextElementSibling;
+  assert.match(source.querySelector('a[href="frequency-credits.html"]').textContent,/online/i);
+  assert.match(source.textContent,/connection/i);
+  const guide=doc.getElementById('help-service-frequency');
+  assert.ok(guide);
+  for(const term of [/By frequency/,/subdued/i,/zero/i,/unknown/i,/expired/i,/Service data status/,/section/i,/period/i,/source/i]){
+   assert.match(guide.textContent,term);
+  }
+ }finally{dom.window.close();}
+});
