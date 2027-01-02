@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {checkSliceDeadline} from './helpers/font-slice-deadline.mjs';
 import {WORLD_FONT_FAMILIES, worldFontRange, worldFontKey, createWorldFonts} from '../styles/world-font.mjs';
 
 const INDEX = {families: {arabic: {'400': [6, 7], '700': [6]}, thai: {'400': [14]}, mongolian: {'400': [24]}}};
@@ -77,21 +78,13 @@ test('a slow slice holds glyph generation back no longer than the wait', async (
   await createWorldFonts({root: 'https://atlas.example/f/', FontFace: undefined, fonts}).ensure(new Set([req('mongolian', 400, 24)]));
 });
 
-test('a slice that loads after its glyphs were released reports its key for cache invalidation', async () => {
+test('a slice that loads after its glyphs were released reports its key for cache invalidation', async t => {
   const defer = new Map([['arabic:400:6', null], ['thai:400:14', null]]), notified = [];
   const {FontFace, fonts} = fakeFonts({defer});
   const loader = createWorldFonts({root: 'https://atlas.example/f/', FontFace, fonts, wait: 30, notifyDelay: 10, onLoad: keys => notified.push([...keys]),
     fetcher: async () => ({ok: true, json: async () => INDEX})});
-  const inTime = loader.ensure(new Set([req('thai', 400, 14)]));
-  for (let i = 0; i < 20 && !defer.get('thai:400:14'); i++) await new Promise(resolve => setTimeout(resolve, 0));
-  defer.get('thai:400:14')(); await inTime;
-  await loader.ensure(new Set([req('arabic', 400, 6)]));
-  await new Promise(resolve => setTimeout(resolve, 30));
-  assert.deepEqual(notified, [], 'nothing was drawn without its glyphs yet');
-  defer.get('arabic:400:6')();
-  await new Promise(resolve => setTimeout(resolve, 30));
-  assert.deepEqual(notified, [['arabic:400:6']]);
-  await loader.ensure(new Set([req('arabic', 400, 6)]));
-  await new Promise(resolve => setTimeout(resolve, 30));
-  assert.equal(notified.length, 1, 'a loaded slice does not report again');
+  await checkSliceDeadline(t, {loader, defer, notified,
+    early: {request: req('thai', 400, 14), key: 'thai:400:14'},
+    late: {request: req('arabic', 400, 6), key: 'arabic:400:6'},
+  });
 });
