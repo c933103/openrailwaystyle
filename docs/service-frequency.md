@@ -768,7 +768,13 @@ For missing/unusable shapes, the same compiler can match ordered stop patterns
 against the **already published** OSM branch/metro geometry. No new Overpass
 requests are made. Rail, metro, tram, monorail and funicular infrastructure are
 kept separate. Station snap errors, disconnected graphs, excessive detours and
-near-equivalent alternative paths are withheld. The existing snapshot is not a
+near-equivalent alternative paths are withheld. A stop beside a track bend
+can also project onto the end of the next segment. That endpoint is not a
+second track if it lies on the same unbranched chain and every segment
+from the nearest projection leads away from the stop. The check stops at
+a junction or a segment that approaches the stop again. Nearby parallel
+tracks remain distinct, even if they belong to one feature.
+The existing snapshot is not a
 complete mainline graph; matching therefore cannot fill every shapeless feed.
 Matched OSM geometry retains its ODbL licence/attribution.
 Supplied-shape and verified graph-fallback paths share the same geometric interval

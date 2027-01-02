@@ -89,6 +89,7 @@ class RailPaths:
 
     def snap(self, p):
         candidates = []
+        receding = set()
         x, y = self.cell(p)
         rx = math.ceil(self.max_snap/(111.32*max(.02, math.cos(math.radians(p[1])))))+1
         ry = math.ceil(self.max_snap/111.32)+1
@@ -97,6 +98,10 @@ class RailPaths:
         for a, b in edges:
             dx, dy = (b[0]-a[0])*sx, (b[1]-a[1])*sy
             t = max(0, min(1, (((p[0]-a[0])*sx)*dx+((p[1]-a[1])*sy)*dy)/(dx*dx+dy*dy)))
+            if t == 0:
+                receding.add((a, b))
+            elif t == 1:
+                receding.add((b, a))
             q = (round(a[0]+t*(b[0]-a[0]), 6), round(a[1]+t*(b[1]-a[1]), 6))
             candidates.append((distance(p, q), a, b, q))
         if not candidates:
@@ -104,9 +109,24 @@ class RailPaths:
         error, a, b, q = min(candidates)
         if error > self.max_snap:
             return None
-        # Two equally close, distinct tracks cannot be identified from a stop.
-        if any(e <= error+1 and distance(other, q) > 2 for e, _, _, other in candidates):
-            return None
+        # A segment can end its closest approach at the vertex where the
+        # next segment continues towards the stop. That clamped endpoint
+        # is not an independent minimum. Starting on the winning segment,
+        # follow only unbranched chains that recede from the stop. Never
+        # discard an interior projection, junction or disconnected edge.
+        rivals = {(lo, hi) for e, lo, hi, other in candidates
+                  if e <= error+1 and distance(other, q) > 2}
+        if rivals:
+            for previous, node in ((a, b), (b, a)):
+                while rivals and len(self.graph[node]) == 2:
+                    nxt = next(v for v in self.graph[node] if v != previous)
+                    if (node, nxt) not in receding:
+                        break
+                    receding.remove((node, nxt))
+                    rivals.discard(tuple(sorted((node, nxt))))
+                    previous, node = node, nxt
+            if rivals:
+                return None
         return a, b, q
 
     def shortest(self, a, b, budget, excluded=None):
