@@ -89,7 +89,7 @@ class GlobalFrequency(unittest.TestCase):
                       'url': 'https://github.test/pinned/gbfs.json', 'pointer': '/feeds/0', 'blob_sha': 'b'*40}]}}
         definitions = [('xx', {'name': name, 'type': 'transitland-atlas', 'transitland-atlas-id': ident, 'skip': True},
                         'https://github.test/pinned/xx.json') for name, ident in [('reference', 'static'), ('bikes', 'gbfs'), ('unknown', 'missing')]]
-        rows, _ = registry.build_catalogue([], definitions, [{'id': 'owner', 'data_type': 'gtfs', 'urls.direct_download': url}], 'c'*40, index)
+        rows, _ = registry.build_catalogue([], definitions, [{'id': 'owner', 'data_type': 'gtfs', 'location.country_code': 'CN', 'urls.direct_download': url}], 'c'*40, index)
         entries = fixture_discover(rows, {})
         standalone_rows = registry.build_catalogue([], definitions[:1], [], 'c'*40, index)[0]
         standalone = fixture_discover(standalone_rows, {})[0]
@@ -149,7 +149,16 @@ class GlobalFrequency(unittest.TestCase):
         definition = ('xx', {'name': 'reference', 'type': 'transitland-atlas', 'transitland-atlas-id': 'static', 'skip': True}, 'https://github.test/pin/xx.json')
         rows = fixture_build_catalogue([], [definition], [{'id': 'owner', 'data_type': 'gtfs', 'urls.direct_download': url, 'location.country_code': 'CN'}], 'b'*40, index)[0]
         entries = {e['id']: e for e in fixture_discover(rows, {})}
-        self.assertEqual(entries['mdb_owner']['reason_code'], 'provider_policy')
+        self.assertEqual(entries['mdb_owner']['status'], 'pending')
+        self.assertEqual(fixture_candidates(entries['mdb_owner']), [url])
+        self.assertEqual(entries['xx_reference']['status'], 'source_alias')
+        self.assertEqual(fixture_candidates(entries['xx_reference']), [])
+        # An actually incompatible owner still cannot lend authority to an alias.
+        owner = next(row for row in rows if row.get('delivery') == 'direct')
+        for record in owner['lineage']:
+            if record['catalogue'] == 'mobility-database':
+                record['authentication_type'] = '1'
+        entries = {e['id']: e for e in fixture_discover(rows, {})}
         self.assertEqual(entries['xx_reference']['reason_code'], 'ambiguous_source_reference')
         self.assertIn('incompatible acquisition policy', entries['xx_reference']['reason'])
         self.assertEqual(fixture_candidates(entries['xx_reference']), [])
@@ -834,6 +843,10 @@ class GlobalFrequency(unittest.TestCase):
                 self.assertEqual(pipeline.reference_cache_state(entry,meta,path,a),'policy_unverified')
                 entry.pop('denied_source_urls');urls[index]='https://provider.ru/feed';candidate=urls[0]
                 receipt=self.policy_receipt(urls,data,version)
+                entry=self.reference_lifecycle_entry(candidate)
+                expected='legacy_public_unverified' if version==1 else 'verified'
+                self.assertEqual(pipeline.reference_cache_state(entry,{'request_provenance':receipt},path,candidate),expected)
+                entry['denied_source_urls']=[urls[index]]
                 self.assertEqual(pipeline.reference_cache_state(entry,{'request_provenance':receipt},path,candidate),'policy_blocked')
                 self.assertEqual(path.read_bytes(),data)
             row=self.reference_lifecycle_entry(a)
@@ -926,10 +939,13 @@ class GlobalFrequency(unittest.TestCase):
             return Response(data)
         for version in [1,2]:
             entry=self.reference_lifecycle_entry(a);cache=self.root/f'provider-policy-{version}';cache.mkdir();output=cache/'out'
-            with patch.object(pipeline,'EXCLUDED',set()),patch.object(pipeline,'get',side_effect=synthetic_get):
+            with patch.object(pipeline,'get',side_effect=synthetic_get):
                 pipeline.compile_entry(entry,cache,output,'2026-10-05',None,1000000,pipeline.PROFILES)
             path=cache/'xx_rail.zip';meta_path=cache/'xx_rail.meta.json';meta=json.loads(meta_path.read_text())
             meta['request_provenance']=self.policy_receipt([a,target],path.read_bytes(),version);meta_path.write_text(json.dumps(meta));before=meta_path.read_bytes()
+            self.assertEqual(pipeline.reference_cache_state(entry,meta,path,a),
+                             'legacy_public_unverified' if version==1 else 'verified')
+            entry['denied_source_urls']=[target]
             self.assertEqual(pipeline.reference_cache_state(entry,meta,path,a),'policy_blocked')
             with patch.object(pipeline,'get',side_effect=URLError('synthetic outage')):
                 with self.assertRaises(pipeline.SourceRetrievalError) as failed:pipeline.compile_entry(entry,cache,output,'2026-10-05',None,1000000,pipeline.PROFILES)
@@ -1480,13 +1496,45 @@ class GlobalFrequency(unittest.TestCase):
             pipeline.get(alias,retry_state=pipeline.retry.RetryAfterCache(cache))
         self.assertEqual(len(alias_state['requests']),1,'the newly learned redirect alias also retains its deadline')
 
-    def test_discovery_covers_non_latin_names_licences_and_exclusions_without_city_choices(self):
+    def test_cross_border_source_decisions_are_independent_of_geography(self):
+        for code in ['CN', 'RU', 'IR', 'KP', 'JP']:
+            for delivery in ['direct', 'processed']:
+                for field in ['country', 'source', 'publisher']:
+                    with self.subTest(code=code, delivery=delivery, field=field):
+                        suffix = code.lower()
+                        row = {'filename': 'cross-border.gtfs.zip', 'country_code': 'DE',
+                               'delivery': delivery, 'source': 'https://rail.example/line.zip',
+                               'publisher': {'url': 'https://info.example/'}}
+                        if field == 'country':
+                            row['country_code'] = code
+                        elif field == 'source':
+                            row['source'] = f'https://rail.example.{suffix}/line.zip'
+                        else:
+                            row['publisher'] = {'url': f'https://info.example.{suffix}/'}
+                        source = row['source']
+                        for licence in [{}, {'spdx_license_identifier': 'CC-BY-4.0'}]:
+                            entry, = pipeline.discover([{**row, **licence}], {})
+                            self.assertEqual(entry['status'], 'pending')
+                            urls = [source] if delivery == 'direct' else [pipeline.PROCESSED+row['filename'], source]
+                            self.assertEqual(pipeline.source_candidates(entry), urls)
+                        rules = {'sources': {'alias.gtfs.zip': {'expected_source': source,
+                            'license_url': 'https://rail.example/terms', 'prohibit_frequency_use': True}}}
+                        denied, = pipeline.discover([row], rules)
+                        self.assertEqual(denied['reason_code'], 'source_terms_prohibit_derived_use')
+                        self.assertEqual(pipeline.source_candidates(denied), [])
+                        held = {**row, 'lineage': [{'source': 'https://fixture.blob.core.windows.net/feed.zip'
+                                        '?sv=test&se=test&sp=rl&sr=c&sig=fixture'}]}
+                        paused, = pipeline.discover([held], {})
+                        self.assertEqual(paused['reason_code'], 'source_access_review')
+                        self.assertEqual(pipeline.source_candidates(paused), [])
+
+    def test_discovery_covers_non_latin_names_and_licences_without_city_choices(self):
         countries=['DE','JP','BR','EG','NZ','CA','CN','RU','IR','KP']
         rows=[{'filename':c.lower()+'_鉄道.gtfs.zip','source':'https://example.org/'+c+'.zip','country_code':c,'spdx_license_identifier':'CC-BY-4.0'} for c in countries]
         rows.append({'filename':'unknown.gtfs.zip','source':'https://example.org/u.zip','country_code':'US'})
         result=pipeline.discover(rows,{})
         self.assertEqual(len(result),len(rows))
-        self.assertEqual({r['country'] for r in result if r['status']=='pending'},(set(countries)-pipeline.EXCLUDED)|{'US'})
+        self.assertEqual({r['country'] for r in result if r['status']=='pending'},set(countries)|{'US'})
         self.assertEqual(len({r['id'] for r in result}),len(rows))
         self.assertTrue(all('/' not in r['id'] for r in result))
         us = next(r for r in result if r['country']=='US')
@@ -2002,7 +2050,7 @@ class GlobalFrequency(unittest.TestCase):
         for size in range(46):
             with self.assertRaises(ValueError):pipeline.unpack_zip_metadata('<4s6H3I5H2I',b'X'*size)
 
-    def test_lineage_fallback_enforces_domains_and_exact_source_review_before_fetch(self):
+    def test_lineage_fallback_enforces_exact_source_review_before_fetch(self):
         from urllib.error import HTTPError
         allowed, held = self.server(self.archive())
         denied = 'https://reviewed.example/rail.zip'
@@ -2019,7 +2067,9 @@ class GlobalFrequency(unittest.TestCase):
                   'prohibit_frequency_use': True, 'license_url': 'https://reviewed.example/terms'}}}
         entry = pipeline.discover([row], rules)[0]
         self.assertEqual(entry['status'], 'pending')
-        self.assertEqual(pipeline.source_candidates(entry), [entry['processed_url'], row['source'], allowed])
+        eligible = [entry['processed_url'], row['source'], 'https://publisher.ru/rail.zip',
+                    'https://PUBLISHER.RU./rail.zip', allowed]
+        self.assertEqual(pipeline.source_candidates(entry), eligible)
         entry = json.loads(json.dumps(entry))  # The worker receives the same rules.
         seen = []
         real_get = pipeline.get
@@ -2035,9 +2085,9 @@ class GlobalFrequency(unittest.TestCase):
                                             1_000_000, pipeline.PROFILES)
         self.assertEqual(result['status'], 'compiled')
         self.assertEqual(result['source']['download_url'], allowed)
-        self.assertEqual(set(seen), {entry['processed_url'], row['source'], allowed})
+        self.assertEqual(set(seen), set(eligible))
         self.assertTrue(held['requests'])
-        self.assertEqual(len(result['source']['recovered_source_errors']), 2)
+        self.assertEqual(len(result['source']['recovered_source_errors']), 4)
 
     def test_source_rules_are_exact_and_unknown_rights_remain_eligible(self):
         rule = {'sources': {'other.gtfs.zip': {'expected_source': 'https://reviewed.example/rail.zip',
@@ -2052,8 +2102,11 @@ class GlobalFrequency(unittest.TestCase):
         self.assertEqual(entry['status'], 'pending')
         self.assertEqual(pipeline.source_candidates(entry), [entry['processed_url'], row['source'],
                                                              'https://reviewed.example/different.zip'])
+        before = pipeline.source_candidates(entry)
         entry['catalogue']['country_code'] = 'RU'
-        self.assertEqual(pipeline.source_candidates(entry), [])
+        self.assertEqual(pipeline.source_candidates(entry), before)
+        entry['catalogue']['lineage'].append({'source': 'https://PUBLISHER.RU./rail.zip'})
+        self.assertEqual(pipeline.source_candidates(entry), before)
 
     def test_adelaide_credit_and_terms_are_scoped_to_the_reviewed_publisher(self):
         rules = json.loads((Path(__file__).parents[1] / 'styles/data-src/frequency-source-rules.json').read_text())
@@ -2884,14 +2937,13 @@ class PublicAcquisition(unittest.TestCase):
         self.socket_factory.assert_not_called()
         self.sleep.assert_not_called()
 
-    def test_non_http_credentials_malformed_urls_and_policy_domains_never_resolve(self):
+    def test_non_http_credentials_and_malformed_urls_never_resolve(self):
         urls = ['file:///tmp/feed.zip', 'ftp://operator.example/feed.zip', 'http:///feed.zip',
                 'http://name:password@operator.example/feed.zip', 'http://operator.example:0/x',
                 'http://operator.example:65536/x', 'http://operator.example:/x',
                 'http://[fe80::1%25eth0]/x', 'http://operator.example\\@127.0.0.1/x',
                 'http://operator.example/\nfeed.zip', ' http://operator.example/feed.zip',
-                'http://operator.example/ feed.zip', 'https://publisher.ru/feed.zip',
-                'https://PUBLISHER.RU./feed.zip', 'https://publisher.ＲＵ/feed.zip']
+                'http://operator.example/ feed.zip']
         for url in urls:
             with self.subTest(url=url), self.assertRaises(ValueError):
                 pipeline.get(url)
@@ -2957,6 +3009,24 @@ class PublicAcquisition(unittest.TestCase):
         self.assertTrue(self.sockets[0].closed)
         self.sleep.assert_not_called()
 
+    def test_checked_redirect_and_source_terms_are_independent_of_geography(self):
+        for suffix in ['cn', 'RU.', 'ＲＵ', 'ir', 'kp', 'jp']:
+            destination = f'http://publisher.{suffix}/feed.zip'
+            _, host, _ = pipeline.parse_acquisition_url(destination)
+            self.assertEqual(host, 'publisher.'+('ru' if suffix in ['RU.', 'ＲＵ'] else suffix))
+            # HTTP Location values are ASCII. Use the normalized name on the wire.
+            url = f'http://{host}/feed.zip'
+            self.response(302, {'Location': url})
+            self.response()
+            with pipeline.get('http://operator.example/feed.zip',
+                              policy=lambda value: pipeline.source_policy({}, value)) as response:
+                self.assertEqual(response.read(), b'feed')
+                self.assertEqual(response.url, url)
+            self.assertEqual(self.dns_calls[-1], (host, 80))
+            entry = {'denied_source_urls': [url]}
+            with self.assertRaises(pipeline.SourcePolicyError):
+                pipeline.source_policy(entry, destination)
+
     def test_every_redirect_hop_is_validated_before_destination_connect(self):
         for destination in ['http://127.0.0.1/feed.zip', 'http://169.254.169.254/feed.zip',
                             'http://[::1]/feed.zip', 'file:///tmp/feed.zip',
@@ -2965,7 +3035,8 @@ class PublicAcquisition(unittest.TestCase):
             self.sockets.clear()
             self.response(302, {'Location': destination})
             def policy(url):
-                pipeline.source_policy({'denied_source_urls': ['http://denied.example/feed.zip']}, url)
+                pipeline.source_policy({'denied_source_urls': ['http://denied.example/feed.zip',
+                                                              'http://publisher.ru/feed.zip']}, url)
             with self.subTest(destination=destination), self.assertRaises(ValueError):
                 pipeline.get('http://operator.example/feed.zip', policy=policy)
             self.assertEqual(len(self.sockets), 1)

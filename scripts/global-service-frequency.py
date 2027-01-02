@@ -43,8 +43,6 @@ ZIP_METADATA_ERRORS = (zipfile.BadZipFile, struct.error, EOFError, NotImplemente
 ROOT = Path(__file__).resolve().parent.parent
 CATALOGUE = 'https://raw.githubusercontent.com/public-transport/transitous/main/website/data/license.json'
 PROCESSED = 'https://api.transitous.org/gtfs/'
-# SPDX licence labels are provenance, not a gate for normal end-user timetable analysis.
-EXCLUDED = {'CN', 'RU', 'IR', 'KP'}
 PROFILES = json.loads((ROOT/'styles/data-src/frequency-source-rules.json').read_text())['profiles']
 spec = importlib.util.spec_from_file_location('gtfs_frequency', ROOT/'scripts/gtfs-frequency.py')
 compiler = importlib.util.module_from_spec(spec)
@@ -83,24 +81,8 @@ def source_id(row):
     return prefix+'-'+hashlib.sha256(name.encode()).hexdigest()[:12]
 
 
-def blocked(row):
-    if row.get('country_code') in EXCLUDED:
-        return 'excluded provider jurisdiction'
-    publisher = row.get('publisher') or {}
-    for value in [row.get('source') or '', publisher.get('url', '') if isinstance(publisher, dict) else '']:
-        if not isinstance(value, str):
-            continue
-        try:
-            host = (urlparse(value).hostname or '').encode('idna').decode('ascii').rstrip('.').lower()
-        except (ValueError, UnicodeError):
-            continue
-        if any(host == code.lower() or host.endswith('.'+code.lower()) for code in EXCLUDED):
-            return 'excluded provider domain'
-    return None
-
-
 def discover(rows, rules, publication_context=None):
-    """Inventory each normalized feed; unknown catalogue rights are not denials."""
+    """Apply source-specific rights and access holds, independent of geography."""
     out, seen = [], set()
     # Rules belong to the trusted local configuration, never catalogue lineage.
     # Index by exact source URL so a reconciled alias cannot evade its review.
@@ -140,12 +122,9 @@ def discover(rows, rules, publication_context=None):
         resolution = row.get('source_resolution') or {}
         reference_state = registry.references.resolution_state(row, publication_context)
         rights = registry.usage_rights(row)
-        policy_reason = blocked(row)
         if row.get('access_review'):
             status, reason_code = 'retry_pending', 'source_access_review'
             reason = 'Source access material requires review; acquisition paused'
-        elif policy_reason:
-            status, reason, reason_code = 'excluded', policy_reason, 'provider_policy'
         elif rights['prohibitions']:
             status, reason_code = 'excluded', 'source_terms_prohibit_derived_use'
             reason = '; '.join(item['basis'] for item in rights['prohibitions'])
@@ -299,8 +278,6 @@ def source_policy(entry, url):
         if (row.get('access_review') or not registry.references.metadata_shape_valid(row['source_resolution'])
                 or registry.references.source_withheld(row, url)):
             raise SourceAccessHold('Declared source access hold prevents this request')
-    if blocked({'source': url}):
-        raise SourcePolicyError('excluded provider domain')
     key = acquisition_url_key(url)
     if any(key == acquisition_url_key(denied) for denied in entry.get('denied_source_urls', [])):
         raise SourcePolicyError('source terms explicitly forbid end-user timetable-frequency use')
@@ -324,8 +301,6 @@ def parse_acquisition_url(url):
             raise ValueError()
     except (ValueError, UnicodeError):
         raise UnsafeSourceURL('Expected a public HTTP(S) URL without credentials') from None
-    if blocked({'source': url}):
-        raise SourcePolicyError('excluded provider domain')
     return parsed, host, port
 
 
@@ -564,7 +539,7 @@ def source_candidates(entry, publication_context=None):
     if row.get('access_review') or any(registry.access_review_url(url) for url in
             [row.get('source'), entry.get('processed_url')]+[x.get('source') for x in lineage if isinstance(x, dict)]):
         return []
-    if blocked(row) or (entry.get('terms') or registry.usage_rights(row))['prohibitions']:
+    if (entry.get('terms') or registry.usage_rights(row))['prohibitions']:
         return []
     processed = entry.get('processed_url')
     if reference_state is not None:
@@ -786,7 +761,6 @@ def reference_cache_policy_state(entry, receipt, candidate):
     unresolved = False
     for endpoint in receipt['endpoints']:
         display = endpoint['url']
-        if blocked({'source': display}): return 'policy_blocked'
         try:
             if endpoint['url_sha256'] == candidate_hash:
                 # Only an available, exactly bound original supplies raw query

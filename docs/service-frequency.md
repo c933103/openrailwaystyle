@@ -400,8 +400,15 @@ reconciliation and coverage remain tracked in #111. Site maps draw only OSM
 routes, and never draw raw GTFS shape copies.
 
 All entries have inspectable status and a reason code. `excluded` applies
-only to an independently verified ban on this particular application use, or
-a documented separate project provider-jurisdiction restriction; it must
+only to an independently verified ban on this particular application use.
+Website visitor terms do not filter timetable geography. Neither the service
+country nor a source or publisher domain suffix determines eligibility.
+The same rule applies to originals, processed copies, fallback candidates,
+redirects and retained destinations. A source-specific prohibition still
+applies to equivalent URL spellings and aliases. Access holds, evidence of
+identity, network safety checks and retry deadlines remain independent.
+Earlier inventories retain their historical `provider_policy` outcomes;
+they are not reclassified as successful imports. An exclusion must
 **never** mean that a licence identifier is missing or forbids publishing
 derived *datasets*. `no_rail` requires a successfully inspected GTFS routes
 table. `retry_pending` means the original source is currently inaccessible or
