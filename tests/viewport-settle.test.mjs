@@ -104,3 +104,37 @@ test('cancellation after settlement but before the continuation still starts no 
  const rejected=assert.rejects(task,{name:'AbortError'});
  moving=false;t.mock.timers.tick(120);c.abort();await rejected;assert.equal(calls,0);
 });
+
+for (const cancel of [false,true]) test('late rail responses cannot start optional station reads in a new drag; cancel: '+cancel, async t=>{
+  const {setImmediate:turn}=await import('node:timers/promises');
+  t.mock.timers.enable({apis:['setTimeout','Date']});
+  const protocols={},rails=[],stations=[];
+  let moving=false,release,workers=0;
+  const pending=new Promise(resolve=>{release=resolve;});
+  const bytes=encode.fromGeojsonVt({railway_line_high:{features:[]}},{version:2,extent:4096});
+  const prev=globalThis.Worker;
+  globalThis.Worker=class {constructor(){workers++;}terminate(){}
+    postMessage(msg){queueMicrotask(()=>this.onmessage({data:{id:msg.id,result:{extent:4096,points:[]}}}));}};
+  const handle=installLabelProtocols({addProtocol:(k,f)=>protocols[k]=f},{},async url=>{
+    if(url.includes('railway_line_high')){
+      rails.push(url);if(rails.length===1)await pending;
+      return new Response(bytes);
+    }
+    stations.push(url);return new Response(new ArrayBuffer(0));
+  },{isMoving:()=>moving,tileRetries:[]});
+  t.after(()=>{release();handle.dispose();globalThis.Worker=prev;});
+  const control=new AbortController(), other=new AbortController();
+  const request={url:'atlastracks://14/8192/8192'};
+  const result=protocols.atlastracks(request,control);
+  const cancelled=assert.rejects(protocols.atlastracks(request,other),{name:'AbortError'});
+  const failed=cancel?assert.rejects(result,{name:'AbortError'}):result;
+  await turn();assert.equal(rails.length,9);assert.equal(stations.length,0);
+  moving=true;release();other.abort();await cancelled;await turn();
+  t.mock.timers.tick(6000);await turn();
+  assert.equal(stations.length,0,'movement resumed while the rail input was pending');
+  assert.equal(workers,0);
+  if(cancel)control.abort();
+  moving=false;t.mock.timers.tick(120);await failed;await turn();
+  assert.equal(stations.length,cancel?0:9);
+  assert.equal(workers,cancel?0:1);
+});

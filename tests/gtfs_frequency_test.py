@@ -1156,6 +1156,43 @@ sys.exit(module.compile_one(sys.argv[2], sys.argv[3]))
                 self.assertEqual(audit['routes_with_incomplete_active_geometry'], [] if inactive_date else ['R'])
                 self.assertEqual(audit['withheld_trips'].get('ambiguous_shared_geometry', 0), 0 if inactive_date else 3)
 
+    def test_graph_subdivision_is_not_a_second_track(self):
+        # A stop about 24 m to the side and 6 m short of a vertex. The
+        # endpoint of the next segment is within 1 m of the best distance
+        # but is not another track. No supplied GTFS shape in this test.
+        points = {'A': (24.00044, 60), 'B': (24, 60.01)}
+        start, end = (24, 59.999), points['B']
+        p = (24, 60.000055)
+        for split in [[], [p], [(24, 60.000027), p, (24, 60.000060)]]:
+            line = [start, *split, end]
+            for reverse in [False, True]:
+                with self.subTest(split=split, reverse=reverse):
+                    path = list(reversed(line)) if reverse else line
+                    result = self.mixed_paths_feed(
+                        {'trip': [('A', '08:00:00'), ('B', '08:15:00')]},
+                        {}, [path], points=points)
+                    rows = result['segments']
+                    self.assertTrue(rows)
+                    self.assertAlmostEqual(sum(abs(r['geometry'][1][1] - r['geometry'][0][1])
+                                               for r in rows), .01)
+                    self.assertTrue(all(r['profiles']['am']['display_tph'] == .5 for r in rows))
+
+    def test_graph_true_competitors_still_withhold_geometry(self):
+        points = {'A': (24.00044, 60), 'B': (24, 60.01)}
+        p = (24, 60.000055)
+        line = [(24, 59.999), p, points['B']]
+        for name, lines in [
+                ('parallel', [line, [(24.00088, 59.999), (24.00088, 60.01)]]),
+                ('junction', [line, [p, (23.999, 60.001)]]),
+                ('folded', [[*line, (24.00088, 60.01), (24.00088, 59.999)]]),
+                ('different endpoint', [line, [(24.00088, 60.000055), (24.00088, 60.001)]])]:
+            for reverse in [False, True]:
+                with self.subTest(name=name, reverse=reverse):
+                    result = self.mixed_paths_feed(
+                        {'trip': [('A', '08:00:00'), ('B', '08:15:00')]},
+                        {}, list(reversed(lines)) if reverse else lines, points=points)
+                    self.assertFalse(result['segments'])
+
     def test_dense_collinear_vertices_are_not_ambiguous_parallel_tracks(self):
         points = {'A': (24, 60), 'B': (24, 60.01)}
         dense = [(24, 60+i*.000001) for i in range(4)] + [points['B']]

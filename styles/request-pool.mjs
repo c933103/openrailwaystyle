@@ -6,7 +6,7 @@ import {ByteCache} from './byte-cache.mjs';
 // waiting for a slot. Successful bytes remain bounded; failures never become
 // empty successful tiles. A shared request survives cancellation of one reader.
 export function createRequestPool({fetcher = fetch, concurrency = 6, perOrigin = 4,
-  timeout = 12000, retries = [1000], cache = new ByteCache(), now = Date.now, onChange = () => {}} = {}) {
+  timeout = 12000, retries = [1000], cache = new ByteCache(), now = Date.now, defer, onChange = () => {}} = {}) {
   if (![concurrency, perOrigin].every(n => Number.isInteger(n) && n > 0)) throw new RangeError('Invalid request concurrency');
   const entries = new Map(), origins = new Map(), blocked = new Map();
   const stats = {started: 0, coalesced: 0, cacheHits: 0, cancelled: 0, retried: 0, peak: 0};
@@ -44,6 +44,15 @@ export function createRequestPool({fetcher = fetch, concurrency = 6, perOrigin =
         if (entry.running || full(entry.origin)) continue;
         const ready = readyAt(entry);
         if (ready > time) { next = Math.min(next, ready); continue; }
+        // A slot can open well after the original request, e.g. after
+        // changing direction during a pan. Test the surviving readers'
+        // actual priority before ageing or starting a transport. A visible
+        // join invokes drain immediately; the timer only rechecks eligibility.
+        if (defer) {
+          try {
+            if (defer(entry.priority)) { next = Math.min(next, time + 120); continue; }
+          } catch (error) { finish(entry, error); continue; }
+        }
         // Age derived work so continuing foreground traffic cannot starve it.
         const rank = entry.priority - Math.floor((time - entry.created) / 5000);
         if (!best || rank < bestRank) { best = entry; bestRank = rank; }
@@ -169,9 +178,12 @@ export function createRequestPool({fetcher = fetch, concurrency = 6, perOrigin =
   }
   // Pin an already running transport while an equivalent visible reader
   // enters asynchronously. Announcing work must never start a fetch.
-  function retainActive(url) {
+  function isActive(url) {
     const entry = entries.get(keyFor(url, false));
-    if (!entry?.running || !entry.controller || entry.controller.signal.aborted) return;
+    return Boolean(entry?.running && entry.controller && !entry.controller.signal.aborted);
+  }
+  function retainActive(url) {
+    if (!isActive(url)) return;
     const control = new AbortController();
     void get(url, control.signal).catch(() => {});
     return () => control.abort();
@@ -183,5 +195,5 @@ export function createRequestPool({fetcher = fetch, concurrency = 6, perOrigin =
   // A recovered local lookup can change an already visible tile. Only
   // consult bytes still held by the bounded cache. This never starts a read.
   const cachedBytes = url => disposed ? undefined : cache.get(keyFor(url, false));
-  return {get, cachedBytes, retainActive, dispose, originPaused: address => !disposed && (blocked.get(new URL(address).origin) || 0) > now(), stats: () => ({...stats, active: running, queued: [...entries.values()].filter(e => !e.running).length})};
+  return {get, cachedBytes, isActive, retainActive, dispose, originPaused: address => !disposed && (blocked.get(new URL(address).origin) || 0) > now(), stats: () => ({...stats, active: running, queued: [...entries.values()].filter(e => !e.running).length})};
 }

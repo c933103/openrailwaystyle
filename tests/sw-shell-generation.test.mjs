@@ -46,7 +46,7 @@ function harness(scope,prior='old',bound=null){
   // Unit test the verified immutable alias policy independently of a
   // multi-megabyte generated vendor file. The native migration fixture also
   // uses the actual pinned MapLibre asset and actual WebCrypto SHA-256.
-  const validGL='fixture valid MapLibre',glPin='3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186';
+  const validGL='fixture valid MapLibre',glPin='25ea90cbfef1cbfc8a1e124ba3d8625eba3bb65d83b6efe5f669218c3fa29c37';
   const crypto={subtle:{digest:async(algorithm,bytes)=>{
     if(Buffer.from(bytes).toString()===validGL)return Uint8Array.from(Buffer.from(glPin,'hex')).buffer;
     return webcrypto.subtle.digest(algorithm,bytes);
@@ -72,7 +72,7 @@ function harness(scope,prior='old',bound=null){
         const stored=receipt==='corrupt'?{...historical.files,'app.mjs':digest('corrupt')}:historical.files;
         priorWorkerCache.set(scope+'__shell_manifest?v='+gen,new Response(JSON.stringify(stored)));
       }
-      if(gl)priorWorkerCache.set(scope+'vendor/maplibre-gl-5.24.0-atlas.14.js',new Response(gl==='bad-bytes'?'corrupt MapLibre':validGL,{headers:{'Content-Type':gl==='bad-type'?'text/plain':'text/javascript'}}));
+      if(gl)priorWorkerCache.set(scope+'vendor/maplibre-gl-5.24.0-atlas.16.js',new Response(gl==='bad-bytes'?'corrupt MapLibre':validGL,{headers:{'Content-Type':gl==='bad-type'?'text/plain':'text/javascript'}}));
       cacheValues.clear();},
     setNext(v){next=v;},bad(p,g){badPath=p;bodyGeneration=g;},manifest(m){providedManifest=m;},offline(){offline=true;},async send(path,mode='same-origin'){let out;hooks.get('fetch')({request:{method:'GET',mode,url:new URL(path,scope).href},respondWith(p){out=p;},waitUntil(p){p.catch(()=>{});}});return out;},async nav(){return this.send('./','navigate');},async install(){let out;hooks.get('install')({waitUntil(p){out=p;}});return out;}};
 }
@@ -226,7 +226,7 @@ for(const scope of ['https://test.invalid/','https://test.invalid/maps/']){
     test('migration verifies current optional WebGL immutable alias '+control+' '+scope,async()=>{
       const h=harness(scope),old='old--g'+'f'.repeat(64),next='new--g'+'d'.repeat(64);
       h.preceding(old,control);h.setNext(next);await h.install();
-      const alias=h.cacheValues.get(scope+'vendor/maplibre-gl-5.24.0-atlas.14.js');
+      const alias=h.cacheValues.get(scope+'vendor/maplibre-gl-5.24.0-atlas.16.js');
       if(control==='valid')assert.equal(await alias?.text(),'fixture valid MapLibre');
       else assert.equal(alias,undefined);
     });

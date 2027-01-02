@@ -232,10 +232,15 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     signal.throwIfAborted();
     return url && !railTileNeedsGlyphs(url) ? data : withGlyphs(data, tileTextBlocks(data), signal);
   };
-  const pool = createRequestPool({fetcher, timeout, retries: tileRetries, onChange:onRequestChange});
+  // A settled view can start track counting just before another move.
+  // Re-evaluate at dispatch, including later directory, pack and station
+  // dependencies, without blocking active reads, cache hits or shared geometry.
+  const trackPriority=2;
+  const defer=isMoving && (priority=>priority===trackPriority && isMoving());
+  const pool = createRequestPool({fetcher, timeout, defer, retries: tileRetries, onChange:onRequestChange});
   // Both renderers, z14 halos, multilingual station lookups and platform
   // measurements share the Atlas source before any public provider fallback.
-  const snapshot = dataRoot && createRailSnapshot({fetcher,timeout});
+  const snapshot = dataRoot && createRailSnapshot({fetcher,timeout,defer});
   const railRead = snapshot && createRailTileReader({pool,snapshot});
   function get(url, signal, json = false, priority = 0) {
     if (signal?.aborted) return Promise.reject(signal.reason);
@@ -294,7 +299,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
           const n = 2 ** 14, tx = (x + dx + n) % n, ty = y + dy;
           if (ty < 0 || ty >= n) continue;
-          const read = get(orm(`${source}/14/${tx}/${ty}`), signal, false, 2);
+          const read = get(orm(`${source}/14/${tx}/${ty}`), signal, false, trackPriority);
           // A missing center line tile prevents any count. Preserve its
           // transport error so visible failed counts can recover with Atlas.
           // Neighbors and station context can still give partial evidence.
@@ -766,9 +771,15 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     return {data:await withGlyphs(await stationTile(url,lang,controller.signal,found),found,controller.signal)};
   });
   function retainTileRead(protocolURL) {
+    if(protocolURL.startsWith('atlastracks://')){
+      const tile=tileCoordinates(protocolURL);
+      if(tile?.z===14)return countZoom14.retainPending(tile.x,tile.y);
+      return;
+    }
     const [,url] = /^(?:atlasrail|atlastext):\/\/(https?:\/\/.+)$/i.exec(protocolURL) || [];
     if (!url || !tileCoordinates(url)) return;
-    return pool.retainActive(railProviderTileURL(url, ORM));
+    const address=railProviderTileURL(url, ORM);
+    return snapshot?.retainActive(address) ?? pool.retainActive(address);
   }
   return {axleTile, stationTile, loadingEvidence, sharedSpeedCheck, matchesRecoveredSpeed, trackStage, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose(){snapshot?.dispose();pool.dispose();}};
 }

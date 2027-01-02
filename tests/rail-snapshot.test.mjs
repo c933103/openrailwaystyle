@@ -338,3 +338,37 @@ test('a missing center track tile keeps its transport failure, including termina
     } finally { adapters.dispose(); }
   }
 });
+
+for (const pauseAfter of ['manifest','directory']) test('new motion before snapshot '+pauseAfter+' completes defers the next optional object, not a visible join', async t=>{
+  const fixture=railwayFixture(), reads=[];
+  const url=physical(), tile=snapshotTileRequest(url);
+  let moving=false,arrived;
+  const checked=new Promise(resolve=>{arrived=resolve;});
+  const snapshot=createRailSnapshot({
+    timeout:1500,
+    defer:priority=>{
+      if(priority===2&&moving){arrived('deferred');return true;}
+      return false;
+    },
+    fetcher:async address=>{
+      const digest=address.split('/').at(-1);
+      const kind=address===SNAPSHOT_MANIFEST?'manifest':digest===fixture.directory?'directory':'pack';
+      if(moving)arrived(kind);
+      reads.push(kind);
+      if(kind===pauseAfter)moving=true;
+      if(kind==='manifest')return Response.json(fixture.manifest);
+      assert.ok(fixture.objects.has(digest));
+      return new Response(fixture.objects.get(digest));
+    }
+  });
+  t.after(()=>snapshot.dispose());
+  const controller=new AbortController();
+  const optional=snapshot.read(tile,url,controller.signal,2);
+  // Settle the auxiliary reader in both the passing and failing test arms.
+  const claim=await Promise.race([checked,optional.then(()=> 'unexpected completion')]);
+  const both=await Promise.all([optional,snapshot.read(tile,url,new AbortController().signal,0)]);
+  assert.equal(claim,'deferred');
+  assert.deepEqual(reads,['manifest','directory','pack']);
+  assert.deepEqual(both[0],both[1]);
+  assert.equal(readTile(both[1]).layers[line].feature(0).properties.id,'10-0');
+});

@@ -1370,8 +1370,25 @@ each attempt.
 Check the candidate job summary and `energy-network-diagnostic`
 artifact. The optional job can fail while the railway workflow succeeds.
 Only a complete candidate that passes validation and viewport measurement
-can produce the `energy-network-candidate` artifact. That result is
-separate from approval for hosting or display.
+can produce the `energy-network-candidate-<run attempt>` artifact. Its
+download contains one uncompressed `energy-network-candidate.tar` and a small
+`energy-transfer.json` receipt, not individual bundle entries. Inspect the transfer receipt in the summary:
+the upload alone is **not** a verified transfer. The job downloads the
+specific artifact ID, matches the receipt against the local copy, checks
+the archive digest and length, then streams
+every regular entry without extracting it and compares the ordered paths,
+sizes and SHA-256 digests with the original build. Bundle count and bytes
+must also match the validated manifest. Allow disk space for one additional
+tar file while the source data is present.
+
+For a local recheck, place the original transfer input JSON from the
+summary in `energy-transfer.json` and the downloaded tar in
+`energy-readback/`. Run `python3 scripts/energy-candidate-archive.py verify`.
+After an interrupted transfer, use the matching artifact ID if complete,
+or repeat the optional job against its original assembly input. Do not
+substitute a different assembly. A later attempt gets its own name.
+Neither the diagnostic nor a verified candidate authorizes hosting,
+publishing or displaying the civil dataset.
 
 `node scripts/build-extract-energy-network.mjs assembled.osm.pbf assembled.osm.pbf.json output`
 prepares civil power lines and multi-energy supply context from the shared extracts.

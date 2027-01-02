@@ -28,7 +28,7 @@ import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForP
 import {installKeyboardPan} from './keyboard-pan.mjs?v=20270101-webgl-display-density';
 import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20270101-webgl-display-density';
 import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20270101-webgl-display-density';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, lineFeatureDistance, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20270101-webgl-display-density';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, lineFeatureDistance, frequencyAvailability, timetableExplanation, frequencyAttribution, frequencyCreditTarget, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20270101-webgl-display-density';
 import {installWatchGesture} from './watch-map.mjs?v=20270101-webgl-display-density';
 import {createRailRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20270101-webgl-display-density';
 import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20270101-webgl-display-density';
@@ -125,12 +125,21 @@ async function cachedLegacyLibrary(name) {
   }[name];
   if (!library || !window.caches || !window.crypto?.subtle) return null;
   try {
-    const names = (await window.caches.keys()).filter(key => /^atlas-shell-\d+$/.test(key));
+    const scope = new URL('./', import.meta.url).href;
+    const keys = await window.caches.keys();
+    const names = keys.filter(key => /^atlas-shell-\d+$/.test(key));
     names.sort((a,b) => Number(b.split('-').at(-1)) - Number(a.split('-').at(-1)));
+    // A Canvas-first worker can activate before this page ever fetches
+    // the new optional renderer. It migrates verified older inputs into
+    // this scope's bound cache and removes the old cache on activation.
+    // Check that committed generation first, never one from another tab,
+    // subpath or pending update. Still verify every input and output below.
+    const bound = 'atlas-bound-shell-v1:' + encodeURIComponent(scope) + ':' + assetVersion;
+    if (/--g[a-f0-9]{64}$/.test(assetVersion) && keys.includes(bound)) names.unshift(bound);
     for (const key of names) {
       const cache = await window.caches.open(key);
-      if (!await cache.match(new URL('./', import.meta.url).href)) continue;
-      const urls = [...(name === 'maplibre-js' ? [new URL(MAPLIBRE_BACKPORT.target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas13Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas12Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas11Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas10Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas9Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas7Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas6Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas5Target, import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.4.js', import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.3.js', import.meta.url).href] : []),
+      if (!await cache.match(scope)) continue;
+      const urls = [...(name === 'maplibre-js' ? [new URL(MAPLIBRE_BACKPORT.target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas15Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas14Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas13Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas12Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas11Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas10Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas9Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas7Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas6Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas5Target, import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.4.js', import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.3.js', import.meta.url).href] : []),
         new URL(library.local, import.meta.url).href, library.url];
       for (const url of urls) {
         const response = await cache.match(url);
@@ -140,7 +149,7 @@ async function cachedLegacyLibrary(name) {
         const digest = await window.crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
         const sha256 = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
         if (name === 'maplibre-js' && sha256 === MAPLIBRE_BACKPORT.sha256) return response;
-        if (sha256 !== library.sha256 && !(name === 'maplibre-js' && [MAPLIBRE_BACKPORT.previousSha256,MAPLIBRE_BACKPORT.atlas4Sha256,MAPLIBRE_BACKPORT.atlas5Sha256,MAPLIBRE_BACKPORT.atlas6Sha256,MAPLIBRE_BACKPORT.atlas7Sha256,MAPLIBRE_BACKPORT.atlas9Sha256,MAPLIBRE_BACKPORT.atlas10Sha256,MAPLIBRE_BACKPORT.atlas11Sha256,MAPLIBRE_BACKPORT.atlas12Sha256,MAPLIBRE_BACKPORT.atlas13Sha256].includes(sha256))) continue;
+        if (sha256 !== library.sha256 && !(name === 'maplibre-js' && [MAPLIBRE_BACKPORT.previousSha256,MAPLIBRE_BACKPORT.atlas4Sha256,MAPLIBRE_BACKPORT.atlas5Sha256,MAPLIBRE_BACKPORT.atlas6Sha256,MAPLIBRE_BACKPORT.atlas7Sha256,MAPLIBRE_BACKPORT.atlas9Sha256,MAPLIBRE_BACKPORT.atlas10Sha256,MAPLIBRE_BACKPORT.atlas11Sha256,MAPLIBRE_BACKPORT.atlas12Sha256,MAPLIBRE_BACKPORT.atlas13Sha256,MAPLIBRE_BACKPORT.atlas14Sha256,MAPLIBRE_BACKPORT.atlas15Sha256].includes(sha256))) continue;
         if (name === 'maplibre-js') {
           // Never execute the old distribution, even when its hash is genuine.
           const patched = await backportMapLibre524(await response.arrayBuffer(), window.crypto.subtle);
@@ -1583,9 +1592,20 @@ function showServiceDetails(feature) {
     if(!sources.has(key))sources.set(key,{...attribution,periods:[]});sources.get(key).periods.push(FREQUENCY_LABELS[profile]);
   }
   if(!sources.size&&p.frequency_source)sources.set('',frequencyAttribution(p,selectedFrequencyProfile(settings)));
+  let needsCredits=false;
   for(const source of sources.values()){
     if(source.frequency_source){row(dl,'Frequency source',`${source.frequency_source}${source.periods?.length?' · '+source.periods.join(', '):''} · checked ${source.frequency_checked}`);row(dl,'Period definitions',source.frequency_definition);row(dl,'Source credit',source.frequency_credit);row(dl,'Licence',source.frequency_license);row(dl,'Schedule note',source.frequency_note);}
-    if(/^https:\/\//.test(source.frequency_url||'')){const link=textNode('a','Frequency source and terms');link.href=source.frequency_url;link.target='_blank';link.rel='noopener';panel.append(link);}
+    const target=frequencyCreditTarget(source.frequency_url);
+    if(target?.unavailable){
+      row(dl,'Source and terms','Direct link unavailable');
+      needsCredits=true;
+    }else if(target?.href&&/^https:\/\//.test(source.frequency_url)){
+      const link=textNode('a','Frequency source and terms');link.href=target.href;link.target='_blank';link.rel='noopener';panel.append(link);
+    }
+  }
+  if(needsCredits){
+    const link=textNode('a','Service frequency credits (online)');
+    link.href='frequency-credits.html';link.target='_blank';link.rel='noopener';panel.append(link);
   }
   row(dl,'Geometry',p.geometry_source);
   if (p.n > 1) row(dl, 'Services on this track', String(p.n));
@@ -2912,6 +2932,7 @@ async function initialize() {
     let applied=JSON.stringify(settings);
     const flat=mountFlatMap({
       mount:$('map'),style:initialFlatStyle,styleURL,protocols:tileProtocols,requestedView,initialDetail:settings.detail,
+      retainTileRead:labelProtocols.retainTileRead,
       curatedStationData:majorStationData,onCuratedOverview:requestCuratedOverview,getMongolianFont,getCjkFont,
       getOverviewLanguage:()=>settings.language,
       stationPaint:(layer,zoom,growth)=>stationViewPaint(layer,settings.mode,zoom,growth),
@@ -2967,7 +2988,7 @@ async function initialize() {
       onInspect(hits,[lng,lat]) {
         if (settings.ui==='watch') return;
         const ordered=orderFlatHits(hits,(a,b)=>featurePickRank(a)-featurePickRank(b)||
-          stationRank(a.properties)-stationRank(b.properties));
+          stationRank(a.properties)-stationRank(b.properties), hit=>featurePickRank(hit)===0);
         if (!ordered.length) return;
         inspectHits(orderTrackHits(ordered, f => f),{lng,lat});
         void renameFlatSelection();
@@ -3132,11 +3153,13 @@ async function initialize() {
       if(paint)for(const key of ['circle-radius','circle-stroke-width'])map.setPaintProperty(layer.id,key,paint[key]);
     }
   };
-  let stationGrowthFrame=0, stationTarget=1, lastStationFrame;
+  let stationGrowthFrame=0, stationTarget=1, lastStationFrame, lastStationTarget;
   const animateStationGrowth=now=>{
     stationGrowthFrame=0;
     if(!ready)return;
-    webglStationFactor=nextStationGrowth(webglStationFactor,stationTarget,lastStationFrame==null?16:now-lastStationFrame);
+    webglStationFactor=nextStationGrowth(webglStationFactor,stationTarget,
+      lastStationFrame==null?16:now-lastStationFrame,lastStationTarget);
+    lastStationTarget=stationTarget;
     lastStationFrame=now;
     updateStationMarkerSize();
     if(webglStationFactor!==stationTarget)stationGrowthFrame=requestAnimationFrame(animateStationGrowth);
@@ -3144,8 +3167,11 @@ async function initialize() {
   };
   const refreshStationGrowth=()=>{
     if(!ready)return;
-    stationTarget=settings.stations?measureWebglStationGrowth(map,
+    const target=settings.stations?measureWebglStationGrowth(map,
       liveLayersMatching(map, id=>id.startsWith('station-')),map.getZoom()):1;
+    // Even A -> B -> A between callbacks interrupts stable growth.
+    if(target!==stationTarget)lastStationTarget=undefined;
+    stationTarget=target;
     // A reduced density bound must be applied before the next paint, not
     // after an extra animation frame. Growth can still ease asynchronously.
     if(webglStationFactor>stationTarget){

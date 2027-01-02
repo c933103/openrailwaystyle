@@ -1,4 +1,4 @@
-import {restoreAtlas7,restoreAtlas13} from './fixtures/maplibre-historical.mjs';
+import {restoreAtlas7,restoreAtlas13,restoreAtlas14} from './fixtures/maplibre-historical.mjs';
 // Keep startup fixtures in separate Node test processes: evaluated VM modules
 // retain their contexts on Node 24 even after JSDOM closes and GC runs.
 import {globeModule,test,encodeTile,assert,readFile,createHash,vm,gzipSync,net,https,frequencyModule,unmockedRequests,html,code,style,legacyDistributions,start,ALL_PROBES} from './startup-harness.mjs';
@@ -588,6 +588,36 @@ for (const tampered of [false,true]) test(`an interrupted update ${tampered?'rej
   } finally {result.dom.window.close();}
 });
 
+for (const bound of [false,true]) for (const tampered of [false,true]) test(`an interrupted ${bound?"bound":"numeric"} update ${tampered?'rejects altered':'upgrades genuine'} cached atlas.14`,async()=>{
+  const scope='https://example.org/openrailwaystyle/';
+  const genuine=restoreAtlas14(legacyDistributions.find(library=>library.sourceSha256).patchedBody);
+  const previous=tampered?Buffer.concat([genuine,Buffer.from(' ')]):genuine;
+  const requests=[];
+  const version='startup--g'+'1'.repeat(64),key=base=>'atlas-bound-shell-v1:'+encodeURIComponent(base)+':'+version;
+  const own=bound?key(scope):'atlas-shell-136';
+  const opened=[];
+  const caches={keys:async()=>[key(scope+'other/'),key(scope).replace(/1$/,'2'),own],open:async name=>{
+    opened.push(name);
+    return {match:async url=>{
+      if(url===scope)return new Response(html,{headers:{'content-type':'text/html'}});
+      requests.push(url);
+      if(url===scope+'vendor/maplibre-gl-5.24.0-atlas.14.js')
+        return new Response(previous,{headers:{'content-type':'text/javascript'}});
+      const library=legacyDistributions.find(library=>!library.sourceSha256&&new URL(library.target,scope).href===url);
+      return library?new Response(library.body,{headers:{'content-type':library.target.endsWith('.css')?'text/css':'text/javascript'}}):undefined;
+    }};
+  }};
+  const result=await start({cacheOnlyLibraries:caches,assetQuery:bound?'?v='+version:''});
+  try {
+    assert.equal(result.maps.length,tampered?0:1);
+    assert.deepEqual([...new Set(opened)],[own],'only the correct scope and generation is consulted');
+    assert.ok(requests.includes(scope+'vendor/maplibre-gl-5.24.0-atlas.14.js'),'previous first-party URL was looked up');
+    if(!tampered)assert.deepEqual(result.errors,[]);
+    assert.equal(result.scriptLoads.filter(url=>url.startsWith('blob:')).length,tampered?1:2);
+    assert.equal(result.revoked.length,tampered?1:2);
+  } finally {result.dom.window.close();}
+});
+
 test('new app recovers verified already-patched first-party cache bytes without a second patch',async()=>{
   const scope='https://example.org/openrailwaystyle/';
   const caches={keys:async()=>['atlas-shell-24'],open:async()=>({match:async url=>{
@@ -1040,6 +1070,38 @@ test('mixed timetable and headway details name each source, period definition an
   map.handlers.click({point:{x:550,y:400},lngLat:{lng:.5,lat:0}});
   const panel=doc.getElementById('detail-content');assert.match(panel.textContent,/Full timetable · Morning peak/);assert.match(panel.textContent,/MTR published average headways · Evening peak, Off-peak/);assert.match(panel.textContent,/clock windows are not supplied/);
   const links=[...panel.querySelectorAll('a')].filter(a=>a.textContent==='Frequency source and terms').map(a=>a.href);assert.deepEqual(links,[timetable.properties.frequency_url,catalog.source.url]);assert.equal(errors.length,0);
+  // An older tile may still carry a display URL. Suppress only the affected
+  // period, not the neighbouring headway source or the written attribution.
+  const p=map.rendered[0].properties;
+  p.frequency_url_am='https://example.test/lookup?lang=en&item=%5Bredacted%5D';
+  map.handlers.click({point:{x:550,y:400},lngLat:{lng:.5,lat:0}});
+  const sources=()=>[...panel.querySelectorAll('a')].filter(a=>a.textContent==='Frequency source and terms').map(a=>a.href);
+  assert.deepEqual(sources(),[catalog.source.url]);
+  assert.match(panel.textContent,/Timetable operator/);
+  assert.match(panel.textContent,/Full timetable · Morning peak/);
+  assert.match(panel.textContent,/link unavailable/);
+  const credits=()=>[...panel.querySelectorAll('a[href="frequency-credits.html"]')];
+  assert.equal(credits().length,1);
+  assert.match(credits()[0].textContent,/credits.*online/i);
+  assert.match(panel.textContent,/CC0/);
+  assert.match(panel.textContent,/checked 2026-10-05/);
+  // A second unavailable period does not duplicate the document link.
+  p.frequency_url_pm='https://example.test/other?key=[redacted]';
+  map.handlers.click({point:{x:550,y:400},lngLat:{lng:.5,lat:0}});
+  assert.equal(credits().length,1);
+  assert.match(panel.textContent,/Timetable operator/);
+  assert.match(panel.textContent,/MTR published average headways/);
+  assert.ok(sources().every(href=>!href.includes('redacted')));
+  // Tiles without per-period fields still use the same rule.
+  map.rendered[0].properties={id:p.id,ref:p.ref,kind:p.kind,i:0,n:1,frequency_source:'Archived feed',frequency_url:'https://example.test/?x=[redacted]'};
+  map.handlers.click({point:{x:550,y:400},lngLat:{lng:.5,lat:0}});
+  assert.deepEqual(sources(),[]);
+  assert.match(panel.textContent,/Archived feed/);
+  assert.equal(credits().length,1);
+  assert.match(credits()[0].textContent,/credits.*online/i);
+  assert.doesNotMatch(panel.textContent,/Timetable operator/);
+  assert.match(panel.textContent,/link unavailable/);
+  assert.equal(errors.length,0);
  }finally{dom.window.close();}
 });
 test('app starts with the MapLibre 5 API and enables map controls', async () => {
@@ -1123,7 +1185,7 @@ test('controls work while the map is still loading, and settings take effect onc
     const head = html.match(/<head>([\s\S]*?)<\/head>/)[1];
     assert.doesNotMatch(head,/<script\b[^>]*\bsrc=/i,'the HTML head must not load parser-blocking scripts');
     const libraries = [...window.document.head.querySelectorAll('script[src]')].map(node => new URL(node.src).pathname.split('/').at(-1)).sort();
-    assert.deepEqual(libraries,['maplibre-contour.js','maplibre-gl-5.24.0-atlas.14.js','pmtiles-4.2.1.js']);
+    assert.deepEqual(libraries,['maplibre-contour.js','maplibre-gl-5.24.0-atlas.16.js','pmtiles-4.2.1.js']);
     window.document.querySelector('[data-mode="electrification"]').click();
     assert.equal(window.document.querySelector('[data-mode="electrification"]').getAttribute('aria-pressed'),'true');
     const units = window.document.getElementById('units');

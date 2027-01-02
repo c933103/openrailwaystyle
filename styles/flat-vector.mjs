@@ -246,6 +246,15 @@ export function drawFlatVectorTile(context,camera,tile,paintTile) {
     if (!paths.length) return 0;
     const points=paths.filter(path=>path.length).map(path=>path.map(p=>px(p.x/extent,p.y/extent)));
     if (!points.length) return 0;
+    // A visible tile can extend well past the viewport. Avoid issuing
+    // paths for circles wholly outside it, in logical camera pixels.
+    // Include the full outer stroke and a pixel for antialiasing; keep
+    // a multipoint intact if any of its circles could contribute.
+    if(type==='circle' && Number.isFinite(camera.width) && Number.isFinite(camera.height)){
+      const margin=radius+Math.max(0,strokeWidth)+1;
+      if(points.every(path=>path.every(([x,y])=>
+        x < -margin || x > camera.width+margin || y < -margin || y > camera.height+margin)))return 0;
+    }
     if(!clipped){
       context.save();
       clipped=true;

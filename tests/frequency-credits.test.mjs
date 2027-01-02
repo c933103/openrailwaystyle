@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {JSDOM} from 'jsdom';
 import assert from 'node:assert/strict';
 import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -17,6 +18,32 @@ test('source credit links allow HTTP(S) and render unsafe URL labels as text',as
    assert.doesNotMatch(html,/href="(?:javascript:|data:|file:|\/relative)/i);
    assert.match(html,/Credit &lt;name&gt;/);
    if(url.startsWith('HTTPS:'))assert.match(html,/href="https:\/\/example.org\/feed\?q=%22&amp;x=1"/);
+  }
+ }finally{await rm(temp,{recursive:true,force:true});}
+});
+test('terms URLs without licence names remain visible in source credits',async()=>{
+ const temp=await mkdtemp(join(tmpdir(),'atlas-terms-'));
+ try{
+  const file=join(temp,'credits.html');
+  const target='https://example.org/source?name=rail&lang=en';
+  const rows=[
+   [target,''], [target,undefined], [target,'  '], [target,'CC BY 4.0'],
+   ['',undefined], ['relative',undefined], ['mailto:info@example.org',''], ['', 'Licence by request'],
+  ].map(([terms_url,license],i)=>({
+   name:'Train '+i,source:{terms_url,license,attribution:'Operator',url:'https://example.org/feed'},
+  }));
+  await writeFrequencyCredits(rows,[],{source:{}},file);
+  const {document}=new JSDOM(await readFile(file,'utf8')).window;
+  const credits=[...document.querySelectorAll('section')].slice(0,rows.length);
+  assert.equal(credits.length,rows.length);
+  for(const [i,section] of credits.entries()){
+   const first=section.querySelector('p');
+   const links=[...first.querySelectorAll('a')].filter(a=>a.getAttribute('href')!=='data/service-routes/frequency-manifest.json');
+   assert.deepEqual(links.map(a=>[a.getAttribute('href'),a.textContent]),i<4
+    ? [[target,i===3?'CC BY 4.0':'Source details']] : []);
+   if(i>=4)assert.doesNotMatch(first.textContent,/Source details/);
+   if(i===7)assert.match(first.textContent,/Licence by request/);
+   assert.equal(section.querySelector('a[href="https://example.org/feed"]').textContent,'Original feed');
   }
  }finally{await rm(temp,{recursive:true,force:true});}
 });
@@ -83,4 +110,63 @@ test('fallback and documentation distinguish subdued measured zero from missing 
   assert.match(text,/A measured zero remains an available profile and is drawn as a thin, subdued line; unknown is not zero/);
   assert.doesNotMatch(text,/A subdued line (?:has|means)/);
  }
+});
+test('display-only URLs from published metadata are not credit destinations',async()=>{
+ const {publishedMetadata}=await import('../scripts/assemble-global-frequency.mjs');
+ const temp=await mkdtemp(join(tmpdir(),'atlas-published-links-'));
+ try{
+  const file=join(temp,'credits.html');
+  const direct='https://rights.example.test/legal/';
+  const summary=publishedMetadata([{name:'Bridge',source:{
+   attribution:'Rail & Co.',terms_url:'https://terms.example.test/lookup?id=12',license:'Rail <Licence>',
+   url:'https://feed.example.test/route?a=1&b=2',processed_url:'https://copy.example.test/rail.zip',
+   rights:{terms_urls:[direct],evidence:[{terms_url:direct},{terms_url:direct}]},
+  }}]);
+  assert.equal(new URL(summary[0].source.terms_url).searchParams.get('id'),'[redacted]');
+  await writeFrequencyCredits(summary,[],{source:{url:'https://operator.example.test/lookup?q=[redacted]'}},file);
+  const d=new JSDOM(await readFile(file,'utf8')).window.document;
+  const anchors=[...d.links].filter(a=>a.hostname.endsWith('.example.test'));
+  assert.deepEqual(anchors.map(a=>[a.href,a.textContent]),[
+   [direct,'Additional terms'],['https://copy.example.test/rail.zip','Transitous processed feed'],
+  ]);
+  assert.match(d.body.textContent,/Rail & Co\. Rail <Licence> \(link unavailable\)/);
+  assert.match(d.body.textContent,/Original feed \(link unavailable\)/);
+  assert.match(d.body.textContent,/Published average headways \(link unavailable\)/);
+ }finally{await rm(temp,{recursive:true,force:true});}
+});
+test('no guessed links; ordinary URLs stay intact and the source credit survives',async()=>{
+ const {createHash}=await import('node:crypto');
+ const temp=await mkdtemp(join(tmpdir(),'atlas-credit-target-'));
+ try{
+  const file=join(temp,'credits.html');
+  const ordinary='https://rail.example.test/data?id=5&lang=en#faq';
+  const extra=['https://terms.example.test/changed','http://example.test/plain','https://example.test/a?lang=en',
+   'https://example.test/a#section','https://example.test/not-listed','relative','data:text/plain,example'];
+  const rights={terms_urls:extra.filter(x=>!x.endsWith('not-listed')),evidence:extra.map((terms_url,i)=>({terms_url,
+    terms_url_sha256:createHash('sha256').update(i?terms_url:'different').digest('hex')}))};
+  const source={terms_url:'https://example.test/info?lang=en&row=%5Bredacted%5D',license:'   ',
+   attribution:'Metro',url:ordinary,processed_url:'https://example.test/feed?lang=[redacted]',rights};
+  await writeFrequencyCredits([{name:'A',source}],[],{source:{}},file);
+  const d=new JSDOM(await readFile(file,'utf8')).window.document;
+  const section=d.querySelector('section');
+  assert.match(section.textContent,/Metro Source details \(link unavailable\)/);
+  assert.match(section.textContent,/Transitous processed feed \(link unavailable\)/);
+  assert.deepEqual([...section.querySelectorAll('a')].map(a=>a.getAttribute('href')),
+   ['data/service-routes/frequency-manifest.json',ordinary]);
+ }finally{await rm(temp,{recursive:true,force:true});}
+});
+
+test('Service help distinguishes local evidence, an online list and a missing observation',async()=>{
+ const dom=new JSDOM(await readFile(new URL('../styles/index.html',import.meta.url),'utf8'));
+ try{
+  const doc=dom.window.document;
+  const source=doc.getElementById('help-sources').nextElementSibling;
+  assert.match(source.querySelector('a[href="frequency-credits.html"]').textContent,/online/i);
+  assert.match(source.textContent,/connection/i);
+  const guide=doc.getElementById('help-service-frequency');
+  assert.ok(guide);
+  for(const term of [/By frequency/,/subdued/i,/zero/i,/unknown/i,/expired/i,/Service data status/,/section/i,/period/i,/source/i]){
+   assert.match(guide.textContent,term);
+  }
+ }finally{dom.window.close();}
 });

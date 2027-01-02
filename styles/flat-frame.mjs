@@ -2,7 +2,7 @@ import {STATION_GROWTH_LAYERS,GROWTH_HALO,stationGrowthIdentity,viewportStationG
 import {latest, normalizePropertyExpression} from '@maplibre/maplibre-gl-style-spec';
 import {drawFlatRasterLayer} from './flat-raster.mjs';
 import {flatReliefPaint} from './flat-relief.mjs';
-import {compileFlatGeometryStyle,createFlatFrameGeometryOrder} from './flat-style.mjs';
+import {applyStationCircle,compileFlatGeometryStyle,createFlatFrameGeometryOrder} from './flat-style.mjs';
 import {drawFlatVectorTile,flatLineIntersectsViewport} from './flat-vector.mjs';
 import {compileFlatTextLabel,flatLabelPriority,drawFlatTextLabels,flatLabelCandidates} from './flat-labels.mjs';
 
@@ -221,11 +221,7 @@ export function compileFlatFrame(layers, {compileGeometry = compileFlatGeometryS
                   if(allowFeature&&!allowFeature(id,feature,tile))continue;
                   const paint = resolve(feature,featureState(source,name,feature.id) ?? {});
                   if (!paint)continue;
-                  if(currentStationPaint){
-                    paint.radius=currentStationPaint['circle-radius'];
-                    paint.strokeWidth=currentStationPaint['circle-stroke-width'];
-                    paint.strokeOpacity=currentStationPaint['circle-stroke-opacity'] ?? paint.strokeOpacity;
-                  }
+                  if(currentStationPaint)applyStationCircle(paint,currentStationPaint);
                   const count=drawFeature(feature,paint);
                   draws+=count;
                   if(observe&&count&&flatLineIntersectsViewport(camera,tile,feature,

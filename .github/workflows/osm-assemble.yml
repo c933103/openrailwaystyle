@@ -606,12 +606,47 @@ jobs:
           path: energy-network-diagnostic.log
           if-no-files-found: ignore
           retention-days: 7
-      - uses: actions/upload-artifact@v4
+      - name: Pack validated candidate without a per-file upload queue
+        id: energy_pack
         if: success() && hashFiles('energy-network-viewport.json') != ''
+        run: |
+          df -h .
+          python3 scripts/energy-candidate-archive.py pack
+          cat energy-transfer.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        id: energy_upload
+        if: steps.energy_pack.outcome == 'success'
         with:
-          name: energy-network-candidate
+          name: energy-network-candidate-${{ github.run_attempt }}
           path: |
-            energy-network-extract/
-            energy-network-viewport.json
-          if-no-files-found: ignore
+            energy-network-candidate.tar
+            energy-transfer.json
+          compression-level: 0
+          if-no-files-found: error
           retention-days: 7
+      - name: Check upload receipt and release temporary archive space
+        if: steps.energy_pack.outcome == 'success'
+        env:
+          ARTIFACT_ID: ${{ steps.energy_upload.outputs.artifact-id }}
+        run: |
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+          rm -- energy-network-candidate.tar
+      - uses: actions/download-artifact@v4
+        if: steps.energy_pack.outcome == 'success'
+        with:
+          artifact-ids: ${{ steps.energy_upload.outputs.artifact-id }}
+          merge-multiple: true
+          path: energy-readback
+      - name: Verify the complete candidate against the original inventory
+        id: energy_verify
+        if: steps.energy_pack.outcome == 'success'
+        env:
+          ARTIFACT_ID: ${{ steps.energy_upload.outputs.artifact-id }}
+        run: |
+          cmp energy-transfer.json energy-readback/energy-transfer.json
+          python3 scripts/energy-candidate-archive.py verify
+          echo "### Optional energy candidate: transfer verified (artifact $ARTIFACT_ID)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report an incomplete optional transfer
+        if: always() && steps.energy_pack.outcome != 'skipped' && steps.energy_verify.outcome != 'success'
+        run: echo '### Optional energy candidate transfer incomplete. Do not use the diagnostic as a candidate.' >> "$GITHUB_STEP_SUMMARY"

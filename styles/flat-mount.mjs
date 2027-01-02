@@ -8,7 +8,7 @@ import {compileFlatFrame} from './flat-frame.mjs';
 import {flatReliefPaint,flatReliefPixels} from './flat-relief.mjs';
 import {flatFailure,flatRetryDue} from './flat-recovery.mjs';
 import {createFlatFramePlanner,flatStyleZoom,planFlatSourceTiles} from './flat-source-plan.mjs';
-import {createFlatSourceLoader} from './flat-source-loader.mjs';
+import {createFlatSourceLoader,flatTileURL} from './flat-source-loader.mjs';
 import {createStationInFlightCarry} from './flat-station-continuity.mjs';
 import {createFlatTileRequests,isDeferredFlatTileSource} from './flat-tile-requests.mjs';
 import {flatStationFallbackLayer,flatStationFallbackMask,compileFlatCuratedStations,compileFlatPointCollection} from './flat-station-fallback.mjs';
@@ -55,7 +55,7 @@ export function compileFlatScene(layers, {include, includeFill, localData} = {})
   return {enabled,draw,query,platformLayers};
 }
 
-export function mountFlatMap({mount, style, styleURL, protocols, requestedView, initialDetail=0, onNavigate, onStatus, interactiveLayer, onInspect, onInspectionFrame, onDrawingProfile, onReadout, onCamera, onCredits, imageryCredit, curatedStationData, onCuratedOverview, stationPaint, railTrackLayer, legendLayers, onLegendFrame, onPlatformFrame, getMongolianFont, getCjkFont, getOverviewLanguage, readDem, pointSources={}, shapeSources=[]}) {
+export function mountFlatMap({mount, style, styleURL, protocols, requestedView, initialDetail=0, retainTileRead, onNavigate, onStatus, interactiveLayer, onInspect, onInspectionFrame, onDrawingProfile, onReadout, onCamera, onCredits, imageryCredit, curatedStationData, onCuratedOverview, stationPaint, railTrackLayer, legendLayers, onLegendFrame, onPlatformFrame, getMongolianFont, getCjkFont, getOverviewLanguage, readDem, pointSources={}, shapeSources=[]}) {
   const document = mount.ownerDocument, window = document.defaultView;
   const canvas = document.createElement('canvas');
   canvas.className = 'atlas-flat-preview';
@@ -99,6 +99,14 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     schedule();
   };
   let visibleFrame=new Map();
+  // The dimensions actually drawn include the current density animation.
+  // Keep just one style per circle layer, never a list of station points.
+  const paintedStations=new Map();
+  const captureStationPaint=(layer,zoom,growth)=>{
+    const paint=stationPaint?.(layer,zoom,growth);
+    if(paint)paintedStations.set(layer.id,paint);
+    return paint;
+  };
   const loader = createFlatSourceLoader({protocols}), metadata = new Map();
   // Provider tiers can hand off within a source but not between sources.
   // Exact authority, fallback activation and density still use queue state.
@@ -150,6 +158,11 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
   let tilesChanged = false;
   const queue = createFlatTileRequests({
     isAuxiliary:isDeferredFlatTileSource,
+    retain:retainTileRead && (({revision,canonical})=>{
+      if(revision.type!=='vector'||!revision.tiles.some(t=>/^atlas(rail|text):/.test(t)))return;
+      const url=flatTileURL(revision,canonical,{pixelRatio:revision.atlasPixelRatio??pixelRatio});
+      if(/^atlas(rail|text):/.test(url))return retainTileRead(url);
+    }),
     retainOnRevision:(_source,previous,next)=>previous.type==='raster'&&next.type==='raster'&&
       previous.atlasRatioBase!=null&&previous.atlasRatioBase===next.atlasRatioBase,
     async load({source,revision,canonical,controller}) {
@@ -243,10 +256,12 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     recoveryWake=Boolean(recoveryWake||reconnect);
     schedule();
   }
-  let paintedStationGrowth=1,previousGrowthAt;
+  let paintedStationGrowth=1,previousGrowthAt,previousGrowthTarget;
   function animateStationGrowth(target){
     const now=performance.now();
-    paintedStationGrowth=nextStationGrowth(paintedStationGrowth,target,previousGrowthAt==null?16:now-previousGrowthAt);
+    paintedStationGrowth=nextStationGrowth(paintedStationGrowth,target,
+      previousGrowthAt==null?16:now-previousGrowthAt,previousGrowthTarget);
+    previousGrowthTarget=target;
     if(paintedStationGrowth!==target){previousGrowthAt=now;schedule();}
     else previousGrowthAt=undefined;
     return paintedStationGrowth;
@@ -325,14 +340,14 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     // stations. An unselected fallback does not create a source obligation.
     if(curatedSelected)sourceFrame.set('stationMajor',{tiles:curated,state:'ready'});
     for(const id of tiles.errors.keys()) errors.add(id);
-    paintedSymbols=[];
+    paintedSymbols=[];paintedStations.clear();
     const railClip=flatRailReferenceClip(camera,{metadataFailed:railError,failed:tiles.errors.get(railSource),planned:plans.get(railSource)?.tiles});
     const targets=legendLayers?.(), legendFeatures=[];
     const stationView=(id,read)=>({
       plan:plans.get(id),tiles:tiles.frame.get(id)??[],coverage:sourceFrame.get(id)?.state,
       errors:tiles.errors.get(id),read,
     });
-    const rendered=scene.draw(context,camera,tiles.frame,{styleZoom,getIcon,getMongolianFont,getCjkFont,overviewLanguage:getOverviewLanguage?.(),legendLayers:targets,stationPaint,
+    const rendered=scene.draw(context,camera,tiles.frame,{styleZoom,getIcon,getMongolianFont,getCjkFont,overviewLanguage:getOverviewLanguage?.(),legendLayers:targets,stationPaint:captureStationPaint,
       // For pending views, the painter's frame-local decoder is reused.
       // For ready views, sample only layers that actually painted, after the
       // draw; the retained snapshot causes no additional MVT layer reads.
@@ -425,7 +440,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
   const inspectionHits=point=>{
     const [x,y]=point;
     if(x<0||x>camera.width||y<0||y>camera.height)return [];
-    const hits=scene.query(camera,point,visibleFrame,allowFeature,flatStyleZoom(camera,tileDetail));
+    const hits=scene.query(camera,point,visibleFrame,allowFeature,flatStyleZoom(camera,tileDetail),paintedStations);
     for(const symbol of paintedSymbols){
       if(symbol.bounds.some(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom))
         hits.push({...symbol.hit,distance:Math.hypot(x-symbol.px,y-symbol.py)});

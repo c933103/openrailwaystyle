@@ -106,3 +106,10 @@ export function createFlatFrameGeometryOrder(global, sharedKeys) {
     return groups.get(identity);
   };
 }
+
+// Painting and picking must use the same rendered radius and rim.
+export function applyStationCircle(paint, station) {
+  paint.radius=station['circle-radius'];
+  paint.strokeWidth=station['circle-stroke-width'];
+  paint.strokeOpacity=station['circle-stroke-opacity'] ?? paint.strokeOpacity;
+}

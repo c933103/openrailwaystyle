@@ -1,4 +1,4 @@
-import {compileFlatGeometryStyle,flatGeometryOrder} from './flat-style.mjs';
+import {applyStationCircle,compileFlatGeometryStyle,flatGeometryOrder} from './flat-style.mjs';
 import {offsetFlatPath,flatPolygonGeometry,flatRingsContain} from './flat-vector.mjs';
 
 const distance = ([x,y],[ax,ay],[bx,by]) => {
@@ -9,13 +9,14 @@ const distance = ([x,y],[ax,ay],[bx,by]) => {
 
 // The seven-pixel search margin is not paint. A hollow point only covers
 // its ring. The style evaluator supplies rgba(...) for resolved colours.
-function markerDistance([x,y], paths, paint) {
+function markerDistance([x,y], paths, paint, station) {
   const fill=paint.opacity>0&&!/,0\)$/.test(paint.color);
+  // The hollow centre of a station ring is part of its pick target.
   const ring=paint.strokeWidth>0&&paint.strokeOpacity>0&&!/,0\)$/.test(paint.strokeColor);
   let best=Infinity;
   for (const path of paths) for (const [px,py] of path) {
     const d=Math.hypot(px-x,py-y);
-    if ((fill&&d<=paint.radius)||(ring&&d>=paint.radius&&d<=paint.radius+paint.strokeWidth)) best=Math.min(best,d);
+    if ((fill&&d<=paint.radius)||(ring&&(station||d>=paint.radius)&&d<=paint.radius+paint.strokeWidth)) best=Math.min(best,d);
   }
   return best;
 }
@@ -52,13 +53,14 @@ export function compileFlatVectorQuery(layers, {
   const order = layers.filter(layer => (['line','circle'].includes(layer.type)||layer.type==='fill'&&layer.paint?.['fill-pattern']==null&&includeFill(layer)) &&
     layer['source-layer'] != null && layer.paint?.['line-pattern'] == null &&
     include(layer.id)).map(layer=>({type:layer.type,...compileGeometry(layer)})).reverse();
-  return (camera, point, frame, allowFeature, styleZoom=camera.zoom) => {
+  return (camera, point, frame, allowFeature, styleZoom=camera.zoom, paintedStations) => {
     if (!point.every(Number.isFinite) || point[0]<0 || point[0]>camera.width ||
         point[1]<0 || point[1]>camera.height) return [];
     const hits=[],seen=new Map(),cache=new Map(),global={zoom:camera.zoom},filterGlobal={zoom:styleZoom};
     const clampLongitude = lng => ((lng+180)%360+360)%360-180;
     for (const layer of order) {
       if (!layer.visibleAt(styleZoom)) continue;
+      const station=layer.type==='circle' && paintedStations?.get(layer.id);
       for (const {tile,vector} of frame.get(layer.source)??[]) {
         if (!vector) continue;
         const [a,b,c,d,tx,ty]=camera.tileTransform(tile);
@@ -80,6 +82,7 @@ export function compileFlatVectorQuery(layers, {
           if (!polygonOutline&&({circle:1,line:2,fill:3}[layer.type])!==feature.type||allowFeature&&!allowFeature(layer.id,feature,tile)) continue;
           const paint=layer.resolve(global,feature,{},canonical,filterGlobal);
           if (!paint) continue;
+          if(station)applyStationCircle(paint,station);
           const paths=feature.paths.filter(path=>path.length>0).map(path=>path.map(({x,y})=>{
             const nx=x/feature.extent,ny=y/feature.extent;
             return [a*nx+c*ny+tx,b*nx+d*ny+ty];
@@ -92,7 +95,7 @@ export function compileFlatVectorQuery(layers, {
           const identity=layer.id==='service-routes'?null:feature.properties.id ?? feature.id;
           const key=identity==null?null:JSON.stringify([layer.source,layer.sourceLayer,feature.type,identity,feature.properties.state]);
           const marker=layer.type==='circle' && u>=0 && u<=1 && v>=0 && v<=1
-            ? markerDistance(point,paths,paint) : Infinity;
+            ? markerDistance(point,paths,paint,station) : Infinity;
           const earlier=seen.get(key);
           const direct=layer.type==='line' && proximity<=paint.width/2;
           const closer=earlier && layer.type==='line' && earlier.layer.id===layer.id &&

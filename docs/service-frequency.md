@@ -180,9 +180,22 @@ overlap and conflicting measurements stay unavailable.
 The pipeline retains its calendar, overnight, hourly and headway semantics.
 Usable timetable counts take precedence, including zero. Missing periods keep
 audited whole-route headways where available; empty or expired timetable
-records do not hide them. Mixed profiles retain each source's period definition,
-credit and terms link in the service details, and expire together at the
-earliest contributing source expiry.
+records do not hide them. Mixed profiles retain each source's period definition and credit in
+the service details, and expire together at the earliest contributing
+source expiry.
+
+The inspector reads attribution from the selected map feature. Where
+supplied, the source, check date, credit and licence remain readable if
+the connection drops while the section is loaded. A missing licence
+identifier does not mean the feed is unrestricted. The inspector links
+directly to usable HTTPS terms. A masked address gets a notice instead:
+the panel offers one link to the online credits page, even if several
+periods have unavailable links. Other periods keep their usable links.
+
+The credits page describes the published edition. It is not installed
+with the app shell and may need a connection. After a refresh, use the
+selected section's source and dates to identify the evidence behind
+the displayed rate; the current website can be newer than that map.
 Each section binds to its OSM coordinates, service identity and memberships;
 changed bindings are withheld at the site rebuild. Coverage and conflicts are
 reported in `frequency-manifest.json`.
@@ -342,6 +355,8 @@ source-bound term explicitly forbidding this application's actual use can
 restrict an individual source, and must link to the operative terms. Source
 rules must bind to the exact publisher URL, not an inferred company, country
 or SPDX family. Conflicting upstream claims remain inspectable.
+When the catalogue supplies an HTTP(S) terms URL without a licence name,
+the credits page labels the link “Source details” without implying a licence.
 This policy does not purport to grant permission to redistribute GTFS archives:
 Atlas publishes attributed aggregate results, not those archives.
 
@@ -400,8 +415,15 @@ reconciliation and coverage remain tracked in #111. Site maps draw only OSM
 routes, and never draw raw GTFS shape copies.
 
 All entries have inspectable status and a reason code. `excluded` applies
-only to an independently verified ban on this particular application use, or
-a documented separate project provider-jurisdiction restriction; it must
+only to an independently verified ban on this particular application use.
+Website visitor terms do not filter timetable geography. Neither the service
+country nor a source or publisher domain suffix determines eligibility.
+The same rule applies to originals, processed copies, fallback candidates,
+redirects and retained destinations. A source-specific prohibition still
+applies to equivalent URL spellings and aliases. Access holds, evidence of
+identity, network safety checks and retry deadlines remain independent.
+Earlier inventories retain their historical `provider_policy` outcomes;
+they are not reclassified as successful imports. An exclusion must
 **never** mean that a licence identifier is missing or forbids publishing
 derived *datasets*. `no_rail` requires a successfully inspected GTFS routes
 table. `retry_pending` means the original source is currently inaccessible or
@@ -643,6 +665,16 @@ redaction does not claim to sanitize historical artifacts or arbitrary secrets
 embedded in paths/free text. Confirmed private access material requires stopping
 the affected publication/acquisition path and separate private review.
 
+The public credits page displays a label with “link unavailable” instead of
+linking to a URL whose query contains a redacted value. It does not strip
+the query or infer a replacement. For terms, the page can show a separate
+“Additional terms” link when the same source explicitly lists a complete
+HTTPS URL in both the terms list and its evidence, with the exact original
+URL fingerprint and no user info, query or fragment. This is a separate
+reference, not a claim that it replaces every condition of the original.
+The fingerprint checks that publication preserved that reference, not
+whether the document is reachable. Acquisition and eligibility are unchanged.
+
 Before writing a new staging catalogue, explicitly recognized signed-storage
 grants and URL credentials are redacted with full-URL fingerprints. An affected
 schedule source remains `retry_pending` / `source_access_review`, with no
@@ -768,7 +800,13 @@ For missing/unusable shapes, the same compiler can match ordered stop patterns
 against the **already published** OSM branch/metro geometry. No new Overpass
 requests are made. Rail, metro, tram, monorail and funicular infrastructure are
 kept separate. Station snap errors, disconnected graphs, excessive detours and
-near-equivalent alternative paths are withheld. The existing snapshot is not a
+near-equivalent alternative paths are withheld. A stop beside a track bend
+can also project onto the end of the next segment. That endpoint is not a
+second track if it lies on the same unbranched chain and every segment
+from the nearest projection leads away from the stop. The check stops at
+a junction or a segment that approaches the stop again. Nearby parallel
+tracks remain distinct, even if they belong to one feature.
+The existing snapshot is not a
 complete mainline graph; matching therefore cannot fill every shapeless feed.
 Matched OSM geometry retains its ODbL licence/attribution.
 Supplied-shape and verified graph-fallback paths share the same geometric interval

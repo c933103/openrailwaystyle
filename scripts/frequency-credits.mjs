@@ -1,14 +1,36 @@
 // Static provenance is available from both ordinary Info and watch Info.
+import {createHash} from 'node:crypto';
 import {writeFile} from 'node:fs/promises';
+import {frequencyCreditTarget} from '../styles/service-frequency.mjs';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const link=(url,label)=>{
-  try {const parsed=new URL(url);if(['http:','https:'].includes(parsed.protocol))return `<a href="${escape(parsed.href)}">${escape(label)}</a>`;}catch{}
-  return escape(label);
+// A display URL in an aggregate is not necessarily a navigation target.
+// Never drop a query or try to recover its original values to make a link.
+function additionalTerms(rights){
+  if(!Array.isArray(rights?.terms_urls)||!Array.isArray(rights?.evidence))return '';
+  const declared=new Set(rights.terms_urls);
+  for(const entry of rights.evidence){
+    const url=entry?.terms_url;
+    if(typeof url!=='string'||!declared.has(url)||/[?#]/.test(url))continue;
+    let target;
+    try{target=new URL(url);}catch{continue;}
+    if(target.protocol!=='https:'||target.username||target.password||target.href!==url)continue;
+    if(createHash('sha256').update(url,'utf8').digest('hex')!==entry.terms_url_sha256)continue;
+    return `; <a href="${escape(url)}">Additional terms</a>`;
+  }
+  return '';
+}
+const link=(url,label,rights)=>{
+  const target=frequencyCreditTarget(url);
+  if(!target)return escape(label);
+  // A publisher may provide a link without an SPDX identifier.
+  const text=String(label??'').trim()?label:'Source details';
+  if(target.unavailable)return escape(text)+' (link unavailable)'+additionalTerms(rights);
+  return `<a href="${escape(target.href)}">${escape(text)}</a>`;
 };
 export async function writeFrequencyCredits(summary,gaps,headways,output='styles/frequency-credits.html',options={}){
   const sections=summary.map(f=>{
     const s=f.source;
-    return `<section><h2>${escape(f.name)}</h2><p>${escape(s.attribution)} ${link(s.terms_url,s.license)}. Applied section counts are published in the <a href="data/service-routes/frequency-manifest.json">coverage manifest</a>; source feed archives are not redistributed.</p><p>${f.mappedRoutes} mapped routes; ${f.routesWithProfiles} with available profiles at assembly. Service date ${escape(s.service_date)} (${escape(s.day_type)}); feed ${escape(s.feed_info?.feed_version||'version unspecified')}, valid ${escape(s.feed_info?.feed_start_date||'calendar')}–${escape(s.feed_info?.feed_end_date||'calendar')}; retrieved ${escape(s.retrieved)}, verified ${escape(s.checked||s.retrieved)}.</p><p>${escape(s.note)} ${escape(s.count_anchor)}. ${escape(s.geometry)} is path geometry, not an identification of individual physical tracks. ${s.geometry_audit?.matched_railway_patterns?'Matched OpenStreetMap geometry © OpenStreetMap contributors, ODbL-1.0.':''}</p><p>Source ZIP SHA-256: <code>${escape(s.sha256)}</code>. ${link(s.url,'Original feed')}${s.processed_url?`; ${link(s.processed_url,'Transitous processed feed')}`:''}.</p></section>`;
+    return `<section><h2>${escape(f.name)}</h2><p>${escape(s.attribution)} ${link(s.terms_url,s.license,s.rights)}. Applied section counts are published in the <a href="data/service-routes/frequency-manifest.json">coverage manifest</a>; source feed archives are not redistributed.</p><p>${f.mappedRoutes} mapped routes; ${f.routesWithProfiles} with available profiles at assembly. Service date ${escape(s.service_date)} (${escape(s.day_type)}); feed ${escape(s.feed_info?.feed_version||'version unspecified')}, valid ${escape(s.feed_info?.feed_start_date||'calendar')}–${escape(s.feed_info?.feed_end_date||'calendar')}; retrieved ${escape(s.retrieved)}, verified ${escape(s.checked||s.retrieved)}.</p><p>${escape(s.note)} ${escape(s.count_anchor)}. ${escape(s.geometry)} is path geometry, not an identification of individual physical tracks. ${s.geometry_audit?.matched_railway_patterns?'Matched OpenStreetMap geometry © OpenStreetMap contributors, ODbL-1.0.':''}</p><p>Source ZIP SHA-256: <code>${escape(s.sha256)}</code>. ${link(s.url,'Original feed')}${s.processed_url?`; ${link(s.processed_url,'Transitous processed feed')}`:''}.</p></section>`;
   });
   const m=headways.source;
   // Timetable wording only while timetable profiles are actually applied.
