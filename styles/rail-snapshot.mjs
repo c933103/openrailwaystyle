@@ -67,6 +67,45 @@ export function createRailSnapshot({fetcher=fetch,timeout=12000,now=Date.now,def
       Object.entries(m.regions).every(([region,h])=>hash.test(h) &&
         (region === 'overview' || /^(?:[0-9]|[12][0-9]|3[01])-(?:[0-9]|[12][0-9]|3[01])$/.test(region)));
   }
+  function objectURL(digest) {
+    if (!hash.test(digest)) throw invalid();
+    return `${archive}/${release.revision}/objects/${digest.slice(0,2)}/${digest}`;
+  }
+
+  // Keep the lookup tied to the exact verified directory bytes. A burst of
+  // tile admissions must not repeatedly parse the same regional index.
+  const indices = new WeakMap();
+  function packURL(bytes,{family,key}) {
+    if (!indices.has(bytes)) {
+      const index = json(bytes), {tiles,files} = index;
+      if (!tiles || typeof tiles !== 'object' || Array.isArray(tiles) || !Array.isArray(files) ||
+          !files.length || !Object.keys(tiles).length) throw invalid();
+      indices.set(bytes,index);
+    }
+    const {tiles,files} = indices.get(bytes);
+    const i = tiles[family+'/'+key];
+    if (i === undefined) return;
+    if (!Number.isSafeInteger(i) || !files[i]) throw invalid();
+    return objectURL(files[i]);
+  }
+
+  // Called before releasing the previous view. Hold only the actual active
+  // dependency; announcing a tile must never queue a download or retry.
+  function retainActive(address) {
+    const request = snapshotTileRequest(address);
+    if (!request || slices.has(sliceKey(request)) || pool.originPaused(root)) return;
+    if (!release) return pool.retainActive(root);
+    const digest = release.regions[request.region];
+    if (!digest) return;
+    const directory = objectURL(digest);
+    const bytes = pool.cachedBytes(directory);
+    if (!bytes) return pool.retainActive(directory);
+    // Malformed data belongs on the ordinary read/fallback path.
+    let pack;
+    try { pack = packURL(bytes,request); } catch { return; }
+    if (pack) return pool.retainActive(pack);
+  }
+
   async function read(request,address,signal,priority) {
     signal?.throwIfAborted();
     const {key,family,region} = request;
@@ -84,23 +123,22 @@ export function createRailSnapshot({fetcher=fetch,timeout=12000,now=Date.now,def
         throw error;
       }
     }
-    const object = digest => {
-      if (!hash.test(digest)) throw invalid();
-      const url = `${archive}/${release.revision}/objects/${digest.slice(0,2)}/${digest}`;
+    const object = url => {
       if (pool.originPaused(root) && !pool.cachedBytes(url)) throw invalid();
       return pool.get(url,signal,{priority});
     };
-    // Only the complete, verified index can establish an empty cell. A
-    // failed pack read, missing member or bad MVT is a real error.
-    const directory = release.regions[region];
-    if (!directory) return new ArrayBuffer(0);
-    const {tiles,files} = json(await object(directory));
-    if (!tiles || typeof tiles !== 'object' || Array.isArray(tiles) || !Array.isArray(files) ||
-        !files.length || !Object.keys(tiles).length) throw invalid();
-    const index = tiles[family+'/'+key];
-    if (index === undefined) return new ArrayBuffer(0);
-    if (!Number.isSafeInteger(index) || !files[index]) throw invalid();
-    const tile = decodeBundle(await object(files[index])).get(key);
+    // Only the complete, verified index can establish an empty cell. Join a
+    // running pack in this turn, before the old reader can be withdrawn.
+    // For cold work retain the cancellation point even on a warm directory.
+    const digest = release.regions[region];
+    if (!digest) return new ArrayBuffer(0);
+    const directory = objectURL(digest);
+    const cached = pool.cachedBytes(directory);
+    const pack = packURL(cached ?? await object(directory),request);
+    if (cached && (!pack || !pool.isActive(pack))) await null;
+    signal?.throwIfAborted();
+    if (!pack) return new ArrayBuffer(0);
+    const tile = decodeBundle(await object(pack)).get(key);
     signal?.throwIfAborted();
     if (!tile?.byteLength) throw invalid();
     let data;
@@ -113,7 +151,7 @@ export function createRailSnapshot({fetcher=fetch,timeout=12000,now=Date.now,def
     slices.set(id,data);
     return data;
   }
-  return {read,cachedBytes,dispose:pool.dispose};
+  return {read,cachedBytes,retainActive,dispose:pool.dispose};
 }
 
 // The style's endpoint describes the requested layer and XYZ address.

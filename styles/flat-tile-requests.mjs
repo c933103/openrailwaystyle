@@ -11,7 +11,7 @@ export const isDeferredFlatTileSource=(_source, revision)=>revision?.tiles?.leng
 // Keep requests tied to the current Canvas viewport and source generation.
 // The caller owns source policy and decoding; an inactive/revoked source must
 // be omitted, and any change of URL, scope, or permissions gets a new revision.
-export function createFlatTileRequests({load, dispose = () => {}, changed = () => {}, concurrency = DEFAULT_FLAT_TILE_CONCURRENCY, now = Date.now, isAuxiliary = () => false, retainOnRevision = () => false}) {
+export function createFlatTileRequests({load, retain, dispose = () => {}, changed = () => {}, concurrency = DEFAULT_FLAT_TILE_CONCURRENCY, now = Date.now, isAuxiliary = () => false, retainOnRevision = () => false}) {
   if (!Number.isInteger(concurrency) || concurrency < 1 || typeof load !== 'function')
     throw new TypeError('Invalid flat tile request options');
 
@@ -21,7 +21,12 @@ export function createFlatTileRequests({load, dispose = () => {}, changed = () =
   // never let such promises hold every lane at typical renderer concurrency.
   const auxiliaryLimit=Math.max(1,Math.min(2,Math.floor(concurrency/2)));
   let sources = new Map(), running = 0, auxiliaryRunning = 0, closed = false;
+  function release(entry) {
+    entry.release?.();
+    entry.release = undefined;
+  }
   const putAway = entry => {
+    release(entry);
     entry.active = false;
     entry.controller?.abort();
     if (entry.value !== undefined) {dispose(entry.value);delete entry.value;}
@@ -83,6 +88,7 @@ export function createFlatTileRequests({load, dispose = () => {}, changed = () =
       }
     } finally {
       --running;
+      release(entry);
       if(entry.auxiliary)--auxiliaryRunning;
       pump();
     }
@@ -134,6 +140,17 @@ export function createFlatTileRequests({load, dispose = () => {}, changed = () =
         positions.set(key, copies);
       }
       next.set(source, {revision, entries, positions});
+    }
+    // Reserve matching running reads only after validating the whole plan,
+    // but before retiring any old reader. New entries can be queued behind
+    // the very loads they replace. A second pan must release those too.
+    if(retain&&running)for(const [source,{entries}] of next){
+      const prior=sources.get(source)?.entries;
+      for(const [key,entry] of entries){
+        if(entry.status!=='queued'||prior?.get(key)===entry)continue;
+        try { entry.release=retain(entry); }
+        catch { /* Invalid templates are reported by the actual loader. */ }
+      }
     }
     const before = sources;
     sources = next;

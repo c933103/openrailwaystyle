@@ -2921,6 +2921,7 @@ async function initialize() {
     let applied=JSON.stringify(settings);
     const flat=mountFlatMap({
       mount:$('map'),style:initialFlatStyle,styleURL,protocols:tileProtocols,requestedView,initialDetail:settings.detail,
+      retainTileRead:labelProtocols.retainTileRead,
       curatedStationData:majorStationData,onCuratedOverview:requestCuratedOverview,getMongolianFont,getCjkFont,
       getOverviewLanguage:()=>settings.language,
       stationPaint:(layer,zoom,growth)=>stationViewPaint(layer,settings.mode,zoom,growth),
