@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {checkSliceDeadline} from './helpers/font-slice-deadline.mjs';
 import {VectorTile} from '@mapbox/vector-tile';
 import Pbf from 'pbf';
 import geojsonvt from 'geojson-vt';
@@ -104,23 +105,15 @@ test('a slow slice holds a tile back no longer than the wait', async () => {
   await createRareHanFonts({root: 'https://atlas.example/f/', FontFace: undefined, fonts}).ensure(new Set([0x2a7]));
 });
 
-test('a slice that loads after its tile was released redraws labels; one loaded in time does not', async () => {
+test('a slice that loads after its tile was released redraws labels; one loaded in time does not', async t => {
   const defer = new Map([[0x2a7, null], [0x300, null]]), notified = [];
   const {FontFace, fonts} = fakeFonts({defer});
   const loader = createRareHanFonts({root: 'https://atlas.example/f/', FontFace, fonts, wait: 30, notifyDelay: 10, onLoad: blocks => notified.push([...blocks]),
     fetcher: async () => ({ok: true, json: async () => ({blocks: [0x2a7, 0x300]})})});
-  const inTime = loader.ensure(new Set([0x300]));
-  for (let i = 0; i < 20 && !defer.get(0x300); i++) await new Promise(resolve => setTimeout(resolve, 0));
-  defer.get(0x300)();await inTime;
-  await loader.ensure(new Set([0x2a7]));
-  await new Promise(resolve => setTimeout(resolve, 30));
-  assert.deepEqual(notified, [], 'nothing was drawn without its glyphs yet');
-  defer.get(0x2a7)();
-  await new Promise(resolve => setTimeout(resolve, 30));
-  assert.deepEqual(notified, [[0x2a7]]);
-  await loader.ensure(new Set([0x2a7]));
-  await new Promise(resolve => setTimeout(resolve, 30));
-  assert.equal(notified.length, 1, 'a loaded slice does not redraw again');
+  await checkSliceDeadline(t, {loader, defer, notified,
+    early: {request: 0x300, key: 0x300},
+    late: {request: 0x2a7, key: 0x2a7},
+  });
 });
 
 test('a failed slice or index is retried for a waiting label without another tile, backing off', async t => {
