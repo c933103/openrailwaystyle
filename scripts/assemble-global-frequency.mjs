@@ -45,7 +45,13 @@ function redactText(value){
   // An entire URL may contain malformed whitespace. Fail closed rather than
   // leaving a credential suffix outside a token matched inside diagnostic prose.
   if(urlStart.test(value))return redactedSourceUrl(value);
-  return value.replace(urlInText,url=>redactedSourceUrl(url));
+  return value.replace(urlInText,token=>{
+    const display=redactedSourceUrl(token);
+    // In prose, URL serialization can append a root slash after punctuation
+    // ("Operator (https://example.org)/"). Suppress only that insertion.
+    // Never trim the input to the redactor or guess a punctuation boundary.
+    return display===token+'/'?token:display;
+  });
 }
 export function publishedMetadata(value,referenceContext=false){
   if(typeof value==='string')return referenceContext&&referenceUrlValid(value)?referenceDisplayUrl(value):redactText(value);

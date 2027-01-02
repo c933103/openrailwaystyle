@@ -115,6 +115,24 @@ test('publication URL redaction handles encoded credentials, diagnostics and mal
   assert.equal(redactedSourceUrl('https%3A%2F%2Ffeeds.example.test%2Fgtfs%3Fkey%3Dfixture-token%ZZ'),'[invalid source URL]');
 });
 
+test('embedded hosts retain the written punctuation without changing standalone URL publication',async()=>{
+  const {publishedMetadata}=await import('../scripts/assemble-global-frequency.mjs');
+  const labels=[
+    'Published by the operator (https://rail.example.test)',
+    'See https://rail.example.test, then http://bus.example.test.',
+    'Two references: //rail.example.test and https://bus.example.test',
+    'Rail (https://rail.example.test/) and https://bus.example.test/docs/(terms)',
+    '資料提供 (https://rail.example.test) / Data provider',
+  ];
+  assert.deepEqual(publishedMetadata(labels),labels);
+  const url='https://rail.example.test';
+  assert.deepEqual(publishedMetadata({url}),{url:url+'/',url_sha256:sourceHash(url)});
+  const note=labels[0]+' and https://bus.example.test/a?id=sample#part';
+  const shown=publishedMetadata(note);
+  assert.equal(shown,labels[0]+' and https://bus.example.test/a?id=%5Bredacted%5D');
+  assert.equal(publishedMetadata(shown),shown);
+});
+
 test('aggregate publication scans exclude synthetic URL secrets and retain accounting and compiled payloads',async()=>{
   const {readFile}=await import('node:fs/promises'),{gzipSync}=await import('node:zlib'),{createHash}=await import('node:crypto');
   const root=await mkdtemp(join(tmpdir(),'atlas-publication-redaction-'));
@@ -124,7 +142,8 @@ test('aggregate publication scans exclude synthetic URL secrets and retain accou
   try{
     await mkdir(join(root,'feeds'));
     const entries=urls.map((url,i)=>({id:`feed-${i}`,status:'compiled',output:`feeds/feed-${i}.json.gz`,sha256:`feed-${i}`,country:'ZZ',source:url,catalogue:{lineage:[{source:url}]}}));
-    entries.push({id:'failed',status:'retry_pending',reason_code:'source_http_403',error:`Denied ${urls[0]}`,source_attempts:[{url:urls[0],code:'http_403'}]});
+    const name='Transport data (https://operator.example.test)';
+    entries.push({id:'failed',name,catalogue:{human_name:name},status:'retry_pending',reason_code:'source_http_403',error:`Denied ${urls[0]}`,source_attempts:[{url:urls[0],code:'http_403'}]});
     const rawFeeds=urls.map((url,i)=>gzipSync(JSON.stringify(make(`feed-${i}`,url))));
     for(let i=0;i<rawFeeds.length;i++)await writeFile(join(root,entries[i].output),rawFeeds[i]);
     const shard=JSON.stringify({schema:2,shard:0,shards:1,catalogue_url:'https://catalogue.example.test/feeds?token=fixture-catalogue',catalogue_sha256:'verified',catalogue_entries:3,service_date:'2026-10-05',entries});
@@ -147,6 +166,11 @@ test('aggregate publication scans exclude synthetic URL secrets and retain accou
     }
     const staged=JSON.parse(await readFile(join(root,'inventory-0.json'),'utf8'));
     assert.equal(staged.entries.length,3);
+    for(const copy of [staged,inventory]){
+      const row=copy.entries.find(e=>e.id==='failed');
+      assert.equal(row.name,name);
+      assert.equal(row.catalogue.human_name,name);
+    }
     assert.deepEqual(staged.entries.toSorted((a,b)=>a.id.localeCompare(b.id)),inventory.entries,'staged shard copies receive the same publication projection');
   }finally{console.log=originalLog;await rm(root,{recursive:true,force:true});}
 });
