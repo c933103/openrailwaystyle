@@ -4,6 +4,7 @@ import {appendFile, readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {pathToFileURL} from 'node:url';
+import {anchorDescriptor} from './station-anchors/pages-anchor-member.mjs';
 import {gapObservations} from './gap-refresh.mjs';
 import {checkMarker, extractBranch, parseConfig, parseFile, settings, SOURCES_FILE} from './data-source.mjs';
 
@@ -141,6 +142,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
     const polar = tree(['ls-tree', root, 'polar']).split(/\s+/)[2] ?? null;
     let stationAnchors=null;
     if(marker.dataset==='station-points'){
+      delete marker.stationTrackAnchors;
       // The branch publishes the index captured by write-tree, even if a
       // later retry replaced or deleted just one file in the working copy.
       const checkedFile=async name=>{
@@ -160,6 +162,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
         const snapshot=await checkedFile('stations.json.gz');
         if(!snapshot)throw Error('Missing staged station snapshot');
         stationAnchors=stationAnchorIdentity(artifact,{generation:index.generation,snapshot});
+        marker.stationTrackAnchors=anchorDescriptor(artifact,{generation:index.generation,snapshot});
       }
     }
     marker.inputSha256 = inputIdentity(index, builder, polar, stationAnchors);

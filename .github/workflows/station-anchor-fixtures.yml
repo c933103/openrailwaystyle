@@ -53,6 +53,9 @@ jobs:
           tests/station-anchor-output.test.mjs
           tests/station-builder-hook.test.mjs
           tests/extract-pages-handoff.test.mjs
+          tests/station-anchor-pages.test.mjs
+          tests/station-release-identity.test.mjs
+          tests/station-recovery.test.mjs
           tests/served-track-real.test.mjs
           tests/served-track-cross-relations.test.mjs
       - name: Install local fixture tools

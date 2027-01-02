@@ -192,10 +192,14 @@ test('station stamp checks the exact snapshot and assembly before accepting opti
   stage(null);
   assert.equal(stamp().status,0);
   const plain=marker().inputSha256;
+  assert.equal(marker().stationTrackAnchors,undefined);
   stage(anchors);
   assert.equal(stamp().status,0);
   const bound=marker().inputSha256;
   assert.notEqual(bound,plain);
+  const d=marker().stationTrackAnchors;
+  assert.equal(d.assembly,old.generation);assert.equal(d.stationSha256,anchors.stationSha256);
+  assert.equal(d.sha256,createHash('sha256').update(readFileSync(join(cwd,'station-track-anchors.json.gz'))).digest('hex'));
   for(const change of [{assembly:'other'},{assembly:null},{stationSha256:hash('0')}]){
     stage({...anchors,...change});
     const result=stamp();
@@ -240,4 +244,8 @@ test('station stamp checks the exact snapshot and assembly before accepting opti
   assert.equal(stamp().status,0);
   assert.equal(marker().inputSha256,bound);
   assert.deepEqual(marker().gapRefresh,{cycle:generation,generation,statuses,retained:{'gap/missing':null}});
+  assert.equal(marker().stationTrackAnchors.assembly,generation);
+  rmSync(join(cwd,file));git('add','-u');
+  assert.equal(stamp().status,0);assert.equal(marker().stationTrackAnchors,undefined);
+  assert.equal(marker().inputSha256,plain);
 });

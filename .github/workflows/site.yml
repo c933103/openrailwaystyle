@@ -384,7 +384,8 @@ jobs:
           if [ "$status" = 0 ]; then
             git fetch --depth=1 origin "$DATA_BRANCH_STATION_POINTS"
             set -o pipefail
-            git archive FETCH_HEAD | tar -x -C styles/data/station-points --exclude=state.json --exclude=stations.json.gz --exclude=elements.json.gz --exclude=station-search-source.json.gz
+            git archive FETCH_HEAD | tar -x -C styles/data/station-points --exclude=state.json --exclude=stations.json.gz --exclude=elements.json.gz --exclude=station-search-source.json.gz --exclude=station-track-anchors.json.gz --exclude=anchors
+            node scripts/station-anchors/stage-pages.mjs styles/data/station-points "$(git rev-parse FETCH_HEAD)"
             # Build only from the SAME immutable archive used for station tiles.
             # Old snapshots have no matched sidecar and retain existing search only.
             if git cat-file -e FETCH_HEAD:station-search-source.json.gz; then
