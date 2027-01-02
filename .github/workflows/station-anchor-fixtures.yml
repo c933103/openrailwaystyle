@@ -15,6 +15,8 @@ on:
       - 'scripts/build-extract-branch-lines.mjs'
       - 'scripts/extract-elements.mjs'
       - 'scripts/station-anchors/**'
+      - 'styles/station-world.mjs'
+      - 'scripts/check-station-anchor-reader-browser.mjs'
       - 'scripts/station-acquisition.mjs'
       - 'scripts/station-overview.mjs'
       - 'scripts/station-search-source.mjs'
@@ -68,3 +70,38 @@ jobs:
         env:
           REQUIRE_OSMIUM: '1'
         run: node --test tests/station-anchor-acquisition.test.mjs tests/station-anchor-assembly-handoff.test.mjs tests/extract-release.test.mjs
+
+  station-anchor-browser-reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Verify exact head and Node baseline
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Exercise exact browser generation reader on loopback
+        env:
+          TEST_ENGINE: ${{ matrix.engine }}
+        run: node scripts/check-station-anchor-reader-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: station-anchor-reader-${{ matrix.engine }}
+          path: browser-review/station-anchor-reader-${{ matrix.engine }}.json
+          if-no-files-found: error

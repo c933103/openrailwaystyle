@@ -83,3 +83,114 @@ test('recovery capsule preserves the immutable anchor and detects corrupted byte
  await writeFile(join(root,anchorMemberPath(f.descriptor)),gzipSync('corrupt'));
  await assert.rejects(generation(root,await readFile(join(root,'manifest.json'))));
 });
+
+// Exercise the same overlay preparation used by both renderers. The
+// qualification-only lookup is deliberately not a geometry rewrite.
+const overlayRoot=new URL('https://fixture.invalid/'),quiet={warn(){}};
+async function runtimeFixture(t,settings){
+ const f=await fixture(t,settings);await f.apply();await qualifyStationSite(f.site);
+ const calls=[];
+ const fetcher=async (url,options)=>{
+  const path=new URL(url).pathname.slice(1);
+  calls.push({path,redirect:options?.redirect});
+  try{return new Response(await readFile(join(f.root,path)));}catch{return new Response(null,{status:404});}
+ };
+ return {...f,calls,fetcher};
+}
+const prepare=async (fetcher,options={})=>{
+ const {prepareWorldStationOverlay}=await import('../styles/station-world.mjs');
+ return prepareWorldStationOverlay({root:overlayRoot,fetcher,logger:quiet,...options});
+};
+async function runtimeTile(overlay){
+ let read;overlay.register({addProtocol(name,callback){assert.equal(name,'stationworldtiles');read=callback;}});
+ const bytes=await read({url:'stationworldtiles://3/0/0'},new AbortController());
+ assert.deepEqual([...new Uint8Array(bytes.data)],[1]);
+}
+test('runtime default is off; explicit exact selection reads gzip or HTTP decoded member without changing canonical tiles',async t=>{
+ const f=await runtimeFixture(t),path=anchorMemberPath(f.descriptor);
+ const canonical=await prepare(f.fetcher);
+ assert(canonical);assert.equal(canonical.loadTrackAnchors,undefined);await runtimeTile(canonical);
+ assert(!f.calls.some(c=>c.path.startsWith('anchors/')));
+ for(const decoded of [false,true]){
+  const overlay=await prepare(decoded?async(u,o)=>new URL(u).pathname.endsWith(path)
+   ? new Response(gunzipSync(f.bytes)):f.fetcher(u,o):f.fetcher,{enableTrackAnchors:true});
+  assert(overlay);assert.equal(f.calls.filter(c=>c.path===path).length,0);
+  const reads=[overlay.loadTrackAnchors(),overlay.loadTrackAnchors()];
+  assert.equal(reads[0],reads[1]);const lookup=await reads[0];assert.equal(lookup.size,1);
+  assert.deepEqual(lookup.get('node-44'),{coordinates:[5,5],stop:'node-55',ways:['way-66']});
+  assert.equal(lookup.get('way-44'),undefined);assert.equal(lookup.get('node-044'),undefined);
+  assert.throws(()=>{lookup.get('node-44').coordinates[0]=99;},TypeError);
+  await runtimeTile(overlay);
+  if(!decoded){assert.deepEqual(f.calls.filter(c=>c.path===path),[{path,redirect:'error'}]);f.calls.length=0;}
+ }
+});
+test('runtime keeps each immutable selection, including old member retained by a later refresh and an unmarked generation',async t=>{
+ const a=await runtimeFixture(t),b=await runtimeFixture(t,{delta:1}),none=await runtimeFixture(t,{marker:false});
+ let selected=a;
+ const fetcher=async(u,o)=>{
+  const path=new URL(u).pathname.slice(1);
+  if(path===anchorMemberPath(a.descriptor))return a.fetcher(u,o); // retained alias
+  return selected.fetcher(u,o);
+ };
+ const before=await prepare(fetcher,{enableTrackAnchors:true});
+ // The mutable manifest reference exposed to existing callers cannot override
+ // the captured descriptor, and the subsequent publication selects a new one.
+ before.manifest.stationTrackAnchors.sha256=b.descriptor.sha256;
+ selected=b;
+ const later=await prepare(fetcher,{enableTrackAnchors:true});
+ assert.deepEqual((await before.loadTrackAnchors()).get('node-44').coordinates,[5,5]);
+ assert.deepEqual((await later.loadTrackAnchors()).get('node-44').coordinates,[5,6]);
+ selected=none;
+ const removed=await prepare(fetcher,{enableTrackAnchors:true});
+ assert.equal(await removed.loadTrackAnchors(),null);await runtimeTile(removed);
+ assert(!none.calls.some(c=>c.path.startsWith('anchors/')));
+});
+test('runtime rejects unbound, mismatched, malformed and oversized optional members without hiding canonical stations',async t=>{
+ const f=await runtimeFixture(t),other=await runtimeFixture(t,{delta:1});
+ const manifest=JSON.parse(await readFile(join(f.root,'manifest.json')));
+ const original=JSON.parse(gunzipSync(f.bytes));
+ const sha=b=>createHash('sha256').update(b).digest('hex');
+ const alter=(body)=>{const bytes=gzipSync(JSON.stringify(body));return {bytes,descriptor:{...f.descriptor,sha256:sha(bytes),decodedSHA256:sha(gunzipSync(bytes)),bytes:bytes.length}};};
+ const scenarios=[
+  {name:'missing alias',response:()=>new Response(null,{status:404})},
+  {name:'mixed generation raw gzip',response:()=>new Response(other.bytes)},
+  {name:'mixed generation HTTP decoded',response:()=>new Response(gunzipSync(other.bytes))},
+  {name:'oversized response',response:()=>new Response('wrong',{headers:{'content-length':String(97*1024*1024)}})},
+  {name:'descriptor bad hash',descriptor:{...f.descriptor,sha256:'../manifest.json'},noFetch:true},
+  {name:'unbound manifest',unbound:true,noFetch:true},
+  ...[
+   {...original,assembly:'wrong'},
+   {...original,stationSha256:'b'.repeat(64)},
+   {...original,stations:[{...original.stations[0],id:'node-0044'}]},
+   {...original,stations:[{...original.stations[0],coordinates:[181,0]}]},
+   {...original,stations:[{...original.stations[0],stop:'way-55'}]},
+   {...original,stations:[{...original.stations[0],ways:['way-66','way-66']}]},
+   {...original,stations:[original.stations[0],original.stations[0]]},
+  ].map((body,i)=>({...alter(body),name:'matching digest invalid structure '+i})),
+ ];
+ for(const scenario of scenarios){
+  const m={...manifest,stationTrackAnchors:scenario.descriptor??f.descriptor};
+  if(scenario.unbound)delete m.memberIdentity;
+  const requests=[];
+  const overlay=await prepare(async (u,o)=>{
+   const path=new URL(u).pathname.slice(1);requests.push(path);
+   if(path==='manifest.json')return new Response(JSON.stringify(m));
+   if(path.startsWith('anchors/'))return scenario.response?.()??new Response(scenario.bytes??f.bytes);
+   return f.fetcher(u,o);
+  },{enableTrackAnchors:true});
+  assert(overlay,scenario.name);assert.equal(await overlay.loadTrackAnchors(),null,scenario.name);
+  assert.equal(requests.filter(x=>x.startsWith('anchors/')).length,scenario.noFetch?0:1,scenario.name);
+  await runtimeTile(overlay);
+ }
+});
+test('runtime anchor cancellation settles even if the member response ignores abort',async t=>{
+ const f=await runtimeFixture(t),lifetime=new AbortController();
+ let resolve,started;
+ const sent=new Promise(r=>started=r);
+ const overlay=await prepare(async(u,o)=>{
+  if(new URL(u).pathname.startsWith('/anchors/')){started();return new Promise(r=>resolve=r);}
+  return f.fetcher(u,o);
+ },{enableTrackAnchors:true,signal:lifetime.signal});
+ const read=overlay.loadTrackAnchors();await sent;lifetime.abort();assert.equal(await read,null);
+ resolve(new Response(f.bytes));assert.equal(await overlay.loadTrackAnchors(),null);
+});
