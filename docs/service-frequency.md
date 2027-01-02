@@ -652,6 +652,16 @@ redaction does not claim to sanitize historical artifacts or arbitrary secrets
 embedded in paths/free text. Confirmed private access material requires stopping
 the affected publication/acquisition path and separate private review.
 
+The public credits page displays a label with “link unavailable” instead of
+linking to a URL whose query contains a redacted value. It does not strip
+the query or infer a replacement. For terms, the page can show a separate
+“Additional terms” link when the same source explicitly lists a complete
+HTTPS URL in both the terms list and its evidence, with the exact original
+URL fingerprint and no user info, query or fragment. This is a separate
+reference, not a claim that it replaces every condition of the original.
+The fingerprint checks that publication preserved that reference, not
+whether the document is reachable. Acquisition and eligibility are unchanged.
+
 Before writing a new staging catalogue, explicitly recognized signed-storage
 grants and URL credentials are redacted with full-URL fingerprints. An affected
 schedule source remains `retry_pending` / `source_access_review`, with no

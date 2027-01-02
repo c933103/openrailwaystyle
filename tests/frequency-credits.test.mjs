@@ -111,3 +111,47 @@ test('fallback and documentation distinguish subdued measured zero from missing 
   assert.doesNotMatch(text,/A subdued line (?:has|means)/);
  }
 });
+test('display-only URLs from published metadata are not credit destinations',async()=>{
+ const {publishedMetadata}=await import('../scripts/assemble-global-frequency.mjs');
+ const temp=await mkdtemp(join(tmpdir(),'atlas-published-links-'));
+ try{
+  const file=join(temp,'credits.html');
+  const direct='https://rights.example.test/legal/';
+  const summary=publishedMetadata([{name:'Bridge',source:{
+   attribution:'Rail & Co.',terms_url:'https://terms.example.test/lookup?id=12',license:'Rail <Licence>',
+   url:'https://feed.example.test/route?a=1&b=2',processed_url:'https://copy.example.test/rail.zip',
+   rights:{terms_urls:[direct],evidence:[{terms_url:direct},{terms_url:direct}]},
+  }}]);
+  assert.equal(new URL(summary[0].source.terms_url).searchParams.get('id'),'[redacted]');
+  await writeFrequencyCredits(summary,[],{source:{url:'https://operator.example.test/lookup?q=[redacted]'}},file);
+  const d=new JSDOM(await readFile(file,'utf8')).window.document;
+  const anchors=[...d.links].filter(a=>a.hostname.endsWith('.example.test'));
+  assert.deepEqual(anchors.map(a=>[a.href,a.textContent]),[
+   [direct,'Additional terms'],['https://copy.example.test/rail.zip','Transitous processed feed'],
+  ]);
+  assert.match(d.body.textContent,/Rail & Co\. Rail <Licence> \(link unavailable\)/);
+  assert.match(d.body.textContent,/Original feed \(link unavailable\)/);
+  assert.match(d.body.textContent,/Published average headways \(link unavailable\)/);
+ }finally{await rm(temp,{recursive:true,force:true});}
+});
+test('no guessed links; ordinary URLs stay intact and the source credit survives',async()=>{
+ const {createHash}=await import('node:crypto');
+ const temp=await mkdtemp(join(tmpdir(),'atlas-credit-target-'));
+ try{
+  const file=join(temp,'credits.html');
+  const ordinary='https://rail.example.test/data?id=5&lang=en#faq';
+  const extra=['https://terms.example.test/changed','http://example.test/plain','https://example.test/a?lang=en',
+   'https://example.test/a#section','https://example.test/not-listed','relative','data:text/plain,example'];
+  const rights={terms_urls:extra.filter(x=>!x.endsWith('not-listed')),evidence:extra.map((terms_url,i)=>({terms_url,
+    terms_url_sha256:createHash('sha256').update(i?terms_url:'different').digest('hex')}))};
+  const source={terms_url:'https://example.test/info?lang=en&row=%5Bredacted%5D',license:'   ',
+   attribution:'Metro',url:ordinary,processed_url:'https://example.test/feed?lang=[redacted]',rights};
+  await writeFrequencyCredits([{name:'A',source}],[],{source:{}},file);
+  const d=new JSDOM(await readFile(file,'utf8')).window.document;
+  const section=d.querySelector('section');
+  assert.match(section.textContent,/Metro Source details \(link unavailable\)/);
+  assert.match(section.textContent,/Transitous processed feed \(link unavailable\)/);
+  assert.deepEqual([...section.querySelectorAll('a')].map(a=>a.getAttribute('href')),
+   ['data/service-routes/frequency-manifest.json',ordinary]);
+ }finally{await rm(temp,{recursive:true,force:true});}
+});
