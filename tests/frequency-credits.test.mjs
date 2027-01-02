@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {JSDOM} from 'jsdom';
 import assert from 'node:assert/strict';
 import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -17,6 +18,32 @@ test('source credit links allow HTTP(S) and render unsafe URL labels as text',as
    assert.doesNotMatch(html,/href="(?:javascript:|data:|file:|\/relative)/i);
    assert.match(html,/Credit &lt;name&gt;/);
    if(url.startsWith('HTTPS:'))assert.match(html,/href="https:\/\/example.org\/feed\?q=%22&amp;x=1"/);
+  }
+ }finally{await rm(temp,{recursive:true,force:true});}
+});
+test('terms URLs without licence names remain visible in source credits',async()=>{
+ const temp=await mkdtemp(join(tmpdir(),'atlas-terms-'));
+ try{
+  const file=join(temp,'credits.html');
+  const target='https://example.org/source?name=rail&lang=en';
+  const rows=[
+   [target,''], [target,undefined], [target,'  '], [target,'CC BY 4.0'],
+   ['',undefined], ['relative',undefined], ['mailto:info@example.org',''], ['', 'Licence by request'],
+  ].map(([terms_url,license],i)=>({
+   name:'Train '+i,source:{terms_url,license,attribution:'Operator',url:'https://example.org/feed'},
+  }));
+  await writeFrequencyCredits(rows,[],{source:{}},file);
+  const {document}=new JSDOM(await readFile(file,'utf8')).window;
+  const credits=[...document.querySelectorAll('section')].slice(0,rows.length);
+  assert.equal(credits.length,rows.length);
+  for(const [i,section] of credits.entries()){
+   const first=section.querySelector('p');
+   const links=[...first.querySelectorAll('a')].filter(a=>a.getAttribute('href')!=='data/service-routes/frequency-manifest.json');
+   assert.deepEqual(links.map(a=>[a.getAttribute('href'),a.textContent]),i<4
+    ? [[target,i===3?'CC BY 4.0':'Source details']] : []);
+   if(i>=4)assert.doesNotMatch(first.textContent,/Source details/);
+   if(i===7)assert.match(first.textContent,/Licence by request/);
+   assert.equal(section.querySelector('a[href="https://example.org/feed"]').textContent,'Original feed');
   }
  }finally{await rm(temp,{recursive:true,force:true});}
 });

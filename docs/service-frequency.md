@@ -342,6 +342,8 @@ source-bound term explicitly forbidding this application's actual use can
 restrict an individual source, and must link to the operative terms. Source
 rules must bind to the exact publisher URL, not an inferred company, country
 or SPDX family. Conflicting upstream claims remain inspectable.
+When the catalogue supplies an HTTP(S) terms URL without a licence name,
+the credits page labels the link “Source details” without implying a licence.
 This policy does not purport to grant permission to redistribute GTFS archives:
 Atlas publishes attributed aggregate results, not those archives.
 
