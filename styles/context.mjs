@@ -70,20 +70,58 @@ export function contextDescription(properties, sourceLayer) {
   if (sourceLayer === 'transportation' && properties.class === 'ferry') return {group:'transport',label:'Mapped ferry route'};
   return null;
 }
+// A point can be in several already-loaded vector tiles. Both readers
+// expose canonical (not display-world) tile coordinates. Use the half-open
+// tile that contains the point, tolerating roundoff at integral tile edges.
+function ownsPoint(tile,[lng,lat]) {
+  if(!tile)return false;
+  const n=2**tile.z;
+  const cell=t=>Math.floor((t+16*Number.EPSILON)*n);
+  const x=cell((lng+180)/360);
+  return ((x%n)+n)%n===tile.x &&
+    cell((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2)===tile.y;
+}
+
+function occurrenceKey(f,[lng,lat]) {
+  // A tile-local ID can be reused elsewhere, even within 500 m. Collapse
+  // only co-located copies. Without an ID do not infer that two different
+  // names at the same place represent a single facility.
+  const p=f.properties;
+  const id=f.id??[p.class,p.subclass,p.name,p.ref];
+  const x=Math.round(lng*1e8),world=360e8;
+  return JSON.stringify([f.sourceLayer,id,((x%world)+world)%world,Math.round(lat*1e8)]);
+}
+
+function preferCopy(a,b) {
+  // Prefer a containing tile, then finer detail. If only buffers are
+  // available, keep the same source tile regardless of load or query order.
+  const at=a.feature.tile,bt=b.feature.tile;
+  return Number(b.owner)-Number(a.owner) ||
+    (bt?.z??-1)-(at?.z??-1) || (at?.y??0)-(bt?.y??0) || (at?.x??0)-(bt?.x??0);
+}
+
 export function nearbyTransport(origin, features, radius=500, zoom=20) {
-  const result = [], seen = new Set();
-  for (const f of features) {
-    const category = contextCategory(f.properties, f.sourceLayer);
-    if (f.geometry?.type !== 'Point' || category?.group !== 'transport' || category.id === 'port' || (category.local && zoom < category.zoom)) continue;
-    const distance = distanceMetres(origin,f.geometry.coordinates);
-    if (!withinRadius(distance, radius)) continue;
-    // Tile buffers repeat the same feature. Do not merge different terminals
-    // just because their name is identical.
-    const key = `${category.id}:${f.id ?? f.geometry.coordinates.map(n=>n.toFixed(5)).join(',')}`;
-    if (seen.has(key)) continue;
-    seen.add(key); result.push({feature:f,category,distance});
+  const points=new Map();
+  for(const f of features){
+    if(f.geometry?.type!=='Point')continue;
+    const xy=f.geometry.coordinates;
+    const distance=distanceMetres(origin,xy);
+    if(!withinRadius(distance,radius))continue;
+    const key=occurrenceKey(f,xy);
+    const next={feature:f,distance,owner:ownsPoint(f.tile,xy)};
+    const previous=points.get(key);
+    if(!previous||preferCopy(next,previous)<0)points.set(key,next);
   }
-  return result.sort((a,b)=>Number(!!a.category.local)-Number(!!b.category.local)||a.distance-b.distance).slice(0,8);
+  // Qualify the selected source record, not an earlier buffer's class.
+  const result=[];
+  for(const [key,{feature,distance}] of points){
+    const category=contextCategory(feature.properties,feature.sourceLayer);
+    if(category?.group!=='transport'||category.id==='port'||(category.local&&zoom<category.zoom))continue;
+    result.push({feature,category,distance,key});
+  }
+  return result.sort((a,b)=>Number(!!a.category.local)-Number(!!b.category.local)||
+    a.distance-b.distance||(a.key<b.key?-1:a.key>b.key?1:0))
+    .slice(0,8).map(({feature,category,distance})=>({feature,category,distance}));
 }
 // Small, self-contained pictograms, drawn as vector paths on a 2× canvas.
 // No external sprite service or font glyphs are needed.

@@ -1827,10 +1827,12 @@ function updateNearbyTransport() {
   const zoom=useFlat?flatSourceContext?.getZoom():ready?map.getZoom():undefined;
   if (!(zoom>=14)) { target.append(textNode('p','Zoom in closer to list nearby terminals, stops, taxi stands and bike rental.','small')); return; }
   const sourceLayers=['poi','aerodrome_label'];
-  const context=useFlat?flatSourceContext.readSourcePoints('openmaptiles',sourceLayers):{
+  // Keep the source tile on both paths until the nearby list selects
+  // the owning point. A buffer may be the only available representation.
+  const context=useFlat?flatSourceContext.readSourcePoints('openmaptiles',sourceLayers,undefined,{includeBuffer:true}):{
     state:map.isSourceLoaded('openmaptiles')?'ready':'loading',
     features:sourceLayers.flatMap(sourceLayer=>map.querySourceFeatures('openmaptiles',{sourceLayer})
-      .map(f=>({id:f.id,properties:f.properties,geometry:f.geometry,sourceLayer}))),
+      .map(f=>({id:f.id,properties:f.properties,geometry:f.geometry,sourceLayer,tile:f.tile}))),
   };
   const nearby=nearbyTransport(currentFeature.geometry.coordinates,context.features,500,zoom);
   if (!nearby.length) {

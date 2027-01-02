@@ -742,9 +742,9 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     }
     return result;
   };
-  const readSourcePoints=(source,sourceLayers,filter)=>{
+  const readSourcePoints=(source,sourceLayers,filter,{includeBuffer=false}={})=>{
     const entry=sourceFrame.get(source);
-    return {state:entry?.state??'inactive',features:flatSourcePoints(entry?.tiles??[],sourceLayers,{filter,zoom:flatStyleZoom(camera,tileDetail)})};
+    return {state:entry?.state??'inactive',features:flatSourcePoints(entry?.tiles??[],sourceLayers,{filter,includeBuffer,zoom:flatStyleZoom(camera,tileDetail)})};
   };
   const resetNorth=()=>{
     if (disposed || gesture.active || toolDrag || camera.bearing===0) return;
