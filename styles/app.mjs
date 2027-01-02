@@ -28,7 +28,7 @@ import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForP
 import {installKeyboardPan} from './keyboard-pan.mjs?v=20270101-webgl-display-density';
 import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20270101-webgl-display-density';
 import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20270101-webgl-display-density';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, lineFeatureDistance, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20270101-webgl-display-density';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, lineFeatureDistance, frequencyAvailability, timetableExplanation, frequencyAttribution, frequencyCreditTarget, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20270101-webgl-display-density';
 import {installWatchGesture} from './watch-map.mjs?v=20270101-webgl-display-density';
 import {createRailRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20270101-webgl-display-density';
 import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20270101-webgl-display-density';
@@ -1592,9 +1592,20 @@ function showServiceDetails(feature) {
     if(!sources.has(key))sources.set(key,{...attribution,periods:[]});sources.get(key).periods.push(FREQUENCY_LABELS[profile]);
   }
   if(!sources.size&&p.frequency_source)sources.set('',frequencyAttribution(p,selectedFrequencyProfile(settings)));
+  let needsCredits=false;
   for(const source of sources.values()){
     if(source.frequency_source){row(dl,'Frequency source',`${source.frequency_source}${source.periods?.length?' · '+source.periods.join(', '):''} · checked ${source.frequency_checked}`);row(dl,'Period definitions',source.frequency_definition);row(dl,'Source credit',source.frequency_credit);row(dl,'Licence',source.frequency_license);row(dl,'Schedule note',source.frequency_note);}
-    if(/^https:\/\//.test(source.frequency_url||'')){const link=textNode('a','Frequency source and terms');link.href=source.frequency_url;link.target='_blank';link.rel='noopener';panel.append(link);}
+    const target=frequencyCreditTarget(source.frequency_url);
+    if(target?.unavailable){
+      row(dl,'Source and terms','Direct link unavailable');
+      needsCredits=true;
+    }else if(target?.href&&/^https:\/\//.test(source.frequency_url)){
+      const link=textNode('a','Frequency source and terms');link.href=target.href;link.target='_blank';link.rel='noopener';panel.append(link);
+    }
+  }
+  if(needsCredits){
+    const link=textNode('a','Service frequency credits');
+    link.href='frequency-credits.html';link.target='_blank';link.rel='noopener';panel.append(link);
   }
   row(dl,'Geometry',p.geometry_source);
   if (p.n > 1) row(dl, 'Services on this track', String(p.n));

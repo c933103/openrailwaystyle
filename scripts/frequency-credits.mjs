@@ -1,6 +1,7 @@
 // Static provenance is available from both ordinary Info and watch Info.
 import {createHash} from 'node:crypto';
 import {writeFile} from 'node:fs/promises';
+import {frequencyCreditTarget} from '../styles/service-frequency.mjs';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // A display URL in an aggregate is not necessarily a navigation target.
 // Never drop a query or try to recover its original values to make a link.
@@ -19,18 +20,12 @@ function additionalTerms(rights){
   return '';
 }
 const link=(url,label,rights)=>{
-  try {
-    const parsed=new URL(url);
-    if(['http:','https:'].includes(parsed.protocol)){
-      // A publisher may provide a link without an SPDX identifier.
-      const text=String(label??'').trim()?label:'Source details';
-      for(const value of parsed.searchParams.values()){
-        if(value==='[redacted]')return escape(text)+' (link unavailable)'+additionalTerms(rights);
-      }
-      return `<a href="${escape(parsed.href)}">${escape(text)}</a>`;
-    }
-  }catch{}
-  return escape(label);
+  const target=frequencyCreditTarget(url);
+  if(!target)return escape(label);
+  // A publisher may provide a link without an SPDX identifier.
+  const text=String(label??'').trim()?label:'Source details';
+  if(target.unavailable)return escape(text)+' (link unavailable)'+additionalTerms(rights);
+  return `<a href="${escape(target.href)}">${escape(text)}</a>`;
 };
 export async function writeFrequencyCredits(summary,gaps,headways,output='styles/frequency-credits.html',options={}){
   const sections=summary.map(f=>{

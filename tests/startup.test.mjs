@@ -1070,6 +1070,24 @@ test('mixed timetable and headway details name each source, period definition an
   map.handlers.click({point:{x:550,y:400},lngLat:{lng:.5,lat:0}});
   const panel=doc.getElementById('detail-content');assert.match(panel.textContent,/Full timetable · Morning peak/);assert.match(panel.textContent,/MTR published average headways · Evening peak, Off-peak/);assert.match(panel.textContent,/clock windows are not supplied/);
   const links=[...panel.querySelectorAll('a')].filter(a=>a.textContent==='Frequency source and terms').map(a=>a.href);assert.deepEqual(links,[timetable.properties.frequency_url,catalog.source.url]);assert.equal(errors.length,0);
+  // An older tile may still carry a display URL. Suppress only the affected
+  // period, not the neighbouring headway source or the written attribution.
+  const p=map.rendered[0].properties;
+  p.frequency_url_am='https://example.test/lookup?lang=en&item=%5Bredacted%5D';
+  map.handlers.click({point:{x:550,y:400},lngLat:{lng:.5,lat:0}});
+  const sources=()=>[...panel.querySelectorAll('a')].filter(a=>a.textContent==='Frequency source and terms').map(a=>a.href);
+  assert.deepEqual(sources(),[catalog.source.url]);
+  assert.match(panel.textContent,/Timetable operator/);
+  assert.match(panel.textContent,/Full timetable · Morning peak/);
+  assert.match(panel.textContent,/link unavailable/);
+  assert.equal(panel.querySelector('a[href="frequency-credits.html"]')?.textContent,'Service frequency credits');
+  // Tiles without per-period fields still use the same rule.
+  map.rendered[0].properties={id:p.id,ref:p.ref,kind:p.kind,i:0,n:1,frequency_source:'Archived feed',frequency_url:'https://example.test/?x=[redacted]'};
+  map.handlers.click({point:{x:550,y:400},lngLat:{lng:.5,lat:0}});
+  assert.deepEqual(sources(),[]);
+  assert.match(panel.textContent,/Archived feed/);
+  assert.match(panel.textContent,/link unavailable/);
+  assert.equal(errors.length,0);
  }finally{dom.window.close();}
 });
 test('app starts with the MapLibre 5 API and enables map controls', async () => {

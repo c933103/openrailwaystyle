@@ -21,6 +21,16 @@ export function matchHeadway(route, lines, catalog) {
 }
 const rounded = n=>Math.round(n*1e6)/1e6;
 const ATTRIBUTION_FIELDS=['source','url','checked','definition','credit','license','date','timezone','note','sources'];
+// Shared by the credits page and service inspector, including older tiles.
+// A publication placeholder describes a source but is not a destination.
+export function frequencyCreditTarget(value) {
+  if(typeof value!=='string')return null;
+  let url;
+  try{url=new URL(value);}catch{return null;}
+  if(url.protocol!=='http:'&&url.protocol!=='https:')return null;
+  for(const item of url.searchParams.values())if(item==='[redacted]')return {unavailable:true};
+  return {href:url.href};
+}
 export const frequencyAttribution=(properties,profile)=>Object.fromEntries(ATTRIBUTION_FIELDS.map(field=>{
   const key=`frequency_${field}`;return [key,properties[`${key}_${profile}`]??properties[key]];
 }));
