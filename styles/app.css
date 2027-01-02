@@ -105,6 +105,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .context-key summary { cursor: pointer; font-size: 13px; }
 .context-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 11px; }
 .context-legend span::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 6px; border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 30%, white); vertical-align: middle; }
+.context-line { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 11px; }
+.context-line svg { flex: none; }
 .nearby-list { list-style: none; padding: 0; }
 .nearby-list li { margin: 10px 0; }
 .nearby-list button { padding: 0; border: 0; background: none; color: #007b83; text-align: left; text-decoration: underline; }

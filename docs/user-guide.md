@@ -226,8 +226,10 @@ Neither the marker nor its absence establishes access or safety.
 ## Display settings and sharing
 
 On the drawn map, **Protected areas, heritage & jurisdictions** controls
-the thin dashed boundaries of local administrative areas. Zoom in from
-level 7 for smaller subdivisions. Coverage varies by country. The map
+the thin grey dashed lines in the **Transport & planning key**. Local
+administrative boundaries start at zoom 7, with finer subdivisions at
+zooms 11 and 12 where mapped. Turning the setting off leaves the country
+and regional outlines in place. Coverage varies by country. The map
 provides planning context only and cannot establish legal boundaries.
 
 With Destinations on, bed symbols appear from zoom 14 at mapped visitor
