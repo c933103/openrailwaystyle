@@ -19,6 +19,7 @@ test('every browser check is in fixture-safe site/diagnostic CI or explicitly lo
   // rather than the site's shared browser runner. It has a separate guarded
   // pull-request workflow; do not add it to recurring production-site checks.
   const diagnostic=['check-controls-painter-browser.mjs'];
+  const anchorAcceptance=['check-station-anchor-reader-browser.mjs'];
   // This evidence replay compares a pinned historical reader with the candidate
   // and remains an explicit local one-shot check rather than recurring site CI.
   const localOneShot=['check-mainline-canvas-demand-browser.mjs'];
@@ -26,8 +27,16 @@ test('every browser check is in fixture-safe site/diagnostic CI or explicitly lo
   assert.match(workflow,/pull_request:/);
   assert.match(workflow,/node scripts\/check-controls-painter-browser\.mjs/);
   assert.match(workflow,/if: always\(\)/);
-  assert.deepEqual([...ci,...local,...diagnostic,...localOneShot].sort(),checks);
-  assert.equal(new Set([...ci,...local,...diagnostic,...localOneShot]).size,checks.length,'each browser test belongs to exactly one set');
+  // The station-anchor reader likewise needs the dedicated cross-engine
+  // loopback matrix (not an extra Chromium-only site-check dispatch).
+  const anchors=read('.github/workflows/station-anchor-fixtures.yml');
+  assert.match(anchors,/pull_request:/);
+  assert.match(anchors,/engine: \[chromium, firefox, webkit\]/);
+  assert.match(anchors,/TEST_ENGINE: \$\{\{ matrix\.engine \}\}/);
+  assert.match(anchors,/node scripts\/check-station-anchor-reader-browser\.mjs/);
+  assert.match(anchors,/if-no-files-found: error/);
+  assert.deepEqual([...ci,...local,...diagnostic,...anchorAcceptance,...localOneShot].sort(),checks);
+  assert.equal(new Set([...ci,...local,...diagnostic,...anchorAcceptance,...localOneShot]).size,checks.length,'each browser test belongs to exactly one set');
   assert.ok(GROUPS.some(g=>g.checks.includes('check-orm-fixture-browser.mjs')));
 });
 

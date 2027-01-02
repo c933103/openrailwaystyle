@@ -9,13 +9,15 @@ import {generation,verifyMissingStationIndex} from './station-generation.mjs';
 import {verifyServed} from './station-readback.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const hex=/^[a-f0-9]{64}$/;
-const member=/^(?:indexes\/[a-f0-9]{64}\.json|members\/[a-f0-9]{64}\/3\/[0-7]\/[0-7](?:\.coarse|\.detail)?\.bundle\.gz|tiles\/[0-9a-f]{64}\/(?:digests\/[0-7]\/[0-7]\.json|[3-7]\/(?:0|[1-9]\d{0,2})\/(?:0|[1-9]\d{0,2})\.pbf\.gz))$/;
+const member=/^(?:indexes\/[a-f0-9]{64}\.json|anchors\/[a-f0-9]{64}\.json\.gz|members\/[a-f0-9]{64}\/3\/[0-7]\/[0-7](?:\.coarse|\.detail)?\.bundle\.gz|tiles\/[0-9a-f]{64}\/(?:digests\/[0-7]\/[0-7]\.json|[3-7]\/(?:0|[1-9]\d{0,2})\/(?:0|[1-9]\d{0,2})\.pbf\.gz))$/;
 const positive=n=>Number.isSafeInteger(n)&&n>0;
 const identity=p=>({runId:p.runId,attempt:p.attempt,head:p.head});
 function members(current,previous){
  const union=new Map();
  for(const r of [current,previous].filter(Boolean)){
-  assert(r.schema===1&&hex.test(r.manifestSHA256)&&hex.test(r.indexSHA256)&&Array.isArray(r.files)&&r.files.length<=22081);
+  assert(r.schema===1&&hex.test(r.manifestSHA256)&&hex.test(r.indexSHA256)&&Array.isArray(r.files)&&r.files.length<=22082);
+  const anchors=r.files.filter(e=>typeof e.path==='string'&&e.path.startsWith('anchors/'));
+  assert(anchors.length<=1&&r.files.length-anchors.length<=22081);
   const own=new Set();
   for(const e of r.files){
    assert(!own.has(e.path),'Duplicate member in generation');own.add(e.path);

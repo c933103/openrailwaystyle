@@ -5,7 +5,8 @@ import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const hex=/^[0-9a-f]{64}$/;
-const allowed=/^(?:indexes\/[0-9a-f]{64}\.json|members\/[0-9a-f]{64}\/3\/[0-7]\/[0-7](?:\.coarse|\.detail)?\.bundle\.gz|tiles\/[0-9a-f]{64}\/(?:digests\/[0-7]\/[0-7]\.json|[3-7]\/(?:0|[1-9]\d{0,2})\/(?:0|[1-9]\d{0,2})\.pbf\.gz))$/;
+const anchorLimit=96*1024*1024;
+const allowed=/^(?:indexes\/[0-9a-f]{64}\.json|anchors\/[0-9a-f]{64}\.json\.gz|members\/[0-9a-f]{64}\/3\/[0-7]\/[0-7](?:\.coarse|\.detail)?\.bundle\.gz|tiles\/[0-9a-f]{64}\/(?:digests\/[0-7]\/[0-7]\.json|[3-7]\/(?:0|[1-9]\d{0,2})\/(?:0|[1-9]\d{0,2})\.pbf\.gz))$/;
 async function bounded(res,limit) {
   assert(res.status===200&&!res.redirected,'Unverified response '+res.status);
   const r=res.body.getReader();let n=0;const chunks=[];
@@ -35,11 +36,11 @@ export async function verifyServed(root,{current,previous,fetcher=fetch,attempts
   const modes={exactFile:0,decodedTransport:0};
   const pending=[...files];let next=0;
   const worker=async()=>{for(;;){const i=next++;if(i>=pending.length)return;const [path,e]=pending[i];
-    const mode=await req(path,e.decodedSHA256?(path.endsWith('.pbf.gz')?20*1024*1024:128*1024*1024):65536,bytes=>{
+    const mode=await req(path,e.decodedSHA256?(path.endsWith('.pbf.gz')?20*1024*1024:path.startsWith('anchors/')?anchorLimit:128*1024*1024):65536,bytes=>{
       if(!e.decodedSHA256){assert.equal(bytes.length,e.bytes);assert.equal(sha(bytes),e.sha256,'Served index mismatch');return 'exactFile';}
       if(bytes[0]===0x1f&&bytes[1]===0x8b){
         assert.equal(bytes.length,e.bytes);assert.equal(sha(bytes),e.sha256,'Served encoded member mismatch');
-        assert.equal(sha(gunzipSync(bytes,{maxOutputLength:path.endsWith('.pbf.gz')?16*1024*1024:128*1024*1024})),e.decodedSHA256,'Served decoded member mismatch');return 'exactFile';
+        assert.equal(sha(gunzipSync(bytes,{maxOutputLength:path.endsWith('.pbf.gz')?16*1024*1024:path.startsWith('anchors/')?anchorLimit:128*1024*1024})),e.decodedSHA256,'Served decoded member mismatch');return 'exactFile';
       }
       // Fetch removes HTTP Content-Encoding; original gzip bytes may be
       // unobservable. Only the decoded identity is certified in that case.

@@ -233,12 +233,83 @@ function validKey(value) {
   return x < 2 ** z && y < 2 ** z;
 }
 
+// The optional anchor carrier is part of the immutable station generation.
+// This reader is qualification-only: no existing renderer requests it by
+// default. Its lookup returns separate display coordinates, never changes
+// a station's canonical geometry, identity, search or inspector metadata.
+const ANCHOR_ENCODED_LIMIT=20*1024*1024, ANCHOR_DECODED_LIMIT=96*1024*1024;
+const anchorHash=/^[a-f0-9]{64}$/;
+const exactID=(id,kind)=>typeof id==='string'&&kind.test(id)&&Number.isSafeInteger(Number(id.split('-')[1]));
+const stationID=/^(node|way|relation)-[1-9][0-9]*$/,stopID=/^node-[1-9][0-9]*$/,wayID=/^way-[1-9][0-9]*$/;
+function checkedAnchorDescriptor(d) {
+  if(!d||Object.keys(d).sort().join(',')!=='assembly,bytes,decodedSHA256,schema,sha256,stationSha256'
+    ||d.schema!==1||typeof d.assembly!=='string'||!d.assembly.length||d.assembly.length>256
+    ||![d.sha256,d.decodedSHA256,d.stationSha256].every(v=>typeof v==='string'&&anchorHash.test(v))
+    ||!Number.isSafeInteger(d.bytes)||d.bytes<=0||d.bytes>ANCHOR_ENCODED_LIMIT)
+    throw new Error('Invalid station anchor descriptor');
+  return Object.freeze({...d});
+}
+function checkedAnchorLookup(data,d,stationCount) {
+  if(!data||data.schema!==1||data.assembly!==d.assembly||data.stationSha256!==d.stationSha256
+    ||!Array.isArray(data.stations)||!data.stations.length||data.stations.length>stationCount)
+    throw new Error('Station anchor generation or inventory mismatch');
+  const anchors=new Map();
+  for(const row of data.stations){
+    const {id,coordinates,stop,ways}=row??{};
+    if(!exactID(id,stationID)||anchors.has(id)||!exactID(stop,stopID)
+      ||!Array.isArray(coordinates)||coordinates.length!==2
+      ||!coordinates.every(Number.isFinite)||Math.abs(coordinates[0])>180||Math.abs(coordinates[1])>90
+      ||!Array.isArray(ways)||!ways.length||!ways.every(w=>exactID(w,wayID))
+      ||new Set(ways).size!==ways.length)
+      throw new Error('Invalid or duplicate station anchor row');
+    anchors.set(id,Object.freeze({coordinates:Object.freeze([...coordinates]),stop,ways:Object.freeze([...ways])}));
+  }
+  // Expose exact typed identity only, with no mutable index and no fuzzy match.
+  return Object.freeze({size:anchors.size,get:id=>anchors.get(id)});
+}
+function createTrackAnchorRead({root,descriptor,stationCount,fetcher,logger,signal,digest}) {
+  let task;
+  return () => task ||= withAssetDeadline(20000,async child=>{
+    if(!descriptor)return null;
+    const response=await fetcher(new URL('anchors/'+descriptor.sha256+'.json.gz',root),
+      {signal:child,redirect:'error'});
+    if(child.aborted){
+      void response.body?.cancel().catch(()=>{});
+      child.throwIfAborted();
+    }
+    const length=Number(response.headers?.get?.('content-length'));
+    if(response.status!==200||length>ANCHOR_DECODED_LIMIT){
+      void response.body?.cancel().catch(()=>{});
+      throw new Error('Station anchor unavailable or oversized');
+    }
+    // HTTP can deliver file gzip bytes or transparently decoded JSON. Check
+    // the corresponding digest, never accept an unchecked representation.
+    let bytes=await readAssetBytes(response.body,ANCHOR_DECODED_LIMIT);
+    child.throwIfAborted();
+    if(bytes[0]===0x1f&&bytes[1]===0x8b){
+      if(bytes.length!==descriptor.bytes||await digest(bytes)!==descriptor.sha256)
+        throw new Error('Station anchor encoded digest mismatch');
+      child.throwIfAborted();
+      bytes=await readAssetBytes(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),ANCHOR_DECODED_LIMIT);
+    }
+    if(await digest(bytes)!==descriptor.decodedSHA256)throw new Error('Station anchor decoded digest mismatch');
+    child.throwIfAborted();
+    const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    const lookup=checkedAnchorLookup(data,descriptor,stationCount);
+    child.throwIfAborted();
+    return lookup;
+  },'Station anchor timed out',signal).catch(error=>{
+    if(error?.name!=='AbortError')logger.warn?.('Station anchor not usable:',error.message);
+    return null;
+  });
+}
+
 // The index is small (at most 64 z3 bundles). Fetch it and the manifest before
 // ever registering a new source, so old deployments or partial maintenance
 // runs do not send any vector tile requests. A snapshot failure is optional,
 // not an excuse to hide the curated/ORM/basemap fallback dots.
 export async function prepareWorldStationOverlay({
-  root,fetcher=fetch,logger=console,signal,createStationTileReader,
+  root,fetcher=fetch,logger=console,signal,createStationTileReader,enableTrackAnchors=false,
 }={}) {
   if (!(root instanceof URL) || root.protocol !== 'https:' && root.protocol !== 'http:')
     throw new Error('World station root must be a local absolute HTTP(S) URL');
@@ -292,8 +363,23 @@ export async function prepareWorldStationOverlay({
   }
   const fallback=createBundleReader({root,fetcher,keep:16,validatedBundleIndex:index,bundleIdentity});
   const reader=createStationTileReader?.({root,fetcher,manifest,index,fallback,logger}) ?? fallback;
+  // Capture the selected immutable descriptor before exposing the manifest.
+  // A bad optional member cannot make an otherwise complete canonical
+  // overlay unusable. No mutable alias or cross-generation retry is allowed.
+  let loadTrackAnchors;
+  if(enableTrackAnchors===true){
+    let descriptor;
+    try {
+      if(Object.hasOwn(manifest,'stationTrackAnchors')){
+        if(!bundleIdentity||!manifest.memberIdentity?.sha256Index)throw new Error('Unbound station anchor manifest');
+        descriptor=checkedAnchorDescriptor(manifest.stationTrackAnchors);
+      }
+    } catch(error) { logger.warn?.('Station anchor not usable:',error.message); }
+    loadTrackAnchors=createTrackAnchorRead({root:new URL(root),descriptor,stationCount:manifest.stations,fetcher,logger,signal,digest});
+  }
   return {
     manifest,
+    ...(loadTrackAnchors?{loadTrackAnchors}:{}),
     memberIdentityVerifiedOnRead:Boolean(bundleIdentity),
     // Only the station snapshots that passed the complete index check can
     // register a protocol. Never translate a network error into fake data.

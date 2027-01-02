@@ -7,6 +7,7 @@ import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {constants as fsConstants} from 'node:fs';
 import {validWorldStationSnapshot} from '../styles/station-world.mjs';
+import {ANCHOR_FILE,anchorDescriptor,anchorMemberPath} from './station-anchors/pages-anchor-member.mjs';
 import {verifySidecar} from './station-sidecar-identity.mjs';
 import {measureSite,siteSizeVerdict} from './check-site-size.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -21,7 +22,7 @@ export async function checkedFile(root,path,decoded){
   assert(st.size<=(decoded?20*1024*1024:65536),'Station file too large');
   const b=await readFile(f);
   assert.equal(b.byteLength,st.size);
-  if(decoded) assert.equal(sha(gunzipSync(b,{maxOutputLength:path.endsWith('.pbf.gz')?16*1024*1024:128*1024*1024})),decoded,'Decoded member identity mismatch: '+path);
+  if(decoded) assert.equal(sha(gunzipSync(b,{maxOutputLength:path.endsWith('.pbf.gz')?16*1024*1024:path.startsWith('anchors/')?96*1024*1024:128*1024*1024})),decoded,'Decoded member identity mismatch: '+path);
   return {path,bytes:b.byteLength,sha256:sha(b),...(decoded?{decodedSHA256:decoded}:{})};
 }
 // Match only the explicit sentinel emitted for git ls-remote exit 2.
@@ -45,6 +46,9 @@ export async function verifyMissingStationIndex(root,current){
   assert.equal(actual.sha256,current.indexSHA256,'Missing-station fallback index mismatch');
 }
 export async function generation(root,manifestBytes){
+  // A plain legacy sidecar is not an immutable release member.
+  try{await lstat(join(root,ANCHOR_FILE));assert.fail('Unqualified mutable station anchor file');}
+  catch(e){if(e.code!=='ENOENT')throw e;}
   const manifest=JSON.parse(manifestBytes),i=manifest.memberIdentity;
   assert.equal(i?.version,1);assert.match(i.sha256Index,hex);
   const indexpath='indexes/'+i.sha256Index+'.json';
@@ -71,6 +75,13 @@ export async function generation(root,manifestBytes){
   }
   if(banded)assert(expected.every(k=>i.sha256Atb1Coarse[k]!==null||i.sha256Atb1Detail[k]!==null));
   files.push(...await verifySidecar({manifest,index,readBundle:async k=>{const encoded=await readFile(join(root,'members/'+i.sha256Atb1[k]+'/3/'+k+'.bundle.gz'));return {encoded,decoded:gunzipSync(encoded,{maxOutputLength:128*1024*1024})}},checkedFile:(p,d)=>checkedFile(root,p,d)}));
+  if(Object.hasOwn(manifest,'stationTrackAnchors')){
+    const descriptor=manifest.stationTrackAnchors,path=anchorMemberPath(descriptor);
+    const entry=await checkedFile(root,path,descriptor.decodedSHA256);
+    assert.deepEqual(anchorDescriptor(await readFile(join(root,path))),descriptor,'Station anchor member identity mismatch');
+    assert.equal(entry.bytes,descriptor.bytes);assert.equal(entry.sha256,descriptor.sha256);
+    files.push(entry);
+  }
   files.sort((a,b)=>a.path.localeCompare(b.path));
   return {schema:1,manifestSHA256:sha(manifestBytes),indexSHA256:i.sha256Index,files};
 }

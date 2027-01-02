@@ -2,7 +2,9 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {appendFile, readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
+import {gunzipSync} from 'node:zlib';
 import {pathToFileURL} from 'node:url';
+import {anchorDescriptor} from './station-anchors/pages-anchor-member.mjs';
 import {gapObservations} from './gap-refresh.mjs';
 import {checkMarker, extractBranch, parseConfig, parseFile, settings, SOURCES_FILE} from './data-source.mjs';
 
@@ -13,13 +15,30 @@ const ordered = entries => entries.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0
 const label = 'Retain verified extract generation ';
 const repo = process.env.GITHUB_REPOSITORY;
 
-export function inputIdentity(index, builder, polar) {
+export function inputIdentity(index, builder, polar, stationAnchors = null) {
   if (!sha256.test(builder) || !(polar === null || gitOid.test(polar))) throw Error('Invalid builder or polar tree');
   const regions = ordered(Object.entries(index.regions ?? {}));
   if (!regions.length || regions.some(([, value]) => !sha256.test(value.sha256) || !value.sourceTimestamp))
     throw Error('Extract inputs need a digest and source time for each region');
   return hash({regions: regions.map(([id, value]) => [id, value.sha256, value.sourceTimestamp,
-    index.polygons?.[id] ?? null]), builder, polar});
+    index.polygons?.[id] ?? null]), builder, polar, ...(stationAnchors ? {stationAnchors} : {})});
+}
+
+// A new release generation with identical station data and anchoring does
+// not require a new Pages deployment. Added, removed or changed proof does.
+export function stationAnchorIdentity(bytes, binding) {
+  const {schema,assembly,stationSha256,stations}=JSON.parse(gunzipSync(bytes,{maxOutputLength:96*1024*1024}));
+  if(schema!==1||!sha256.test(stationSha256)||!Array.isArray(stations))throw Error('Invalid station anchor output');
+  // A digest of the sidecar alone cannot prove that it belongs to this
+  // staged snapshot. Check the binding before excluding the release label
+  // from the stable identity used to avoid unnecessary Pages rebuilds.
+  if(binding){
+    if(typeof assembly!=='string'||!assembly||assembly!==binding.generation)
+      throw Error('Station anchor assembly mismatch');
+    if(stationSha256!==createHash('sha256').update(binding.snapshot).digest('hex'))
+      throw Error('Station anchor snapshot mismatch');
+  }
+  return hash({schema,stationSha256,stations});
 }
 
 export async function selectedGeneration(chosen, read) {
@@ -121,7 +140,32 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
       'scripts', 'styles', 'package.json', 'package-lock.json', '.npmrc', '.github/workflows/osm-assemble.yml']));
     const root = tree(['write-tree']);
     const polar = tree(['ls-tree', root, 'polar']).split(/\s+/)[2] ?? null;
-    marker.inputSha256 = inputIdentity(index, builder, polar);
+    let stationAnchors=null;
+    if(marker.dataset==='station-points'){
+      delete marker.stationTrackAnchors;
+      // The branch publishes the index captured by write-tree, even if a
+      // later retry replaced or deleted just one file in the working copy.
+      const checkedFile=async name=>{
+        const entry=tree(['ls-tree',root,'--',name]);
+        const bytes=await readFile(name).catch(error=>{
+          if(error.code==='ENOENT')return null;
+          throw error;
+        });
+        if(!entry&&bytes===null)return null;
+        const oid=bytes===null?null:execFileSync('git',['hash-object','--stdin'],{input:bytes,encoding:'utf8'}).trim();
+        if(!oid||entry!==`100644 blob ${oid}\t${name}`)
+          throw Error('Station publication differs from staged tree: '+name);
+        return bytes;
+      };
+      const artifact=await checkedFile('station-track-anchors.json.gz');
+      if(artifact){
+        const snapshot=await checkedFile('stations.json.gz');
+        if(!snapshot)throw Error('Missing staged station snapshot');
+        stationAnchors=stationAnchorIdentity(artifact,{generation:index.generation,snapshot});
+        marker.stationTrackAnchors=anchorDescriptor(artifact,{generation:index.generation,snapshot});
+      }
+    }
+    marker.inputSha256 = inputIdentity(index, builder, polar, stationAnchors);
     marker.gapRefresh = gapObservations(index);
     await writeFile('source.json', JSON.stringify(marker, null, 2) + '\n');
   } else if (phase === 'staged') {

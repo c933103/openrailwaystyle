@@ -18,12 +18,12 @@
 import {responseChunks} from './response-chunks.mjs';
 import {createHash} from 'node:crypto';
 import {createReadStream, createWriteStream} from 'node:fs';
-import {mkdir, readFile, rename, rm, stat, statfs, writeFile} from 'node:fs/promises';
-import {join} from 'node:path';
+import {mkdir, mkdtemp, readFile, rename, rm, stat, statfs, writeFile} from 'node:fs/promises';
+import {join, resolve} from 'node:path';
 import {pipeline} from 'node:stream/promises';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {expressionsFile} from './extract-filter.mjs';
 
 export const HOST = 'download.geofabrik.de';
@@ -42,6 +42,39 @@ export const TIME_BUDGET_MINUTES = 340;
 // about 4 times that.
 export const FILTER_RESERVE_MS = 20 * 60_000;
 export const MAX_SIDECAR = 4096;
+// Optional and fail-open for the valid rail extract. No extra upstream requests.
+const ANCHOR_PILOT_MAX_INPUT = 512 * 1024 ** 2;
+const ANCHOR_PILOT_MAX_SECONDS = 120;
+const ANCHOR_PROGRAM = fileURLToPath(new URL('./station-anchors/acquire-anchor-artifact.mjs', import.meta.url));
+
+async function optionalAnchorArtifact({run, out, raw, reduced, manifest, remainingMs}) {
+  const seconds = Math.min(ANCHOR_PILOT_MAX_SECONDS, Math.floor((remainingMs - 15000) / 1000));
+  if (manifest.pbfBytes > ANCHOR_PILOT_MAX_INPUT) return {status: 'too-large'};
+  if (seconds < 5) return {status: 'time-budget'};
+  // GNU timeout covers the worker's Osmium child processes too. The private
+  // TMPDIR permits cleanup even when the deadline terminates the worker.
+  const scratch = await mkdtemp(join(resolve(out), '.anchor-pilot-'));
+  try {
+    const manifestPath = join(scratch, 'input.json');
+    await writeFile(manifestPath, JSON.stringify(manifest));
+    const {stdout} = await run('timeout', ['--kill-after=3s', seconds + 's', process.execPath, ANCHOR_PROGRAM,
+      resolve(raw), resolve(reduced), manifestPath, scratch], {
+      env: {...process.env, TMPDIR: scratch}, maxBuffer: 1024 * 1024
+    });
+    const descriptor = JSON.parse(stdout);
+    if (typeof descriptor.asset !== 'string' || !/^station-anchors-[a-z0-9-]+-[a-f0-9]{12}\.json$/.test(descriptor.asset) ||
+        !Number.isSafeInteger(descriptor.bytes) || descriptor.bytes <= 0 ||
+        !/^[a-f0-9]{64}$/.test(descriptor.sha256) ||
+        !descriptor.asset.endsWith('-' + descriptor.sha256.slice(0, 12) + '.json')) throw Error('Invalid anchor descriptor');
+    const asset = join(scratch, descriptor.asset);
+    if ((await stat(asset)).size !== descriptor.bytes || await fileSha256(asset) !== descriptor.sha256) throw Error('Anchor artifact hash or size mismatch');
+    await rename(asset, join(out, descriptor.asset));
+    return {status: 'ready', descriptor};
+  } finally {
+    await rm(scratch, {recursive: true, force: true});
+  }
+}
+
 // The filter a working copy was made with; a copy made with another filter
 // is never taken as current.
 export const FILTER_HASH = createHash('sha256').update(expressionsFile()).digest('hex');
@@ -104,7 +137,7 @@ async function checksumText(response, id) {
 }
 
 export async function acquireRegion(input, out, {fetcher = fetch, run = promisify(execFile), freeBytes = async dir => { const s = await statfs(dir); return s.bavail * s.bsize; },
-  now = () => performance.now(), timeBudgetMs = TIME_BUDGET_MINUTES * 60_000, timeoutSignal = ms => AbortSignal.timeout(ms)} = {}) {
+  now = () => performance.now(), timeBudgetMs = TIME_BUDGET_MINUTES * 60_000, timeoutSignal = ms => AbortSignal.timeout(ms), stationAnchorPilot = false} = {}) {
   const region = checkRegion(input), previous = input.previous || null;
   await mkdir(out, {recursive: true});
   const started = now();
@@ -176,7 +209,7 @@ export async function acquireRegion(input, out, {fetcher = fetch, run = promisif
     const filtering = now();
     await run('osmium', ['tags-filter', source, '-e', expressions, '-o', filtered, '--overwrite'], {maxBuffer: 16 * 1024 ** 2});
     const filterSeconds = (now() - filtering) / 1000;
-    await rm(source, {force: true});
+    if (!stationAnchorPilot) await rm(source, {force: true});
     await run('osmium', ['check-refs', filtered], {maxBuffer: 16 * 1024 ** 2});
     const {stdout: info} = await run('osmium', ['fileinfo', '-e', '-j', filtered], {maxBuffer: 16 * 1024 ** 2});
     const {nodes, ways, relations} = JSON.parse(info).data.count;
@@ -198,6 +231,16 @@ export async function acquireRegion(input, out, {fetcher = fetch, run = promisif
       pbfBytes: size, sourceMd5: expected, pbfSha256: sha256.digest('hex'), filteredBytes, filteredSha256,
       counts: {nodes, ways, relations}, filter: FILTER_HASH,
       downloadSeconds, filterSeconds, freeBytesBefore: free, source: 'OpenStreetMap via Geofabrik', license: 'ODbL-1.0'};
+    if (stationAnchorPilot) {
+      try {
+        const result = await optionalAnchorArtifact({run, out, raw: source, reduced: filtered, manifest, remainingMs: timeBudgetMs - (now() - started)});
+        manifest.anchorPilot = result.status;
+        if (result.descriptor) manifest.anchors = result.descriptor;
+      } catch (error) {
+        manifest.anchorPilot = error.code === 124 || error.code === 137 || error.signal === 'SIGKILL' ? 'timeout' : 'failed';
+        console.warn(`${region.id}: optional station anchor artifact not published (${manifest.anchorPilot})`);
+      }
+    }
     await writeFile(join(out, 'extract.json'), `${JSON.stringify(manifest, null, 2)}\n`);
     return manifest;
   } finally {
@@ -213,7 +256,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   try {
     const minutes = process.env.REGION_TIME_BUDGET_MINUTES;
     if (minutes !== undefined && !(Number(minutes) * 60_000 > FILTER_RESERVE_MS)) throw new Error(`Invalid REGION_TIME_BUDGET_MINUTES ${minutes}: must be more than ${FILTER_RESERVE_MS / 60_000}`);
-    console.log(JSON.stringify(await acquireRegion(input, out, minutes === undefined ? {} : {timeBudgetMs: Number(minutes) * 60_000})));
+    console.log(JSON.stringify(await acquireRegion(input, out, {stationAnchorPilot: process.env.STATION_ANCHOR_PILOT === '1', ...(minutes === undefined ? {} : {timeBudgetMs: Number(minutes) * 60_000})})));
   } catch (error) {
     // The reason goes to the publish job's report; this region keeps its
     // working copy (scripts/extract-release.mjs).
